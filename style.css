@@ -13,11 +13,9 @@
   --motion-scale: 1;
   --gyro-x: 50%;
   --gyro-y: 12%;
-  --rim-sheen-opacity: 0.18;
-  --stage-depth-blur: 0px;
-  --stage-depth-dim: 1;
+  --gyro-shift-x: 0px;
+  --gyro-shift-y: 0px;
   --liquid-refraction-border: rgba(255, 255, 255, 0.19);
-  --accordion-gap: 0.625rem;
 
   /* منحنی‌های فنری و ابریشمی منطبق با فیزیک iOS & HyperOS */
   --spring-curve: cubic-bezier(0.22, 1.12, 0.36, 1);
@@ -58,11 +56,10 @@
   --glass-card-bg: #151d1f;
   --glass-modal-surface: rgba(18, 25, 28, 0.995);
   --glass-border: rgba(255, 255, 255, 0.09);
-  --specular-edge: rgba(255, 255, 255, 0.14);
+  --specular-edge: rgba(255, 255, 255, 0.15);
   --card-surface-shadow:
-    0 10px 28px -12px rgba(0, 0, 0, 0.36),
-    inset 0 1px 0 0 rgba(255, 255, 255, var(--rim-sheen-opacity)),
-    inset 0 0 0 0.5px rgba(var(--mint-accent-rgb), 0.12);
+    0 8px 20px -10px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.16);
   --text-main: #f4f7f7;
   --text-muted: #93a3a5;
   --scrim-bg: rgba(11, 16, 18, 0.86);
@@ -81,7 +78,6 @@
 /* ==================== تم روز (Light Mode) ==================== */
 body.theme-light {
   color-scheme: light;
-  --rim-sheen-opacity: 0.85;
   --liquid-refraction-border: rgba(255, 255, 255, 0.96);
   --bg-primary: #eef3f5;
   --bg-elevated: #ffffff;
@@ -93,9 +89,8 @@ body.theme-light {
   --glass-border: rgba(15, 23, 42, 0.08);
   --specular-edge: rgba(255, 255, 255, 0.95);
   --card-surface-shadow:
-    0 10px 26px -12px rgba(15, 23, 42, 0.12),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.98),
-    inset 0 0 0 0.5px rgba(var(--mint-accent-rgb), 0.16);
+    0 8px 20px -10px rgba(15, 23, 42, 0.10),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.96);
   --text-main: #0f172a;
   --text-muted: #5b6b73;
   --scrim-bg: rgba(238, 243, 245, 0.88);
@@ -200,12 +195,11 @@ input[type="time"] {
   font-variant-numeric: tabular-nums;
   min-height: 30px;
   line-height: 1.2;
-  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 input[type="time"]:focus {
   border-color: rgba(var(--mint-accent-rgb), 0.6) !important;
-  box-shadow: 0 0 0 3px rgba(var(--mint-accent-rgb), 0.16);
 }
 
 input[type="time"]::-webkit-calendar-picker-indicator {
@@ -231,7 +225,7 @@ body.theme-light input[type="time"]::-webkit-calendar-picker-indicator {
   opacity: 0.72;
 }
 
-/* صحنه اصلی برنامه و عمق سه‌بعدی هنگام باز شدن پنجره‌ها */
+/* صحنه اصلی برنامه بدون فیلتر بلور دائمی برای حداکثر نرخ فریم اسکرول */
 .app-safe-main {
   min-height: 100lvh;
   padding-top: calc(4.85rem + env(safe-area-inset-top, 0px));
@@ -239,10 +233,6 @@ body.theme-light input[type="time"]::-webkit-calendar-picker-indicator {
   transform-origin: top center;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  filter: blur(var(--stage-depth-blur)) brightness(var(--stage-depth-dim));
-  transition:
-    transform calc(0.48s * var(--motion-scale)) var(--interruptible-spring),
-    filter calc(0.38s * var(--motion-scale)) var(--ios-decelerate);
 }
 
 .app-safe-main.is-stage-animating {
@@ -250,23 +240,12 @@ body.theme-light input[type="time"]::-webkit-calendar-picker-indicator {
 }
 
 .app-safe-main.is-stage-settled-back {
-  --stage-depth-blur: 3px;
-  --stage-depth-dim: 0.88;
-  transition:
-    transform calc(0.5s * var(--motion-scale)) cubic-bezier(0.19, 1, 0.22, 1),
-    filter calc(0.38s * var(--motion-scale)) var(--ios-decelerate);
+  transition: transform calc(0.46s * var(--motion-scale)) cubic-bezier(0.19, 1, 0.22, 1);
   transform: translate3d(0, 10px, 0) scale3d(0.955, 0.955, 1);
 }
 
-body.gpu-tier-performance .app-safe-main.is-stage-settled-back {
-  --stage-depth-blur: 0px;
-  --stage-depth-dim: 0.92;
-}
-
 .app-safe-main.is-stage-restoring {
-  transition:
-    transform calc(0.46s * var(--motion-scale)) cubic-bezier(0.19, 1, 0.22, 1),
-    filter calc(0.38s * var(--motion-scale)) var(--ios-decelerate);
+  transition: transform calc(0.42s * var(--motion-scale)) cubic-bezier(0.19, 1, 0.22, 1);
   transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
 }
 
@@ -290,17 +269,25 @@ body.gpu-tier-performance .app-safe-main.is-stage-settled-back {
   scrollbar-width: none;
 }
 
+/* هاله پس‌زمینه ثابت و جابه‌جایی سخت‌افزاری خالص با translate3d (بدون بازترسیم گرادیانت) */
 .ambient-backdrop {
   position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100vh;
-  height: 100lvh;
+  inset: -6%;
+  width: 112vw;
+  height: 112vh;
+  height: 112lvh;
   pointer-events: none;
   z-index: 0;
+  transform: translate3d(var(--gyro-shift-x, 0px), var(--gyro-shift-y, 0px), 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   background:
-    radial-gradient(circle at calc(18% + (var(--gyro-x, 50%) - 50%) * 0.25) calc(12% + (var(--gyro-y, 12%) - 12%) * 0.25), rgba(var(--mint-accent-rgb), 0.13) 0%, transparent 44%),
-    radial-gradient(circle at calc(84% - (var(--gyro-x, 50%) - 50%) * 0.25) 78%, rgba(var(--mint-accent-rgb), 0.08) 0%, transparent 48%);
+    radial-gradient(circle at 20% 14%, rgba(var(--mint-accent-rgb), 0.12) 0%, transparent 44%),
+    radial-gradient(circle at 82% 78%, rgba(var(--mint-accent-rgb), 0.08) 0%, transparent 48%);
+}
+
+body.gpu-tier-performance .ambient-backdrop {
+  transform: none !important;
 }
 
 .status-bar-scrim {
@@ -325,7 +312,7 @@ body.gpu-tier-performance .app-safe-main.is-stage-settled-back {
   background: linear-gradient(to top, var(--scrim-bg) 50%, transparent 100%);
 }
 
-/* ==================== سطوح شیشه‌ای پایه و بازتاب نور ژیروسکوپ ==================== */
+/* ==================== سطوح شیشه‌ای پایه و درخشش لبه‌ای بهینه ==================== */
 .liquid-glass {
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
@@ -351,11 +338,10 @@ body.gpu-tier-performance .app-safe-main.is-stage-settled-back {
   -webkit-backface-visibility: hidden;
   transition:
     background-color 0.24s ease,
-    border-color 0.24s var(--hyperos-hover-curve),
-    box-shadow 0.28s var(--hyperos-hover-curve);
+    border-color 0.24s var(--hyperos-hover-curve);
 }
 
-/* بازتاب نور پویا با سنسور ژیروسکوپ روی لبه‌ها و سطوح شیشه‌ای */
+/* لایه بازتاب نور ثابت شیشه‌ای (بدون بازترسیم ۱۲۰ هرتز در اسکرول) */
 .liquid-surface-fast::before,
 .liquid-card::before {
   content: "";
@@ -364,21 +350,21 @@ body.gpu-tier-performance .app-safe-main.is-stage-settled-back {
   border-radius: inherit;
   pointer-events: none;
   z-index: 0;
-  background: radial-gradient(
-    260px circle at var(--gyro-x, 50%) var(--gyro-y, 12%),
-    rgba(255, 255, 255, 0.085) 0%,
-    rgba(var(--mint-accent-rgb), 0.045) 38%,
-    transparent 72%
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(var(--mint-accent-rgb), 0.028) 36%,
+    transparent 68%
   );
 }
 
 body.theme-light .liquid-surface-fast::before,
 body.theme-light .liquid-card::before {
-  background: radial-gradient(
-    280px circle at var(--gyro-x, 50%) var(--gyro-y, 12%),
-    rgba(255, 255, 255, 0.72) 0%,
-    rgba(var(--mint-accent-rgb), 0.085) 42%,
-    transparent 74%
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.65) 0%,
+    rgba(var(--mint-accent-rgb), 0.05) 38%,
+    transparent 70%
   );
 }
 
@@ -398,7 +384,6 @@ body.gpu-tier-performance .liquid-card::before {
   position: absolute;
   top: 3px;
   bottom: 3px;
-  will-change: transform;
   transition: transform calc(0.42s * var(--motion-scale)) var(--spring-curve);
   pointer-events: none;
   z-index: 0;
@@ -409,7 +394,6 @@ body.gpu-tier-performance .liquid-card::before {
   top: 4px;
   bottom: 4px;
   left: 0;
-  will-change: transform, width;
   transition:
     transform calc(0.42s * var(--motion-scale)) var(--spring-curve),
     width calc(0.38s * var(--motion-scale)) var(--spring-curve);
@@ -431,10 +415,9 @@ body.gpu-tier-performance .liquid-card::before {
   border-radius: 999px;
   background: var(--mint-accent);
   box-shadow:
-    0 3px 12px rgba(var(--mint-accent-rgb), 0.3),
+    0 3px 10px rgba(var(--mint-accent-rgb), 0.28),
     inset 0 1px 0 rgba(255, 255, 255, 0.42);
   transform-origin: center;
-  will-change: transform, filter;
   --stretch-x: 1.18;
   --squash-y: 0.91;
 }
@@ -492,7 +475,6 @@ body.gpu-tier-performance .liquid-card::before {
   right: 4px;
   width: calc((100% - 8px) / 3);
   height: calc(100% - 8px);
-  will-change: transform;
   transition: transform calc(0.42s * var(--motion-scale)) var(--spring-curve);
   pointer-events: none;
   z-index: 0;
@@ -505,10 +487,9 @@ body.gpu-tier-performance .liquid-card::before {
   border-radius: 999px;
   background: var(--mint-accent);
   box-shadow:
-    0 4px 14px rgba(var(--mint-accent-rgb), 0.32),
+    0 3px 12px rgba(var(--mint-accent-rgb), 0.3),
     inset 0 1px 0 rgba(255, 255, 255, 0.44);
   transform-origin: center;
-  will-change: transform, filter;
   --stretch-x: 1.16;
   --squash-y: 0.92;
 }
@@ -572,23 +553,18 @@ body.theme-light .day-tab-btn:not(.is-active) .day-tab-badge {
   background: rgba(15, 23, 42, 0.08);
 }
 
-/* ==================== کانال‌های زنده سه‌روزه و کشسانی آکاردئونی ==================== */
+/* ==================== کانال‌های زنده سه‌روزه با فاصله ثابت بدون Reflow ==================== */
 .day-channel-pane {
   display: flex;
   flex-direction: column;
-  gap: var(--accordion-gap);
+  gap: 0.625rem;
   transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  transition: gap 0.24s var(--ios-decelerate);
 }
 
 .day-channel-pane.is-channel-hidden {
   display: none !important;
-}
-
-.day-channel-pane.is-accordion-pulling {
-  transition: none !important;
 }
 
 /* ==================== شیت تک‌لایه تمام‌GPU بخش «کار جدید» با میکرو-کشسانی مایع ==================== */
@@ -642,7 +618,6 @@ body.theme-light .day-tab-btn:not(.is-active) .day-tab-badge {
     -webkit-overflow-scrolling: touch;
     touch-action: pan-y;
     transform: translate3d(0, 0, 0);
-    will-change: transform;
     transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
@@ -675,7 +650,6 @@ body.theme-light .day-tab-btn:not(.is-active) .day-tab-badge {
 #composer-unified-header {
   padding: 4px 16px 12px;
   transform: translate3d(0, 0, 0);
-  will-change: transform;
   transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -747,14 +721,7 @@ body.theme-light .composer-glass-capsule {
     transform calc(0.28s * var(--motion-scale)) var(--spring-curve),
     background 0.2s ease,
     border-color 0.2s ease,
-    color 0.2s ease,
-    box-shadow 0.24s ease;
-}
-
-@media (hover: hover) {
-  .composer-submit-pill:not(:disabled):hover {
-    box-shadow: 0 8px 22px rgba(var(--mint-accent-rgb), 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.55);
-  }
+    color 0.2s ease;
 }
 
 .composer-submit-pill:disabled {
@@ -786,13 +753,12 @@ body.theme-light .composer-submit-pill:disabled {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   transition:
-    transform calc(0.32s * var(--motion-scale)) var(--hyperos-hover-curve),
-    border-color 0.24s var(--hyperos-hover-curve),
-    box-shadow 0.28s var(--hyperos-hover-curve),
-    background-color 0.24s ease;
+    transform calc(0.3s * var(--motion-scale)) var(--hyperos-hover-curve),
+    border-color 0.22s var(--hyperos-hover-curve),
+    background-color 0.22s ease;
 }
 
-/* درخشش موضعی زیر انگشت و نشانگر ماوس روی کارت‌ها (HyperOS Specular Spot) */
+/* درخشش موضعی زیر انگشت و نشانگر ماوس فقط روی کارت لمس‌شده */
 .liquid-card::after {
   content: "";
   position: absolute;
@@ -807,7 +773,7 @@ body.theme-light .composer-submit-pill:disabled {
     rgba(255, 255, 255, 0.04) 42%,
     transparent 72%
   );
-  transition: opacity 0.3s var(--hyperos-hover-curve);
+  transition: opacity 0.26s var(--hyperos-hover-curve);
 }
 
 body.theme-light .liquid-card::after {
@@ -832,39 +798,16 @@ body.theme-light .liquid-card::after {
   .liquid-card:hover {
     border-color: rgba(var(--mint-accent-rgb), 0.42);
     transform: translate3d(0, -2px, 0);
-    box-shadow:
-      0 14px 30px -10px rgba(0, 0, 0, 0.36),
-      0 0 0 1px rgba(var(--mint-accent-rgb), 0.14),
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.22);
-  }
-
-  body.theme-light .liquid-card:hover {
-    box-shadow:
-      0 14px 28px -10px rgba(15, 23, 42, 0.13),
-      0 0 0 1px rgba(var(--mint-accent-rgb), 0.18),
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.98);
   }
 }
 
 /* حالت‌های ویژه کارت تسک: فوری، در حال تمرکز، درگ و خط‌خوردگی ابریشمی */
-@keyframes urgentBorderBreathe {
-  0%, 100% {
-    border-color: rgba(251, 191, 36, 0.22);
-  }
-  50% {
-    border-color: rgba(251, 191, 36, 0.44);
-  }
-}
-
 .task-card.is-urgent-card {
-  animation: urgentBorderBreathe 3.4s ease-in-out infinite;
+  border-color: rgba(251, 191, 36, 0.34);
 }
 
 .task-card.is-focused-card {
-  border-color: rgba(var(--mint-accent-rgb), 0.45);
-  box-shadow:
-    0 8px 24px -8px rgba(var(--mint-accent-rgb), 0.18),
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.18);
+  border-color: rgba(var(--mint-accent-rgb), 0.48);
 }
 
 .task-card.is-dragging {
@@ -877,19 +820,8 @@ body.theme-light .liquid-card::after {
   background: rgba(var(--mint-accent-rgb), 0.08) !important;
 }
 
-@keyframes taskCardCompleteGlow {
-  0% {
-    border-color: rgba(var(--mint-accent-rgb), 0.65);
-    box-shadow: 0 0 0 0 rgba(var(--mint-accent-rgb), 0.34), var(--card-surface-shadow);
-  }
-  100% {
-    border-color: var(--glass-border);
-    box-shadow: var(--card-surface-shadow);
-  }
-}
-
 .task-card.is-task-completing {
-  animation: taskCardCompleteGlow calc(0.55s * var(--motion-scale)) var(--ios-decelerate);
+  border-color: rgba(var(--mint-accent-rgb), 0.55);
 }
 
 .task-card h3 {
@@ -937,14 +869,11 @@ body.theme-light .liquid-card::after {
   overflow: hidden;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  transition:
-    transform calc(0.38s * var(--motion-scale)) var(--interruptible-spring),
-    opacity calc(0.28s * var(--motion-scale)) ease;
 }
 
 .task-swipe-slot.is-cascade-enter {
-  animation: taskCardSilkyGlide calc(0.42s * var(--motion-scale)) var(--ios-decelerate) backwards;
-  animation-delay: calc(var(--stagger-idx, 0) * 22ms);
+  animation: taskCardSilkyGlide calc(0.4s * var(--motion-scale)) var(--ios-decelerate) backwards;
+  animation-delay: calc(var(--stagger-idx, 0) * 20ms);
 }
 
 .task-swipe-slot.is-actively-swiping .task-card {
@@ -996,8 +925,7 @@ body.theme-light .liquid-card::after {
   transition:
     transform calc(0.28s * var(--motion-scale)) var(--hyperos-hover-curve),
     border-color 0.22s ease,
-    background-color 0.22s ease,
-    box-shadow 0.24s ease;
+    background-color 0.22s ease;
 }
 
 .notebook-entry-card:active,
@@ -1025,7 +953,6 @@ body.theme-light .notebook-entry-card.is-pinned {
   .notebook-entry-card:hover {
     border-color: rgba(var(--mint-accent-rgb), 0.4);
     transform: translate3d(0, -1.5px, 0);
-    box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.35), inset 0 1px 0 0 var(--specular-edge);
   }
 }
 
@@ -1131,15 +1058,7 @@ body.theme-light .focus-min-chip.bg-\[\#7fd5d8\] {
     transform calc(0.28s * var(--motion-scale)) var(--spring-curve),
     background-color 0.2s var(--hyperos-hover-curve),
     opacity 0.2s ease,
-    border-color 0.2s var(--hyperos-hover-curve),
-    box-shadow 0.24s var(--hyperos-hover-curve),
-    filter 0.2s ease;
-}
-
-@media (hover: hover) {
-  .spring-btn:not(:disabled):hover {
-    filter: brightness(1.06);
-  }
+    border-color 0.2s var(--hyperos-hover-curve);
 }
 
 .spring-btn:not(:disabled):active {
@@ -1204,7 +1123,7 @@ body.theme-light .focus-min-chip.bg-\[\#7fd5d8\] {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
   transform-origin: top center;
-  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.42));
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.34));
   transition:
     --island-inset-x calc(0.32s * var(--motion-scale)) var(--island-close-curve),
     --island-inset-b calc(0.32s * var(--motion-scale)) var(--island-close-curve),
@@ -1214,7 +1133,12 @@ body.theme-light .focus-min-chip.bg-\[\#7fd5d8\] {
 }
 
 body.theme-light .obsidian-shell {
-  filter: drop-shadow(0 10px 22px rgba(15, 23, 42, 0.14));
+  filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.12));
+}
+
+body.gpu-tier-balanced .obsidian-shell,
+body.gpu-tier-performance .obsidian-shell {
+  filter: none;
 }
 
 .island-gpu-rim {
@@ -1404,7 +1328,6 @@ body.theme-light .island-gpu-rim {
   -webkit-touch-callout: none;
   transform-origin: top center;
   transform: translate3d(-50%, 0, 0) scale3d(1, 1, 1);
-  will-change: transform, opacity;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   opacity: 1;
@@ -1547,7 +1470,6 @@ body.theme-light #island-quick-complete-btn {
   opacity: 0;
   pointer-events: none;
   transform: translate3d(0, -6px, 0) scale3d(0.96, 0.96, 1);
-  will-change: transform, opacity;
   transition:
     opacity calc(0.2s * var(--motion-scale)) ease,
     transform calc(0.32s * var(--motion-scale)) var(--island-open-curve);
@@ -1589,7 +1511,6 @@ body.theme-light .island-expanded-toast-banner {
   pointer-events: none;
   overflow: hidden;
   transform: translate3d(0, calc(var(--island-inset-b) * -1), 0);
-  will-change: transform;
 }
 
 .island-progress-hairline-fill {
@@ -1635,15 +1556,6 @@ body.theme-light .island-expanded-toast-banner {
   }
 }
 
-@keyframes checkCircleRipple {
-  0% {
-    box-shadow: 0 0 0 0 rgba(var(--mint-accent-rgb), 0.55);
-  }
-  100% {
-    box-shadow: 0 0 0 11px rgba(var(--mint-accent-rgb), 0);
-  }
-}
-
 @keyframes checkRippleExpand {
   0% {
     opacity: 0.72;
@@ -1674,8 +1586,7 @@ body.theme-light .island-expanded-toast-banner {
   transition:
     transform calc(0.34s * var(--motion-scale)) var(--spring-curve),
     background-color 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.24s ease;
+    border-color 0.2s ease;
 }
 
 @media (hover: hover) {
@@ -1688,9 +1599,7 @@ body.theme-light .island-expanded-toast-banner {
 .check-circle.checked {
   background-color: var(--mint-accent);
   border-color: var(--mint-accent);
-  box-shadow: 0 3px 10px rgba(var(--mint-accent-rgb), 0.35);
   transform: scale3d(1.06, 1.06, 1);
-  animation: checkCircleRipple calc(0.52s * var(--motion-scale)) var(--ios-decelerate);
 }
 
 .subtask-check {
@@ -1815,11 +1724,11 @@ body.theme-light .radar-node-core {
 [id$="-modal"] {
   height: var(--app-viewport-height);
   padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
-  background-color: rgba(6, 10, 12, 0.68) !important;
+  background-color: rgba(6, 10, 12, 0.72) !important;
 }
 
 body.theme-light [id$="-modal"] {
-  background-color: rgba(15, 23, 42, 0.42) !important;
+  background-color: rgba(15, 23, 42, 0.45) !important;
 }
 
 [id$="-modal"]:not(#task-composer-modal) > .liquid-glass {
@@ -1924,7 +1833,6 @@ body.theme-light [id$="-modal"] {
 
 .sheet-animate {
   animation: sheetSlideUpMobile calc(0.46s * var(--motion-scale)) var(--sheet-curve) both;
-  will-change: transform;
 }
 
 [id$="-modal"]:not(#task-composer-modal).is-closing .sheet-animate {
@@ -1977,13 +1885,12 @@ body.theme-light [id$="-modal"] {
 .avatar-surface {
   background: linear-gradient(145deg, rgba(var(--mint-accent-rgb), 0.22), rgba(var(--mint-accent-rgb), 0.08));
   border: 1.5px solid rgba(var(--mint-accent-rgb), 0.42);
-  transition: transform 0.28s var(--spring-curve), border-color 0.22s ease, box-shadow 0.24s ease;
+  transition: transform 0.28s var(--spring-curve), border-color 0.22s ease;
 }
 
 @media (hover: hover) {
   .avatar-surface:hover {
     border-color: rgba(var(--mint-accent-rgb), 0.72);
-    box-shadow: 0 6px 18px rgba(var(--mint-accent-rgb), 0.22);
   }
 }
 
@@ -2020,7 +1927,7 @@ body.theme-light .avatar-surface {
   justify-content: center;
   color: #ffffff;
   flex-shrink: 0;
-  transition: transform 0.28s var(--spring-curve), box-shadow 0.24s ease;
+  transition: transform 0.28s var(--spring-curve);
 }
 
 @media (hover: hover) {
@@ -2053,7 +1960,6 @@ body.theme-light .avatar-surface {
   background-color: #ffffff;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
   transform-origin: center;
-  will-change: transform;
   transition: transform calc(0.32s * var(--motion-scale)) var(--spring-curve);
   transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
 }
@@ -2128,12 +2034,7 @@ body.theme-light .avatar-surface {
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
   border-top-color: var(--liquid-refraction-border);
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  box-shadow:
-    0 10px 26px rgba(0, 0, 0, 0.22),
-    inset 0 1px 0 0 rgba(255, 255, 255, var(--rim-sheen-opacity)),
-    inset 0 0 0 0.5px rgba(var(--mint-accent-rgb), 0.12);
+  box-shadow: var(--card-surface-shadow);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   padding: 4px;
@@ -2142,17 +2043,12 @@ body.theme-light .avatar-surface {
   touch-action: pan-y;
 }
 
-body.theme-light .tg-nav-pill {
-  box-shadow: var(--card-surface-shadow);
-}
-
 .tg-nav-indicator {
   position: absolute;
   top: 4px;
   right: 4px;
   width: calc(25% - 2px);
   height: calc(100% - 8px);
-  will-change: transform;
   transition: transform calc(0.44s * var(--motion-scale)) var(--spring-curve);
   pointer-events: none;
 }
@@ -2166,7 +2062,6 @@ body.theme-light .tg-nav-pill {
   border: 1px solid rgba(var(--mint-accent-rgb), 0.36);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
   transform-origin: center;
-  will-change: transform, filter;
   --stretch-x: 1.18;
   --squash-y: 0.91;
 }
@@ -2242,22 +2137,18 @@ body.theme-light .tg-nav-pill {
   border-radius: 999px;
   background: linear-gradient(135deg, var(--mint-accent), var(--mint-accent-strong));
   color: var(--mint-contrast-text);
-  box-shadow: 0 8px 22px rgba(var(--mint-accent-rgb), 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+  box-shadow: 0 8px 20px rgba(var(--mint-accent-rgb), 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.42);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   cursor: pointer;
-  will-change: transform;
-  transition:
-    transform calc(0.36s * var(--motion-scale)) var(--spring-curve),
-    box-shadow 0.24s ease;
+  transition: transform calc(0.36s * var(--motion-scale)) var(--spring-curve);
 }
 
 @media (hover: hover) {
   .tg-fab-add:hover {
     transform: scale3d(1.05, 1.05, 1);
-    box-shadow: 0 12px 28px rgba(var(--mint-accent-rgb), 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.55);
   }
 }
 
@@ -2401,8 +2292,6 @@ body.theme-light .tg-nav-pill {
     background: var(--glass-bg);
     border: 1px solid var(--glass-border);
     box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28), inset 0 1px 0 0 var(--specular-edge);
-    backdrop-filter: blur(var(--glass-blur));
-    -webkit-backdrop-filter: blur(var(--glass-blur));
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -2417,7 +2306,6 @@ body.theme-light .tg-nav-pill {
     left: 0;
     width: 46px;
     height: 46px;
-    will-change: transform;
     transition: transform calc(0.44s * var(--motion-scale)) var(--spring-curve);
     pointer-events: none;
   }
@@ -2430,7 +2318,6 @@ body.theme-light .tg-nav-pill {
     background: rgba(var(--mint-accent-rgb), 0.18);
     border: 1px solid rgba(var(--mint-accent-rgb), 0.38);
     transform-origin: center;
-    will-change: transform, filter;
     --stretch-y: 1.18;
     --squash-x: 0.91;
   }
