@@ -2484,3 +2484,116 @@ body.gpu-tier-performance .app-safe-main.is-stage-settled-back {
     radial-gradient(circle at calc(18% + (var(--gyro-x, 50%) - 50%) * 0.25) calc(12% + (var(--gyro-y, 12%) - 12%) * 0.25), rgba(var(--mint-accent-rgb), 0.13) 0%, transparent 44%),
     radial-gradient(circle at calc(84% - (var(--gyro-x, 50%) - 50%) * 0.25) 78%, rgba(var(--mint-accent-rgb), 0.08) 0%, transparent 48%);
 }
+
+/* ==========================================================================
+   Stage 2: Shared-Element Morphing, Choreographed Completion & Edge Accordion
+   ========================================================================== */
+.check-circle,
+.subtask-check {
+  position: relative;
+}
+
+@keyframes checkRippleExpand {
+  0% {
+    opacity: 0.72;
+    transform: scale3d(0.85, 0.85, 1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale3d(1.85, 1.85, 1);
+  }
+}
+
+.check-circle.checked::after,
+.subtask-check.checked::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: inherit;
+  border: 1.5px solid var(--mint-accent);
+  pointer-events: none;
+  opacity: 0;
+  animation: checkRippleExpand calc(0.46s * var(--motion-scale)) var(--ios-decelerate) forwards;
+}
+
+.notebook-entry-card.is-card-pressing {
+  transform: scale3d(0.982, 0.982, 1) !important;
+  transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1) !important;
+}
+
+/* خط‌خوردگی تدریجی و ابریشمی عنوان کار از راست به چپ هنگام تکمیل */
+.task-title-text {
+  position: relative;
+  display: inline;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: right 54%;
+  background-repeat: no-repeat;
+  background-size: 0% 1.6px;
+  transition:
+    background-size calc(0.32s * var(--motion-scale)) var(--ios-decelerate),
+    color calc(0.24s * var(--motion-scale)) ease;
+}
+
+.task-title-text.is-completed-title {
+  background-size: 100% 1.6px;
+}
+
+@keyframes taskCardCompleteGlow {
+  0% {
+    border-color: rgba(var(--mint-accent-rgb), 0.65);
+    box-shadow: 0 0 0 0 rgba(var(--mint-accent-rgb), 0.32), inset 0 1px 0 0 var(--specular-edge);
+  }
+  100% {
+    border-color: var(--glass-border);
+    box-shadow: 0 6px 18px -8px rgba(0, 0, 0, 0.28), inset 0 1px 0 0 var(--specular-edge);
+  }
+}
+
+.task-card.is-task-completing {
+  animation: taskCardCompleteGlow calc(0.55s * var(--motion-scale)) var(--ios-decelerate);
+}
+
+/* کشسانی آکاردئونی ۱:۱ لبه اسکرول در لیست کارها */
+.day-channel-pane.is-accordion-pulling {
+  transition: none !important;
+}
+
+/* انیمیشن تولد پیوسته شیت‌ها از موقعیت کارت یا دکمه لمس‌شده (Shared-Element Morphing) */
+@media (max-width: 639px) {
+  @keyframes sheetMorphFromCardMobile {
+    from {
+      opacity: 0.4;
+      transform: translate3d(var(--sheet-origin-x, 0px), var(--sheet-origin-y, 100%), 0) scale3d(var(--sheet-origin-scale, 0.94), var(--sheet-origin-scale, 0.94), 1);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+    }
+  }
+
+  #task-edit-modal:not(.is-closing):not(.is-drag-closing) .sheet-animate,
+  #note-editor-modal:not(.is-closing):not(.is-drag-closing) .sheet-animate {
+    animation: sheetMorphFromCardMobile calc(0.44s * var(--motion-scale)) var(--ios-decelerate) both;
+  }
+}
+
+@media (min-width: 640px) {
+  @keyframes sheetMorphFromOriginDesktop {
+    from {
+      opacity: 0;
+      transform: translate3d(var(--morph-from-x, 0px), var(--morph-from-y, 18px), 0) scale3d(var(--morph-from-scale, 0.92), var(--morph-from-scale, 0.92), 1);
+    }
+    to {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+    }
+  }
+
+  #task-composer-modal:not(.is-closing) .sheet-animate,
+  #task-edit-modal:not(.is-closing):not(.is-drag-closing) .sheet-animate,
+  #note-editor-modal:not(.is-closing):not(.is-drag-closing) .sheet-animate {
+    animation: sheetMorphFromOriginDesktop calc(0.42s * var(--motion-scale)) var(--ios-decelerate) both;
+  }
+}
