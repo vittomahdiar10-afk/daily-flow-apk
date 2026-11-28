@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'daily-flow-offline-v75';
+const CACHE_NAME = 'daily-flow-offline-v76';
 const CORE_ASSETS = [
   './',
   './index.html',

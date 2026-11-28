@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '2.7.0';
+const APP_VERSION = '2.7.1';
 let memoryFallbackStorage = null;
 let suppressNextCardClick = false;
 let audioCtx = null;
@@ -809,9 +809,10 @@ function initAdaptiveRenderEngine() {
   });
 }
 
-/* ==================== موتور بازتاب نور شیشه‌ای با سنسور ژیروسکوپ و اسکرول ==================== */
+/* ==================== موتور بازتاب نور شیشه‌ای با سنسور ژیروسکوپ (بدون بازمحاسبه کل صفحه) ==================== */
 function initGyroscopeSpecularEngine() {
-  const root = document.documentElement;
+  const backdropEl = document.querySelector('.ambient-backdrop');
+  const islandEl = document.getElementById('dynamic-island');
   let targetX = 50;
   let targetY = 12;
   let currentX = 50;
@@ -835,10 +836,13 @@ function initGyroscopeSpecularEngine() {
       rafId = requestAnimationFrame(renderSpecularStep);
     }
 
-    root.style.setProperty('--gyro-x', `${currentX.toFixed(1)}%`);
-    root.style.setProperty('--gyro-y', `${currentY.toFixed(1)}%`);
+    if (backdropEl) {
+      const shiftX = ((currentX - 50) / 38) * 14;
+      const shiftY = ((currentY - 24) / 32) * 12;
+      backdropEl.style.setProperty('--gyro-shift-x', `${shiftX.toFixed(1)}px`);
+      backdropEl.style.setProperty('--gyro-shift-y', `${shiftY.toFixed(1)}px`);
+    }
 
-    const islandEl = document.getElementById('dynamic-island');
     if (islandEl && !islandEl.classList.contains('is-island-pulling')) {
       const islandSpecular = 50 + (currentX - 50) * 0.55;
       islandEl.style.setProperty('--island-specular-x', `${islandSpecular.toFixed(1)}%`);
@@ -886,24 +890,6 @@ function initGyroscopeSpecularEngine() {
     { passive: true }
   );
 
-  let scrollSheenRaf = false;
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (scrollSheenRaf || state.activeGpuTier === 'performance') return;
-      scrollSheenRaf = true;
-      requestAnimationFrame(() => {
-        scrollSheenRaf = false;
-        const isLight = state.colorMode === 'light';
-        const baseOpacity = isLight ? 0.85 : 0.18;
-        const maxBoost = isLight ? 0.13 : 0.14;
-        const scrollRatio = Math.min(1, Math.max(0, window.scrollY / 240));
-        root.style.setProperty('--rim-sheen-opacity', (baseOpacity + scrollRatio * maxBoost).toFixed(3));
-      });
-    },
-    { passive: true }
-  );
-
   if (
     typeof DeviceOrientationEvent !== 'undefined' &&
     typeof DeviceOrientationEvent.requestPermission === 'function'
@@ -913,87 +899,6 @@ function initGyroscopeSpecularEngine() {
     };
     document.addEventListener('pointerdown', unlockIosGyro, { once: true, passive: true });
   }
-}
-
-/* ==================== کشسانی آکاردئونی لبه اسکرول در لیست کارها (Edge Overscroll Accordion) ==================== */
-function initEdgeOverscrollAccordion() {
-  const root = document.documentElement;
-  let touchStartY = 0;
-  let isPullingEdge = false;
-  let rafPending = false;
-  let currentGapRem = 0.625;
-
-  const getActiveChannel = () => document.getElementById(`day-channel-${state.selectedDayView}`);
-
-  const applyAccordionFrame = () => {
-    rafPending = false;
-    root.style.setProperty('--accordion-gap', `${currentGapRem.toFixed(3)}rem`);
-  };
-
-  window.addEventListener(
-    'touchstart',
-    (e) => {
-      if (e.touches.length !== 1 || state.activeTab !== 'tasks' || state.activeGpuTier === 'performance') return;
-      if (e.target.closest('[id$="-modal"]') || e.target.closest('#dynamic-island')) return;
-      touchStartY = e.touches[0].clientY;
-      isPullingEdge = false;
-    },
-    { passive: true }
-  );
-
-  window.addEventListener(
-    'touchmove',
-    (e) => {
-      if (!touchStartY || e.touches.length !== 1) return;
-      const dy = e.touches[0].clientY - touchStartY;
-      const atTop = window.scrollY <= 1 && dy > 14;
-      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-      const atBottom = window.scrollY >= maxScroll - 2 && dy < -14;
-      const activeChannel = getActiveChannel();
-
-      if (!atTop && !atBottom) {
-        if (isPullingEdge) {
-          isPullingEdge = false;
-          activeChannel?.classList.remove('is-accordion-pulling');
-          currentGapRem = 0.625;
-          if (!rafPending) {
-            rafPending = true;
-            requestAnimationFrame(applyAccordionFrame);
-          }
-        }
-        return;
-      }
-
-      if (!isPullingEdge) {
-        isPullingEdge = true;
-        activeChannel?.classList.add('is-accordion-pulling');
-      }
-
-      const edgeDelta = atTop ? dy - 14 : Math.abs(dy) - 14;
-      const damped = computeIosRubberBand(edgeDelta, 80);
-      currentGapRem = 0.625 + Math.min(0.42, damped * 0.011);
-
-      if (!rafPending) {
-        rafPending = true;
-        requestAnimationFrame(applyAccordionFrame);
-      }
-    },
-    { passive: true }
-  );
-
-  const releaseAccordion = () => {
-    touchStartY = 0;
-    if (!isPullingEdge) return;
-    isPullingEdge = false;
-    rafPending = false;
-    document.querySelectorAll('.day-channel-pane.is-accordion-pulling').forEach((el) => {
-      el.classList.remove('is-accordion-pulling');
-    });
-    root.style.setProperty('--accordion-gap', '0.625rem');
-  };
-
-  window.addEventListener('touchend', releaseAccordion, { passive: true });
-  window.addEventListener('touchcancel', releaseAccordion, { passive: true });
 }
 
 /* ==================== توابع کمکی تاریخ شمسی و قالب‌بندی ==================== */
@@ -1605,7 +1510,6 @@ function applyThemePreferences() {
   root.style.setProperty('--mint-accent-rgb', isLight ? palette.lightRgb : palette.rgb);
   root.style.setProperty('--mint-contrast-text', isLight ? '#ffffff' : '#0b1617');
   root.style.setProperty('--card-radius', `${state.cardRadius || 24}px`);
-  root.style.setProperty('--rim-sheen-opacity', isLight ? '0.85' : '0.18');
 
   const summaryEl = document.getElementById('tg-val-appearance-summary');
   if (summaryEl) {
@@ -2947,6 +2851,11 @@ function setupTaskListDelegation() {
   });
 
   let activeSpotCard = null;
+  let spotRafPending = false;
+  let pendingSpotCard = null;
+  let pendingSpotX = 0;
+  let pendingSpotY = 0;
+
   const updateCardSpecularSpot = (card, clientX, clientY) => {
     if (!card || state.activeGpuTier === 'performance') return;
     const rect = card.getBoundingClientRect();
@@ -2963,6 +2872,8 @@ function setupTaskListDelegation() {
   };
 
   const clearCardSpecularSpot = () => {
+    spotRafPending = false;
+    pendingSpotCard = null;
     if (activeSpotCard) {
       activeSpotCard.classList.remove('is-pointer-active');
       activeSpotCard = null;
@@ -2983,10 +2894,21 @@ function setupTaskListDelegation() {
     (e) => {
       if (e.pointerType !== 'mouse') return;
       const card = e.target.closest('.task-card');
-      if (card) {
-        updateCardSpecularSpot(card, e.clientX, e.clientY);
-      } else {
+      if (!card) {
         clearCardSpecularSpot();
+        return;
+      }
+      pendingSpotCard = card;
+      pendingSpotX = e.clientX;
+      pendingSpotY = e.clientY;
+      if (!spotRafPending) {
+        spotRafPending = true;
+        requestAnimationFrame(() => {
+          spotRafPending = false;
+          if (pendingSpotCard) {
+            updateCardSpecularSpot(pendingSpotCard, pendingSpotX, pendingSpotY);
+          }
+        });
       }
     },
     { passive: true }
@@ -6845,7 +6767,6 @@ function initApp() {
   applyAdaptiveRenderCalibration();
   initAdaptiveRenderEngine();
   initGyroscopeSpecularEngine();
-  initEdgeOverscrollAccordion();
   applyThemePreferences();
   setupTaskListDelegation();
   renderFolderFilterChips();
