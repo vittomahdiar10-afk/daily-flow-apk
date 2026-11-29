@@ -17,7 +17,7 @@
   initial-value: 22px;
 }
 
-/* ==================== توکن‌های iOS 27 Liquid Glass — دارک مود (OLED Minimal) ==================== */
+/* ==================== توکن‌های Telegram iOS & Liquid Glass — دارک مود (OLED Minimal) ==================== */
 :root {
   color-scheme: dark;
   --app-viewport-height: 100lvh;
@@ -26,7 +26,7 @@
   --mint-accent-strong: #4ebec2;
   --mint-accent-rgb: 127, 213, 216;
   --mint-contrast-text: #0b1617;
-  --card-radius: 24px;
+  --card-radius: 16px;
   --glass-blur: 24px;
   --island-blur: 24px;
   --motion-scale: 1;
@@ -57,42 +57,41 @@
     0.90 43%, 0.968 55%, 0.992 68%, 0.999 83%, 1
   );
 
-  /* لایه پس‌زمینه و کارت‌های یکدست (Clean & Minimal OLED) */
+  /* لایه پس‌زمینه و کارت‌های یکدست تلگرام (Pure OLED Black + #1C1C1E Grouped Cards) */
   --bg-primary: #000000;
-  --bg-elevated: #141416;
-  --bg-input: #161618;
+  --bg-elevated: #1C1C1E;
+  --bg-input: #1C1C1E;
   --bg-chip: #1C1C1E;
-  --glass-bg: #141416;
-  --glass-card-bg: #18181A;
-  --glass-modal-surface: rgba(24, 24, 28, 0.82);
-  --glass-border: rgba(255, 255, 255, 0.08);
-  --specular-edge: rgba(255, 255, 255, 0.10);
-  --liquid-refraction-border: rgba(255, 255, 255, 0.11);
-  --card-surface-shadow: 0 2px 12px -4px rgba(0, 0, 0, 0.65);
-  --text-main: #F5F5F7;
+  --glass-bg: #1C1C1E;
+  --glass-card-bg: #1C1C1E;
+  --glass-modal-surface: rgba(28, 28, 30, 0.86);
+  --glass-border: rgba(255, 255, 255, 0.07);
+  --specular-edge: rgba(255, 255, 255, 0.09);
+  --liquid-refraction-border: rgba(255, 255, 255, 0.09);
+  --card-surface-shadow: none;
+  --text-main: #FFFFFF;
   --text-muted: #8E8E93;
   --scrim-bg: rgba(0, 0, 0, 0.88);
 
   /* لایه شیشه مایع بازتاب‌دار (Refractive Liquid Glass) */
   --lg-blur: blur(24px) saturate(180%);
-  --lg-surface-bg: linear-gradient(180deg, rgba(44, 44, 48, 0.58) 0%, rgba(22, 22, 26, 0.52) 100%);
-  --lg-modal-bg: linear-gradient(180deg, rgba(34, 34, 38, 0.76) 0%, rgba(18, 18, 22, 0.84) 100%);
-  --lg-border: rgba(255, 255, 255, 0.18);
+  --lg-surface-bg: linear-gradient(180deg, rgba(44, 44, 48, 0.62) 0%, rgba(24, 24, 28, 0.56) 100%);
+  --lg-modal-bg: linear-gradient(180deg, rgba(34, 34, 38, 0.80) 0%, rgba(20, 20, 24, 0.88) 100%);
+  --lg-border: rgba(255, 255, 255, 0.16);
   --lg-specular-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.45),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.08),
+    inset 0 1px 1px rgba(255, 255, 255, 0.36),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.06),
     0 16px 38px -10px rgba(0, 0, 0, 0.72);
   --lg-droplet-bg: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.24) 0%,
-    rgba(var(--mint-accent-rgb), 0.18) 58%,
-    rgba(255, 255, 255, 0.09) 100%
+    rgba(255, 255, 255, 0.20) 0%,
+    rgba(var(--mint-accent-rgb), 0.16) 58%,
+    rgba(255, 255, 255, 0.08) 100%
   );
-  --lg-droplet-border: rgba(255, 255, 255, 0.36);
+  --lg-droplet-border: rgba(255, 255, 255, 0.28);
   --lg-droplet-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.48),
-    inset 0 -1px 2px rgba(var(--mint-accent-rgb), 0.22),
-    0 6px 18px -4px rgba(0, 0, 0, 0.55);
+    inset 0 1px 1px rgba(255, 255, 255, 0.40),
+    0 4px 14px -4px rgba(0, 0, 0, 0.45);
   --lg-droplet-text: #FFFFFF;
   --lg-fab-bg: radial-gradient(
     125% 125% at 30% 18%,
@@ -106,63 +105,57 @@
     0 12px 28px -6px rgba(0, 0, 0, 0.68);
 
   /* شیشه مایع داینامیک آیلند و کپسول ماهواره‌ای */
-  --island-bg: linear-gradient(180deg, rgba(32, 32, 36, 0.68) 0%, rgba(16, 16, 20, 0.76) 100%);
-  --island-border: rgba(255, 255, 255, 0.22);
+  --island-bg: linear-gradient(180deg, rgba(32, 32, 36, 0.72) 0%, rgba(18, 18, 20, 0.80) 100%);
+  --island-border: rgba(255, 255, 255, 0.20);
   --island-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.45),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.08),
-    0 12px 32px -6px rgba(0, 0, 0, 0.75);
+    inset 0 1px 1px rgba(255, 255, 255, 0.40),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.06),
+    0 12px 32px -6px rgba(0, 0, 0, 0.72);
   --island-shadow-expanded:
-    inset 0 1px 1.5px rgba(255, 255, 255, 0.48),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.10),
-    0 24px 52px -10px rgba(0, 0, 0, 0.84);
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.44),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.08),
+    0 24px 52px -10px rgba(0, 0, 0, 0.82);
   --island-text: #FFFFFF;
-  --island-subtext: #A1A1A6;
+  --island-subtext: #8E8E93;
 }
 
-/* ==================== توکن‌های iOS 27 Liquid Glass — لایت مود (Soft Light + Crystal Glass) ==================== */
+/* ==================== توکن‌های Telegram iOS & Liquid Glass — لایت مود (Clean Neutral Light) ==================== */
 body.theme-light {
   color-scheme: light;
-  --bg-primary: #F5F5F7;
+  --bg-primary: #F2F2F7;
   --bg-elevated: #FFFFFF;
   --bg-input: #FFFFFF;
-  --bg-chip: rgba(118, 118, 128, 0.10);
+  --bg-chip: rgba(118, 118, 128, 0.11);
   --glass-bg: #FFFFFF;
   --glass-card-bg: #FFFFFF;
-  --glass-modal-surface: rgba(250, 250, 252, 0.86);
-  --glass-border: rgba(0, 0, 0, 0.06);
+  --glass-modal-surface: rgba(250, 250, 252, 0.90);
+  --glass-border: rgba(0, 0, 0, 0.045);
   --specular-edge: rgba(255, 255, 255, 0.95);
-  --liquid-refraction-border: rgba(0, 0, 0, 0.05);
-  --card-surface-shadow:
-    0 2px 10px -4px rgba(0, 0, 0, 0.05),
-    0 1px 2px rgba(0, 0, 0, 0.03);
-  --text-main: #1D1D1F;
-  --text-muted: #6E6E73;
-  --scrim-bg: rgba(245, 245, 247, 0.88);
+  --liquid-refraction-border: rgba(0, 0, 0, 0.045);
+  --card-surface-shadow: none;
+  --text-main: #000000;
+  --text-muted: #8E8E93;
+  --scrim-bg: rgba(242, 242, 247, 0.88);
 
   /* شیشه مایع کریستالی در حالت روشن */
-  --lg-blur: blur(24px) saturate(180%);
-  --lg-surface-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(248, 248, 252, 0.56) 100%);
-  --lg-modal-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.80) 0%, rgba(245, 245, 247, 0.86) 100%);
-  --lg-border: rgba(255, 255, 255, 0.78);
+  --lg-blur: blur(24px) saturate(185%);
+  --lg-surface-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(248, 248, 252, 0.66) 100%);
+  --lg-modal-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(242, 242, 247, 0.92) 100%);
+  --lg-border: rgba(255, 255, 255, 0.82);
   --lg-specular-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.95),
-    inset 0 -1px 1px rgba(0, 0, 0, 0.04),
-    0 12px 32px -8px rgba(15, 23, 42, 0.14),
-    0 0 0 0.5px rgba(0, 0, 0, 0.06);
+    0 10px 28px -8px rgba(15, 23, 42, 0.12),
+    0 0 0 0.5px rgba(0, 0, 0, 0.05);
   --lg-droplet-bg: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.88) 0%,
-    rgba(255, 255, 255, 0.62) 60%,
-    rgba(var(--mint-accent-rgb), 0.14) 100%
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(255, 255, 255, 0.84) 100%
   );
-  --lg-droplet-border: rgba(255, 255, 255, 0.96);
+  --lg-droplet-border: rgba(0, 0, 0, 0.04);
   --lg-droplet-shadow:
-    inset 0 1px 1.5px rgba(255, 255, 255, 1),
-    inset 0 -1px 2px rgba(var(--mint-accent-rgb), 0.18),
-    0 4px 14px -3px rgba(15, 23, 42, 0.14),
-    0 0 0 0.5px rgba(0, 0, 0, 0.05);
-  --lg-droplet-text: #1D1D1F;
+    0 2px 8px -2px rgba(0, 0, 0, 0.08),
+    0 1px 2px rgba(0, 0, 0, 0.04);
+  --lg-droplet-text: #000000;
   --lg-fab-bg: radial-gradient(
     125% 125% at 30% 18%,
     rgba(255, 255, 255, 0.95) 0%,
@@ -171,23 +164,22 @@ body.theme-light {
   );
   --lg-fab-shadow:
     inset 0 1.5px 1.5px rgba(255, 255, 255, 1),
-    inset 0 -1px 2px rgba(0, 0, 0, 0.06),
-    0 10px 26px -6px rgba(15, 23, 42, 0.18),
-    0 0 0 0.5px rgba(0, 0, 0, 0.06);
+    0 8px 22px -6px rgba(15, 23, 42, 0.14),
+    0 0 0 0.5px rgba(0, 0, 0, 0.05);
 
   /* داینامیک آیلند در حالت روشن */
-  --island-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.76) 0%, rgba(246, 246, 250, 0.64) 100%);
-  --island-border: rgba(255, 255, 255, 0.85);
+  --island-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(248, 248, 252, 0.72) 100%);
+  --island-border: rgba(255, 255, 255, 0.90);
   --island-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.95),
-    0 10px 28px -6px rgba(15, 23, 42, 0.15),
-    0 0 0 0.5px rgba(0, 0, 0, 0.06);
+    0 8px 24px -6px rgba(15, 23, 42, 0.12),
+    0 0 0 0.5px rgba(0, 0, 0, 0.05);
   --island-shadow-expanded:
     inset 0 1px 1.5px rgba(255, 255, 255, 0.98),
-    0 22px 48px -10px rgba(15, 23, 42, 0.20),
-    0 0 0 0.5px rgba(0, 0, 0, 0.07);
-  --island-text: #1D1D1F;
-  --island-subtext: #6E6E73;
+    0 20px 44px -10px rgba(15, 23, 42, 0.16),
+    0 0 0 0.5px rgba(0, 0, 0, 0.06);
+  --island-text: #000000;
+  --island-subtext: #8E8E93;
 }
 
 /* ==================== سطوح بهینه‌سازی GPU برای نرخ فریم‌های مختلف ==================== */
@@ -201,15 +193,15 @@ body.gpu-tier-performance {
   --glass-blur: 0px;
   --island-blur: 0px;
   --lg-blur: none;
-  --lg-surface-bg: linear-gradient(180deg, rgba(28, 28, 32, 0.96) 0%, rgba(20, 20, 24, 0.98) 100%);
-  --lg-modal-bg: linear-gradient(180deg, rgba(26, 26, 30, 0.98) 0%, rgba(18, 18, 20, 0.99) 100%);
-  --island-bg: linear-gradient(180deg, rgba(28, 28, 32, 0.98) 0%, rgba(18, 18, 20, 0.99) 100%);
+  --lg-surface-bg: linear-gradient(180deg, rgba(28, 28, 30, 0.98) 0%, rgba(22, 22, 24, 0.99) 100%);
+  --lg-modal-bg: linear-gradient(180deg, rgba(28, 28, 30, 0.98) 0%, rgba(20, 20, 22, 0.99) 100%);
+  --island-bg: linear-gradient(180deg, rgba(28, 28, 30, 0.98) 0%, rgba(20, 20, 22, 0.99) 100%);
 }
 
 body.theme-light.gpu-tier-performance {
-  --lg-surface-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(246, 246, 248, 0.98) 100%);
-  --lg-modal-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(245, 245, 247, 0.99) 100%);
-  --island-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(246, 246, 248, 0.99) 100%);
+  --lg-surface-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 248, 250, 0.99) 100%);
+  --lg-modal-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(242, 242, 247, 0.99) 100%);
+  --island-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 248, 250, 0.99) 100%);
 }
 
 /* ==================== استایل‌های پایه و پس‌زمینه OLED / لایت مود ==================== */
@@ -229,7 +221,7 @@ html {
 }
 
 html:has(body.theme-light) {
-  background-color: #F5F5F7 !important;
+  background-color: #F2F2F7 !important;
 }
 
 body {
@@ -255,47 +247,53 @@ textarea {
   -webkit-user-select: text;
 }
 
-/* زیباسازی بومی انتخاب‌گر ساعت (Time Picker) در حالت روز و شب */
+/* زیباسازی فشرده انتخاب‌گر ساعت (iOS / Telegram Compact Pill) */
 input[type="time"] {
   color-scheme: dark;
   font-variant-numeric: tabular-nums;
-  min-height: 30px;
+  min-height: 26px;
+  height: 26px;
+  padding: 2px 8px !important;
+  border-radius: 8px !important;
+  font-size: 11.5px !important;
   line-height: 1.2;
-  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  background-color: rgba(118, 118, 128, 0.22) !important;
+  border: none !important;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 input[type="time"]:focus {
-  border-color: rgba(var(--mint-accent-rgb), 0.6) !important;
-  box-shadow: 0 0 0 3px rgba(var(--mint-accent-rgb), 0.16);
+  box-shadow: 0 0 0 2px rgba(var(--mint-accent-rgb), 0.35);
 }
 
 input[type="time"]::-webkit-calendar-picker-indicator {
   cursor: pointer;
-  opacity: 0.85;
-  filter: invert(0.85) sepia(0.25) saturate(2) hue-rotate(140deg);
-  transition: opacity 0.18s ease, transform 0.18s ease;
+  opacity: 0.72;
+  width: 13px;
+  height: 13px;
+  filter: invert(0.85) sepia(0.2) saturate(1.6) hue-rotate(140deg);
+  transition: opacity 0.18s ease;
 }
 
 input[type="time"]::-webkit-calendar-picker-indicator:hover {
   opacity: 1;
-  transform: scale(1.08);
 }
 
 body.theme-light input[type="time"] {
   color-scheme: light;
-  background-color: rgba(0, 0, 0, 0.05) !important;
-  border-color: rgba(0, 0, 0, 0.09) !important;
+  background-color: rgba(118, 118, 128, 0.12) !important;
+  border: none !important;
 }
 
 body.theme-light input[type="time"]::-webkit-calendar-picker-indicator {
   filter: none;
-  opacity: 0.72;
+  opacity: 0.62;
 }
 
 .app-safe-main {
   min-height: 100lvh;
-  padding-top: calc(4.85rem + env(safe-area-inset-top, 0px));
-  padding-bottom: calc(6.75rem + env(safe-area-inset-bottom, 0px) + var(--keyboard-offset));
+  padding-top: calc(4.65rem + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(6.65rem + env(safe-area-inset-bottom, 0px) + var(--keyboard-offset));
   transform-origin: top center;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
@@ -316,7 +314,7 @@ body.theme-light input[type="time"]::-webkit-calendar-picker-indicator {
 
 @media (min-width: 1024px) {
   .app-safe-main {
-    padding-top: calc(5.5rem + env(safe-area-inset-top, 0px));
+    padding-top: calc(5.35rem + env(safe-area-inset-top, 0px));
     padding-bottom: 3rem;
   }
 }
@@ -335,28 +333,17 @@ body.theme-light input[type="time"]::-webkit-calendar-picker-indicator {
   scrollbar-width: none;
 }
 
-/* پس‌زمینه محیطی بسیار ظریف بدون شکستن مشکی خالص OLED */
+/* پس‌زمینه خنثی و یکدست تلگرام بدون هاله سبزاضافی */
 .ambient-backdrop {
   position: fixed;
-  inset: -16px;
+  inset: 0;
   pointer-events: none;
   z-index: 0;
-  transform: translate3d(var(--gyro-shift-x, 0px), var(--gyro-shift-y, 0px), 0);
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  background:
-    radial-gradient(circle at 18% 8%, rgba(var(--mint-accent-rgb), 0.045) 0%, transparent 38%),
-    radial-gradient(circle at 84% 86%, rgba(var(--mint-accent-rgb), 0.03) 0%, transparent 42%);
+  background: transparent;
 }
 
 body.theme-light .ambient-backdrop {
-  background:
-    radial-gradient(circle at 16% 10%, rgba(var(--mint-accent-rgb), 0.075) 0%, transparent 42%),
-    radial-gradient(circle at 85% 82%, rgba(var(--mint-accent-rgb), 0.05) 0%, transparent 45%);
-}
-
-body.gpu-tier-performance .ambient-backdrop {
-  transform: none;
+  background: transparent;
 }
 
 .status-bar-scrim {
@@ -364,10 +351,10 @@ body.gpu-tier-performance .ambient-backdrop {
   top: 0;
   left: 0;
   right: 0;
-  height: calc(18px + env(safe-area-inset-top, 0px));
+  height: calc(16px + env(safe-area-inset-top, 0px));
   z-index: 44;
   pointer-events: none;
-  background: linear-gradient(to bottom, var(--scrim-bg) 45%, transparent 100%);
+  background: linear-gradient(to bottom, var(--scrim-bg) 40%, transparent 100%);
 }
 
 .nav-bar-scrim {
@@ -375,13 +362,13 @@ body.gpu-tier-performance .ambient-backdrop {
   bottom: 0;
   left: 0;
   right: 0;
-  height: calc(16px + env(safe-area-inset-bottom, 0px));
+  height: calc(14px + env(safe-area-inset-bottom, 0px));
   z-index: 38;
   pointer-events: none;
-  background: linear-gradient(to top, var(--scrim-bg) 50%, transparent 100%);
+  background: linear-gradient(to top, var(--scrim-bg) 45%, transparent 100%);
 }
 
-/* ==================== سطوح مینیمال و پایه شیشه مایع ==================== */
+/* ==================== سطوح مینیمال تلگرام و پایه شیشه مایع ==================== */
 .liquid-glass {
   background: var(--lg-modal-bg);
   border: 1px solid var(--lg-border);
@@ -393,12 +380,12 @@ body.gpu-tier-performance .ambient-backdrop {
   transition: background-color 0.24s ease, border-color 0.24s ease;
 }
 
-/* هدر، آمار، تنظیمات و کانتینرهای غیرشناور: کاملاً تمیز و غیرشیشه‌ای */
+/* کارت‌های تخت و تمیز تلگرام بدون سایه سنگین */
 .liquid-surface-fast {
   position: relative;
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
-  box-shadow: var(--card-surface-shadow);
+  box-shadow: none;
   border-radius: var(--card-radius);
   contain: layout style;
   transform: translate3d(0, 0, 0);
@@ -409,7 +396,7 @@ body.gpu-tier-performance .ambient-backdrop {
     border-color 0.24s var(--hyperos-hover-curve);
 }
 
-/* یکسان‌سازی پس‌زمینه ورودی‌ها و چیپ‌های دارک مود با گرافیت خنثی OLED */
+/* یکسان‌سازی پس‌زمینه ورودی‌ها و چیپ‌های دارک مود با خاکستری تیره iOS/Telegram (#1C1C1E) */
 body:not(.theme-light) .bg-\[\#12191b\],
 body:not(.theme-light) .bg-\[\#12191b\]\/90 {
   background-color: var(--bg-input) !important;
@@ -486,7 +473,7 @@ body:not(.theme-light) .text-\[\#93a3a5\] {
 
 .liquid-seg-blob.is-scrubbing-blob {
   transform: scale3d(1.07, 0.93, 1);
-  filter: brightness(1.08);
+  filter: brightness(1.06);
   transition: transform 0.14s ease, filter 0.14s ease;
 }
 
@@ -519,7 +506,7 @@ body:not(.theme-light) .text-\[\#93a3a5\] {
   border-radius: 999px;
   background: var(--bg-chip);
   border: 1px solid var(--glass-border);
-  box-shadow: var(--card-surface-shadow);
+  box-shadow: none;
   transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
@@ -558,10 +545,9 @@ body:not(.theme-light) .text-\[\#93a3a5\] {
   animation: liquidPillStretchX calc(0.44s * var(--motion-scale)) var(--spring-curve);
 }
 
-.day-nav-indicator-blob.is-scrubbing-blob,
-.tg-nav-indicator-blob.is-scrubbing-blob {
+.day-nav-indicator-blob.is-scrubbing-blob {
   transform: scale3d(1.06, 0.94, 1);
-  filter: brightness(1.08);
+  filter: brightness(1.06);
   transition: transform 0.14s ease, filter 0.14s ease;
 }
 
@@ -605,7 +591,7 @@ body:not(.theme-light) .text-\[\#93a3a5\] {
 }
 
 .day-tab-btn.is-active .day-tab-badge {
-  background: rgba(var(--mint-accent-rgb), 0.26);
+  background: rgba(var(--mint-accent-rgb), 0.22);
   color: var(--lg-droplet-text);
 }
 
@@ -614,7 +600,7 @@ body.theme-light .day-tab-btn:not(.is-active) .day-tab-badge {
 }
 
 body.theme-light .day-tab-btn.is-active .day-tab-badge {
-  background: rgba(var(--mint-accent-rgb), 0.16);
+  background: rgba(var(--mint-accent-rgb), 0.14);
   color: var(--mint-accent);
 }
 
@@ -691,12 +677,12 @@ body.theme-light .day-tab-btn.is-active .day-tab-badge {
   animation: dayChannelSlideFromRight calc(0.34s * var(--motion-scale)) var(--ios-decelerate) both;
 }
 
-/* ==================== کارت‌های کارها و دفترچه یادداشت (Clean & Minimal) ==================== */
+/* ==================== کارت‌های کارها و دفترچه یادداشت (Telegram Flat Minimal) ==================== */
 .liquid-card {
   position: relative;
   background: var(--glass-card-bg);
   border: 1px solid var(--glass-border);
-  box-shadow: var(--card-surface-shadow);
+  box-shadow: none;
   border-radius: var(--card-radius);
   contain: layout style;
   transform: translate3d(0, 0, 0);
@@ -719,8 +705,8 @@ body.theme-light .day-tab-btn.is-active .day-tab-badge {
   opacity: 0;
   background: radial-gradient(
     200px circle at var(--touch-x, 50%) var(--touch-y, 50%),
-    rgba(255, 255, 255, 0.055) 0%,
-    rgba(var(--mint-accent-rgb), 0.04) 40%,
+    rgba(255, 255, 255, 0.045) 0%,
+    rgba(var(--mint-accent-rgb), 0.035) 40%,
     transparent 72%
   );
   transition: opacity 0.26s var(--hyperos-hover-curve);
@@ -729,9 +715,8 @@ body.theme-light .day-tab-btn.is-active .day-tab-badge {
 body.theme-light .liquid-card::after {
   background: radial-gradient(
     210px circle at var(--touch-x, 50%) var(--touch-y, 50%),
-    rgba(var(--mint-accent-rgb), 0.07) 0%,
-    rgba(0, 0, 0, 0.015) 45%,
-    transparent 74%
+    rgba(0, 0, 0, 0.025) 0%,
+    transparent 70%
   );
 }
 
@@ -744,14 +729,14 @@ body.gpu-tier-performance .liquid-card::after {
 }
 
 .liquid-card.is-card-pressing {
-  transform: scale3d(0.982, 0.982, 1) !important;
+  transform: scale3d(0.985, 0.985, 1) !important;
   transition: transform 0.13s cubic-bezier(0.2, 0.9, 0.3, 1) !important;
 }
 
 @media (hover: hover) {
   .liquid-card:hover {
-    border-color: rgba(var(--mint-accent-rgb), 0.34);
-    transform: translate3d(0, -1.5px, 0);
+    border-color: rgba(var(--mint-accent-rgb), 0.30);
+    transform: translate3d(0, -1px, 0);
   }
 }
 
@@ -793,7 +778,7 @@ body.gpu-tier-performance .liquid-card::after {
 
 @keyframes taskCardCompleteGlow {
   0% {
-    border-color: rgba(var(--mint-accent-rgb), 0.68);
+    border-color: rgba(var(--mint-accent-rgb), 0.65);
   }
   100% {
     border-color: var(--glass-border);
@@ -896,8 +881,8 @@ body.gpu-tier-performance .liquid-card::after {
   position: relative;
   background: var(--glass-card-bg);
   border: 1px solid var(--glass-border);
-  box-shadow: var(--card-surface-shadow);
-  border-radius: calc(var(--card-radius) - 4px);
+  box-shadow: none;
+  border-radius: var(--card-radius);
   transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
@@ -913,24 +898,24 @@ body.gpu-tier-performance .liquid-card::after {
 }
 
 .notebook-entry-card.is-pinned {
-  border-color: rgba(var(--mint-accent-rgb), 0.36);
-  background: linear-gradient(180deg, rgba(var(--mint-accent-rgb), 0.08) 0%, var(--glass-card-bg) 100%);
+  border-color: rgba(var(--mint-accent-rgb), 0.34);
+  background: linear-gradient(180deg, rgba(var(--mint-accent-rgb), 0.06) 0%, var(--glass-card-bg) 100%);
 }
 
 body.theme-light .notebook-entry-card {
   background: #FFFFFF;
-  border-color: rgba(0, 0, 0, 0.06);
+  border-color: rgba(0, 0, 0, 0.045);
 }
 
 body.theme-light .notebook-entry-card.is-pinned {
-  border-color: rgba(var(--mint-accent-rgb), 0.42);
-  background: linear-gradient(180deg, rgba(var(--mint-accent-rgb), 0.08) 0%, #FFFFFF 100%);
+  border-color: rgba(var(--mint-accent-rgb), 0.38);
+  background: linear-gradient(180deg, rgba(var(--mint-accent-rgb), 0.06) 0%, #FFFFFF 100%);
 }
 
 @media (hover: hover) {
   .notebook-entry-card:hover {
-    border-color: rgba(var(--mint-accent-rgb), 0.36);
-    transform: translate3d(0, -1.5px, 0);
+    border-color: rgba(var(--mint-accent-rgb), 0.32);
+    transform: translate3d(0, -1px, 0);
   }
 }
 
@@ -963,7 +948,7 @@ body.theme-light .notebook-entry-card.is-pinned {
   width: 24px;
   height: 24px;
   border-radius: 999px;
-  border: 2px solid rgba(142, 142, 147, 0.52);
+  border: 2px solid rgba(142, 142, 147, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -984,7 +969,7 @@ body.theme-light .notebook-entry-card.is-pinned {
 .check-circle.checked {
   background-color: var(--mint-accent);
   border-color: var(--mint-accent);
-  box-shadow: 0 3px 10px rgba(var(--mint-accent-rgb), 0.35);
+  box-shadow: 0 2px 8px rgba(var(--mint-accent-rgb), 0.30);
   transform: scale3d(1.06, 1.06, 1);
   animation: checkCircleRipple calc(0.5s * var(--motion-scale)) var(--ios-decelerate);
 }
@@ -993,7 +978,7 @@ body.theme-light .notebook-entry-card.is-pinned {
   width: 18px;
   height: 18px;
   border-radius: 6px;
-  border: 1.7px solid rgba(142, 142, 147, 0.52);
+  border: 1.7px solid rgba(142, 142, 147, 0.45);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1035,8 +1020,8 @@ body.theme-light .notebook-entry-card.is-pinned {
 }
 
 .ambient-chip.is-active {
-  background: rgba(var(--mint-accent-rgb), 0.20) !important;
-  border-color: rgba(var(--mint-accent-rgb), 0.48) !important;
+  background: rgba(var(--mint-accent-rgb), 0.18) !important;
+  border-color: rgba(var(--mint-accent-rgb), 0.44) !important;
   color: var(--mint-accent) !important;
 }
 
@@ -1047,14 +1032,14 @@ body.theme-light .notebook-entry-card.is-pinned {
 }
 
 .radar-stage-box {
-  background: radial-gradient(circle at 50% 50%, rgba(var(--mint-accent-rgb), 0.08) 0%, rgba(12, 12, 14, 0.55) 72%);
+  background: radial-gradient(circle at 50% 50%, rgba(var(--mint-accent-rgb), 0.06) 0%, rgba(12, 12, 14, 0.55) 72%);
   border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: calc(var(--card-radius) - 4px);
+  border-radius: calc(var(--card-radius) - 2px);
 }
 
 body.theme-light .radar-stage-box {
-  background: radial-gradient(circle at 50% 50%, rgba(var(--mint-accent-rgb), 0.08) 0%, rgba(245, 245, 247, 0.9) 75%);
-  border-color: rgba(0, 0, 0, 0.06);
+  background: radial-gradient(circle at 50% 50%, rgba(var(--mint-accent-rgb), 0.06) 0%, rgba(242, 242, 247, 0.92) 75%);
+  border-color: rgba(0, 0, 0, 0.05);
 }
 
 .radar-grid-line {
@@ -1066,7 +1051,7 @@ body.theme-light .radar-grid-line {
 }
 
 .radar-node-core {
-  fill: #141416;
+  fill: #1C1C1E;
   stroke: var(--mint-accent);
   stroke-width: 2.5;
 }
@@ -1115,6 +1100,7 @@ body.theme-light .radar-node-core {
     transform: translate3d(var(--dx), var(--dy), 0) scale(0.2);
   }
 }
+
 @keyframes tabSlideFromLeft {
   from {
     opacity: 0;
@@ -1150,6 +1136,7 @@ body.theme-light .radar-node-core {
   animation: tabSlideFromRight calc(0.18s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1) both;
   will-change: transform, opacity;
 }
+
 @keyframes metricSmoothPop {
   0% {
     transform: translate3d(0, 2px, 0) scale(0.95);
@@ -1173,15 +1160,15 @@ body.theme-light .radar-node-core {
 
 /* ==================== نگاشت کامل رنگ‌های تم روز (Light Mode Overrides) ==================== */
 body.theme-light .text-white {
-  color: #1D1D1F !important;
+  color: #000000 !important;
 }
 body.theme-light .text-slate-200,
 body.theme-light .text-slate-300 {
-  color: #3A3A3C !important;
+  color: #3C3C43 !important;
 }
 body.theme-light .text-slate-400,
 body.theme-light .text-\[\#93a3a5\] {
-  color: #6E6E73 !important;
+  color: #8E8E93 !important;
 }
 body.theme-light .text-\[\#7fd5d8\] {
   color: var(--mint-accent) !important;
@@ -1219,39 +1206,39 @@ body.theme-light .bg-\[\#12191b\]\/90 {
 }
 body.theme-light .bg-\[\#1a2224\],
 body.theme-light .bg-\[\#161e20\] {
-  background-color: rgba(118, 118, 128, 0.10) !important;
+  background-color: rgba(118, 118, 128, 0.11) !important;
 }
 body.theme-light .bg-black\/15 {
-  background-color: rgba(0, 0, 0, 0.035) !important;
+  background-color: rgba(0, 0, 0, 0.03) !important;
 }
 body.theme-light .border-white\/10,
 body.theme-light .border-white\/15,
 body.theme-light .border-white\/\[0\.07\],
 body.theme-light .border-white\/\[0\.08\] {
-  border-color: rgba(0, 0, 0, 0.065) !important;
+  border-color: rgba(0, 0, 0, 0.055) !important;
 }
 body.theme-light .divide-white\/\[0\.07\] > :not([hidden]) ~ :not([hidden]),
 body.theme-light .divide-white\/10 > :not([hidden]) ~ :not([hidden]) {
-  border-color: rgba(0, 0, 0, 0.06) !important;
+  border-color: rgba(0, 0, 0, 0.055) !important;
 }
 body.theme-light .bg-white\/\[0\.02\],
 body.theme-light .bg-white\/\[0\.03\],
 body.theme-light .bg-white\/\[0\.04\],
 body.theme-light .bg-white\/\[0\.05\] {
-  background-color: rgba(0, 0, 0, 0.03) !important;
+  background-color: rgba(0, 0, 0, 0.025) !important;
 }
 body.theme-light .bg-white\/10,
 body.theme-light .bg-white\/\[0\.06\],
 body.theme-light .bg-white\/\[0\.07\],
 body.theme-light .bg-white\/\[0\.08\] {
-  background-color: rgba(0, 0, 0, 0.055) !important;
+  background-color: rgba(118, 118, 128, 0.11) !important;
 }
 body.theme-light .hover\:bg-white\/15:hover,
 body.theme-light .hover\:bg-white\/10:hover {
-  background-color: rgba(0, 0, 0, 0.09) !important;
+  background-color: rgba(118, 118, 128, 0.16) !important;
 }
 body.theme-light .tg-switch:not(.is-on) {
-  background-color: rgba(0, 0, 0, 0.15);
+  background-color: rgba(120, 120, 128, 0.24);
 }
 body.theme-light .focus-min-chip.bg-\[\#7fd5d8\] {
   background-color: var(--mint-accent) !important;
@@ -1420,6 +1407,7 @@ body.theme-light .focus-min-chip.bg-\[\#7fd5d8\] {
   opacity: 1;
   transition-delay: 0.11s;
 }
+
 /* ==================== داینامیک آیلند دوتایی هوشمند — شیشه مایع بازتاب‌دار (Refractive Liquid Glass) ==================== */
 .island-stage {
   position: fixed;
@@ -1474,7 +1462,7 @@ body.theme-light .focus-min-chip.bg-\[\#7fd5d8\] {
 }
 
 body.theme-light .obsidian-shell {
-  filter: drop-shadow(0 10px 22px rgba(15, 23, 42, 0.14));
+  filter: drop-shadow(0 10px 22px rgba(15, 23, 42, 0.12));
 }
 
 .obsidian-shell.is-expanded {
@@ -1482,7 +1470,7 @@ body.theme-light .obsidian-shell {
 }
 
 body.theme-light .obsidian-shell.is-expanded {
-  filter: drop-shadow(0 20px 38px rgba(15, 23, 42, 0.18));
+  filter: drop-shadow(0 20px 38px rgba(15, 23, 42, 0.16));
 }
 
 body.gpu-tier-performance .obsidian-shell {
@@ -2022,6 +2010,7 @@ body.theme-light #island-quick-complete-btn {
     transform: scaleY(1);
   }
 }
+
 /* ==================== نوار ناوبری شناور پایین (Telegram iOS Style) و دکمه شناور + ==================== */
 .tg-bottom-dock {
   position: fixed;
@@ -2035,22 +2024,19 @@ body.theme-light #island-quick-complete-btn {
   gap: 10px;
   pointer-events: none;
 }
+
 .tg-nav-pill {
   pointer-events: auto;
   flex: 1;
-  height: 58px;
+  height: 56px;
   border-radius: 999px;
-  background: linear-gradient(
-    180deg,
-    rgba(38, 38, 44, 0.48) 0%,
-    rgba(18, 18, 22, 0.42) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(24px) saturate(195%);
-  -webkit-backdrop-filter: blur(24px) saturate(195%);
+  background: rgba(28, 28, 30, 0.78);
+  border: 0.5px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
   box-shadow:
-    0 12px 30px -6px rgba(0, 0, 0, 0.65),
-    inset 0 1px 0 rgba(255, 255, 255, 0.20);
+    0 10px 28px -6px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   padding: 4px;
@@ -2060,24 +2046,20 @@ body.theme-light #island-quick-complete-btn {
 }
 
 body.theme-light .tg-nav-pill {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.46) 0%,
-    rgba(242, 244, 248, 0.34) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.90);
-  backdrop-filter: blur(24px) saturate(210%);
-  -webkit-backdrop-filter: blur(24px) saturate(210%);
+  background: rgba(255, 255, 255, 0.80);
+  border: 0.5px solid rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(24px) saturate(195%);
+  -webkit-backdrop-filter: blur(24px) saturate(195%);
   box-shadow:
-    0 10px 28px -6px rgba(15, 23, 42, 0.14),
-    0 0 0 0.5px rgba(0, 0, 0, 0.08),
+    0 8px 24px -6px rgba(15, 23, 42, 0.10),
+    0 0 0 0.5px rgba(0, 0, 0, 0.05),
     inset 0 1px 0 rgba(255, 255, 255, 1);
 }
 
 body.gpu-tier-performance .tg-nav-pill {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  background: rgba(24, 24, 28, 0.96);
+  background: rgba(28, 28, 30, 0.96);
 }
 
 body.theme-light.gpu-tier-performance .tg-nav-pill {
@@ -2099,22 +2081,15 @@ body.theme-light.gpu-tier-performance .tg-nav-pill {
   transition: none !important;
 }
 
-/* کپسول بک‌لایت شیشه‌ای بدون backdrop-filter دوم برای حفظ سرعت ۶۰ فریم */
+/* کپسول فعال یکدست و بدون خط دور اضافی دقیقاً به سبک تلگرام iOS */
 .tg-nav-indicator-blob {
   display: block;
   width: 100%;
   height: 100%;
   border-radius: 999px;
-  background: radial-gradient(
-    120% 115% at 50% 12%,
-    rgba(255, 255, 255, 0.24) 0%,
-    rgba(var(--mint-accent-rgb), 0.28) 54%,
-    rgba(255, 255, 255, 0.06) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.35),
-    0 0 18px -2px rgba(var(--mint-accent-rgb), 0.34);
+  background: rgba(255, 255, 255, 0.10);
+  border: none;
+  box-shadow: none;
   transform-origin: center;
   will-change: transform;
   --stretch-x: 1.14;
@@ -2122,17 +2097,9 @@ body.theme-light.gpu-tier-performance .tg-nav-pill {
 }
 
 body.theme-light .tg-nav-indicator-blob {
-  background: radial-gradient(
-    120% 115% at 50% 10%,
-    rgba(255, 255, 255, 0.94) 0%,
-    rgba(255, 255, 255, 0.72) 50%,
-    rgba(var(--mint-accent-rgb), 0.22) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.98);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    0 2px 10px -2px rgba(15, 23, 42, 0.12),
-    0 0 16px -2px rgba(var(--mint-accent-rgb), 0.28);
+  background: rgba(var(--mint-accent-rgb), 0.14);
+  border: none;
+  box-shadow: none;
 }
 
 @keyframes liquidPillStretchX {
@@ -2153,6 +2120,7 @@ body.theme-light .tg-nav-indicator-blob {
 .tg-nav-indicator-blob.is-stretching {
   animation: liquidPillStretchX calc(0.40s * var(--motion-scale)) var(--spring-curve);
 }
+
 /* کشسانی مایع و افزایش بک‌لایت کپسول هنگام کشیدن انگشت */
 .tg-nav-indicator-blob.is-scrubbing-blob {
   transform: scale3d(
@@ -2160,22 +2128,12 @@ body.theme-light .tg-nav-indicator-blob {
     var(--scrub-squash-y, 0.96),
     1
   );
-  background: radial-gradient(
-    120% 115% at 50% 10%,
-    rgba(255, 255, 255, 0.34) 0%,
-    rgba(var(--mint-accent-rgb), 0.38) 56%,
-    rgba(255, 255, 255, 0.10) 100%
-  );
-  transition: transform 0.08s linear;
+  background: rgba(255, 255, 255, 0.16);
+  transition: transform 0.08s linear, background-color 0.12s ease;
 }
 
 body.theme-light .tg-nav-indicator-blob.is-scrubbing-blob {
-  background: radial-gradient(
-    120% 115% at 50% 10%,
-    rgba(255, 255, 255, 1) 0%,
-    rgba(255, 255, 255, 0.82) 52%,
-    rgba(var(--mint-accent-rgb), 0.30) 100%
-  );
+  background: rgba(var(--mint-accent-rgb), 0.22);
 }
 
 .tg-nav-btn.is-scrub-target {
@@ -2186,9 +2144,7 @@ body.theme-light .tg-nav-indicator-blob.is-scrubbing-blob {
 .tg-nav-btn.is-scrub-target svg {
   filter: drop-shadow(0 0 8px rgba(var(--mint-accent-rgb), 0.45));
 }
-.tg-nav-btn.is-scrub-target svg {
-  filter: drop-shadow(0 0 8px rgba(var(--mint-accent-rgb), 0.45));
-}
+
 @keyframes navIconSpring {
   0% {
     transform: scale3d(1, 1, 1) translate3d(0, 0, 0);
@@ -2221,7 +2177,7 @@ body.theme-light .tg-nav-indicator-blob.is-scrubbing-blob {
 }
 
 body.theme-light .tg-nav-btn {
-  color: #6E6E73;
+  color: #8E8E93;
 }
 
 .tg-nav-btn.is-active {
@@ -2244,9 +2200,9 @@ body.theme-light .tg-nav-btn {
   height: 56px;
   border-radius: 999px;
   background: linear-gradient(135deg, var(--mint-accent) 0%, var(--mint-accent-strong) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 0.5px solid rgba(255, 255, 255, 0.22);
   color: var(--mint-contrast-text);
-  box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.40);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2259,7 +2215,7 @@ body.theme-light .tg-nav-btn {
 
 body.theme-light .tg-fab-add {
   border-color: rgba(255, 255, 255, 0.55);
-  box-shadow: 0 8px 20px -6px rgba(var(--mint-accent-rgb), 0.42);
+  box-shadow: 0 8px 20px -6px rgba(var(--mint-accent-rgb), 0.36);
 }
 
 .tg-fab-add.is-morphed-hidden {
@@ -2313,35 +2269,88 @@ body.theme-light .tg-fab-add {
 .tg-fab-add.is-liquid-popping svg {
   animation: fabIconRotatePop calc(0.42s * var(--motion-scale)) var(--spring-curve);
 }
-/* ==================== پروفایل، ردیف‌های تنظیمات و سوئیچ‌های فنری ==================== */
+
+/* ==================== پروفایل، ردیف‌های تنظیمات و سوئیچ‌های فنری (Telegram Settings Style) ==================== */
 .avatar-surface {
-  background: linear-gradient(145deg, rgba(var(--mint-accent-rgb), 0.22), rgba(var(--mint-accent-rgb), 0.08));
-  border: 1.5px solid rgba(var(--mint-accent-rgb), 0.42);
-  transition: transform 0.28s var(--spring-curve), border-color 0.22s ease;
+  background: rgba(142, 142, 147, 0.16);
+  border: none;
+  box-shadow: none;
+  transition: transform 0.28s var(--spring-curve);
 }
 
 @media (hover: hover) {
   .avatar-surface:hover {
-    border-color: rgba(var(--mint-accent-rgb), 0.72);
-    box-shadow: 0 6px 18px rgba(var(--mint-accent-rgb), 0.22);
+    transform: scale(1.02);
   }
 }
 
 body.theme-light .avatar-surface {
-  background: linear-gradient(145deg, #FFFFFF, rgba(var(--mint-accent-rgb), 0.16));
-  border-color: rgba(var(--mint-accent-rgb), 0.48);
+  background: #E5E5EA;
+  border: none;
+  box-shadow: none;
+}
+
+/* هدر شیشه‌ای هم‌تراز بالای صفحه تنظیمات به سبک تلگرام */
+#tg-settings-main > div:first-child #tg-top-sync-btn {
+  width: 40px;
+  height: 40px;
+  background: var(--lg-surface-bg);
+  border: 0.5px solid var(--lg-border);
+  backdrop-filter: var(--lg-blur);
+  -webkit-backdrop-filter: var(--lg-blur);
+}
+
+#tg-settings-main > div:first-child > div {
+  height: 40px;
+  padding: 0 6px;
+  background: var(--lg-surface-bg);
+  border: 0.5px solid var(--lg-border);
+  backdrop-filter: var(--lg-blur);
+  -webkit-backdrop-filter: var(--lg-blur);
+}
+
+/* تیترهای بخش‌ها در تنظیمات: خاکستری خنثی و مینیمال تلگرام */
+#tg-settings-main > div > span.text-\[\#7fd5d8\],
+body.theme-light #tg-settings-main > div > span.text-\[\#7fd5d8\] {
+  color: var(--text-muted) !important;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .tg-settings-row {
+  position: relative;
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.78rem 0.95rem;
+  padding: 0.68rem 0.95rem;
   text-align: right;
   cursor: pointer;
   transition: background-color 0.18s ease, transform 0.24s var(--ios-fluid-curve);
+}
+
+/* خط جداکننده ظریف و توکار تلگرام (زیر متن‌ها و خالی ماندن زیر آیکون‌ها) */
+#tab-view-settings .divide-y > :not([hidden]) ~ :not([hidden]),
+#composer-shutter-sheet .divide-y > :not([hidden]) ~ :not([hidden]) {
+  border-top-width: 0 !important;
+}
+
+#tab-view-settings .divide-y > .tg-settings-row + .tg-settings-row::before,
+#composer-shutter-sheet .divide-y > .tg-settings-row + .tg-settings-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 54px;
+  left: 0;
+  height: 0.5px;
+  background-color: rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+
+body.theme-light #tab-view-settings .divide-y > .tg-settings-row + .tg-settings-row::before,
+body.theme-light #composer-shutter-sheet .divide-y > .tg-settings-row + .tg-settings-row::before {
+  background-color: rgba(0, 0, 0, 0.07);
 }
 
 .tg-settings-row:hover {
@@ -2350,13 +2359,14 @@ body.theme-light .avatar-surface {
 
 .tg-settings-row:active {
   background-color: rgba(142, 142, 147, 0.14);
-  transform: scale3d(0.988, 0.988, 1);
+  transform: scale3d(0.992, 0.992, 1);
 }
 
+/* قاب مربعِ گوشه‌گرد (Squircle 29x29px) دقیقاً مثل آیکون‌های تنظیمات تلگرام */
 .tg-icon-circle {
-  width: 31px;
-  height: 31px;
-  border-radius: 999px;
+  width: 29px;
+  height: 29px;
+  border-radius: 8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2367,7 +2377,7 @@ body.theme-light .avatar-surface {
 
 @media (hover: hover) {
   .tg-settings-row:hover .tg-icon-circle {
-    transform: scale(1.07);
+    transform: scale(1.06);
   }
 }
 
@@ -2395,7 +2405,7 @@ body.theme-light .avatar-surface {
   height: 20px;
   border-radius: 999px;
   background-color: #FFFFFF;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
   transform-origin: center;
   will-change: transform;
   transition: transform calc(0.32s * var(--motion-scale)) var(--spring-curve);
@@ -2460,7 +2470,7 @@ body.theme-light .avatar-surface {
 }
 
 body.theme-light [id$="-modal"] {
-  background-color: rgba(15, 23, 42, 0.28) !important;
+  background-color: rgba(15, 23, 42, 0.24) !important;
 }
 
 [id$="-modal"]:not(#task-composer-modal) .sheet-animate {
@@ -2932,7 +2942,7 @@ body.theme-light .composer-submit-pill:disabled {
 }
 
 body.theme-light #app-update-overlay {
-  background: rgba(245, 245, 247, 0.76) !important;
+  background: rgba(242, 242, 247, 0.78) !important;
 }
 
 #app-update-overlay.is-overlay-entering {
