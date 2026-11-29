@@ -6,12 +6,17 @@ let audioCtx = null;
 let memoryFallbackStorage = null;
 let suppressNextCardClick = false;
 let dayPagerCleanupTimer = null;
+let pendingDayPagerCommitKey = null;
 let activeAmbientCleanup = null;
 let cmdSelectedIndex = 0;
 let currentCmdItems = [];
 let draggedTaskId = null;
 let syncBackLayerCallback = null;
 let composerShutterController = null;
+let mainStageDepthTimer = null;
+let storageQuotaWarned = false;
+let pendingOfflineFocusCompletionMinutes = null;
+let isSubmittingComposer = false;
 
 /* ==================== کانال‌ها و شناسه‌های موتور نوتیفیکیشن بومی ==================== */
 const NOTIFICATION_CHANNELS = {
@@ -179,6 +184,7 @@ const state = {
   draftNoteTag: 'general',
   draftNotePinned: false,
   dailyHistory: {},
+  clearedCompletedHistory: {},
   lastHabitResetDay: '',
   selectedRadarAxis: 'all',
   radarCurrentScores: { mind: 20, efficiency: 20, discipline: 20, body: 20 },
@@ -489,6 +495,24 @@ function updateNotificationSettingsUI() {
   }
 }
 
+/* ==================== بازیابی تسک متمرکز در کل کارها (باگ ۴) ==================== */
+function getFocusedTaskForDisplay() {
+  if (state.focusedTaskId) {
+    const raw = state.tasks.find((t) => t.id === state.focusedTaskId);
+    if (raw) {
+      const targetDayKey = raw.isHabit ? getTodayKey() : raw.scheduledDate || getTodayKey();
+      const dayState = getTaskStateForDayKey(raw, targetDayKey);
+      return {
+        ...raw,
+        completed: dayState.completed,
+        subtasks: dayState.subtasks,
+        _viewDayKey: targetDayKey,
+      };
+    }
+  }
+  return getSmartFocusCandidate();
+}
+
 /* ==================== اتصال تایمر تمرکز به نوتیفیکیشن بومی ==================== */
 function cancelFocusEndNotification() {
   cancelAppNotification(FOCUS_TIMER_NOTIF_ID);
@@ -504,8 +528,7 @@ function scheduleFocusEndNotification() {
     return;
   }
 
-  const todayTasks = getTasksForDayView('today');
-  const focusedTask = todayTasks.find((t) => t.id === state.focusedTaskId) || getSmartFocusCandidate();
+  const focusedTask = getFocusedTaskForDisplay();
   const minsLabel = toPersianDigits(state.focusDurationMinutes || 25);
   const title = '⏱️ پایان جلسه تمرکز عمیق!';
   const body = focusedTask
@@ -566,7 +589,13 @@ function scheduleTaskReminderNotification(task) {
   const alarmKey = getTaskReminderAlarmKey(task.id);
   const reminderTime = normalizeReminderTime(task.reminderTime);
 
-  if (!reminderTime || task.completed) {
+  // باگ ۲: تفکیک عادت‌ها از کارهای یک‌باره تا تیک زدن عادت امروز آلارم فردای آن را لغو نکند
+  if (!reminderTime) {
+    cancelAppNotification(alarmKey);
+    return false;
+  }
+
+  if (!task.isHabit && task.completed) {
     cancelAppNotification(alarmKey);
     return false;
   }
@@ -583,7 +612,7 @@ function scheduleTaskReminderNotification(task) {
   if (task.isHabit) {
     const target = new Date();
     target.setHours(hour, minute, 0, 0);
-    if (target.getTime() <= now + 1000) {
+    if (task.completed || target.getTime() <= now + 1000) {
       target.setDate(target.getDate() + 1);
     }
     return scheduleAppNotification({
@@ -1227,12 +1256,24 @@ function saveState() {
   const today = getTodayKey();
   const yesterday = getOffsetDayKey(-1);
 
+  // باگ ۶: حفظ آمار ۷ روز گذشته در برابر پاک‌سازی کارهای تکمیل‌شده با جمع کردن شمارنده clearedCompletedHistory
+  if (!state.clearedCompletedHistory || typeof state.clearedCompletedHistory !== 'object') {
+    state.clearedCompletedHistory = {};
+  }
+
   const todayTasks = getTasksForDayView('today');
-  state.dailyHistory[today] = todayTasks.filter((t) => t.completed).length;
+  const clearedToday = Number(state.clearedCompletedHistory[today] || 0);
+  state.dailyHistory[today] = todayTasks.filter((t) => t.completed).length + clearedToday;
 
   const yesterdayTasks = getTasksForDayView('yesterday');
-  if (yesterdayTasks.length > 0 || state.dailyHistory[yesterday] !== undefined) {
-    state.dailyHistory[yesterday] = yesterdayTasks.filter((t) => t.completed).length;
+  const clearedYesterday = Number(state.clearedCompletedHistory[yesterday] || 0);
+  if (
+    yesterdayTasks.length > 0 ||
+    clearedYesterday > 0 ||
+    state.dailyHistory[yesterday] !== undefined
+  ) {
+    state.dailyHistory[yesterday] =
+      yesterdayTasks.filter((t) => t.completed).length + clearedYesterday;
   }
 
   const payload = {
@@ -1256,6 +1297,7 @@ function saveState() {
     customFolders: state.customFolders,
     quickNotes: state.quickNotes,
     dailyHistory: state.dailyHistory,
+    clearedCompletedHistory: state.clearedCompletedHistory,
     lastHabitResetDay: state.lastHabitResetDay,
     profile: state.profile,
     streak: state.streak,
@@ -1263,9 +1305,34 @@ function saveState() {
 
   const serialized = JSON.stringify(payload);
   memoryFallbackStorage = serialized;
+
+  // باگ ۹: مدیریت خطای پر شدن سهمیه localStorage، آزادسازی کش کمکی و هشدار شفاف به کاربر
   try {
     localStorage.setItem(STORAGE_KEY, serialized);
-  } catch (e) {}
+    storageQuotaWarned = false;
+  } catch (e) {
+    const isQuotaError =
+      e && (e.name === 'QuotaExceededError' || e.code === 22 || e.code === 1014);
+    let recovered = false;
+    if (isQuotaError) {
+      try {
+        localStorage.removeItem('daily_flow_offline_tw_css_v1');
+        localStorage.setItem(STORAGE_KEY, serialized);
+        recovered = true;
+        storageQuotaWarned = false;
+      } catch (retryErr) {
+        recovered = false;
+      }
+    }
+    if (!recovered && !storageQuotaWarned) {
+      storageQuotaWarned = true;
+      if (typeof triggerIslandToast === 'function' && document.getElementById('dynamic-island')) {
+        triggerIslandToast('⚠️', 'حافظه ذخیره پر شده است؛ لطفاً پشتیبان بگیرید', {
+          duration: 4500,
+        });
+      }
+    }
+  }
 }
 
 function loadState() {
@@ -1284,18 +1351,42 @@ function loadState() {
       if (Array.isArray(parsed.tasks)) state.tasks = parsed.tasks;
       if (typeof parsed.selectedCategory === 'string') state.selectedCategory = parsed.selectedCategory;
       if (typeof parsed.focusedTaskId === 'string') state.focusedTaskId = parsed.focusedTaskId;
-      if (typeof parsed.focusDurationMinutes === 'number') {
+      if (parsed.focusHistory && typeof parsed.focusHistory === 'object') {
+        state.focusHistory = parsed.focusHistory;
+      }
+      if (typeof parsed.focusDurationMinutes === 'number' && parsed.focusDurationMinutes > 0) {
         state.focusDurationMinutes = parsed.focusDurationMinutes;
         state.focusSeconds = parsed.focusDurationMinutes * 60;
         state.focusRemainingMs = parsed.focusDurationMinutes * 60 * 1000;
         state.focusLastRenderedSecond = state.focusSeconds;
       }
-      if (typeof parsed.focusEndTimestamp === 'number' && parsed.focusEndTimestamp > Date.now()) {
-        state.focusEndTimestamp = parsed.focusEndTimestamp;
-        state.focusRemainingMs = Math.max(0, parsed.focusEndTimestamp - Date.now());
-        state.focusSeconds = Math.ceil(state.focusRemainingMs / 1000);
-        state.focusLastRenderedSecond = state.focusSeconds;
-        state.focusRunning = true;
+
+      // باگ ۳: ثبت دقیق جلسه تمرکز کامل‌شده در زمان بسته بودن برنامه
+      if (typeof parsed.focusEndTimestamp === 'number' && parsed.focusEndTimestamp > 0) {
+        if (parsed.focusEndTimestamp > Date.now()) {
+          state.focusEndTimestamp = parsed.focusEndTimestamp;
+          state.focusRemainingMs = Math.max(0, parsed.focusEndTimestamp - Date.now());
+          state.focusSeconds = Math.ceil(state.focusRemainingMs / 1000);
+          state.focusLastRenderedSecond = state.focusSeconds;
+          state.focusRunning = true;
+        } else {
+          const finishedMins = Math.max(1, Number(state.focusDurationMinutes) || 25);
+          const completionDayKey = getDayKeyFromDate(new Date(parsed.focusEndTimestamp));
+          if (!state.focusHistory || typeof state.focusHistory !== 'object') {
+            state.focusHistory = {};
+          }
+          const prevRec = state.focusHistory[completionDayKey] || { sessions: 0, minutes: 0 };
+          state.focusHistory[completionDayKey] = {
+            sessions: (Number(prevRec.sessions) || 0) + 1,
+            minutes: (Number(prevRec.minutes) || 0) + finishedMins,
+          };
+          pendingOfflineFocusCompletionMinutes = finishedMins;
+          state.focusEndTimestamp = null;
+          state.focusRunning = false;
+          state.focusRemainingMs = finishedMins * 60 * 1000;
+          state.focusSeconds = finishedMins * 60;
+          state.focusLastRenderedSecond = state.focusSeconds;
+        }
       } else {
         state.focusEndTimestamp = null;
         if (typeof parsed.focusRemainingMs === 'number' && parsed.focusRemainingMs > 0) {
@@ -1304,9 +1395,7 @@ function loadState() {
           state.focusLastRenderedSecond = state.focusSeconds;
         }
       }
-      if (parsed.focusHistory && typeof parsed.focusHistory === 'object') {
-        state.focusHistory = parsed.focusHistory;
-      }
+
       if (typeof parsed.soundEnabled === 'boolean') state.soundEnabled = parsed.soundEnabled;
       if (typeof parsed.dailyReminderEnabled === 'boolean') {
         state.dailyReminderEnabled = parsed.dailyReminderEnabled;
@@ -1319,10 +1408,12 @@ function loadState() {
       }
       if (typeof parsed.autoSortCompleted === 'boolean') state.autoSortCompleted = parsed.autoSortCompleted;
       if (typeof parsed.privacyBlur === 'boolean') state.privacyBlur = parsed.privacyBlur;
-      if (typeof parsed.dailyGoal === 'number') state.dailyGoal = parsed.dailyGoal;
+      if (typeof parsed.dailyGoal === 'number' && parsed.dailyGoal > 0) state.dailyGoal = parsed.dailyGoal;
       if (ACCENT_PALETTES[parsed.accentTheme]) state.accentTheme = parsed.accentTheme;
       if (parsed.colorMode === 'light' || parsed.colorMode === 'dark') state.colorMode = parsed.colorMode;
-      if (typeof parsed.cardRadius === 'number') state.cardRadius = parsed.cardRadius;
+      if (typeof parsed.cardRadius === 'number') {
+        state.cardRadius = Math.max(14, Math.min(32, parsed.cardRadius));
+      }
       if (Array.isArray(parsed.customFolders)) state.customFolders = parsed.customFolders;
       if (Array.isArray(parsed.quickNotes)) {
         state.quickNotes = parsed.quickNotes
@@ -1330,6 +1421,9 @@ function loadState() {
           .filter(Boolean);
       }
       if (parsed.dailyHistory && typeof parsed.dailyHistory === 'object') state.dailyHistory = parsed.dailyHistory;
+      if (parsed.clearedCompletedHistory && typeof parsed.clearedCompletedHistory === 'object') {
+        state.clearedCompletedHistory = parsed.clearedCompletedHistory;
+      }
       if (typeof parsed.lastHabitResetDay === 'string') state.lastHabitResetDay = parsed.lastHabitResetDay;
       if (parsed.profile && typeof parsed.profile === 'object') {
         state.profile = { ...state.profile, ...parsed.profile };
@@ -1395,7 +1489,7 @@ function loadState() {
     state.streak.lastActiveDay = today;
   }
 
-  const smartInitial = getSmartFocusCandidate();
+  const smartInitial = getFocusedTaskForDisplay();
   state.focusedTaskId = smartInitial ? smartInitial.id : null;
 
   saveState();
@@ -1457,6 +1551,10 @@ function checkAndHandleMidnightRollover() {
     syncDailyStreakReminderNotification(true, true);
   }
   renderTasks();
+  // باگ ۱۷: به‌روزرسانی برچسب زمانی یادداشت‌ها و وضعیت تایمر تمرکز پس از تغییر روز
+  renderQuickNotes();
+  renderNotebookModalList();
+  updateFocusUI();
   updateHeaderAndProgress();
   if (state.activeTab === 'stats' || state.activeTab === 'settings') {
     renderSecondaryTabViews();
@@ -1540,7 +1638,6 @@ function applyThemePreferences() {
     btn.style.backgroundColor = active ? 'rgba(var(--mint-accent-rgb), 0.14)' : '';
   });
 }
-
 /* ==================== موتور صدا، ویبره و صدای محیطی ==================== */
 function ensureAudioContext() {
   if (!audioCtx) {
@@ -1692,11 +1789,20 @@ function setAmbientMode(mode) {
     gainNode.connect(ctx.destination);
     whiteNoise.start(0);
 
+    // باگ ۱۷: جداسازی try/catch برای stop و disconnect جهت جلوگیری از نشت حافظه صوتی
     activeAmbientCleanup = () => {
-      whiteNoise.stop();
-      whiteNoise.disconnect();
-      filter.disconnect();
-      gainNode.disconnect();
+      try {
+        whiteNoise.stop();
+      } catch (e) {}
+      try {
+        whiteNoise.disconnect();
+      } catch (e) {}
+      try {
+        filter.disconnect();
+      } catch (e) {}
+      try {
+        gainNode.disconnect();
+      } catch (e) {}
     };
   } catch (e) {}
 }
@@ -1989,9 +2095,10 @@ function syncDynamicIslandExpandedHeight() {
   const measured = Math.max(168, Math.ceil(expandedLayer.scrollHeight || expandedLayer.offsetHeight || 168));
   const shellWidth = shell.offsetWidth || Math.min(window.innerWidth * 0.92, 344);
   const hasLiveActivity = Boolean(state.focusRunning || state.ambientMode !== 'off');
-  const idleWidth = hasLiveActivity ? 252 : 226;
+  // باگ ۱۸: محدودسازی ایمن عرض کپسول در صفحه‌نمایش‌های بسیار کوچک برای جلوگیری از مقدار منفی inset
+  const targetIdleWidth = Math.min(shellWidth, hasLiveActivity ? 252 : 226);
 
-  const closedInsetX = Math.max(0, Math.round((shellWidth - idleWidth) / 2));
+  const closedInsetX = Math.max(0, Math.round((shellWidth - targetIdleWidth) / 2));
   const closedInsetB = Math.max(0, measured - 44);
   const toastInsetB = Math.max(0, measured - 48);
 
@@ -2035,8 +2142,10 @@ function triggerIslandToast(icon, text, options = {}) {
   const actionLabel = options.actionLabel || 'بازگردانی';
   const onAction = typeof options.onAction === 'function' ? options.onAction : null;
   const hasAction = Boolean(onAction);
+  // باگ ۱۱: ثبت صریح پرچم اعلان بروزرسانی تا لمس اعلان‌های عادی باعث اجرای آپدیت نشود
+  const isUpdateToast = Boolean(options.isUpdateToast);
 
-  const toastData = { icon, text, actionLabel, hasAction, onAction };
+  const toastData = { icon, text, actionLabel, hasAction, onAction, isUpdateToast };
   state.activeIslandToast = toastData;
   state.toastActionCallback = onAction;
   renderToastPayloadIntoDom(toastData);
@@ -2076,10 +2185,12 @@ function updateDynamicIslandSmartState(completedCount, totalCount, pct) {
   const expandedDot = document.getElementById('island-expanded-dot');
   const quickCompleteBtn = document.getElementById('island-quick-complete-btn');
 
-  const todayTasks = getTasksForDayView('today');
-  const focusedTask = todayTasks.find((t) => t.id === state.focusedTaskId) || getSmartFocusCandidate();
+  // باگ ۴: جستجوی تسک متمرکز در کل کارها (از جمله دیروز و فردا) به‌جای محدود کردن به امروز
+  const focusedTask = getFocusedTaskForDisplay();
   if (focusedTask && state.focusedTaskId !== focusedTask.id) {
     state.focusedTaskId = focusedTask.id;
+  } else if (!focusedTask && state.focusedTaskId !== null) {
+    state.focusedTaskId = null;
   }
 
   const totalSec = Math.max(1, (state.focusDurationMinutes || 25) * 60);
@@ -2197,8 +2308,8 @@ function updateFocusUI() {
   const elapsedRatio = Math.max(0, Math.min(1, 1 - remSec / totalSec));
   const isPausedMidSession = !state.focusRunning && remSec < totalSec && remSec > 0;
 
-  const todayTasks = getTasksForDayView('today');
-  const focusedTask = todayTasks.find((t) => t.id === state.focusedTaskId) || getSmartFocusCandidate();
+  // باگ ۴: همگام‌سازی عنوان تسک متمرکز در تب تمرکز و ویجت دسکتاپ با کل کارها
+  const focusedTask = getFocusedTaskForDisplay();
   const taskLabel = focusedTask ? focusedTask.title : 'یک تسک را برای تمرکز انتخاب کن';
 
   const islandTimerEl = document.getElementById('island-timer-display');
@@ -2315,13 +2426,13 @@ function setFocusDuration(minutes, options = {}) {
   if (state.activeTab === 'settings') renderSecondaryTabViews();
 }
 
-function recordCompletedFocusSession(minutesCompleted) {
-  const today = getTodayKey();
+function recordCompletedFocusSession(minutesCompleted, dayKeyOverride = null) {
+  const targetDay = dayKeyOverride || getTodayKey();
   if (!state.focusHistory || typeof state.focusHistory !== 'object') {
     state.focusHistory = {};
   }
-  const prev = state.focusHistory[today] || { sessions: 0, minutes: 0 };
-  state.focusHistory[today] = {
+  const prev = state.focusHistory[targetDay] || { sessions: 0, minutes: 0 };
+  state.focusHistory[targetDay] = {
     sessions: (Number(prev.sessions) || 0) + 1,
     minutes: (Number(prev.minutes) || 0) + Math.max(1, Number(minutesCompleted) || 25),
   };
@@ -2341,7 +2452,7 @@ function syncFocusTimerTick(forceRender = false) {
     }
     cancelFocusEndNotification();
     const finishedMins = state.focusDurationMinutes || 25;
-    recordCompletedFocusSession(finishedMins);
+    recordCompletedFocusSession(finishedMins, getDayKeyFromDate(new Date(state.focusEndTimestamp)));
     state.focusRunning = false;
     state.focusEndTimestamp = null;
     state.focusRemainingMs = finishedMins * 60 * 1000;
@@ -2547,6 +2658,7 @@ function setSelectedDayView(dayView, options = {}) {
     clearTimeout(dayPagerCleanupTimer);
     dayPagerCleanupTimer = null;
   }
+  pendingDayPagerCommitKey = null;
 
   dayOrder.forEach((key) => {
     const channelEl = document.getElementById(`day-channel-${key}`);
@@ -2584,6 +2696,9 @@ function setSelectedDayView(dayView, options = {}) {
   }
 
   renderTasks({ cascade: !fromScrub && !fromPager });
+  if (state.inspectedTaskId) {
+    renderDesktopInspector();
+  }
   updateHeaderAndProgress();
 }
 
@@ -2717,10 +2832,18 @@ function initDaySwipePager() {
         return;
       }
 
+      // باگ ۲۰: نهایی کردن فوری تغییر روز تأییدشده در صورت لمس سریع حین انیمیشن پیجر
       if (dayPagerCleanupTimer) {
         clearTimeout(dayPagerCleanupTimer);
         dayPagerCleanupTimer = null;
-        cleanupTransientChannels(state.selectedDayView);
+        if (pendingDayPagerCommitKey) {
+          const commitKey = pendingDayPagerCommitKey;
+          pendingDayPagerCommitKey = null;
+          cleanupTransientChannels(commitKey);
+          setSelectedDayView(commitKey, { fromPager: true });
+        } else {
+          cleanupTransientChannels(state.selectedDayView);
+        }
       }
 
       startX = t.clientX;
@@ -2834,8 +2957,10 @@ function initDaySwipePager() {
       playTactileSound('nav-step', committedIdx - currentIdx);
       triggerHaptic(9);
 
+      pendingDayPagerCommitKey = committedKey;
       dayPagerCleanupTimer = setTimeout(() => {
         dayPagerCleanupTimer = null;
+        pendingDayPagerCommitKey = null;
         cleanupTransientChannels(committedKey);
         setSelectedDayView(committedKey, { fromPager: true });
       }, 310);
@@ -2858,6 +2983,7 @@ function initDaySwipePager() {
         ind.style.transform = `translate3d(${-currentIdx * 100}%, 0, 0)`;
       }
 
+      pendingDayPagerCommitKey = null;
       dayPagerCleanupTimer = setTimeout(() => {
         dayPagerCleanupTimer = null;
         cleanupTransientChannels(stayKey);
@@ -2965,11 +3091,12 @@ function buildTaskCardHtml(task, dayView, staggerIndex = -1) {
         </button>`
       : '';
 
+  // باگ ۱: استفاده از dir="ltr" روی لایه پس‌زمینه سوایپ تا «انجام شد» در سمت چپ (نمایان‌شونده با سوایپ به راست) و «حذف» در سمت راست (نمایان‌شونده با سوایپ به چپ) قرار گیرد
   return `
     <div class="task-swipe-slot ${cascadeClass}" ${cascadeStyle} data-slot-task-id="${escapeHtml(task.id)}">
-      <div class="task-swipe-backdrop" aria-hidden="true">
-        <span class="text-xs font-extrabold text-[#7fd5d8]">✓ انجام شد</span>
-        <span class="text-xs font-extrabold text-rose-300">🗑️ حذف</span>
+      <div class="task-swipe-backdrop" dir="ltr" aria-hidden="true">
+        <span dir="rtl" class="text-xs font-extrabold text-[#7fd5d8]">✓ انجام شد</span>
+        <span dir="rtl" class="text-xs font-extrabold text-rose-300">🗑️ حذف</span>
       </div>
       <article
         draggable="true"
@@ -3323,7 +3450,7 @@ function setupTaskListDelegation() {
           scheduleTaskReminderNotification(task);
           saveState();
           renderTasks({ flip: true });
-          updateHeaderAndProgress();
+          updateFocusUI();
           syncDailyStreakReminderNotification(true, false);
           playTactileSound('pop');
           triggerIslandToast('☀️', 'کار به برنامه امروز منتقل شد');
@@ -3465,12 +3592,15 @@ function setupTaskListDelegation() {
     slot?.classList.remove('drag-over-top', 'drag-over-bottom');
   });
 
+  // باگ ۱۵: محاسبه دقیق جایگاه درج بر اساس نیمه بالایی یا پایینی کارت هدف و احترام به حالت مرتب‌سازی خودکار
   taskListEl.addEventListener('drop', (e) => {
     if (!draggedTaskId) return;
     const slot = e.target.closest('.task-swipe-slot');
     if (!slot) return;
     e.preventDefault();
     const targetId = slot.dataset.slotTaskId;
+    const rect = slot.getBoundingClientRect();
+    const dropAfter = e.clientY >= rect.top + rect.height / 2;
     slot.classList.remove('drag-over-top', 'drag-over-bottom');
     if (!targetId || targetId === draggedTaskId) return;
 
@@ -3478,8 +3608,22 @@ function setupTaskListDelegation() {
     const toIdx = state.tasks.findIndex((t) => t.id === targetId);
     if (fromIdx === -1 || toIdx === -1) return;
 
+    if (
+      state.autoSortCompleted &&
+      Boolean(state.tasks[fromIdx].completed) !== Boolean(state.tasks[toIdx].completed)
+    ) {
+      return;
+    }
+
     const [moved] = state.tasks.splice(fromIdx, 1);
-    state.tasks.splice(toIdx, 0, moved);
+    let insertIdx = toIdx;
+    if (fromIdx < toIdx) {
+      insertIdx = dropAfter ? toIdx : toIdx - 1;
+    } else {
+      insertIdx = dropAfter ? toIdx + 1 : toIdx;
+    }
+    insertIdx = Math.max(0, Math.min(state.tasks.length, insertIdx));
+    state.tasks.splice(insertIdx, 0, moved);
     saveState();
     renderTasks({ flip: true });
     playTactileSound('pop');
@@ -3535,11 +3679,17 @@ function addTask(title, options = {}) {
   const reminderScheduled = scheduleTaskReminderNotification(newTask);
   saveState();
   renderTasks({ flip: true });
-  if (!isHabit && state.selectedDayView !== dayView) {
+
+  // باگ ۵: هدایت خودکار به تب امروز هنگام ساخت عادت در تب دیروز تا کاربر کار ساخته‌شده را ببیند
+  if (isHabit && state.selectedDayView === 'yesterday') {
+    setSelectedDayView('today');
+  } else if (!isHabit && state.selectedDayView !== dayView) {
     setSelectedDayView(dayView);
   } else {
     updateHeaderAndProgress();
   }
+
+  updateFocusUI();
   syncDailyStreakReminderNotification(true, false);
   if (state.activeTab === 'stats') renderSecondaryTabViews();
   playTactileSound('complete');
@@ -3613,13 +3763,15 @@ function toggleTask(taskId, silent = false, dayView = state.selectedDayView) {
 
   scheduleTaskReminderNotification(task);
 
-  if (nextCompleted && state.focusedTaskId === task.id) {
+  // باگ ۵ و ۴: تغییر تسک متمرکز فقط هنگام تکمیل کار در روز مربوط به خودش (نه تیک زدن سابقه دیروز/فردای یک عادت)
+  const isEffectiveFocusDay = !task.isHabit || targetDayKey === todayKey;
+  if (nextCompleted && state.focusedTaskId === task.id && isEffectiveFocusDay) {
     advanceSmartFocusTask(false);
   }
 
   applyChoreographedCardCompletionVisual(taskId, dayView, nextCompleted);
   saveState();
-  updateHeaderAndProgress();
+  updateFocusUI();
   syncDailyStreakReminderNotification(true, false);
   if (state.inspectedTaskId === task.id) renderDesktopInspector();
   if (state.activeTab === 'stats') renderSecondaryTabViews();
@@ -3688,7 +3840,7 @@ function toggleSubtask(taskId, subtaskId, silent = false, dayView = state.select
 
   saveState();
   renderTasks({ flip: state.autoSortCompleted && wasCompleted !== Boolean(task.completed) });
-  updateHeaderAndProgress();
+  updateFocusUI();
   syncDailyStreakReminderNotification(true, false);
   if (state.inspectedTaskId === task.id) renderDesktopInspector();
   if (state.activeTab === 'stats') renderSecondaryTabViews();
@@ -3703,7 +3855,11 @@ function deleteTask(taskId) {
   if (idx === -1) return;
 
   const removed = state.tasks[idx];
-  state.undoSnapshot = JSON.parse(JSON.stringify(state.tasks));
+  // باگ ۷: ذخیره صرفاً آیتم حذف‌شده و جایگاه آن تا بازگردانی تغییرات هم‌زمان سایر کارها را پاک نکند
+  state.undoSnapshot = {
+    item: JSON.parse(JSON.stringify(removed)),
+    index: idx,
+  };
   state.tasks.splice(idx, 1);
   cancelTaskReminderNotification(taskId);
 
@@ -3718,7 +3874,7 @@ function deleteTask(taskId) {
 
   saveState();
   renderTasks({ flip: true });
-  updateHeaderAndProgress();
+  updateFocusUI();
   syncDailyStreakReminderNotification(true, false);
   if (state.activeTab === 'stats') renderSecondaryTabViews();
   playTactileSound('delete');
@@ -3728,19 +3884,23 @@ function deleteTask(taskId) {
     duration: 4200,
     actionLabel: 'بازگردانی',
     onAction: () => {
-      if (!state.undoSnapshot) return;
-      state.tasks = state.undoSnapshot;
+      if (!state.undoSnapshot || !state.undoSnapshot.item) return;
+      const { item, index } = state.undoSnapshot;
       state.undoSnapshot = null;
-      const restoredTask = state.tasks.find((t) => t.id === taskId);
+      if (!state.tasks.some((t) => t.id === item.id)) {
+        const insertAt = Math.max(0, Math.min(index, state.tasks.length));
+        state.tasks.splice(insertAt, 0, item);
+      }
+      const restoredTask = state.tasks.find((t) => t.id === item.id);
       if (restoredTask) {
         scheduleTaskReminderNotification(restoredTask);
       }
-      const next = getSmartFocusCandidate();
+      const next = getFocusedTaskForDisplay();
       state.focusedTaskId = next ? next.id : null;
       if (state.focusRunning) scheduleFocusEndNotification();
       saveState();
       renderTasks({ flip: true });
-      updateHeaderAndProgress();
+      updateFocusUI();
       syncDailyStreakReminderNotification(true, false);
       if (state.activeTab === 'stats') renderSecondaryTabViews();
       playTactileSound('complete');
@@ -4081,7 +4241,11 @@ function addQuickNote(rawText) {
 function deleteQuickNote(noteId) {
   const idx = state.quickNotes.findIndex((n) => n.id === noteId);
   if (idx === -1) return;
-  state.noteUndoSnapshot = JSON.parse(JSON.stringify(state.quickNotes));
+  // باگ ۷: ذخیره صرفاً یادداشت حذف‌شده و اندیس آن برای بازگردانی امن
+  state.noteUndoSnapshot = {
+    item: JSON.parse(JSON.stringify(state.quickNotes[idx])),
+    index: idx,
+  };
   state.quickNotes.splice(idx, 1);
   saveState();
   renderQuickNotes();
@@ -4092,9 +4256,13 @@ function deleteQuickNote(noteId) {
     duration: 4000,
     actionLabel: 'بازگردانی',
     onAction: () => {
-      if (!state.noteUndoSnapshot) return;
-      state.quickNotes = state.noteUndoSnapshot;
+      if (!state.noteUndoSnapshot || !state.noteUndoSnapshot.item) return;
+      const { item, index } = state.noteUndoSnapshot;
       state.noteUndoSnapshot = null;
+      if (!state.quickNotes.some((n) => n.id === item.id)) {
+        const insertAt = Math.max(0, Math.min(index, state.quickNotes.length));
+        state.quickNotes.splice(insertAt, 0, item);
+      }
       saveState();
       renderQuickNotes();
       renderNotebookModalList();
@@ -4104,10 +4272,9 @@ function deleteQuickNote(noteId) {
   });
 }
 
-function copyNotebookEntryText(noteId) {
-  const note = state.quickNotes.find((n) => n.id === noteId);
-  if (!note) return;
-  const fullText = [note.title, note.text].filter(Boolean).join('\n');
+function copyRawTextToClipboard(fullText) {
+  const cleanText = String(fullText || '').trim();
+  if (!cleanText) return;
   const onCopied = () => {
     playTactileSound('complete');
     triggerIslandToast('📋', 'متن یادداشت کپی شد');
@@ -4115,7 +4282,7 @@ function copyNotebookEntryText(noteId) {
   const legacyCopy = () => {
     try {
       const ta = document.createElement('textarea');
-      ta.value = fullText;
+      ta.value = cleanText;
       ta.style.position = 'fixed';
       ta.style.opacity = '0';
       document.body.appendChild(ta);
@@ -4125,10 +4292,17 @@ function copyNotebookEntryText(noteId) {
     } catch (e) {}
   };
   if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-    navigator.clipboard.writeText(fullText).then(onCopied).catch(legacyCopy);
+    navigator.clipboard.writeText(cleanText).then(onCopied).catch(legacyCopy);
   } else {
     legacyCopy();
   }
+}
+
+function copyNotebookEntryText(noteId) {
+  const note = state.quickNotes.find((n) => n.id === noteId);
+  if (!note) return;
+  const fullText = [note.title, note.text].filter(Boolean).join('\n');
+  copyRawTextToClipboard(fullText);
 }
 
 /* ==================== پنل جزئیات کار در دسکتاپ (Desktop Inspector) ==================== */
@@ -4187,6 +4361,7 @@ function renderDesktopInspector() {
         saveState();
         renderDesktopInspector();
         renderTasks();
+        updateHeaderAndProgress();
         playTactileSound('pop');
       });
     });
@@ -4217,7 +4392,11 @@ function renderDesktopInspector() {
     inspectorClearRemBtn.classList.toggle('inline-flex', Boolean(normRem));
   }
 
-  const subs = Array.isArray(task.subtasks) ? task.subtasks : [];
+  // باگ ۵: همگام‌سازی وضعیت زیرکارهای عادت در Inspector با روز انتخاب‌شده فعلی و پاک‌سازی habitHistory هنگام حذف
+  const inspectDayView = task.isHabit ? state.selectedDayView || 'today' : getDayViewFromKey(task.scheduledDate || getTodayKey());
+  const inspectDayKey = getDayKeyForView(inspectDayView);
+  const dayAwareState = getTaskStateForDayKey(task, inspectDayKey);
+  const subs = Array.isArray(dayAwareState.subtasks) ? dayAwareState.subtasks : [];
   const counterEl = document.getElementById('inspector-subtasks-counter');
   const listEl = document.getElementById('inspector-subtasks-list');
   if (counterEl) {
@@ -4250,15 +4429,25 @@ function renderDesktopInspector() {
         .join('');
 
       listEl.querySelectorAll('[data-inspector-sub-toggle]').forEach((btn) => {
-        btn.addEventListener('click', () => toggleSubtask(task.id, btn.dataset.inspectorSubToggle, false, 'today'));
+        btn.addEventListener('click', () => toggleSubtask(task.id, btn.dataset.inspectorSubToggle, false, inspectDayView));
       });
 
       listEl.querySelectorAll('[data-inspector-sub-del]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          task.subtasks = task.subtasks.filter((s) => s.id !== btn.dataset.inspectorSubDel);
+          const subIdToDel = btn.dataset.inspectorSubDel;
+          task.subtasks = (task.subtasks || []).filter((s) => s.id !== subIdToDel);
+          if (task.isHabit && task.habitHistory) {
+            Object.keys(task.habitHistory).forEach((dKey) => {
+              const rec = task.habitHistory[dKey];
+              if (rec && Array.isArray(rec.doneSubIds)) {
+                rec.doneSubIds = rec.doneSubIds.filter((id) => id !== subIdToDel);
+              }
+            });
+          }
           saveState();
           renderDesktopInspector();
           renderTasks();
+          updateFocusUI();
           playTactileSound('delete');
         });
       });
@@ -4625,7 +4814,6 @@ function renderSecondaryTabViews() {
     storageVal.textContent = `${kb} KB ‹`;
   }
 }
-
 function triggerBlobStretch(blobEl, stepDistance = 1) {
   if (!blobEl) return;
   const dist = Math.max(1, Math.min(3, Number(stepDistance) || 1));
@@ -5078,6 +5266,25 @@ function setupDynamicPillScrubbing({ barEl, indicatorId, blobId, btnSelector, da
 /* ==================== مدیریت شیت‌ها و تولد پیوسته از المان مبدا (Shared-Element Morphing) ==================== */
 const modalCloseTimers = new Map();
 
+const ALL_MODAL_IDS = [
+  'command-palette-modal',
+  'note-editor-modal',
+  'notebook-modal',
+  'task-composer-modal',
+  'task-edit-modal',
+  'folders-modal',
+  'profile-modal',
+  'sync-modal',
+  'cleanup-modal',
+];
+
+function isAnyModalOpen() {
+  return ALL_MODAL_IDS.some((id) => {
+    const el = document.getElementById(id);
+    return Boolean(el && !el.classList.contains('hidden') && !el.classList.contains('is-closing'));
+  });
+}
+
 function applySheetMorphOrigin(modalEl, sourceEl) {
   if (!modalEl) return;
   const sheet = modalEl.querySelector('.sheet-animate');
@@ -5114,20 +5321,30 @@ function applySheetMorphOrigin(modalEl, sourceEl) {
   sheet.style.setProperty('--morph-from-scale', '0.9');
 }
 
+// باگ ۱۶: ذخیره و پاک‌سازی شناسه تایمر mainStageDepthTimer و پاک‌سازی inline transition
 function updateMainStageDepth(depthRatio, smoothTransition = true) {
   const mainStage = document.getElementById('app-main-stage');
   if (!mainStage) return;
 
+  if (mainStageDepthTimer) {
+    clearTimeout(mainStageDepthTimer);
+    mainStageDepthTimer = null;
+  }
+
   if (depthRatio <= 0.001) {
     mainStage.classList.remove('is-stage-settled-back');
     if (smoothTransition) {
+      mainStage.style.transition = '';
       mainStage.classList.add('is-stage-animating', 'is-stage-restoring');
       mainStage.style.transform = '';
-      setTimeout(() => {
+      mainStageDepthTimer = setTimeout(() => {
+        mainStageDepthTimer = null;
         mainStage.classList.remove('is-stage-animating', 'is-stage-restoring');
+        mainStage.style.transition = '';
       }, 480);
     } else {
       mainStage.classList.remove('is-stage-animating', 'is-stage-restoring');
+      mainStage.style.transition = '';
       mainStage.style.transform = '';
     }
     return;
@@ -5222,8 +5439,11 @@ function closeModal(id, fromDrag = false) {
     el.classList.add('hidden');
     el.classList.remove('flex', 'is-closing', 'is-drag-closing');
     resetSheetInlineStyles(el);
-    if (id === 'task-composer-modal' && composerShutterController) {
-      composerShutterController.resetState();
+    if (id === 'task-composer-modal') {
+      isSubmittingComposer = false;
+      if (composerShutterController) {
+        composerShutterController.resetState();
+      }
     }
     modalCloseTimers.delete(id);
   }, closeDelay);
@@ -5259,6 +5479,8 @@ function initComposerShutterGesture() {
   let rafPending = false;
   let dragLocked = false;
   let settleTimer = null;
+  // باگ ۱۶: ذخیره شناسه تایمر بازگرداندن دکمه شناور + جهت جلوگیری از تداخل در باز و بسته کردن سریع
+  let fabUnhideTimer = null;
 
   const IOS_SILK_CURVE = 'cubic-bezier(0.22, 1, 0.36, 1)';
   const IOS_CLOSE_CURVE = 'cubic-bezier(0.32, 0.72, 0, 1)';
@@ -5292,6 +5514,13 @@ function initComposerShutterGesture() {
       radius,
       clipPath: `inset(${top}px ${right}px ${bottom}px ${left}px round ${radius}px ${radius}px ${radius}px ${radius}px)`,
     };
+  };
+
+  const clearFabUnhideTimer = () => {
+    if (fabUnhideTimer) {
+      clearTimeout(fabUnhideTimer);
+      fabUnhideTimer = null;
+    }
   };
 
   const setFabHiddenState = (hidden) => {
@@ -5443,11 +5672,28 @@ function initComposerShutterGesture() {
     currentScaleY = 1;
   };
 
+  // باگ ۲۰: پاک‌سازی استایل‌های inline موبایل هنگام تغییر سایز به دسکتاپ در زمان باز بودن شیت
+  const handleDesktopResize = () => {
+    clearSettleTimer();
+    clearFabUnhideTimer();
+    setFullscreenState(false);
+    setFabHiddenState(false);
+    scrollBody.style.maxHeight = '';
+    sheet.classList.remove('is-fullscreen', 'is-morph-veiled', 'is-morph-closing', 'is-morph-content-hidden');
+    sheet.style.clipPath = '';
+    sheet.style.transformOrigin = '';
+    sheet.style.transition = '';
+    sheet.style.transform = '';
+    sheet.style.opacity = '';
+    modal.style.transition = '';
+    modal.style.opacity = '';
+  };
+
   const animateOpen = (sourceEl = null) => {
     clearSettleTimer();
+    clearFabUnhideTimer();
     if (!isMobileShutter()) {
-      setFullscreenState(false);
-      scrollBody.style.maxHeight = '';
+      handleDesktopResize();
       return;
     }
 
@@ -5512,6 +5758,7 @@ function initComposerShutterGesture() {
 
   const animateClose = (initialVel = 0) => {
     clearSettleTimer();
+    clearFabUnhideTimer();
     if (!isMobileShutter()) return;
     setFullscreenState(false);
 
@@ -5549,13 +5796,15 @@ function initComposerShutterGesture() {
     currentScaleX = 1;
     currentScaleY = 1;
 
-    setTimeout(() => {
+    fabUnhideTimer = setTimeout(() => {
+      fabUnhideTimer = null;
       setFabHiddenState(false);
     }, Math.max(140, dur - 110));
   };
 
   const resetState = () => {
     clearSettleTimer();
+    clearFabUnhideTimer();
     isFullscreen = false;
     startedInFullscreen = false;
     currentY = 0;
@@ -5800,6 +6049,7 @@ function initComposerShutterGesture() {
     snapToHalf,
     snapToFullscreen,
     recalculateHalfHeight,
+    handleDesktopResize,
     isFullscreenMode: () => isFullscreen,
   };
 }
@@ -5813,11 +6063,24 @@ function setupSheetSwipeToClose(modalId) {
   let startX = 0;
   let currentDy = 0;
   let canDrag = false;
+  let startedOnHandle = false;
   let isDragging = false;
   let sheetRafPending = false;
   let lastY = 0;
   let lastT = 0;
   let velY = 0;
+
+  // باگ ۲۰: بررسی کانتینرهای اسکرول‌شونده داخلی (مثل لیست یادداشت‌ها و زیرکارها) تا اسکرول به بالا باعث بسته شدن مودال نشود
+  const hasScrolledInnerContainer = (targetEl) => {
+    let node = targetEl;
+    while (node && node !== sheet) {
+      if (node.scrollTop > 2 && node.scrollHeight > node.clientHeight + 2) {
+        return true;
+      }
+      node = node.parentElement;
+    }
+    return false;
+  };
 
   const applySheetDragFrame = () => {
     sheetRafPending = false;
@@ -5830,8 +6093,8 @@ function setupSheetSwipeToClose(modalId) {
     (e) => {
       if (e.touches.length !== 1) return;
       if (e.target.closest('[data-liquid-scrub-bar]')) return;
-      const startedOnHandle = Boolean(e.target.closest('[data-sheet-handle]'));
-      canDrag = startedOnHandle || sheet.scrollTop <= 2;
+      startedOnHandle = Boolean(e.target.closest('[data-sheet-handle]'));
+      canDrag = startedOnHandle || (sheet.scrollTop <= 2 && !hasScrolledInnerContainer(e.target));
       if (!canDrag) return;
       startY = e.touches[0].clientY;
       startX = e.touches[0].clientX;
@@ -5853,6 +6116,10 @@ function setupSheetSwipeToClose(modalId) {
 
       if (!isDragging) {
         if (dy < 0) {
+          canDrag = false;
+          return;
+        }
+        if (!startedOnHandle && hasScrolledInnerContainer(e.target)) {
           canDrag = false;
           return;
         }
@@ -5971,11 +6238,15 @@ function openSyncModal() {
   if (importInput) importInput.value = '';
   if (codeBox) {
     try {
+      // باگ ۸: افزودن dailyHistory، clearedCompletedHistory و focusDurationMinutes به کد انتقال
       const exportPayload = {
         tasks: state.tasks,
         customFolders: state.customFolders,
         quickNotes: state.quickNotes,
         focusHistory: state.focusHistory,
+        focusDurationMinutes: state.focusDurationMinutes,
+        dailyHistory: state.dailyHistory,
+        clearedCompletedHistory: state.clearedCompletedHistory,
         dailyGoal: state.dailyGoal,
         dailyReminderEnabled: state.dailyReminderEnabled,
         dailyReminderTime: state.dailyReminderTime,
@@ -6158,6 +6429,7 @@ function renderTaskEditModalControls() {
         }
         saveState();
         renderTasks();
+        updateFocusUI();
         renderTaskEditModalControls();
         playTactileSound('delete');
       });
@@ -6204,9 +6476,18 @@ function addSubtaskFromEditModal() {
     title: clean,
     completed: false,
   });
+  // باگ ۵: بازگرداندن وضعیت تکمیل کار به انجام‌نشده هنگام افزودن زیرکار جدید در حالت تکمیل خودکار
+  if (task.autoCompleteSubtasks !== false && task.completed) {
+    task.completed = false;
+    if (task.isHabit) {
+      syncHabitDaySnapshot(task, getTodayKey());
+    }
+    scheduleTaskReminderNotification(task);
+  }
   input.value = '';
   saveState();
   renderTasks();
+  updateFocusUI();
   renderTaskEditModalControls();
   playTactileSound('pop');
 }
@@ -6454,6 +6735,7 @@ function updateComposerTogglesUI(options = {}) {
 }
 
 function openTaskComposer(defaultDayOverride = null, sourceEl = null) {
+  isSubmittingComposer = false;
   state.composerSubtasks = [];
   state.composerDay = defaultDayOverride || state.selectedDayView || 'today';
   state.composerCategory = state.folderFilter !== 'all' ? state.folderFilter : state.selectedCategory || 'شخصی';
@@ -6649,6 +6931,12 @@ function renderCommandPaletteList(queryText = '') {
       if (item) item.action();
     });
   });
+
+  // باگ ۱۴: اسکرول خودکار آیتم انتخاب‌شده به ناحیه دید هنگام پیمایش با کیبورد
+  const selectedBtn = listEl.querySelector('.cmd-item.is-selected');
+  if (selectedBtn && typeof selectedBtn.scrollIntoView === 'function') {
+    selectedBtn.scrollIntoView({ block: 'nearest' });
+  }
 }
 
 function openCommandPalette() {
@@ -6666,26 +6954,14 @@ function setupAndroidBackButtonHandler() {
   let ignoreNextPop = false;
   const isNativeWrapper = Boolean(window.AndroidNative);
 
-  const orderedModals = [
-    'command-palette-modal',
-    'note-editor-modal',
-    'notebook-modal',
-    'task-composer-modal',
-    'task-edit-modal',
-    'folders-modal',
-    'profile-modal',
-    'sync-modal',
-    'cleanup-modal',
-  ];
-
   const isModalVisible = (id) => {
     const el = document.getElementById(id);
     return Boolean(el && !el.classList.contains('hidden') && !el.classList.contains('is-closing'));
   };
 
   const isAnyLayerOpen = () => {
-    for (let i = 0; i < orderedModals.length; i++) {
-      if (isModalVisible(orderedModals[i])) return true;
+    for (let i = 0; i < ALL_MODAL_IDS.length; i++) {
+      if (isModalVisible(ALL_MODAL_IDS[i])) return true;
     }
     if (state.islandMode === 'expanded') return true;
     const appearanceSubpage = document.getElementById('tg-appearance-subpage');
@@ -6717,10 +6993,15 @@ function setupAndroidBackButtonHandler() {
   syncBackLayerCallback = syncBackLayerState;
 
   const handleHardwareBackAction = () => {
-    for (let i = 0; i < orderedModals.length; i++) {
-      if (isModalVisible(orderedModals[i])) {
+    // باگ ۱۷: جلوگیری از عملکرد دکمه بازگشت در حین اعمال بروزرسانی اتمی
+    if (state.isApplyingUpdate) {
+      return true;
+    }
+
+    for (let i = 0; i < ALL_MODAL_IDS.length; i++) {
+      if (isModalVisible(ALL_MODAL_IDS[i])) {
         if (
-          orderedModals[i] === 'task-composer-modal' &&
+          ALL_MODAL_IDS[i] === 'task-composer-modal' &&
           composerShutterController &&
           composerShutterController.isFullscreenMode()
         ) {
@@ -6728,7 +7009,7 @@ function setupAndroidBackButtonHandler() {
           playTactileSound('pop');
           return true;
         }
-        closeModal(orderedModals[i]);
+        closeModal(ALL_MODAL_IDS[i]);
         playTactileSound('pop');
         return true;
       }
@@ -6795,10 +7076,21 @@ function setupFullScreenViewportSync() {
     const keyboardHeight = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
     root.style.setProperty('--app-viewport-height', `${height}px`);
     root.style.setProperty('--keyboard-offset', `${keyboardHeight}px`);
+
+    // باگ ۲۰: پاک‌سازی استایل‌های موبایل شیت هنگام تغییر سایز به دسکتاپ و بازمحاسبه ارتفاع نیمه‌باز در موبایل
     if (window.innerWidth >= 640) {
       document.getElementById('dynamic-island')?.classList.remove('is-hidden-for-sheet');
       syncDynamicIslandSatellite();
+      if (
+        composerShutterController &&
+        !document.getElementById('task-composer-modal')?.classList.contains('hidden')
+      ) {
+        composerShutterController.handleDesktopResize();
+      }
+    } else if (composerShutterController) {
+      composerShutterController.recalculateHalfHeight();
     }
+
     syncDynamicIslandExpandedHeight();
     syncDynamicPillIndicator({
       barId: 'task-filter-pill-bar',
@@ -6810,6 +7102,18 @@ function setupFullScreenViewportSync() {
       animateStretch: false,
       fromScrub: true,
     });
+    if (!document.getElementById('notebook-modal')?.classList.contains('hidden')) {
+      syncDynamicPillIndicator({
+        barId: 'notebook-filter-pill-bar',
+        indicatorId: 'notebook-filter-indicator',
+        blobId: 'notebook-filter-indicator-blob',
+        btnSelector: '.notebook-filter-chip',
+        activeValue: state.notebookFilter,
+        dataAttr: 'noteFilter',
+        animateStretch: false,
+        fromScrub: true,
+      });
+    }
   };
 
   syncViewport();
@@ -6913,9 +7217,11 @@ function showUpdateReadyInDynamicIsland() {
     ? `بروزرسانی ${verText} آماده است`
     : 'بروزرسانی جدید آماده است';
 
+  // باگ ۱۱: ارسال پرچم isUpdateToast: true تا تنها لمس اعلان آپدیت باعث اجرای نصب شود
   triggerIslandToast('✨', toastMessage, {
     duration: 20000,
     actionLabel: 'نصب',
+    isUpdateToast: true,
     onAction: () => {
       startAtomicAppUpdate();
     },
@@ -6933,17 +7239,7 @@ function startAtomicAppUpdate() {
     setIslandMode('idle', { skipMorph: true });
   }
 
-  [
-    'command-palette-modal',
-    'note-editor-modal',
-    'notebook-modal',
-    'task-composer-modal',
-    'task-edit-modal',
-    'folders-modal',
-    'profile-modal',
-    'sync-modal',
-    'cleanup-modal',
-  ].forEach((mId) => closeModal(mId));
+  ALL_MODAL_IDS.forEach((mId) => closeModal(mId));
 
   const meta = state.pendingUpdateVersionMeta || {
     version: 'جدید',
@@ -7055,6 +7351,35 @@ async function checkForAppUpdateManually() {
           await handleWaitingServiceWorker(reg.waiting);
           updateAppVersionSettingsUI();
           return;
+        }
+        // باگ ۱۲: انتظار برای اتمام نصب نسخه جدید در صورتی که کارگر در وضعیت installing باشد
+        if (reg.installing) {
+          if (valEl) valEl.textContent = 'در حال دریافت...';
+          const installingWorker = reg.installing;
+          await new Promise((resolve) => {
+            let settled = false;
+            const done = () => {
+              if (settled) return;
+              settled = true;
+              resolve();
+            };
+            const waitTimeout = setTimeout(done, 12000);
+            installingWorker.addEventListener('statechange', () => {
+              if (
+                installingWorker.state === 'installed' ||
+                installingWorker.state === 'activated' ||
+                installingWorker.state === 'redundant'
+              ) {
+                clearTimeout(waitTimeout);
+                done();
+              }
+            });
+          });
+          if (reg.waiting && navigator.serviceWorker.controller) {
+            await handleWaitingServiceWorker(reg.waiting);
+            updateAppVersionSettingsUI();
+            return;
+          }
         }
       }
     }
@@ -7219,12 +7544,44 @@ function initApp() {
   updateAppVersionSettingsUI();
   finishPostReloadUpdateCurtain();
   syncDynamicIslandExpandedHeight();
+
+  const resyncLayoutMetrics = () => {
+    syncDynamicIslandExpandedHeight();
+    syncDynamicPillIndicator({
+      barId: 'task-filter-pill-bar',
+      indicatorId: 'task-filter-indicator',
+      blobId: 'task-filter-indicator-blob',
+      btnSelector: '.filter-chip',
+      activeValue: state.filter,
+      dataAttr: 'filter',
+      animateStretch: false,
+      fromScrub: true,
+    });
+  };
+
+  // باگ ۲۰: همگام‌سازی مجدد کپسول فیلترها پس از لود فونت Vazirmatn و Tailwind CDN
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(syncDynamicIslandExpandedHeight).catch(() => {});
+    document.fonts.ready.then(resyncLayoutMetrics).catch(() => {});
   }
+  window.addEventListener('load', () => {
+    resyncLayoutMetrics();
+    setTimeout(resyncLayoutMetrics, 220);
+  });
+
   setupFullScreenViewportSync();
   setupAndroidBackButtonHandler();
   registerOfflineServiceWorker();
+
+  // باگ ۳: نمایش اعلان تکمیل جلسه تمرکزی که هنگام بسته بودن برنامه به پایان رسیده است
+  if (pendingOfflineFocusCompletionMinutes) {
+    const mins = pendingOfflineFocusCompletionMinutes;
+    pendingOfflineFocusCompletionMinutes = null;
+    setTimeout(() => {
+      triggerIslandToast('🎉', `جلسه ${toPersianDigits(mins)} دقیقه‌ای تمرکز شما کامل و ثبت شد!`, {
+        duration: 3600,
+      });
+    }, 500);
+  }
 
   window.__onNativeNotificationPermission = (granted) => {
     updateNotificationSettingsUI();
@@ -7445,7 +7802,8 @@ function initApp() {
           playTactileSound('pop');
           triggerHaptic(8);
         } else if (state.islandMode === 'toast' && !e.target.closest('#island-undo-btn')) {
-          if (state.pendingUpdateWorker) {
+          // باگ ۱۱: اجرای آپدیت صرفاً زمانی که اعلان فعلی واقعاً اعلان بروزرسانی باشد
+          if (state.pendingUpdateWorker && state.activeIslandToast?.isUpdateToast) {
             startAtomicAppUpdate();
           } else {
             setIslandMode('expanded');
@@ -7592,7 +7950,9 @@ function initApp() {
           }
         }
 
-        pendingIslandTransform = `translate3d(${shiftX.toFixed(2)}px, ${shiftY.toFixed(2)}px, 0) scale3d(${stretchX.toFixed(4)}, ${stretchY.toFixed(4)}, 1)`;
+        // باگ ۱۹: حفظ --island-shift-x در حالت دوتایی تا آیلند هنگام کشیدن روی کپسول ماهواره‌ای نپرد
+        const baseShiftX = state.islandMode === 'expanded' ? '0px' : 'var(--island-shift-x, 0px)';
+        pendingIslandTransform = `translate3d(calc(${baseShiftX} + ${shiftX.toFixed(2)}px), ${shiftY.toFixed(2)}px, 0) scale3d(${stretchX.toFixed(4)}, ${stretchY.toFixed(4)}, 1)`;
         if (!islandPullRafPending) {
           islandPullRafPending = true;
           requestAnimationFrame(applyIslandPullFrame);
@@ -7637,7 +7997,7 @@ function initApp() {
         if (switchedTask) {
           saveState();
           renderTasks();
-          updateHeaderAndProgress();
+          updateFocusUI();
           playTactileSound('nav-step', stepDir);
           triggerHaptic(10);
         }
@@ -7679,7 +8039,7 @@ function initApp() {
     advanceSmartFocusTask(true);
     saveState();
     renderTasks();
-    updateHeaderAndProgress();
+    updateFocusUI();
     playTactileSound('pop');
   });
 
@@ -7693,17 +8053,21 @@ function initApp() {
     resetFocusTimer();
   });
 
+  // باگ ۴: پشتیبانی از تیک زدن سریع تسک متمرکز حتی اگر متعلق به دیروز یا فردا باشد
   document.getElementById('island-quick-complete-btn')?.addEventListener('click', (e) => {
     e.stopPropagation();
-    const focusedTask = getTasksForDayView('today').find((t) => t.id === state.focusedTaskId);
+    const focusedTask = getFocusedTaskForDisplay();
     if (!focusedTask || focusedTask.completed) return;
+    const targetDayView = focusedTask.isHabit
+      ? 'today'
+      : getDayViewFromKey(focusedTask._viewDayKey || focusedTask.scheduledDate || getTodayKey());
     const nextSub = Array.isArray(focusedTask.subtasks)
       ? focusedTask.subtasks.find((s) => !s.completed)
       : null;
     if (nextSub) {
-      toggleSubtask(focusedTask.id, nextSub.id, false, 'today');
+      toggleSubtask(focusedTask.id, nextSub.id, false, targetDayView);
     } else {
-      toggleTask(focusedTask.id, false, 'today');
+      toggleTask(focusedTask.id, false, targetDayView);
     }
   });
 
@@ -7859,14 +8223,29 @@ function initApp() {
       return true;
     });
     if (state.tasks.length === before) return;
+
+    // باگ ۶: حفظ آمار ۷ روزه با ثبت تعداد کارهای تکمیل‌شده پاک‌سازی‌شده در آن روز
+    if (!state.clearedCompletedHistory || typeof state.clearedCompletedHistory !== 'object') {
+      state.clearedCompletedHistory = {};
+    }
+    state.clearedCompletedHistory[activeDayKey] =
+      (Number(state.clearedCompletedHistory[activeDayKey]) || 0) + removedTasks.length;
+
     removedTasks.forEach((rt) => cancelTaskReminderNotification(rt.id));
-    const next = getSmartFocusCandidate();
+
+    // باگ ۱۷: بستن Inspector دسکتاپ در صورت حذف شدن تسک در حال نمایش
+    if (state.inspectedTaskId && !state.tasks.some((t) => t.id === state.inspectedTaskId)) {
+      closeDesktopInspector();
+    }
+
+    const next = getFocusedTaskForDisplay();
     state.focusedTaskId = next ? next.id : null;
     if (state.focusRunning) scheduleFocusEndNotification();
     saveState();
     renderTasks({ flip: true });
-    updateHeaderAndProgress();
+    updateFocusUI();
     syncDailyStreakReminderNotification(true, false);
+    if (state.activeTab === 'stats') renderSecondaryTabViews();
     playTactileSound('delete');
     triggerIslandToast('🧹', 'کارهای تکمیل‌شده حذف شدند');
   };
@@ -7894,6 +8273,7 @@ function initApp() {
       renderDesktopInspector();
       renderTasks();
       setSelectedDayView(targetDayView);
+      updateFocusUI();
       playTactileSound('pop');
     });
   });
@@ -7909,7 +8289,7 @@ function initApp() {
       }
       saveState();
       renderTasks();
-      updateHeaderAndProgress();
+      updateFocusUI();
     }
   });
 
@@ -7998,11 +8378,19 @@ function initApp() {
       title: clean,
       completed: false,
     });
+    // باگ ۵: بازگرداندن وضعیت تکمیل کار به انجام‌نشده هنگام افزودن زیرکار جدید در حالت تکمیل خودکار
+    if (task.autoCompleteSubtasks !== false && task.completed) {
+      task.completed = false;
+      if (task.isHabit) {
+        syncHabitDaySnapshot(task, getTodayKey());
+      }
+      scheduleTaskReminderNotification(task);
+    }
     input.value = '';
     saveState();
     renderDesktopInspector();
     renderTasks();
-    updateHeaderAndProgress();
+    updateFocusUI();
     playTactileSound('pop');
   };
 
@@ -8086,10 +8474,19 @@ function initApp() {
   document.getElementById('note-editor-title-input')?.addEventListener('input', updateNoteEditorControlsUI);
   document.getElementById('note-editor-body-input')?.addEventListener('input', updateNoteEditorControlsUI);
 
+  // باگ ۱۳: کپی کردن متن زنده و فعلی داخل کادرهای ویرایشگر به‌جای نسخه قدیمی ذخیره‌شده
   document.getElementById('note-editor-copy-btn')?.addEventListener('click', () => {
-    if (state.editingNoteId) copyNotebookEntryText(state.editingNoteId);
+    const titleVal = document.getElementById('note-editor-title-input')?.value.trim() || '';
+    const bodyVal = document.getElementById('note-editor-body-input')?.value.trim() || '';
+    const liveText = [titleVal, bodyVal].filter(Boolean).join('\n');
+    if (liveText) {
+      copyRawTextToClipboard(liveText);
+    } else if (state.editingNoteId) {
+      copyNotebookEntryText(state.editingNoteId);
+    }
   });
 
+  // باگ ۱۳: بستن پنجره ویرایشگر پس از تبدیل یادداشت به کار برای جلوگیری از ایجاد تسک‌های تکراری
   document.getElementById('note-editor-promote-btn')?.addEventListener('click', () => {
     const titleVal = document.getElementById('note-editor-title-input')?.value.trim() || '';
     const bodyVal = document.getElementById('note-editor-body-input')?.value.trim() || '';
@@ -8097,6 +8494,7 @@ function initApp() {
     const lines = bodyVal.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
     const taskTitle = titleVal || lines[0] || bodyVal;
     const taskDesc = titleVal ? bodyVal : lines.slice(1).join(' • ');
+    closeModal('note-editor-modal');
     addTask(taskTitle.slice(0, 140), { description: taskDesc.slice(0, 180), dayView: 'today' });
   });
 
@@ -8394,32 +8792,55 @@ function initApp() {
     });
   });
 
+  // باگ ۹: بررسی نوع فایل تصویری، مدیریت خطای بارگذاری و ریست مقدار input برای امکان انتخاب مجدد همان فایل
   document.getElementById('avatar-photo-input')?.addEventListener('change', (e) => {
-    const file = e.target.files?.[0];
+    const inputEl = e.target;
+    const file = inputEl.files?.[0];
     if (!file) return;
+    if (!file.type || !file.type.startsWith('image/')) {
+      inputEl.value = '';
+      triggerIslandToast('⚠️', 'لطفاً یک فایل تصویری معتبر انتخاب کن');
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const size = 180;
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext('2d');
-        const minSide = Math.min(img.width, img.height);
-        const sx = (img.width - minSide) / 2;
-        const sy = (img.height - minSide) / 2;
-        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-        state.draftPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.82);
-        updateProfileModalPreview();
+        try {
+          const canvas = document.createElement('canvas');
+          const size = 180;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          state.draftPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          updateProfileModalPreview();
+        } catch (err) {
+          triggerIslandToast('⚠️', 'پردازش تصویر ناموفق بود');
+        } finally {
+          inputEl.value = '';
+        }
+      };
+      img.onerror = () => {
+        inputEl.value = '';
+        triggerIslandToast('⚠️', 'فایل تصویر قابل خواندن نیست');
       };
       img.src = reader.result;
+    };
+    reader.onerror = () => {
+      inputEl.value = '';
+      triggerIslandToast('⚠️', 'خطا در خواندن فایل تصویر');
     };
     reader.readAsDataURL(file);
   });
 
   document.getElementById('remove-avatar-photo-btn')?.addEventListener('click', () => {
     state.draftPhotoDataUrl = '';
+    const photoInp = document.getElementById('avatar-photo-input');
+    if (photoInp) photoInp.value = '';
     updateProfileModalPreview();
   });
 
@@ -8471,6 +8892,7 @@ function initApp() {
     }
   });
 
+  // باگ ۸: پاک‌سازی آلارم‌های قبلی، بستن Inspector، اعتبارسنجی ورودی‌ها، کنترل تغییر روز و همگام‌سازی کامل پس از بازیابی
   const applyImportedBackupPayload = (imported) => {
     if (!imported || typeof imported !== 'object') {
       throw new Error('INVALID_BACKUP_OBJECT');
@@ -8484,15 +8906,54 @@ function initApp() {
       throw new Error('UNRECOGNIZED_BACKUP_SCHEMA');
     }
 
+    // لغو تمام آلارم‌های تسک‌های قبلی پیش از جایگزینی
+    if (Array.isArray(state.tasks)) {
+      state.tasks.forEach((oldTask) => cancelTaskReminderNotification(oldTask.id));
+    }
+    if (state.inspectedTaskId) {
+      closeDesktopInspector();
+    }
+
     const today = getTodayKey();
     if (Array.isArray(imported.tasks)) {
-      state.tasks = imported.tasks.map((t) => ({
-        ...t,
-        scheduledDate: t.scheduledDate || today,
-        reminderTime: normalizeReminderTime(t.reminderTime),
-      }));
+      state.tasks = imported.tasks
+        .filter((t) => t && typeof t === 'object' && String(t.title || '').trim())
+        .map((t, idx) => {
+          const isHabit = Boolean(t.isHabit);
+          const rawSubs = Array.isArray(t.subtasks) ? t.subtasks : [];
+          return {
+            ...t,
+            id: String(t.id || `task_imp_${Date.now()}_${idx}`),
+            title: String(t.title).trim(),
+            description: String(t.description || '').trim(),
+            category: String(t.category || 'شخصی'),
+            urgent: Boolean(t.urgent),
+            isHabit,
+            completed: Boolean(t.completed),
+            autoCompleteSubtasks: t.autoCompleteSubtasks !== false,
+            scheduledDate: t.scheduledDate || today,
+            reminderTime: normalizeReminderTime(t.reminderTime),
+            habitHistory: isHabit && t.habitHistory && typeof t.habitHistory === 'object' ? t.habitHistory : isHabit ? {} : undefined,
+            subtasks: rawSubs
+              .filter((s) => s && typeof s === 'object' && String(s.title || '').trim())
+              .map((s, sIdx) => ({
+                id: String(s.id || `sub_imp_${Date.now()}_${idx}_${sIdx}`),
+                title: String(s.title).trim(),
+                completed: Boolean(s.completed),
+              })),
+            createdAt: Number(t.createdAt) || Date.now(),
+          };
+        });
     }
-    if (Array.isArray(imported.customFolders)) state.customFolders = imported.customFolders;
+    if (Array.isArray(imported.customFolders)) {
+      state.customFolders = imported.customFolders
+        .filter((f) => f && typeof f === 'object' && String(f.name || '').trim())
+        .map((f) => ({
+          name: String(f.name).trim().slice(0, 24),
+          emoji: String(f.emoji || '📁'),
+          builtIn: false,
+        }));
+    }
     if (Array.isArray(imported.quickNotes)) {
       state.quickNotes = imported.quickNotes
         .map((n, idx) => normalizeNoteEntry(n, idx))
@@ -8501,8 +8962,18 @@ function initApp() {
     if (imported.focusHistory && typeof imported.focusHistory === 'object') {
       state.focusHistory = imported.focusHistory;
     }
+    if (typeof imported.focusDurationMinutes === 'number' && [15, 25, 45, 60].includes(imported.focusDurationMinutes)) {
+      if (!state.focusRunning) {
+        state.focusDurationMinutes = imported.focusDurationMinutes;
+        state.focusSeconds = imported.focusDurationMinutes * 60;
+        state.focusRemainingMs = imported.focusDurationMinutes * 60 * 1000;
+        state.focusLastRenderedSecond = state.focusSeconds;
+      }
+    }
     if (typeof imported.selectedCategory === 'string') state.selectedCategory = imported.selectedCategory;
-    if (typeof imported.dailyGoal === 'number') state.dailyGoal = imported.dailyGoal;
+    if (typeof imported.dailyGoal === 'number' && Number.isFinite(imported.dailyGoal)) {
+      state.dailyGoal = Math.max(1, Math.min(50, Math.round(imported.dailyGoal)));
+    }
     if (typeof imported.dailyReminderEnabled === 'boolean') {
       state.dailyReminderEnabled = imported.dailyReminderEnabled;
     }
@@ -8511,11 +8982,18 @@ function initApp() {
     }
     if (ACCENT_PALETTES[imported.accentTheme]) state.accentTheme = imported.accentTheme;
     if (imported.colorMode === 'light' || imported.colorMode === 'dark') state.colorMode = imported.colorMode;
-    if (typeof imported.cardRadius === 'number') state.cardRadius = imported.cardRadius;
+    if (typeof imported.cardRadius === 'number' && Number.isFinite(imported.cardRadius)) {
+      state.cardRadius = Math.max(14, Math.min(32, Math.round(imported.cardRadius)));
+    }
     if (typeof imported.autoSortCompleted === 'boolean') state.autoSortCompleted = imported.autoSortCompleted;
     if (typeof imported.privacyBlur === 'boolean') state.privacyBlur = imported.privacyBlur;
     if (typeof imported.soundEnabled === 'boolean') state.soundEnabled = imported.soundEnabled;
     if (imported.dailyHistory && typeof imported.dailyHistory === 'object') state.dailyHistory = imported.dailyHistory;
+    if (imported.clearedCompletedHistory && typeof imported.clearedCompletedHistory === 'object') {
+      state.clearedCompletedHistory = imported.clearedCompletedHistory;
+    } else {
+      state.clearedCompletedHistory = {};
+    }
     if (typeof imported.lastHabitResetDay === 'string') state.lastHabitResetDay = imported.lastHabitResetDay;
     if (imported.profile && typeof imported.profile === 'object') {
       state.profile = { ...state.profile, ...imported.profile };
@@ -8524,17 +9002,30 @@ function initApp() {
       state.streak = { ...state.streak, ...imported.streak };
     }
 
-    const next = getSmartFocusCandidate();
-    state.focusedTaskId = next ? next.id : null;
-    saveState();
-    syncAllTaskReminderNotifications();
-    syncDailyStreakReminderNotification(true, false);
+    const availableFolders = getAllFolders().map((f) => f.name);
+    if (state.folderFilter !== 'all' && !availableFolders.includes(state.folderFilter)) {
+      state.folderFilter = 'all';
+    }
+    if (!availableFolders.includes(state.selectedCategory)) {
+      state.selectedCategory = 'شخصی';
+    }
+
+    const rolledOver = checkAndHandleMidnightRollover();
+    if (!rolledOver) {
+      const next = getSmartFocusCandidate();
+      state.focusedTaskId = next ? next.id : null;
+      if (state.focusRunning) scheduleFocusEndNotification();
+      saveState();
+      syncAllTaskReminderNotifications();
+      syncDailyStreakReminderNotification(true, false);
+    }
+
     applyThemePreferences();
     renderFolderFilterChips();
     renderTasks({ cascade: true });
     renderQuickNotes();
     renderNotebookModalList();
-    updateHeaderAndProgress();
+    updateFocusUI();
     if (state.activeTab === 'stats' || state.activeTab === 'settings') renderSecondaryTabViews();
     closeModal('sync-modal');
     playTactileSound('complete');
@@ -8597,12 +9088,16 @@ function initApp() {
   });
   document.getElementById('cleanup-reset-sample-action')?.addEventListener('click', () => {
     state.tasks.forEach((t) => cancelTaskReminderNotification(t.id));
+    if (state.inspectedTaskId) {
+      closeDesktopInspector();
+    }
     state.tasks = getDefaultSampleTasks();
     state.focusedTaskId = state.tasks[0]?.id || null;
+    if (state.focusRunning) scheduleFocusEndNotification();
     saveState();
     renderTasks({ cascade: true });
     setSelectedDayView('today');
-    updateHeaderAndProgress();
+    updateFocusUI();
     syncDailyStreakReminderNotification(true, false);
     if (state.activeTab === 'stats' || state.activeTab === 'settings') renderSecondaryTabViews();
     closeModal('cleanup-modal');
@@ -8709,6 +9204,7 @@ function initApp() {
     } else {
       updateHeaderAndProgress();
     }
+    updateFocusUI();
     if (state.activeTab === 'stats') renderSecondaryTabViews();
     closeModal('task-edit-modal');
     playTactileSound('complete');
@@ -8849,9 +9345,16 @@ function initApp() {
     playTactileSound('pop');
   });
 
+  // باگ ۱۶: جلوگیری از ثبت تکراری کار هنگام کلیک‌های سریع حین بسته شدن شیت
   const submitComposerForm = () => {
+    if (isSubmittingComposer) return;
+    const modalEl = document.getElementById('task-composer-modal');
+    if (modalEl && (modalEl.classList.contains('hidden') || modalEl.classList.contains('is-closing'))) {
+      return;
+    }
     const title = document.getElementById('composer-title-input')?.value.trim();
     if (!title) return;
+    isSubmittingComposer = true;
     const description = document.getElementById('composer-desc-input')?.value.trim() || '';
     const cleanSubs = state.composerSubtasks.map((s) => s.trim()).filter(Boolean);
     const reminderTime =
@@ -8905,17 +9408,7 @@ function initApp() {
     }
   });
 
-  [
-    'profile-modal',
-    'sync-modal',
-    'cleanup-modal',
-    'task-edit-modal',
-    'folders-modal',
-    'task-composer-modal',
-    'command-palette-modal',
-    'notebook-modal',
-    'note-editor-modal',
-  ].forEach((modalId) => {
+  ALL_MODAL_IDS.forEach((modalId) => {
     const el = document.getElementById(modalId);
     el?.addEventListener('click', (e) => {
       if (e.target === el) closeModal(modalId);
@@ -8937,6 +9430,7 @@ function initApp() {
     }
 
     if (e.key === 'Escape') {
+      if (state.isApplyingUpdate) return;
       if (state.islandMode === 'expanded') {
         setIslandMode('idle');
       }
@@ -8944,20 +9438,22 @@ function initApp() {
         closeModal('note-editor-modal');
         return;
       }
-      [
-        'profile-modal',
-        'sync-modal',
-        'cleanup-modal',
-        'task-edit-modal',
-        'folders-modal',
-        'task-composer-modal',
-        'command-palette-modal',
-        'notebook-modal',
-      ].forEach(closeModal);
+      ALL_MODAL_IDS.forEach((id) => {
+        if (id !== 'note-editor-modal') closeModal(id);
+      });
       return;
     }
 
-    if (!isTyping && (e.key.toLowerCase() === 'n' || e.key === 'د')) {
+    // باگ ۱۴: جلوگیری از تداخل میانبر N / د با کلیدهای ترکیبی (Ctrl/Meta/Alt) یا هنگام باز بودن مودال‌های دیگر
+    if (
+      !isTyping &&
+      !e.ctrlKey &&
+      !e.metaKey &&
+      !e.altKey &&
+      !isAnyModalOpen() &&
+      !state.isApplyingUpdate &&
+      (e.key.toLowerCase() === 'n' || e.key === 'د')
+    ) {
       e.preventDefault();
       openTaskComposer();
     }
