@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '2.7.3';
+const APP_VERSION = '2.7.4';
 let audioCtx = null;
 let memoryFallbackStorage = null;
 let suppressNextCardClick = false;
@@ -1725,7 +1725,7 @@ function spawnCelebrationSparkles() {
   }
 }
 
-/* ==================== داینامیک آیلند و تایمر تمرکز ==================== */
+/* ==================== داینامیک آیلند، کپسول زنده دوگانه و تایمر تمرکز ==================== */
 function getSmartFocusCandidate() {
   const todayTasks = getTasksForDayView('today');
   if (todayTasks.length === 0) return null;
@@ -1772,6 +1772,25 @@ function clearIslandAnimationClasses(shell) {
   shell.classList.remove('is-popping');
 }
 
+function syncToastLiveSplitPill() {
+  const liveChip = document.getElementById('island-toast-live-chip');
+  const liveClock = document.getElementById('island-toast-live-clock');
+  if (!liveChip) return;
+
+  const totalSec = Math.max(1, (state.focusDurationMinutes || 25) * 60);
+  const remSec = Math.max(0, Math.min(totalSec, Number.isFinite(state.focusSeconds) ? state.focusSeconds : totalSec));
+  const clockText = `${String(Math.floor(remSec / 60)).padStart(2, '0')}:${String(remSec % 60).padStart(2, '0')}`;
+
+  if (liveClock) {
+    liveClock.textContent = clockText;
+  }
+
+  const showLiveChip = Boolean(state.focusRunning && state.activeIslandToast);
+  liveChip.classList.toggle('hidden', !showLiveChip);
+  liveChip.classList.toggle('inline-flex', showLiveChip);
+  liveChip.setAttribute('aria-hidden', showLiveChip ? 'false' : 'true');
+}
+
 function renderToastPayloadIntoDom(toastData) {
   if (!toastData) return;
   const iconEl = document.getElementById('island-toast-icon');
@@ -1795,6 +1814,8 @@ function renderToastPayloadIntoDom(toastData) {
     expActionBtn.textContent = toastData.actionLabel || 'بازگردانی';
     expActionBtn.classList.toggle('hidden', !toastData.hasAction);
   }
+
+  syncToastLiveSplitPill();
 }
 
 function setExpandedToastBannerVisible(visible) {
@@ -1815,6 +1836,7 @@ function clearActiveIslandToastState() {
   }
   state.activeIslandToast = null;
   state.toastActionCallback = null;
+  syncToastLiveSplitPill();
   setExpandedToastBannerVisible(false);
 }
 
@@ -1822,6 +1844,7 @@ function expireIslandToast() {
   state.toastTimeout = null;
   state.activeIslandToast = null;
   state.toastActionCallback = null;
+  syncToastLiveSplitPill();
   setExpandedToastBannerVisible(false);
 
   if (state.islandMode === 'toast') {
@@ -1874,6 +1897,7 @@ function applyIslandVisualState(mode) {
     expandedLayer.inert = !isExpanded;
   } catch (e) {}
 
+  syncToastLiveSplitPill();
   syncDynamicIslandExpandedHeight();
 
   if (typeof syncBackLayerCallback === 'function') {
@@ -1975,7 +1999,7 @@ function setIslandMode(mode, options = {}) {
   }
 
   setExpandedToastBannerVisible(false);
-  if (mode === 'idle' && state.activeIslandToast && state.activeIslandToast.hasAction) {
+  if (mode === 'idle' && state.activeIslandToast && (state.activeIslandToast.hasAction || state.focusRunning)) {
     renderToastPayloadIntoDom(state.activeIslandToast);
     applyIslandVisualState('toast');
     return;
@@ -2163,17 +2187,27 @@ function updateFocusUI() {
   const islandTimerEl = document.getElementById('island-timer-display');
   const islandStatePill = document.getElementById('island-timer-state-pill');
   const islandToggleBtn = document.getElementById('island-toggle-timer-btn');
+  const islandToggleLabel = document.getElementById('island-toggle-timer-label');
+  const islandToggleMorphSvg = document.getElementById('island-toggle-morph-svg');
   if (islandTimerEl) islandTimerEl.textContent = clockText;
   if (islandStatePill) {
     islandStatePill.textContent = state.focusRunning ? 'در حال اجرا' : isPausedMidSession ? 'مکث' : 'آماده';
   }
   if (islandToggleBtn) {
-    islandToggleBtn.textContent = state.focusRunning
+    islandToggleBtn.classList.toggle('is-playing', Boolean(state.focusRunning));
+  }
+  if (islandToggleMorphSvg) {
+    islandToggleMorphSvg.classList.toggle('is-playing', Boolean(state.focusRunning));
+  }
+  if (islandToggleLabel) {
+    islandToggleLabel.textContent = state.focusRunning
       ? 'توقف موقت'
       : isPausedMidSession
       ? 'ادامه تمرکز'
       : 'شروع تمرکز';
   }
+
+  syncToastLiveSplitPill();
 
   const pageTitleEl = document.getElementById('focus-page-task-title');
   const pageClockEl = document.getElementById('focus-page-clock');
@@ -2384,7 +2418,7 @@ function setFocusedTask(taskId) {
   triggerIslandToast('🎯', `تمرکز روی: ${found.title}`);
 }
 
-/* ==================== به‌روزرسانی هدر، نوار پیشرفت و سوییچر سه‌روزه ==================== */
+/* ==================== به‌روزرسانی هدر، آیکون‌های برداری زنده و نوار پیشرفت ==================== */
 function updateHeaderAndProgress() {
   const greetingEl = document.getElementById('greeting-title');
   const dateEl = document.getElementById('jalali-date-label');
@@ -2407,19 +2441,31 @@ function updateHeaderAndProgress() {
   renderAvatarInto(document.getElementById('rail-avatar-badge'));
 
   const privacyBtn = document.getElementById('privacy-quick-btn');
+  const privacyMorphSvg = document.getElementById('privacy-morph-svg');
   const privacyLabel = document.getElementById('privacy-btn-label');
+  const isPrivate = Boolean(state.privacyBlur);
   if (privacyBtn) {
-    privacyBtn.classList.toggle('bg-[#7fd5d8]/20', state.privacyBlur);
-    privacyBtn.classList.toggle('text-[#7fd5d8]', state.privacyBlur);
+    privacyBtn.classList.toggle('is-private', isPrivate);
+    privacyBtn.classList.toggle('bg-[#7fd5d8]/20', isPrivate);
+    privacyBtn.classList.toggle('text-[#7fd5d8]', isPrivate);
+  }
+  if (privacyMorphSvg) {
+    privacyMorphSvg.classList.toggle('is-private', isPrivate);
   }
   if (privacyLabel) {
-    privacyLabel.textContent = state.privacyBlur ? 'حریم خصوصی فعال' : 'حریم خصوصی';
+    privacyLabel.textContent = isPrivate ? 'حریم خصوصی فعال' : 'حریم خصوصی';
   }
 
   const soundBtn = document.getElementById('sound-toggle-btn');
+  const soundMorphSvg = document.getElementById('sound-morph-svg');
   const soundLabel = document.getElementById('sound-btn-label');
+  const isMuted = !state.soundEnabled;
   if (soundBtn) {
-    soundBtn.classList.toggle('opacity-60', !state.soundEnabled);
+    soundBtn.classList.toggle('is-muted', isMuted);
+    soundBtn.classList.toggle('opacity-75', isMuted);
+  }
+  if (soundMorphSvg) {
+    soundMorphSvg.classList.toggle('is-muted', isMuted);
   }
   if (soundLabel) {
     soundLabel.textContent = state.soundEnabled ? 'صدا فعال' : 'بی‌صدا';
@@ -5355,7 +5401,7 @@ function initComposerShutterGesture() {
 
     settleTimer = setTimeout(() => {
       sheet.style.transition = `transform ${Math.round(dur * 0.66)}ms ${IOS_SILK_CURVE}`;
-      sheet.style.transform = 'translate3d(0, 0, 0) scale3d(1, 1, 1)';
+      sheet.style.transform = `translate3d(0, 0, 0) scale3d(1, 1, 1)`;
       settleTimer = setTimeout(() => {
         sheet.style.transition = 'none';
       }, Math.round(dur * 0.66) + 20);
@@ -7380,10 +7426,11 @@ function initApp() {
           playTactileSound('pop');
           triggerHaptic(8);
         } else if (state.islandMode === 'toast' && !e.target.closest('#island-undo-btn')) {
-          if (state.pendingUpdateWorker) {
+          if (state.pendingUpdateWorker && !e.target.closest('#island-toast-live-chip')) {
             startAtomicAppUpdate();
           } else {
             setIslandMode('expanded');
+            playTactileSound('pop');
           }
         }
       },
