@@ -60,7 +60,7 @@
   <div class="status-bar-scrim" aria-hidden="true"></div>
   <div class="nav-bar-scrim" aria-hidden="true"></div>
 
-  <!-- ==================== داینامیک آیلند هوشمند شناور بالای صفحه ==================== -->
+  <!-- ==================== داینامیک آیلند دوتایی هوشمند شناور بالای صفحه ==================== -->
   <header class="island-stage">
     <div id="dynamic-island" class="obsidian-shell" role="region" aria-label="داینامیک آیلند هوشمند تمرکز">
       <div class="island-gpu-rim" aria-hidden="true"></div>
@@ -103,11 +103,6 @@
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
-          <div id="island-wave" class="hidden items-end gap-0.5 h-3.5" aria-hidden="true">
-            <span class="audio-wave-bar"></span>
-            <span class="audio-wave-bar"></span>
-            <span class="audio-wave-bar"></span>
-          </div>
           <span id="island-idle-subbadge" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-white/10 text-slate-300"></span>
           <span id="island-idle-metric" class="ltr font-mono text-xs font-extrabold text-[#7fd5d8]">0%</span>
         </div>
@@ -115,33 +110,23 @@
 
       <div
         id="island-toast-layer"
-        class="island-layer is-hidden flex items-center justify-between px-3 gap-2"
+        class="island-layer is-hidden flex items-center justify-between px-3.5 gap-2"
         role="status"
         aria-live="polite"
         aria-atomic="true"
         aria-hidden="true"
       >
-        <div class="flex items-center gap-2 min-w-0 flex-1 pr-0.5">
+        <div class="flex items-center gap-2 min-w-0 flex-1">
           <span id="island-toast-icon" class="text-sm shrink-0" aria-hidden="true">✨</span>
           <span id="island-toast-text" dir="auto" class="island-primary-text text-xs font-semibold truncate">انجام شد</span>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <div
-            id="island-toast-live-chip"
-            class="island-split-live-pill hidden items-center gap-1.5 px-2 py-1 rounded-full bg-[#7fd5d8]/15 border border-[#7fd5d8]/35 text-[#7fd5d8]"
-            aria-hidden="true"
-          >
-            <span class="w-1.5 h-1.5 rounded-full bg-[#7fd5d8] island-dot-live shrink-0"></span>
-            <span id="island-toast-live-clock" class="ltr font-mono text-[10px] font-extrabold tabular-nums">25:00</span>
-          </div>
-          <button
-            id="island-undo-btn"
-            type="button"
-            class="hidden spring-btn text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-[#7fd5d8] text-[#0b1617] shrink-0 cursor-pointer"
-          >
-            بازگردانی
-          </button>
-        </div>
+        <button
+          id="island-undo-btn"
+          type="button"
+          class="hidden spring-btn text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-[#7fd5d8] text-[#0b1617] shrink-0 cursor-pointer"
+        >
+          بازگردانی
+        </button>
       </div>
 
       <div
@@ -274,6 +259,23 @@
         </div>
       </div>
     </div>
+
+    <!-- جزیره زنده دوم (کپسول ماهواره‌ای جداشده هنگام فعالیت زنده یا نمایش هم‌زمان اعلان) -->
+    <button
+      id="island-satellite"
+      type="button"
+      class="island-satellite-shell"
+      aria-label="جزیره زنده تایمر و صدای محیطی"
+      aria-hidden="true"
+    >
+      <span class="island-satellite-sheen" aria-hidden="true"></span>
+      <span id="island-satellite-wave" class="flex items-end gap-0.5 h-3.5 shrink-0" aria-hidden="true">
+        <span class="audio-wave-bar"></span>
+        <span class="audio-wave-bar"></span>
+        <span class="audio-wave-bar"></span>
+      </span>
+      <span id="island-satellite-clock" class="ltr font-mono text-xs font-extrabold text-[#7fd5d8] tabular-nums leading-none">25:00</span>
+    </button>
   </header>
 
   <!-- ==================== ریل شیشه‌ای شناور دسکتاپ ==================== -->
@@ -1103,7 +1105,7 @@
           </div>
         </div>
 
-        <!-- ==================== بخش اعلان‌ها و یادآورها (مراحل ۲، ۳ و ۴) ==================== -->
+        <!-- ==================== بخش اعلان‌ها و یادآورها ==================== -->
         <div class="flex flex-col gap-1.5">
           <span class="text-[11px] font-bold text-[#7fd5d8] px-2">اعلان‌ها و یادآورها</span>
           <div class="liquid-surface-fast rounded-3xl overflow-hidden divide-y divide-white/[0.07]">
@@ -1335,10 +1337,10 @@
                 </span>
                 <div class="min-w-0">
                   <div class="text-sm font-semibold text-white">نسخه برنامه و بررسی بروزرسانی</div>
-                  <div id="tg-app-update-subtext" class="text-[11px] text-[#93a3a5] truncate">نسخه فعلی v2.7.4 • بررسی وضعیت آپدیت</div>
+                  <div id="tg-app-update-subtext" class="text-[11px] text-[#93a3a5] truncate">نسخه فعلی v2.7.6 • بررسی وضعیت آپدیت</div>
                 </div>
               </div>
-              <span id="tg-val-app-update" class="ltr font-mono text-xs font-bold text-[#7fd5d8] shrink-0">v2.7.4 ✓</span>
+              <span id="tg-val-app-update" class="ltr font-mono text-xs font-bold text-[#7fd5d8] shrink-0">v2.7.6 ✓</span>
             </button>
           </div>
         </div>
@@ -2244,7 +2246,7 @@
 
       <div class="flex flex-col items-center gap-1">
         <span id="update-overlay-version" class="ltr font-mono text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#7fd5d8]/20 text-[#7fd5d8]">
-          v2.7.4
+          v2.7.6
         </span>
         <h2 id="update-overlay-title" class="text-base font-extrabold text-white mt-1">
           در حال آماده‌سازی بروزرسانی...

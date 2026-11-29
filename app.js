@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '2.7.4';
+const APP_VERSION = '2.7.6';
 let audioCtx = null;
 let memoryFallbackStorage = null;
 let suppressNextCardClick = false;
@@ -1649,12 +1649,7 @@ function setAmbientMode(mode) {
     cycleBtn.classList.toggle('border-[#7fd5d8]/40', state.ambientMode !== 'off');
   }
 
-  const waveEl = document.getElementById('island-wave');
-  if (waveEl) {
-    const showWave = state.focusRunning || state.ambientMode !== 'off';
-    waveEl.classList.toggle('hidden', !showWave);
-    waveEl.classList.toggle('flex', showWave);
-  }
+  syncDynamicIslandSatellite();
 
   if (state.ambientMode === 'off') return;
   const ctx = ensureAudioContext();
@@ -1772,18 +1767,78 @@ function clearIslandAnimationClasses(shell) {
   shell.classList.remove('is-popping');
 }
 
-function syncToastLiveSplitPill() {
-  const liveChip = document.getElementById('island-toast-live-chip');
-  const liveClock = document.getElementById('island-toast-live-clock');
-  if (!liveChip) return;
+/* ==================== همگام‌سازی جزیره ماهواره‌ای زنده (Dual Live Dynamic Island) ==================== */
+function syncDynamicIslandSatellite() {
+  const stage = document.querySelector('.island-stage');
+  const satellite = document.getElementById('island-satellite');
+  const satClock = document.getElementById('island-satellite-clock');
+  const satWave = document.getElementById('island-satellite-wave');
+  if (!stage || !satellite) return;
+
+  const hasLiveActivity = Boolean(state.focusRunning || state.ambientMode !== 'off');
+  const isExpanded = state.islandMode === 'expanded';
+  const isToast = state.islandMode === 'toast';
+  const isHiddenForSheet = Boolean(
+    document.getElementById('dynamic-island')?.classList.contains('is-hidden-for-sheet')
+  );
 
   const totalSec = Math.max(1, (state.focusDurationMinutes || 25) * 60);
-  const remSec = Math.max(0, Math.min(totalSec, Number.isFinite(state.focusSeconds) ? state.focusSeconds : totalSec));
+  const remSec = Math.max(
+    0,
+    Math.min(totalSec, Number.isFinite(state.focusSeconds) ? state.focusSeconds : totalSec)
+  );
   const clockText = `${String(Math.floor(remSec / 60)).padStart(2, '0')}:${String(remSec % 60).padStart(2, '0')}`;
 
-  if (liveClock) {
-    liveClock.textContent = clockText;
+  if (satClock) {
+    if (state.focusRunning) {
+      satClock.textContent = clockText;
+    } else if (state.ambientMode !== 'off') {
+      const ambientShort = { rain: 'باران', brown: 'عمیق', nature: 'طبیعت' };
+      satClock.textContent = ambientShort[state.ambientMode] || 'صدا';
+    } else {
+      satClock.textContent = clockText;
+    }
   }
+
+  if (satWave) {
+    satWave.classList.toggle('opacity-45', !state.focusRunning && state.ambientMode !== 'off');
+  }
+
+  const showSatellite = hasLiveActivity && !isExpanded && !isHiddenForSheet;
+  stage.classList.toggle('has-satellite', hasLiveActivity);
+  stage.classList.toggle('is-satellite-visible', showSatellite);
+  stage.classList.toggle('is-toast-split', showSatellite && isToast);
+  stage.classList.toggle('is-sheet-hidden', isHiddenForSheet);
+  satellite.setAttribute('aria-hidden', showSatellite ? 'false' : 'true');
+  satellite.tabIndex = showSatellite ? 0 : -1;
+}
+
+function renderToastPayloadIntoDom(toastData) {
+  if (!toastData) return;
+  const iconEl = document.getElementById('island-toast-icon');
+  const textEl = document.getElementById('island-toast-text');
+  const actionBtn = document.getElementById('island-undo-btn');
+
+  const expIconEl = document.getElementById('island-expanded-toast-icon');
+  const expTextEl = document.getElementById('island-expanded-toast-text');
+  const expActionBtn = document.getElementById('island-expanded-undo-btn');
+
+  if (iconEl) iconEl.textContent = toastData.icon || '✨';
+  if (textEl) textEl.textContent = toastData.text || '';
+  if (actionBtn) {
+    actionBtn.textContent = toastData.actionLabel || 'بازگردانی';
+    actionBtn.classList.toggle('hidden', !toastData.hasAction);
+  }
+
+  if (expIconEl) expIconEl.textContent = toastData.icon || '✨';
+  if (expTextEl) expTextEl.textContent = toastData.text || '';
+  if (expActionBtn) {
+    expActionBtn.textContent = toastData.actionLabel || 'بازگردانی';
+    expActionBtn.classList.toggle('hidden', !toastData.hasAction);
+  }
+
+  syncDynamicIslandSatellite();
+}
 
   const showLiveChip = Boolean(state.focusRunning && state.activeIslandToast);
   liveChip.classList.toggle('hidden', !showLiveChip);
@@ -1836,7 +1891,7 @@ function clearActiveIslandToastState() {
   }
   state.activeIslandToast = null;
   state.toastActionCallback = null;
-  syncToastLiveSplitPill();
+  syncDynamicIslandSatellite();
   setExpandedToastBannerVisible(false);
 }
 
@@ -1844,7 +1899,7 @@ function expireIslandToast() {
   state.toastTimeout = null;
   state.activeIslandToast = null;
   state.toastActionCallback = null;
-  syncToastLiveSplitPill();
+  syncDynamicIslandSatellite();
   setExpandedToastBannerVisible(false);
 
   if (state.islandMode === 'toast') {
@@ -1897,7 +1952,7 @@ function applyIslandVisualState(mode) {
     expandedLayer.inert = !isExpanded;
   } catch (e) {}
 
-  syncToastLiveSplitPill();
+  syncDynamicIslandSatellite();
   syncDynamicIslandExpandedHeight();
 
   if (typeof syncBackLayerCallback === 'function') {
@@ -2053,7 +2108,6 @@ function updateDynamicIslandSmartState(completedCount, totalCount, pct) {
   const smartStepText = document.getElementById('island-smart-step-text');
   const expandedDot = document.getElementById('island-expanded-dot');
   const quickCompleteBtn = document.getElementById('island-quick-complete-btn');
-  const waveEl = document.getElementById('island-wave');
 
   const todayTasks = getTasksForDayView('today');
   const focusedTask = todayTasks.find((t) => t.id === state.focusedTaskId) || getSmartFocusCandidate();
@@ -2082,10 +2136,7 @@ function updateDynamicIslandSmartState(completedCount, totalCount, pct) {
     expandedDot.classList.toggle('island-dot-live', state.focusRunning);
   }
 
-  if (waveEl) {
-    waveEl.classList.toggle('hidden', !isLive);
-    waveEl.classList.toggle('flex', isLive);
-  }
+  syncDynamicIslandSatellite();
 
   if (idleLabel) {
     if (focusedTask) {
@@ -2112,7 +2163,7 @@ function updateDynamicIslandSmartState(completedCount, totalCount, pct) {
   }
 
   if (idleMetric) {
-    idleMetric.textContent = state.focusRunning ? clockText : `${pct}%`;
+    idleMetric.textContent = `${pct}%`;
   }
 
   const ringRatio = state.focusRunning ? focusElapsedRatio : pct / 100;
@@ -2207,7 +2258,7 @@ function updateFocusUI() {
       : 'شروع تمرکز';
   }
 
-  syncToastLiveSplitPill();
+  syncDynamicIslandSatellite();
 
   const pageTitleEl = document.getElementById('focus-page-task-title');
   const pageClockEl = document.getElementById('focus-page-clock');
@@ -5306,6 +5357,7 @@ function initComposerShutterGesture() {
       setIslandMode('idle', { skipMorph: true });
     }
     islandEl.classList.toggle('is-hidden-for-sheet', Boolean(hideIsland));
+    syncDynamicIslandSatellite();
   };
 
   const setFullscreenState = (nextFs) => {
@@ -6779,6 +6831,7 @@ function setupFullScreenViewportSync() {
     root.style.setProperty('--keyboard-offset', `${keyboardHeight}px`);
     if (window.innerWidth >= 640) {
       document.getElementById('dynamic-island')?.classList.remove('is-hidden-for-sheet');
+      syncDynamicIslandSatellite();
     }
     syncDynamicIslandExpandedHeight();
     syncDynamicPillIndicator({
@@ -7694,6 +7747,13 @@ function initApp() {
     const nextMode = modes[(modes.indexOf(state.ambientMode) + 1) % modes.length];
     setAmbientMode(nextMode);
     playTactileSound('pop');
+  });
+
+  document.getElementById('island-satellite')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setIslandMode('expanded');
+    playTactileSound('pop');
+    triggerHaptic(8);
   });
 
   document.getElementById('island-undo-btn')?.addEventListener('click', (e) => {
