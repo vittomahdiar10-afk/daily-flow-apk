@@ -1,10 +1,11 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '2.7.2';
+const APP_VERSION = '2.7.3';
+let audioCtx = null;
 let memoryFallbackStorage = null;
 let suppressNextCardClick = false;
-let audioCtx = null;
+let dayPagerCleanupTimer = null;
 let activeAmbientCleanup = null;
 let cmdSelectedIndex = 0;
 let currentCmdItems = [];
@@ -2471,16 +2472,36 @@ function updateHeaderAndProgress() {
 
 function setSelectedDayView(dayView, options = {}) {
   const fromScrub = Boolean(options.fromScrub);
+  const fromPager = Boolean(options.fromPager);
   const dayOrder = ['yesterday', 'today', 'tomorrow'];
   const oldIdx = Math.max(0, dayOrder.indexOf(state.selectedDayView));
   const newIdx = Math.max(0, dayOrder.indexOf(dayView));
   const targetDay = dayOrder[newIdx];
+  const stepDelta = newIdx - oldIdx;
   state.selectedDayView = targetDay;
+
+  if (dayPagerCleanupTimer) {
+    clearTimeout(dayPagerCleanupTimer);
+    dayPagerCleanupTimer = null;
+  }
 
   dayOrder.forEach((key) => {
     const channelEl = document.getElementById(`day-channel-${key}`);
     if (channelEl) {
       channelEl.classList.toggle('is-channel-hidden', key !== targetDay);
+      channelEl.classList.remove(
+        'is-day-entering-from-left',
+        'is-day-entering-from-right',
+        'is-pager-dragging',
+        'is-pager-neighbor',
+        'is-pager-settling'
+      );
+      channelEl.style.transform = '';
+      channelEl.style.opacity = '';
+      if (key === targetDay && !fromScrub && !fromPager && stepDelta !== 0) {
+        void channelEl.offsetWidth;
+        channelEl.classList.add(stepDelta > 0 ? 'is-day-entering-from-left' : 'is-day-entering-from-right');
+      }
     }
   });
 
@@ -2493,14 +2514,300 @@ function setSelectedDayView(dayView, options = {}) {
     indicator.style.transform = `translate3d(${-newIdx * 100}%, 0, 0)`;
   }
 
-  if (!fromScrub && oldIdx !== newIdx) {
+  if (!fromScrub && !fromPager && oldIdx !== newIdx) {
     triggerBlobStretch(document.getElementById('day-nav-indicator-blob'), Math.abs(newIdx - oldIdx));
     playTactileSound('nav-step', newIdx - oldIdx);
     triggerHaptic(7);
   }
 
-  renderTasks({ cascade: !fromScrub });
+  renderTasks({ cascade: !fromScrub && !fromPager });
   updateHeaderAndProgress();
+}
+
+/* ==================== پیجر لمسی پیوسته بین دیروز، امروز و فردا (Interactive Swipe Pager) ==================== */
+function initDaySwipePager() {
+  const taskListEl = document.getElementById('task-list');
+  if (!taskListEl) return;
+
+  const dayOrder = ['yesterday', 'today', 'tomorrow'];
+  let startX = 0;
+  let startY = 0;
+  let lastX = 0;
+  let lastT = 0;
+  let velX = 0;
+  let isTracking = false;
+  let isDragging = false;
+  let rafPending = false;
+  let pendingDx = 0;
+  let activeChannel = null;
+  let neighborChannel = null;
+  let neighborKey = null;
+  let targetIdx = -1;
+  let currentIdx = 1;
+  let detentCrossed = false;
+
+  const indicatorEl = () => document.getElementById('day-nav-indicator');
+  const blobEl = () => document.getElementById('day-nav-indicator-blob');
+
+  const cleanupTransientChannels = (keepKey) => {
+    dayOrder.forEach((key) => {
+      const ch = document.getElementById(`day-channel-${key}`);
+      if (!ch) return;
+      ch.classList.remove('is-pager-dragging', 'is-pager-neighbor', 'is-pager-settling');
+      ch.style.transform = '';
+      ch.style.opacity = '';
+      if (keepKey && key !== keepKey) {
+        ch.classList.add('is-channel-hidden');
+      }
+    });
+  };
+
+  const switchNeighborChannel = (nextKey) => {
+    if (neighborKey === nextKey) return;
+    if (neighborChannel && neighborKey && neighborKey !== dayOrder[currentIdx]) {
+      neighborChannel.classList.add('is-channel-hidden');
+      neighborChannel.classList.remove('is-pager-dragging', 'is-pager-neighbor', 'is-pager-settling');
+      neighborChannel.style.transform = '';
+      neighborChannel.style.opacity = '';
+    }
+    neighborKey = nextKey;
+    neighborChannel = nextKey ? document.getElementById(`day-channel-${nextKey}`) : null;
+    if (neighborChannel) {
+      neighborChannel.classList.remove('is-channel-hidden', 'is-pager-settling');
+      neighborChannel.classList.add('is-pager-neighbor', 'is-pager-dragging');
+    }
+  };
+
+  const applyPagerFrame = () => {
+    rafPending = false;
+    if (!isDragging || !activeChannel) return;
+
+    const width = Math.max(1, taskListEl.clientWidth);
+    const dx = pendingDx;
+    const ind = indicatorEl();
+
+    if (dx > 0) {
+      const nextIdx = currentIdx + 1;
+      if (nextIdx < dayOrder.length) {
+        targetIdx = nextIdx;
+        switchNeighborChannel(dayOrder[nextIdx]);
+        const progress = Math.min(1, dx / width);
+        activeChannel.style.transform = `translate3d(${dx.toFixed(1)}px, 0, 0)`;
+        activeChannel.style.opacity = `${(1 - progress * 0.26).toFixed(3)}`;
+        if (neighborChannel) {
+          neighborChannel.style.transform = `translate3d(${(-width + dx).toFixed(1)}px, 0, 0)`;
+          neighborChannel.style.opacity = `${(0.74 + progress * 0.26).toFixed(3)}`;
+        }
+        if (ind) {
+          ind.style.transform = `translate3d(${((-currentIdx - progress) * 100).toFixed(2)}%, 0, 0)`;
+        }
+      } else {
+        targetIdx = -1;
+        switchNeighborChannel(null);
+        const damped = computeIosRubberBand(dx, 58);
+        activeChannel.style.transform = `translate3d(${damped.toFixed(1)}px, 0, 0)`;
+        activeChannel.style.opacity = '1';
+        if (ind) {
+          const indDamped = computeIosRubberBand(dx / width, 0.28);
+          ind.style.transform = `translate3d(${((-currentIdx - indDamped) * 100).toFixed(2)}%, 0, 0)`;
+        }
+      }
+    } else if (dx < 0) {
+      const prevIdx = currentIdx - 1;
+      if (prevIdx >= 0) {
+        targetIdx = prevIdx;
+        switchNeighborChannel(dayOrder[prevIdx]);
+        const progress = Math.min(1, Math.abs(dx) / width);
+        activeChannel.style.transform = `translate3d(${dx.toFixed(1)}px, 0, 0)`;
+        activeChannel.style.opacity = `${(1 - progress * 0.26).toFixed(3)}`;
+        if (neighborChannel) {
+          neighborChannel.style.transform = `translate3d(${(width + dx).toFixed(1)}px, 0, 0)`;
+          neighborChannel.style.opacity = `${(0.74 + progress * 0.26).toFixed(3)}`;
+        }
+        if (ind) {
+          ind.style.transform = `translate3d(${((-currentIdx + progress) * 100).toFixed(2)}%, 0, 0)`;
+        }
+      } else {
+        targetIdx = -1;
+        switchNeighborChannel(null);
+        const damped = computeIosRubberBand(dx, 58);
+        activeChannel.style.transform = `translate3d(${damped.toFixed(1)}px, 0, 0)`;
+        activeChannel.style.opacity = '1';
+        if (ind) {
+          const indDamped = computeIosRubberBand(Math.abs(dx) / width, 0.28);
+          ind.style.transform = `translate3d(${((-currentIdx + indDamped) * 100).toFixed(2)}%, 0, 0)`;
+        }
+      }
+    }
+  };
+
+  taskListEl.addEventListener(
+    'touchstart',
+    (e) => {
+      if (e.touches.length !== 1 || draggedTaskId) return;
+      const t = e.touches[0];
+      const isEdgeTouch = t.clientX <= 34 || t.clientX >= window.innerWidth - 34;
+      const startedOnCard = Boolean(e.target.closest('.task-card'));
+
+      if (startedOnCard && !isEdgeTouch) {
+        isTracking = false;
+        return;
+      }
+
+      if (dayPagerCleanupTimer) {
+        clearTimeout(dayPagerCleanupTimer);
+        dayPagerCleanupTimer = null;
+        cleanupTransientChannels(state.selectedDayView);
+      }
+
+      startX = t.clientX;
+      startY = t.clientY;
+      lastX = startX;
+      lastT = performance.now();
+      velX = 0;
+      pendingDx = 0;
+      isTracking = true;
+      isDragging = false;
+      detentCrossed = false;
+      targetIdx = -1;
+      neighborKey = null;
+      neighborChannel = null;
+      currentIdx = Math.max(0, dayOrder.indexOf(state.selectedDayView));
+      activeChannel = document.getElementById(`day-channel-${dayOrder[currentIdx]}`);
+    },
+    { passive: true }
+  );
+
+  taskListEl.addEventListener(
+    'touchmove',
+    (e) => {
+      if (!isTracking || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      const dx = t.clientX - startX;
+      const dy = t.clientY - startY;
+
+      if (!isDragging) {
+        if (Math.abs(dy) > Math.abs(dx) * 1.15 && Math.abs(dy) > 8) {
+          isTracking = false;
+          return;
+        }
+        if (Math.abs(dx) < 11) return;
+
+        isDragging = true;
+        suppressNextCardClick = true;
+        if (activeChannel) {
+          activeChannel.classList.remove('is-day-entering-from-left', 'is-day-entering-from-right', 'is-pager-settling');
+          activeChannel.classList.add('is-pager-dragging');
+        }
+        indicatorEl()?.classList.add('is-scrubbing');
+        blobEl()?.classList.add('is-scrubbing-blob');
+      }
+
+      if (e.cancelable) e.preventDefault();
+      const now = performance.now();
+      const dt = Math.max(1, now - lastT);
+      velX = ((t.clientX - lastX) / dt) * 1000;
+      lastX = t.clientX;
+      lastT = now;
+
+      pendingDx = dx;
+      const width = Math.max(1, taskListEl.clientWidth);
+      const crossed = targetIdx !== -1 && Math.abs(dx) > width * 0.24;
+      if (crossed !== detentCrossed) {
+        detentCrossed = crossed;
+        triggerHaptic(7);
+        playTactileSound('scrub-tick', dx > 0 ? 1 : -1);
+      }
+
+      if (!rafPending) {
+        rafPending = true;
+        requestAnimationFrame(applyPagerFrame);
+      }
+    },
+    { passive: false }
+  );
+
+  const finishPagerSwipe = () => {
+    if (!isTracking) return;
+    isTracking = false;
+    if (!isDragging) return;
+    isDragging = false;
+    rafPending = false;
+
+    const width = Math.max(1, taskListEl.clientWidth);
+    const dx = pendingDx;
+    const ind = indicatorEl();
+    const blb = blobEl();
+
+    ind?.classList.remove('is-scrubbing');
+    blb?.classList.remove('is-scrubbing-blob');
+
+    const hasValidTarget = targetIdx >= 0 && targetIdx < dayOrder.length && neighborChannel;
+    const passedDistance = Math.abs(dx) > width * 0.24;
+    const passedFlick = Math.abs(velX) > 420 && Math.sign(velX) === Math.sign(dx);
+
+    if (hasValidTarget && (passedDistance || passedFlick)) {
+      const committedIdx = targetIdx;
+      const committedKey = dayOrder[committedIdx];
+      const outOffset = dx > 0 ? width : -width;
+
+      if (activeChannel) {
+        activeChannel.classList.remove('is-pager-dragging');
+        activeChannel.classList.add('is-pager-settling');
+        activeChannel.style.transform = `translate3d(${outOffset}px, 0, 0)`;
+        activeChannel.style.opacity = '0.35';
+      }
+      if (neighborChannel) {
+        neighborChannel.classList.remove('is-pager-dragging');
+        neighborChannel.classList.add('is-pager-settling');
+        neighborChannel.style.transform = 'translate3d(0, 0, 0)';
+        neighborChannel.style.opacity = '1';
+      }
+      if (ind) {
+        ind.style.transform = `translate3d(${-committedIdx * 100}%, 0, 0)`;
+      }
+
+      triggerBlobStretch(blb, 1);
+      playTactileSound('nav-step', committedIdx - currentIdx);
+      triggerHaptic(9);
+
+      dayPagerCleanupTimer = setTimeout(() => {
+        dayPagerCleanupTimer = null;
+        cleanupTransientChannels(committedKey);
+        setSelectedDayView(committedKey, { fromPager: true });
+      }, 310);
+    } else {
+      const stayKey = dayOrder[currentIdx];
+      if (activeChannel) {
+        activeChannel.classList.remove('is-pager-dragging');
+        activeChannel.classList.add('is-pager-settling');
+        activeChannel.style.transform = 'translate3d(0, 0, 0)';
+        activeChannel.style.opacity = '1';
+      }
+      if (neighborChannel) {
+        const returnOffset = dx > 0 ? -width : width;
+        neighborChannel.classList.remove('is-pager-dragging');
+        neighborChannel.classList.add('is-pager-settling');
+        neighborChannel.style.transform = `translate3d(${returnOffset}px, 0, 0)`;
+        neighborChannel.style.opacity = '0.6';
+      }
+      if (ind) {
+        ind.style.transform = `translate3d(${-currentIdx * 100}%, 0, 0)`;
+      }
+
+      dayPagerCleanupTimer = setTimeout(() => {
+        dayPagerCleanupTimer = null;
+        cleanupTransientChannels(stayKey);
+      }, 310);
+    }
+
+    setTimeout(() => {
+      suppressNextCardClick = false;
+    }, 90);
+  };
+
+  taskListEl.addEventListener('touchend', finishPagerSwipe);
+  taskListEl.addEventListener('touchcancel', finishPagerSwipe);
 }
 
 /* ==================== رندر و مدیریت لیست کارها با انیمیشن FLIP و تیک چندمرحله‌ای ==================== */
@@ -2987,13 +3294,15 @@ function setupTaskListDelegation() {
     'touchstart',
     (e) => {
       if (e.touches.length !== 1) return;
+      const t = e.touches[0];
+      if (t.clientX <= 34 || t.clientX >= window.innerWidth - 34) return;
       const slot = e.target.closest('.task-swipe-slot');
       const card = slot?.querySelector('.task-card');
       if (!slot || !card) return;
       swipeSlot = slot;
       swipeCard = card;
-      swipeStartX = e.touches[0].clientX;
-      swipeStartY = e.touches[0].clientY;
+      swipeStartX = t.clientX;
+      swipeStartY = t.clientY;
       swipeDx = 0;
       isSwiping = false;
     },
@@ -6926,6 +7235,8 @@ function initApp() {
     direction: 'rtl',
     edgeInset: 4,
   });
+
+  initDaySwipePager();
 
   const bottomTabOrderList = ['tasks', 'focus', 'stats', 'settings'];
   setupLiquidBarScrubbing({

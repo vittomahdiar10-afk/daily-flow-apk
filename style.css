@@ -1,3 +1,4 @@
+```css
 /* ==================== متغیرهای پایه، پالت رنگی و منحنی‌های فنری ==================== */
 :root {
   color-scheme: dark;
@@ -537,7 +538,14 @@ body.theme-light .day-tab-btn:not(.is-active) .day-tab-badge {
   background: rgba(15, 23, 42, 0.08);
 }
 
-/* ==================== کانال‌های زنده سه‌روزه — تعویض آنی و روان ==================== */
+/* ==================== کانال‌های زنده سه‌روزه — پیجر لمسی پیوسته (Interactive Swipe Pager) ==================== */
+#task-list {
+  position: relative;
+  min-height: 44vh;
+  overflow-x: clip;
+  touch-action: pan-y;
+}
+
 .day-channel-pane {
   display: flex;
   flex-direction: column;
@@ -549,6 +557,58 @@ body.theme-light .day-tab-btn:not(.is-active) .day-tab-badge {
 
 .day-channel-pane.is-channel-hidden {
   display: none !important;
+}
+
+.day-channel-pane.is-pager-dragging {
+  will-change: transform, opacity;
+  transition: none !important;
+}
+
+.day-channel-pane.is-pager-neighbor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.day-channel-pane.is-pager-settling {
+  will-change: transform, opacity;
+  transition:
+    transform calc(0.36s * var(--motion-scale)) var(--ios-decelerate),
+    opacity calc(0.28s * var(--motion-scale)) ease;
+}
+
+@keyframes dayChannelSlideFromLeft {
+  from {
+    opacity: 0.45;
+    transform: translate3d(-24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes dayChannelSlideFromRight {
+  from {
+    opacity: 0.45;
+    transform: translate3d(24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.day-channel-pane.is-day-entering-from-left {
+  animation: dayChannelSlideFromLeft calc(0.34s * var(--motion-scale)) var(--ios-decelerate) both;
+}
+
+.day-channel-pane.is-day-entering-from-right {
+  animation: dayChannelSlideFromRight calc(0.34s * var(--motion-scale)) var(--ios-decelerate) both;
 }
 
 /* ==================== شیت تک‌لایه تمام‌GPU بخش «کار جدید» با تولد واقعی از دل دکمه + ==================== */
@@ -2422,3 +2482,4 @@ body.theme-light #app-update-overlay {
 #update-overlay-progress-fill {
   transition: transform calc(0.42s * var(--motion-scale)) var(--spring-curve);
 }
+```
