@@ -4925,7 +4925,7 @@ function switchTab(tabName, options = {}) {
     view.classList.toggle('hidden', !isTarget);
     view.classList.toggle('is-tab-hidden', !isTarget);
     view.classList.remove('is-entering-from-left', 'is-entering-from-right');
-    if (isTarget && !fromScrub) {
+    if (isTarget) {
       void view.offsetWidth;
       view.classList.add(stepDelta > 0 ? 'is-entering-from-left' : 'is-entering-from-right');
     }
@@ -4935,14 +4935,14 @@ function switchTab(tabName, options = {}) {
     const isActive = btn.dataset.tab === tabName;
     btn.classList.toggle('is-active', isActive);
     btn.classList.remove('is-bouncing');
-    if (isActive && !fromScrub) {
+    if (isActive) {
       void btn.offsetWidth;
       btn.classList.add('is-bouncing');
     }
   });
 
   const indicator = document.getElementById('tg-nav-indicator');
-  if (indicator && !fromScrub) {
+  if (indicator) {
     indicator.style.transform = `translate3d(${-newIdx * 100}%, 0, 0)`;
   }
 
@@ -4984,6 +4984,210 @@ function switchTab(tabName, options = {}) {
   if (tabName === 'stats' || tabName === 'settings') {
     renderSecondaryTabViews();
   }
+}
+
+/* ==================== اسکرول انگشتی ۶۰ فریم نوبار پایین بدون رندر میانی ==================== */
+function setupBottomNavScrubbing() {
+  const barEl = document.querySelector('.tg-nav-pill');
+  const indicator = document.getElementById('tg-nav-indicator');
+  const blob = document.getElementById('tg-nav-indicator-blob');
+  if (!barEl || !indicator || !blob) return;
+
+  const tabOrder = ['tasks', 'focus', 'stats', 'settings'];
+  const navButtons = Array.from(barEl.querySelectorAll('.tg-nav-btn'));
+  const edgeInset = 4;
+
+  let activePointerId = null;
+  let isTracking = false;
+  let isScrubbing = false;
+  let suppressBarClick = false;
+  let startX = 0;
+  let startY = 0;
+  let latestX = 0;
+  let latestTime = 0;
+  let prevFrameX = 0;
+  let prevFrameTime = 0;
+  let barRight = 0;
+  let usableWidth = 1;
+  let hoveredIdx = 0;
+  let rafId = null;
+
+  const setScrubTargetButton = (targetIdx) => {
+    navButtons.forEach((btn, idx) => {
+      btn.classList.toggle('is-scrub-target', idx === targetIdx);
+    });
+  };
+
+  const clearScrubTargetButtons = () => {
+    navButtons.forEach((btn) => btn.classList.remove('is-scrub-target'));
+  };
+
+  const renderScrubFrame = () => {
+    rafId = null;
+    if (!isScrubbing) return;
+
+    const relOffset = barRight - edgeInset - latestX;
+    const rawSlotPos = (relOffset / usableWidth) * tabOrder.length - 0.5;
+
+    const minSlot = 0;
+    const maxSlot = tabOrder.length - 1;
+    let dampedSlot = rawSlotPos;
+    if (rawSlotPos < minSlot) {
+      dampedSlot = minSlot + computeIosRubberBand(rawSlotPos - minSlot, 0.32);
+    } else if (rawSlotPos > maxSlot) {
+      dampedSlot = maxSlot + computeIosRubberBand(rawSlotPos - maxSlot, 0.32);
+    }
+
+    const translatePct = -dampedSlot * 100;
+    indicator.style.transform = `translate3d(${translatePct.toFixed(2)}%, 0, 0)`;
+
+    const dt = Math.max(8, latestTime - prevFrameTime);
+    const velocityPxPerMs = Math.abs(latestX - prevFrameX) / dt;
+    const speedFactor = Math.min(1, velocityPxPerMs / 1.6);
+    const stretchX = 1.05 + speedFactor * 0.13;
+    const squashY = 0.96 - speedFactor * 0.06;
+
+    blob.style.setProperty('--scrub-stretch-x', stretchX.toFixed(3));
+    blob.style.setProperty('--scrub-squash-y', squashY.toFixed(3));
+
+    prevFrameX = latestX;
+    prevFrameTime = latestTime;
+
+    const clampedRatio = Math.max(0, Math.min(0.9999, relOffset / usableWidth));
+    const nextIdx = Math.floor(clampedRatio * tabOrder.length);
+
+    if (nextIdx !== hoveredIdx) {
+      const stepDir = nextIdx - hoveredIdx;
+      hoveredIdx = nextIdx;
+      setScrubTargetButton(hoveredIdx);
+      triggerHaptic(5);
+      playTactileSound('scrub-tick', stepDir);
+    }
+  };
+
+  barEl.addEventListener(
+    'click',
+    (e) => {
+      if (suppressBarClick) {
+        e.stopImmediatePropagation();
+        e.preventDefault();
+        suppressBarClick = false;
+      }
+    },
+    true
+  );
+
+  barEl.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      const rect = barEl.getBoundingClientRect();
+      barRight = rect.right;
+      usableWidth = Math.max(1, rect.width - edgeInset * 2);
+
+      activePointerId = e.pointerId;
+      isTracking = true;
+      isScrubbing = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      latestX = e.clientX;
+      latestTime = performance.now();
+      prevFrameX = startX;
+      prevFrameTime = latestTime;
+      hoveredIdx = Math.max(0, tabOrder.indexOf(state.activeTab));
+    },
+    { passive: true }
+  );
+
+  barEl.addEventListener(
+    'pointermove',
+    (e) => {
+      if (!isTracking || e.pointerId !== activePointerId) return;
+
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+
+      if (!isScrubbing) {
+        if (Math.abs(dy) > Math.abs(dx) * 1.25 && Math.abs(dy) > 8) {
+          isTracking = false;
+          activePointerId = null;
+          return;
+        }
+        if (Math.abs(dx) < 8) return;
+
+        isScrubbing = true;
+        suppressBarClick = true;
+        try {
+          barEl.setPointerCapture(activePointerId);
+        } catch (err) {}
+
+        indicator.classList.add('is-scrubbing');
+        blob.classList.add('is-scrubbing-blob');
+        setScrubTargetButton(hoveredIdx);
+      }
+
+      latestX = e.clientX;
+      latestTime = performance.now();
+
+      if (!rafId) {
+        rafId = requestAnimationFrame(renderScrubFrame);
+      }
+    },
+    { passive: true }
+  );
+
+  barEl.addEventListener(
+    'touchmove',
+    (e) => {
+      if (isScrubbing && e.cancelable) {
+        e.preventDefault();
+      }
+    },
+    { passive: false }
+  );
+
+  const finishScrub = (e) => {
+    if (!isTracking || (e && e.pointerId !== undefined && e.pointerId !== activePointerId)) return;
+
+    isTracking = false;
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+
+    if (activePointerId !== null) {
+      try {
+        if (barEl.hasPointerCapture(activePointerId)) {
+          barEl.releasePointerCapture(activePointerId);
+        }
+      } catch (err) {}
+      activePointerId = null;
+    }
+
+    if (!isScrubbing) return;
+    isScrubbing = false;
+
+    indicator.classList.remove('is-scrubbing');
+    blob.classList.remove('is-scrubbing-blob');
+    blob.style.removeProperty('--scrub-stretch-x');
+    blob.style.removeProperty('--scrub-squash-y');
+    clearScrubTargetButtons();
+
+    indicator.style.transform = `translate3d(${-hoveredIdx * 100}%, 0, 0)`;
+    triggerBlobStretch(blob, 1);
+
+    const targetTab = tabOrder[hoveredIdx];
+    if (targetTab && targetTab !== state.activeTab) {
+      switchTab(targetTab, { fromScrub: true });
+    }
+
+    setTimeout(() => {
+      suppressBarClick = false;
+    }, 90);
+  };
+
+  barEl.addEventListener('pointerup', finishScrub);
+  barEl.addEventListener('pointercancel', finishScrub);
 }
 
 /* ==================== سر خوردن کپسول شیشه‌ای زیر انگشت ==================== */
@@ -7660,21 +7864,8 @@ function initApp() {
 
   initDaySwipePager();
 
-  const bottomTabOrderList = ['tasks', 'focus', 'stats', 'settings'];
-  setupLiquidBarScrubbing({
-    barEl: document.querySelector('.tg-nav-pill'),
-    indicatorId: 'tg-nav-indicator',
-    blobId: 'tg-nav-indicator-blob',
-    items: bottomTabOrderList,
-    getCurrentIndex: () => bottomTabOrderList.indexOf(state.activeTab),
-    onSelectIndex: (idx, fromScrub) => {
-      const targetTab = bottomTabOrderList[idx];
-      if (targetTab) switchTab(targetTab, { fromScrub });
-    },
-    direction: 'rtl',
-    edgeInset: 4,
-  });
-
+  setupBottomNavScrubbing();
+  
   const islandTimerMinsList = [15, 25, 45, 60];
   setupLiquidBarScrubbing({
     barEl: document.getElementById('island-timer-pill-group'),

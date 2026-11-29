@@ -1115,11 +1115,10 @@ body.theme-light .radar-node-core {
     transform: translate3d(var(--dx), var(--dy), 0) scale(0.2);
   }
 }
-
 @keyframes tabSlideFromLeft {
   from {
     opacity: 0;
-    transform: translate3d(-16px, 0, 0);
+    transform: translate3d(-14px, 0, 0);
   }
   to {
     opacity: 1;
@@ -1130,7 +1129,7 @@ body.theme-light .radar-node-core {
 @keyframes tabSlideFromRight {
   from {
     opacity: 0;
-    transform: translate3d(16px, 0, 0);
+    transform: translate3d(14px, 0, 0);
   }
   to {
     opacity: 1;
@@ -1143,13 +1142,14 @@ body.theme-light .radar-node-core {
 }
 
 .tab-view.is-entering-from-left {
-  animation: tabSlideFromLeft calc(0.34s * var(--motion-scale)) var(--ios-decelerate) both;
+  animation: tabSlideFromLeft calc(0.18s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
 }
 
 .tab-view.is-entering-from-right {
-  animation: tabSlideFromRight calc(0.34s * var(--motion-scale)) var(--ios-decelerate) both;
+  animation: tabSlideFromRight calc(0.18s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform, opacity;
 }
-
 @keyframes metricSmoothPop {
   0% {
     transform: translate3d(0, 2px, 0) scale(0.95);
@@ -2153,11 +2153,11 @@ body.theme-light .tg-nav-indicator-blob {
 .tg-nav-indicator-blob.is-stretching {
   animation: liquidPillStretchX calc(0.40s * var(--motion-scale)) var(--spring-curve);
 }
-
+/* کشسانی مایع و افزایش بک‌لایت کپسول هنگام کشیدن انگشت */
 .tg-nav-indicator-blob.is-scrubbing-blob {
   transform: scale3d(
-    var(--scrub-stretch-x, 1.08),
-    var(--scrub-squash-y, 0.94),
+    var(--scrub-stretch-x, 1.05),
+    var(--scrub-squash-y, 0.96),
     1
   );
   background: radial-gradient(
@@ -2166,7 +2166,7 @@ body.theme-light .tg-nav-indicator-blob {
     rgba(var(--mint-accent-rgb), 0.38) 56%,
     rgba(255, 255, 255, 0.10) 100%
   );
-  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.08s linear;
 }
 
 body.theme-light .tg-nav-indicator-blob.is-scrubbing-blob {
@@ -2178,10 +2178,16 @@ body.theme-light .tg-nav-indicator-blob.is-scrubbing-blob {
   );
 }
 
-/* واکنش زنده آیکون تب هنگام عبور کپسول شیشه‌ای از زیر آن */
 .tg-nav-btn.is-scrub-target {
   color: var(--mint-accent);
-  transform: translate3d(0, -2px, 0) scale3d(1.10, 1.10, 1);
+  transform: scale3d(1.12, 1.12, 1) translate3d(0, -1.5px, 0);
+}
+
+.tg-nav-btn.is-scrub-target svg {
+  filter: drop-shadow(0 0 8px rgba(var(--mint-accent-rgb), 0.45));
+}
+.tg-nav-btn.is-scrub-target svg {
+  filter: drop-shadow(0 0 8px rgba(var(--mint-accent-rgb), 0.45));
 }
 @keyframes navIconSpring {
   0% {
