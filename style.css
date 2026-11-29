@@ -2155,9 +2155,33 @@ body.theme-light .tg-nav-indicator-blob {
 }
 
 .tg-nav-indicator-blob.is-scrubbing-blob {
-  transform: scale3d(1.06, 0.95, 1);
-  filter: brightness(1.16);
-  transition: transform 0.14s ease, filter 0.14s ease;
+  transform: scale3d(
+    var(--scrub-stretch-x, 1.08),
+    var(--scrub-squash-y, 0.94),
+    1
+  );
+  background: radial-gradient(
+    120% 115% at 50% 10%,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(var(--mint-accent-rgb), 0.38) 56%,
+    rgba(255, 255, 255, 0.10) 100%
+  );
+  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+body.theme-light .tg-nav-indicator-blob.is-scrubbing-blob {
+  background: radial-gradient(
+    120% 115% at 50% 10%,
+    rgba(255, 255, 255, 1) 0%,
+    rgba(255, 255, 255, 0.82) 52%,
+    rgba(var(--mint-accent-rgb), 0.30) 100%
+  );
+}
+
+/* واکنش زنده آیکون تب هنگام عبور کپسول شیشه‌ای از زیر آن */
+.tg-nav-btn.is-scrub-target {
+  color: var(--mint-accent);
+  transform: translate3d(0, -2px, 0) scale3d(1.10, 1.10, 1);
 }
 @keyframes navIconSpring {
   0% {
