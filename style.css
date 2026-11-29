@@ -2035,19 +2035,22 @@ body.theme-light #island-quick-complete-btn {
   gap: 10px;
   pointer-events: none;
 }
-
 .tg-nav-pill {
   pointer-events: auto;
   flex: 1;
   height: 58px;
   border-radius: 999px;
-  background: rgba(28, 28, 32, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(18px) saturate(165%);
-  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  background: linear-gradient(
+    180deg,
+    rgba(38, 38, 44, 0.48) 0%,
+    rgba(18, 18, 22, 0.42) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(24px) saturate(195%);
+  -webkit-backdrop-filter: blur(24px) saturate(195%);
   box-shadow:
-    0 10px 28px -6px rgba(0, 0, 0, 0.62),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    0 12px 30px -6px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.20);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   padding: 4px;
@@ -2059,12 +2062,12 @@ body.theme-light #island-quick-complete-btn {
 body.theme-light .tg-nav-pill {
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.62) 0%,
-    rgba(244, 245, 248, 0.48) 100%
+    rgba(255, 255, 255, 0.46) 0%,
+    rgba(242, 244, 248, 0.34) 100%
   );
-  backdrop-filter: blur(22px) saturate(195%);
-  -webkit-backdrop-filter: blur(22px) saturate(195%);
-  border: 1px solid rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.90);
+  backdrop-filter: blur(24px) saturate(210%);
+  -webkit-backdrop-filter: blur(24px) saturate(210%);
   box-shadow:
     0 10px 28px -6px rgba(15, 23, 42, 0.14),
     0 0 0 0.5px rgba(0, 0, 0, 0.08),
@@ -2096,15 +2099,22 @@ body.theme-light.gpu-tier-performance .tg-nav-pill {
   transition: none !important;
 }
 
-/* کپسول فعال سبک بدون backdrop-filter و بدون سایه سنگین برای ۶۰ فریم واقعی */
+/* کپسول بک‌لایت شیشه‌ای بدون backdrop-filter دوم برای حفظ سرعت ۶۰ فریم */
 .tg-nav-indicator-blob {
   display: block;
   width: 100%;
   height: 100%;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  border: none;
-  box-shadow: none;
+  background: radial-gradient(
+    120% 115% at 50% 12%,
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(var(--mint-accent-rgb), 0.28) 54%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 0 18px -2px rgba(var(--mint-accent-rgb), 0.34);
   transform-origin: center;
   will-change: transform;
   --stretch-x: 1.14;
@@ -2112,7 +2122,17 @@ body.theme-light.gpu-tier-performance .tg-nav-pill {
 }
 
 body.theme-light .tg-nav-indicator-blob {
-  background: rgba(0, 0, 0, 0.085);
+  background: radial-gradient(
+    120% 115% at 50% 10%,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(255, 255, 255, 0.72) 50%,
+    rgba(var(--mint-accent-rgb), 0.22) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.98);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 2px 10px -2px rgba(15, 23, 42, 0.12),
+    0 0 16px -2px rgba(var(--mint-accent-rgb), 0.28);
 }
 
 @keyframes liquidPillStretchX {
@@ -2135,10 +2155,10 @@ body.theme-light .tg-nav-indicator-blob {
 }
 
 .tg-nav-indicator-blob.is-scrubbing-blob {
-  transform: scale3d(1.05, 0.94, 1);
-  transition: transform 0.14s ease;
+  transform: scale3d(1.06, 0.95, 1);
+  filter: brightness(1.16);
+  transition: transform 0.14s ease, filter 0.14s ease;
 }
-
 @keyframes navIconSpring {
   0% {
     transform: scale3d(1, 1, 1) translate3d(0, 0, 0);
