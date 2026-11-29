@@ -2022,8 +2022,7 @@ body.theme-light #island-quick-complete-btn {
     transform: scaleY(1);
   }
 }
-
-/* ==================== نوار ناوبری شناور پایین و دکمه شناور + (Refractive Liquid Glass) ==================== */
+/* ==================== نوار ناوبری شناور پایین (Telegram iOS Style) و دکمه شناور + ==================== */
 .tg-bottom-dock {
   position: fixed;
   bottom: calc(14px + env(safe-area-inset-bottom, 0px));
@@ -2042,17 +2041,38 @@ body.theme-light #island-quick-complete-btn {
   flex: 1;
   height: 58px;
   border-radius: 999px;
-  background: var(--lg-surface-bg);
-  border: 1px solid var(--lg-border);
-  backdrop-filter: var(--lg-blur);
-  -webkit-backdrop-filter: var(--lg-blur);
-  box-shadow: var(--lg-specular-shadow);
+  background: rgba(28, 28, 32, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  box-shadow:
+    0 10px 28px -6px rgba(0, 0, 0, 0.62),
+    inset 0 1px 0 rgba(255, 255, 255, 0.14);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   padding: 4px;
   position: relative;
   contain: layout style paint;
   touch-action: pan-y;
+}
+
+body.theme-light .tg-nav-pill {
+  background: rgba(255, 255, 255, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 10px 26px -8px rgba(15, 23, 42, 0.12),
+    0 0 0 0.5px rgba(0, 0, 0, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+body.gpu-tier-performance .tg-nav-pill {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: rgba(24, 24, 28, 0.96);
+}
+
+body.theme-light.gpu-tier-performance .tg-nav-pill {
+  background: rgba(255, 255, 255, 0.96);
 }
 
 .tg-nav-indicator {
@@ -2062,45 +2082,55 @@ body.theme-light #island-quick-complete-btn {
   width: calc(25% - 2px);
   height: calc(100% - 8px);
   will-change: transform;
-  transition: transform calc(0.44s * var(--motion-scale)) var(--spring-curve);
+  transition: transform calc(0.42s * var(--motion-scale)) var(--spring-curve);
   pointer-events: none;
 }
 
+.tg-nav-indicator.is-scrubbing {
+  transition: none !important;
+}
+
+/* کپسول فعال سبک بدون backdrop-filter و بدون سایه سنگین برای ۶۰ فریم واقعی */
 .tg-nav-indicator-blob {
   display: block;
   width: 100%;
   height: 100%;
   border-radius: 999px;
-  background: var(--lg-droplet-bg);
-  border: 1px solid var(--lg-droplet-border);
-  box-shadow: var(--lg-droplet-shadow);
+  background: rgba(255, 255, 255, 0.12);
+  border: none;
+  box-shadow: none;
   transform-origin: center;
-  will-change: transform, filter;
-  --stretch-x: 1.18;
-  --squash-y: 0.91;
+  will-change: transform;
+  --stretch-x: 1.14;
+  --squash-y: 0.92;
+}
+
+body.theme-light .tg-nav-indicator-blob {
+  background: rgba(0, 0, 0, 0.065);
 }
 
 @keyframes liquidPillStretchX {
   0% {
     transform: scale3d(1, 1, 1);
-    filter: brightness(1);
   }
   32% {
-    transform: scale3d(var(--stretch-x, 1.2), var(--squash-y, 0.9), 1);
-    filter: brightness(1.1);
+    transform: scale3d(var(--stretch-x, 1.14), var(--squash-y, 0.92), 1);
   }
   68% {
-    transform: scale3d(0.96, 1.03, 1);
-    filter: brightness(1.02);
+    transform: scale3d(0.97, 1.02, 1);
   }
   100% {
     transform: scale3d(1, 1, 1);
-    filter: brightness(1);
   }
 }
 
 .tg-nav-indicator-blob.is-stretching {
-  animation: liquidPillStretchX calc(0.44s * var(--motion-scale)) var(--spring-curve);
+  animation: liquidPillStretchX calc(0.40s * var(--motion-scale)) var(--spring-curve);
+}
+
+.tg-nav-indicator-blob.is-scrubbing-blob {
+  transform: scale3d(1.05, 0.94, 1);
+  transition: transform 0.14s ease;
 }
 
 @keyframes navIconSpring {
@@ -2108,7 +2138,7 @@ body.theme-light #island-quick-complete-btn {
     transform: scale3d(1, 1, 1) translate3d(0, 0, 0);
   }
   38% {
-    transform: scale3d(1.16, 1.16, 1) translate3d(0, -1.5px, 0);
+    transform: scale3d(1.14, 1.14, 1) translate3d(0, -1px, 0);
   }
   72% {
     transform: scale3d(0.96, 0.96, 1) translate3d(0, 0.5px, 0);
@@ -2126,12 +2156,16 @@ body.theme-light #island-quick-complete-btn {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  color: var(--text-muted);
+  color: #8E8E93;
   font-size: 10px;
   font-weight: 700;
   border-radius: 999px;
   cursor: pointer;
   transition: color 0.18s ease, transform 0.24s var(--spring-curve);
+}
+
+body.theme-light .tg-nav-btn {
+  color: #6E6E73;
 }
 
 .tg-nav-btn.is-active {
@@ -2140,25 +2174,23 @@ body.theme-light #island-quick-complete-btn {
 
 .tg-nav-btn.is-bouncing svg,
 .rail-nav-btn.is-bouncing svg {
-  animation: navIconSpring calc(0.4s * var(--motion-scale)) var(--spring-curve);
+  animation: navIconSpring calc(0.38s * var(--motion-scale)) var(--spring-curve);
 }
 
 .tg-nav-btn:active {
-  transform: scale3d(0.91, 0.91, 1);
+  transform: scale3d(0.92, 0.92, 1);
 }
 
-/* دکمه شناور + با عدسی شیشه مایع بازتاب‌دار (iOS 27 Glass Lens) */
+/* دکمه شناور + با چیدمان ثابت و رندر سبک بدون بلور اضافه */
 .tg-fab-add {
   pointer-events: auto;
   width: 56px;
   height: 56px;
   border-radius: 999px;
-  background: var(--lg-fab-bg);
-  border: 1px solid var(--lg-droplet-border);
-  backdrop-filter: var(--lg-blur);
-  -webkit-backdrop-filter: var(--lg-blur);
-  color: #FFFFFF;
-  box-shadow: var(--lg-fab-shadow);
+  background: linear-gradient(135deg, var(--mint-accent) 0%, var(--mint-accent-strong) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: var(--mint-contrast-text);
+  box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2166,12 +2198,12 @@ body.theme-light #island-quick-complete-btn {
   cursor: pointer;
   transition:
     transform calc(0.36s * var(--motion-scale)) var(--spring-curve),
-    opacity calc(0.18s * var(--motion-scale)) ease,
-    box-shadow 0.24s ease;
+    opacity calc(0.18s * var(--motion-scale)) ease;
 }
 
 body.theme-light .tg-fab-add {
-  color: #1D1D1F;
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 8px 20px -6px rgba(var(--mint-accent-rgb), 0.42);
 }
 
 .tg-fab-add.is-morphed-hidden {
@@ -2182,15 +2214,12 @@ body.theme-light .tg-fab-add {
 
 @media (hover: hover) {
   .tg-fab-add:hover {
-    transform: scale3d(1.06, 1.06, 1);
-    box-shadow:
-      inset 0 1.5px 2px rgba(255, 255, 255, 0.65),
-      0 14px 32px -6px rgba(var(--mint-accent-rgb), 0.36);
+    transform: scale3d(1.05, 1.05, 1);
   }
 }
 
 .tg-fab-add:active {
-  transform: scale3d(0.85, 0.85, 1) !important;
+  transform: scale3d(0.86, 0.86, 1) !important;
   transition: transform 0.11s cubic-bezier(0.2, 0.9, 0.3, 1) !important;
 }
 
@@ -2199,10 +2228,10 @@ body.theme-light .tg-fab-add {
     transform: scale3d(0.86, 0.86, 1);
   }
   38% {
-    transform: scale3d(1.15, 0.89, 1);
+    transform: scale3d(1.12, 0.90, 1);
   }
   70% {
-    transform: scale3d(0.95, 1.06, 1);
+    transform: scale3d(0.96, 1.05, 1);
   }
   100% {
     transform: scale3d(1, 1, 1);
@@ -2214,7 +2243,7 @@ body.theme-light .tg-fab-add {
     transform: rotate(0deg) scale(1);
   }
   45% {
-    transform: rotate(90deg) scale(1.14);
+    transform: rotate(90deg) scale(1.12);
   }
   100% {
     transform: rotate(90deg) scale(1);
@@ -2222,13 +2251,12 @@ body.theme-light .tg-fab-add {
 }
 
 .tg-fab-add.is-liquid-popping {
-  animation: fabLiquidPop calc(0.44s * var(--motion-scale)) var(--spring-curve);
+  animation: fabLiquidPop calc(0.42s * var(--motion-scale)) var(--spring-curve);
 }
 
 .tg-fab-add.is-liquid-popping svg {
-  animation: fabIconRotatePop calc(0.44s * var(--motion-scale)) var(--spring-curve);
+  animation: fabIconRotatePop calc(0.42s * var(--motion-scale)) var(--spring-curve);
 }
-
 /* ==================== پروفایل، ردیف‌های تنظیمات و سوئیچ‌های فنری ==================== */
 .avatar-surface {
   background: linear-gradient(145deg, rgba(var(--mint-accent-rgb), 0.22), rgba(var(--mint-accent-rgb), 0.08));
