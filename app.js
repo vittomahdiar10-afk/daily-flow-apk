@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '2.7.1';
+const APP_VERSION = '2.7.2';
 let memoryFallbackStorage = null;
 let suppressNextCardClick = false;
 let audioCtx = null;
@@ -4845,7 +4845,7 @@ function closeModal(id, fromDrag = false) {
     syncBackLayerCallback();
   }
 
-  const closeDelay = isMobileComposer ? 410 : 340;
+  const closeDelay = isMobileComposer ? 430 : 340;
   const timer = setTimeout(() => {
     el.classList.add('hidden');
     el.classList.remove('flex', 'is-closing', 'is-drag-closing');
@@ -4859,7 +4859,7 @@ function closeModal(id, fromDrag = false) {
   modalCloseTimers.set(id, timer);
 }
 
-/* ==================== موتور شیت کرکره‌ای تمام‌GPU بخش «کار جدید» با تولد از دل دکمه + ==================== */
+/* ==================== موتور شیت کرکره‌ای تمام‌GPU بخش «کار جدید» با تولد واقعی از دل دکمه + ==================== */
 function initComposerShutterGesture() {
   const modal = document.getElementById('task-composer-modal');
   const sheet = document.getElementById('composer-shutter-sheet');
@@ -4897,16 +4897,36 @@ function initComposerShutterGesture() {
     return vv ? Math.round(vv.height) : window.innerHeight;
   };
 
-  const getFabOriginMetrics = () => {
-    const fab = document.getElementById('fab-quick-add-btn');
-    if (!fab) return { originX: '16%', dx: 0 };
-    const rect = fab.getBoundingClientRect();
-    const fabCenterX = rect.left + rect.width / 2;
-    const screenCenterX = window.innerWidth / 2;
+  const getCircleClipBox = (targetEl, sheetShiftY, vw, vh) => {
+    const fabEl = document.getElementById('fab-quick-add-btn');
+    const el = targetEl && typeof targetEl.getBoundingClientRect === 'function' ? targetEl : fabEl;
+    let rect = el ? el.getBoundingClientRect() : null;
+    if (!rect || rect.width <= 0 || rect.height <= 0) {
+      rect = fabEl ? fabEl.getBoundingClientRect() : null;
+    }
+    if (!rect || rect.width <= 0 || rect.height <= 0) {
+      const size = 56;
+      const left = 16;
+      const top = Math.max(0, vh - 70);
+      rect = { left, top, right: left + size, bottom: top + size, width: size, height: size };
+    }
+    const radius = Math.round(Math.min(rect.width, rect.height) / 2);
+    const top = Math.max(0, Math.round(rect.top - sheetShiftY));
+    const right = Math.max(0, Math.round(vw - rect.right));
+    const bottom = Math.max(0, Math.round(vh + sheetShiftY - rect.bottom));
+    const left = Math.max(0, Math.round(rect.left));
     return {
-      originX: `${Math.round(fabCenterX)}px`,
-      dx: Math.round((fabCenterX - screenCenterX) * 0.28),
+      rect,
+      radius,
+      clipPath: `inset(${top}px ${right}px ${bottom}px ${left}px round ${radius}px ${radius}px ${radius}px ${radius}px)`,
     };
+  };
+
+  const setFabHiddenState = (hidden) => {
+    const fabEl = document.getElementById('fab-quick-add-btn');
+    if (fabEl) {
+      fabEl.classList.toggle('is-morphed-hidden', Boolean(hidden));
+    }
   };
 
   const clearSettleTimer = () => {
@@ -4981,6 +5001,8 @@ function initComposerShutterGesture() {
     modal.style.opacity = '1';
     updateMainStageDepth(0.65, true);
 
+    sheet.classList.remove('is-morph-veiled', 'is-morph-closing', 'is-morph-content-hidden');
+    sheet.style.clipPath = 'none';
     sheet.style.transformOrigin = 'center top';
     sheet.style.opacity = '1';
     sheet.style.transition = `transform ${dur}ms ${IOS_SILK_CURVE}`;
@@ -5010,6 +5032,8 @@ function initComposerShutterGesture() {
     modal.style.opacity = '1';
     updateMainStageDepth(1, true);
 
+    sheet.classList.remove('is-morph-veiled', 'is-morph-closing', 'is-morph-content-hidden');
+    sheet.style.clipPath = 'none';
     sheet.style.transformOrigin = 'center top';
     sheet.style.opacity = '1';
     const entryStretchY = Math.min(1.022, 1.01 + Math.min(800, Math.abs(initialVel)) * 0.000014);
@@ -5046,7 +5070,7 @@ function initComposerShutterGesture() {
     currentScaleY = 1;
   };
 
-  const animateOpen = () => {
+  const animateOpen = (sourceEl = null) => {
     clearSettleTimer();
     if (!isMobileShutter()) {
       setFullscreenState(false);
@@ -5059,37 +5083,56 @@ function initComposerShutterGesture() {
     scrollBody.style.maxHeight = '';
 
     const metrics = computeHalfMetrics();
+    const vw = window.innerWidth;
     cachedVh = metrics.vh;
     restY = metrics.restY;
     scrollBody.style.maxHeight = `${metrics.maxScrollBodyH}px`;
-    const fabOrigin = getFabOriginMetrics();
+
+    const fabEl = document.getElementById('fab-quick-add-btn');
+    const originEl = sourceEl && typeof sourceEl.getBoundingClientRect === 'function' ? sourceEl : fabEl;
+    const originRect = originEl ? originEl.getBoundingClientRect() : null;
+    const startShiftY =
+      originRect && originRect.top > 0
+        ? Math.max(0, Math.round(originRect.top - 16))
+        : Math.max(0, metrics.vh - 86);
+    const startClip = getCircleClipBox(originEl, startShiftY, vw, metrics.vh);
+    const endClip = `inset(0px 0px ${restY}px 0px round 30px 30px 0px 0px)`;
+
+    if (originEl === fabEl) {
+      setFabHiddenState(true);
+    }
 
     modal.style.transition = 'none';
     modal.style.opacity = '0';
     sheet.style.transition = 'none';
-    sheet.style.opacity = '0.92';
-    sheet.style.transformOrigin = `${fabOrigin.originX} top`;
-    sheet.style.transform = `translate3d(${fabOrigin.dx}px, ${metrics.vh - 36}px, 0) scale3d(0.76, 0.84, 1)`;
-    currentY = metrics.vh;
+    sheet.style.opacity = '1';
+    sheet.style.transformOrigin = 'center top';
+    sheet.classList.remove('is-morph-closing');
+    sheet.classList.add('is-morph-veiled', 'is-morph-content-hidden');
+    sheet.style.clipPath = startClip.clipPath;
+    sheet.style.transform = `translate3d(0, ${startShiftY}px, 0) scale3d(1, 1, 1)`;
+    currentY = startShiftY;
     currentScaleX = 1;
     currentScaleY = 1;
     updateMainStageDepth(0, false);
 
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        modal.style.transition = `opacity 480ms ${IOS_SILK_CURVE}`;
+        modal.style.transition = `opacity 440ms ${IOS_SILK_CURVE}`;
         modal.style.opacity = '1';
         updateMainStageDepth(0.65, true);
 
-        sheet.style.transition = `transform 510ms ${IOS_SILK_CURVE}, opacity 240ms ease`;
-        sheet.style.opacity = '1';
+        sheet.classList.remove('is-morph-veiled', 'is-morph-content-hidden');
+        sheet.style.transition = `transform 490ms ${IOS_SILK_CURVE}, clip-path 490ms ${IOS_SILK_CURVE}`;
+        sheet.style.clipPath = endClip;
         sheet.style.transform = `translate3d(0, ${restY.toFixed(1)}px, 0) scale3d(1, 1, 1)`;
         currentY = restY;
 
         settleTimer = setTimeout(() => {
           sheet.style.transition = 'none';
+          sheet.style.clipPath = 'none';
           sheet.style.transformOrigin = 'center top';
-        }, 530);
+        }, 510);
       });
     });
   };
@@ -5099,22 +5142,43 @@ function initComposerShutterGesture() {
     if (!isMobileShutter()) return;
     setFullscreenState(false);
 
+    const vw = window.innerWidth;
     const vh = getViewportH();
-    const dist = Math.max(120, vh - currentY);
-    const dur = Math.min(440, Math.max(360, computeAdaptiveDuration(dist, initialVel)));
-    const fabOrigin = getFabOriginMetrics();
+    const liveY = Math.max(0, readLiveTranslateY());
+    const dist = Math.max(120, vh - liveY);
+    const dur = Math.min(410, Math.max(330, computeAdaptiveDuration(dist, initialVel) - 70));
+
+    const fabEl = document.getElementById('fab-quick-add-btn');
+    const fabRect = fabEl ? fabEl.getBoundingClientRect() : null;
+    const endShiftY =
+      fabRect && fabRect.top > 0
+        ? Math.max(0, Math.round(fabRect.top - 16))
+        : Math.max(0, vh - 86);
+    const endClip = getCircleClipBox(fabEl, endShiftY, vw, vh);
+    const currentTopRadius = liveY <= 8 ? 0 : 30;
+    const startClip = `inset(0px 0px ${Math.round(liveY)}px 0px round ${currentTopRadius}px ${currentTopRadius}px 0px 0px)`;
+
+    sheet.style.transition = 'none';
+    sheet.style.clipPath = startClip;
+    sheet.style.transform = `translate3d(0, ${liveY.toFixed(1)}px, 0) scale3d(1, 1, 1)`;
+    void sheet.offsetWidth;
 
     modal.style.transition = `opacity ${dur}ms ${IOS_CLOSE_CURVE}`;
     modal.style.opacity = '0';
     updateMainStageDepth(0, true);
 
-    sheet.style.transformOrigin = `${fabOrigin.originX} top`;
-    sheet.style.transition = `transform ${dur}ms ${IOS_CLOSE_CURVE}, opacity ${Math.round(dur * 0.85)}ms ease`;
-    sheet.style.opacity = '0.88';
-    sheet.style.transform = `translate3d(${fabOrigin.dx}px, ${vh - 28}px, 0) scale3d(0.8, 0.88, 1)`;
+    sheet.classList.remove('is-morph-veiled');
+    sheet.classList.add('is-morph-closing', 'is-morph-content-hidden');
+    sheet.style.transition = `transform ${dur}ms ${IOS_CLOSE_CURVE}, clip-path ${dur}ms ${IOS_CLOSE_CURVE}`;
+    sheet.style.clipPath = endClip.clipPath;
+    sheet.style.transform = `translate3d(0, ${endShiftY}px, 0) scale3d(1, 1, 1)`;
     currentY = vh;
     currentScaleX = 1;
     currentScaleY = 1;
+
+    setTimeout(() => {
+      setFabHiddenState(false);
+    }, Math.max(140, dur - 110));
   };
 
   const resetState = () => {
@@ -5129,11 +5193,13 @@ function initComposerShutterGesture() {
     dragLocked = false;
     rafPending = false;
     touchSamples = [];
+    setFabHiddenState(false);
     syncIslandVisibilityForFullscreen(false);
     modal.style.transition = '';
     modal.style.opacity = '';
     scrollBody.style.maxHeight = '';
-    sheet.classList.remove('is-fullscreen');
+    sheet.classList.remove('is-fullscreen', 'is-morph-veiled', 'is-morph-closing', 'is-morph-content-hidden');
+    sheet.style.clipPath = 'none';
     sheet.style.transformOrigin = 'center top';
     sheet.style.transition = 'none';
     sheet.style.opacity = '';
@@ -5207,6 +5273,8 @@ function initComposerShutterGesture() {
 
       clearSettleTimer();
       const liveY = readLiveTranslateY();
+      sheet.classList.remove('is-morph-veiled', 'is-morph-closing', 'is-morph-content-hidden');
+      sheet.style.clipPath = 'none';
       sheet.style.transformOrigin = 'center top';
       sheet.style.transition = 'none';
       sheet.style.opacity = '1';
@@ -6039,7 +6107,7 @@ function openTaskComposer(defaultDayOverride = null, sourceEl = null) {
   openModal('task-composer-modal', originBtn);
 
   if (composerShutterController) {
-    composerShutterController.animateOpen();
+    composerShutterController.animateOpen(originBtn);
   }
 
   const isMobileTouch =

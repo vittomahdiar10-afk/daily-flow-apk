@@ -11,11 +11,6 @@
   --glass-blur: 10px;
   --island-blur: 12px;
   --motion-scale: 1;
-  --gyro-x: 50%;
-  --gyro-y: 12%;
-  --gyro-shift-x: 0px;
-  --gyro-shift-y: 0px;
-  --liquid-refraction-border: rgba(255, 255, 255, 0.19);
 
   /* منحنی‌های فنری و ابریشمی منطبق با فیزیک iOS & HyperOS */
   --spring-curve: cubic-bezier(0.22, 1.12, 0.36, 1);
@@ -52,13 +47,13 @@
   --bg-input: #12191b;
   --bg-chip: #1a2224;
   --glass-bg: #131a1c;
-  /* رنگ دقیق ترکیب‌شده کارت روی پس‌زمینه تیره برای حذف کامل پرش شفافیت در WebView */
   --glass-card-bg: #151d1f;
   --glass-modal-surface: rgba(18, 25, 28, 0.995);
   --glass-border: rgba(255, 255, 255, 0.09);
-  --specular-edge: rgba(255, 255, 255, 0.15);
+  --specular-edge: rgba(255, 255, 255, 0.14);
+  --liquid-refraction-border: rgba(255, 255, 255, 0.18);
   --card-surface-shadow:
-    0 8px 20px -10px rgba(0, 0, 0, 0.34),
+    0 8px 22px -10px rgba(0, 0, 0, 0.34),
     inset 0 1px 0 0 rgba(255, 255, 255, 0.16);
   --text-main: #f4f7f7;
   --text-muted: #93a3a5;
@@ -78,7 +73,6 @@
 /* ==================== تم روز (Light Mode) ==================== */
 body.theme-light {
   color-scheme: light;
-  --liquid-refraction-border: rgba(255, 255, 255, 0.96);
   --bg-primary: #eef3f5;
   --bg-elevated: #ffffff;
   --bg-input: #f4f7f8;
@@ -88,8 +82,9 @@ body.theme-light {
   --glass-modal-surface: rgba(244, 247, 249, 0.995);
   --glass-border: rgba(15, 23, 42, 0.08);
   --specular-edge: rgba(255, 255, 255, 0.95);
+  --liquid-refraction-border: rgba(255, 255, 255, 0.96);
   --card-surface-shadow:
-    0 8px 20px -10px rgba(15, 23, 42, 0.10),
+    0 8px 20px -10px rgba(15, 23, 42, 0.1),
     inset 0 1px 0 0 rgba(255, 255, 255, 0.96);
   --text-main: #0f172a;
   --text-muted: #5b6b73;
@@ -150,7 +145,7 @@ body.theme-light.gpu-tier-performance {
   --island-bg: linear-gradient(180deg, #ffffff 0%, #f4f8fa 100%);
 }
 
-/* ==================== استایل‌های پایه، ورودی‌ها و چیدمان اصلی ==================== */
+/* ==================== استایل‌های پایه و چیدمان اصلی ==================== */
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
@@ -195,11 +190,12 @@ input[type="time"] {
   font-variant-numeric: tabular-nums;
   min-height: 30px;
   line-height: 1.2;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 input[type="time"]:focus {
   border-color: rgba(var(--mint-accent-rgb), 0.6) !important;
+  box-shadow: 0 0 0 3px rgba(var(--mint-accent-rgb), 0.16);
 }
 
 input[type="time"]::-webkit-calendar-picker-indicator {
@@ -225,7 +221,6 @@ body.theme-light input[type="time"]::-webkit-calendar-picker-indicator {
   opacity: 0.72;
 }
 
-/* صحنه اصلی برنامه بدون فیلتر بلور دائمی برای حداکثر نرخ فریم اسکرول */
 .app-safe-main {
   min-height: 100lvh;
   padding-top: calc(4.85rem + env(safe-area-inset-top, 0px));
@@ -233,6 +228,7 @@ body.theme-light input[type="time"]::-webkit-calendar-picker-indicator {
   transform-origin: top center;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+  transition: transform calc(0.48s * var(--motion-scale)) var(--interruptible-spring);
 }
 
 .app-safe-main.is-stage-animating {
@@ -240,12 +236,10 @@ body.theme-light input[type="time"]::-webkit-calendar-picker-indicator {
 }
 
 .app-safe-main.is-stage-settled-back {
-  transition: transform calc(0.46s * var(--motion-scale)) cubic-bezier(0.19, 1, 0.22, 1);
   transform: translate3d(0, 10px, 0) scale3d(0.955, 0.955, 1);
 }
 
 .app-safe-main.is-stage-restoring {
-  transition: transform calc(0.42s * var(--motion-scale)) cubic-bezier(0.19, 1, 0.22, 1);
   transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
 }
 
@@ -254,6 +248,21 @@ body.theme-light input[type="time"]::-webkit-calendar-picker-indicator {
     padding-top: calc(5.5rem + env(safe-area-inset-top, 0px));
     padding-bottom: 3rem;
   }
+}
+
+/* پس‌زمینه مودال‌ها بدون بلور سنگین برای حداکثر نرخ فریم GPU */
+[id$="-modal"] {
+  height: var(--app-viewport-height);
+  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  background-color: rgba(6, 10, 12, 0.68) !important;
+}
+
+body.theme-light [id$="-modal"] {
+  background-color: rgba(15, 23, 42, 0.42) !important;
+}
+
+[id$="-modal"]:not(#task-composer-modal) .sheet-animate {
+  max-height: calc(var(--app-viewport-height) - 1.5rem - env(safe-area-inset-top, 0px));
 }
 
 .ltr {
@@ -269,25 +278,21 @@ body.theme-light input[type="time"]::-webkit-calendar-picker-indicator {
   scrollbar-width: none;
 }
 
-/* هاله پس‌زمینه ثابت و جابه‌جایی سخت‌افزاری خالص با translate3d (بدون بازترسیم گرادیانت) */
 .ambient-backdrop {
   position: fixed;
-  inset: -6%;
-  width: 112vw;
-  height: 112vh;
-  height: 112lvh;
+  inset: -16px;
   pointer-events: none;
   z-index: 0;
   transform: translate3d(var(--gyro-shift-x, 0px), var(--gyro-shift-y, 0px), 0);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   background:
-    radial-gradient(circle at 20% 14%, rgba(var(--mint-accent-rgb), 0.12) 0%, transparent 44%),
-    radial-gradient(circle at 82% 78%, rgba(var(--mint-accent-rgb), 0.08) 0%, transparent 48%);
+    radial-gradient(circle at 18% 12%, rgba(var(--mint-accent-rgb), 0.12) 0%, transparent 44%),
+    radial-gradient(circle at 84% 78%, rgba(var(--mint-accent-rgb), 0.08) 0%, transparent 48%);
 }
 
 body.gpu-tier-performance .ambient-backdrop {
-  transform: none !important;
+  transform: none;
 }
 
 .status-bar-scrim {
@@ -312,7 +317,7 @@ body.gpu-tier-performance .ambient-backdrop {
   background: linear-gradient(to top, var(--scrim-bg) 50%, transparent 100%);
 }
 
-/* ==================== سطوح شیشه‌ای پایه و درخشش لبه‌ای بهینه ==================== */
+/* ==================== سطوح شیشه‌ای بهینه‌شده بدون بازترسیم سنگین ==================== */
 .liquid-glass {
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
@@ -324,7 +329,6 @@ body.gpu-tier-performance .ambient-backdrop {
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
-/* سطح شیشه‌ای فوق‌سریع قفل‌شده روی GPU برای کانتینرهای داخلی صفحه */
 .liquid-surface-fast {
   position: relative;
   background: var(--glass-bg);
@@ -341,36 +345,11 @@ body.gpu-tier-performance .ambient-backdrop {
     border-color 0.24s var(--hyperos-hover-curve);
 }
 
-/* لایه بازتاب نور ثابت شیشه‌ای (بدون بازترسیم ۱۲۰ هرتز در اسکرول) */
-.liquid-surface-fast::before,
-.liquid-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 0;
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.06) 0%,
-    rgba(var(--mint-accent-rgb), 0.028) 36%,
-    transparent 68%
-  );
-}
-
-body.theme-light .liquid-surface-fast::before,
-body.theme-light .liquid-card::before {
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.65) 0%,
-    rgba(var(--mint-accent-rgb), 0.05) 38%,
-    transparent 70%
-  );
-}
-
-body.gpu-tier-performance .liquid-surface-fast::before,
-body.gpu-tier-performance .liquid-card::before {
-  display: none;
+[id$="-modal"]:not(#task-composer-modal) > .liquid-glass {
+  background: var(--glass-modal-surface) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42), inset 0 1px 0 0 var(--specular-edge) !important;
 }
 
 /* ==================== سیستم کپسول‌های جیوه‌ای یکپارچه (Liquid Morphing Pills) ==================== */
@@ -384,6 +363,7 @@ body.gpu-tier-performance .liquid-card::before {
   position: absolute;
   top: 3px;
   bottom: 3px;
+  will-change: transform;
   transition: transform calc(0.42s * var(--motion-scale)) var(--spring-curve);
   pointer-events: none;
   z-index: 0;
@@ -394,6 +374,7 @@ body.gpu-tier-performance .liquid-card::before {
   top: 4px;
   bottom: 4px;
   left: 0;
+  will-change: transform, width;
   transition:
     transform calc(0.42s * var(--motion-scale)) var(--spring-curve),
     width calc(0.38s * var(--motion-scale)) var(--spring-curve);
@@ -415,9 +396,10 @@ body.gpu-tier-performance .liquid-card::before {
   border-radius: 999px;
   background: var(--mint-accent);
   box-shadow:
-    0 3px 10px rgba(var(--mint-accent-rgb), 0.28),
+    0 3px 12px rgba(var(--mint-accent-rgb), 0.3),
     inset 0 1px 0 rgba(255, 255, 255, 0.42);
   transform-origin: center;
+  will-change: transform, filter;
   --stretch-x: 1.18;
   --squash-y: 0.91;
 }
@@ -475,6 +457,7 @@ body.gpu-tier-performance .liquid-card::before {
   right: 4px;
   width: calc((100% - 8px) / 3);
   height: calc(100% - 8px);
+  will-change: transform;
   transition: transform calc(0.42s * var(--motion-scale)) var(--spring-curve);
   pointer-events: none;
   z-index: 0;
@@ -487,9 +470,10 @@ body.gpu-tier-performance .liquid-card::before {
   border-radius: 999px;
   background: var(--mint-accent);
   box-shadow:
-    0 3px 12px rgba(var(--mint-accent-rgb), 0.3),
+    0 4px 14px rgba(var(--mint-accent-rgb), 0.32),
     inset 0 1px 0 rgba(255, 255, 255, 0.44);
   transform-origin: center;
+  will-change: transform, filter;
   --stretch-x: 1.16;
   --squash-y: 0.92;
 }
@@ -553,7 +537,7 @@ body.theme-light .day-tab-btn:not(.is-active) .day-tab-badge {
   background: rgba(15, 23, 42, 0.08);
 }
 
-/* ==================== کانال‌های زنده سه‌روزه با فاصله ثابت بدون Reflow ==================== */
+/* ==================== کانال‌های زنده سه‌روزه — تعویض آنی و روان ==================== */
 .day-channel-pane {
   display: flex;
   flex-direction: column;
@@ -567,7 +551,7 @@ body.theme-light .day-tab-btn:not(.is-active) .day-tab-badge {
   display: none !important;
 }
 
-/* ==================== شیت تک‌لایه تمام‌GPU بخش «کار جدید» با میکرو-کشسانی مایع ==================== */
+/* ==================== شیت تک‌لایه تمام‌GPU بخش «کار جدید» با تولد واقعی از دل دکمه + ==================== */
 #task-composer-modal {
   padding: 0 !important;
 }
@@ -605,11 +589,39 @@ body.theme-light .day-tab-btn:not(.is-active) .day-tab-badge {
     transform: translate3d(0, 100%, 0) scale3d(1, 1, 1);
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
-    will-change: transform;
+    will-change: transform, clip-path;
     animation: none;
     transition: none;
     overflow: hidden;
     contain: layout style;
+  }
+
+  /* لایه نوری شیشه مایع هنگام تولد شیت از دل دکمه + و بازگشت به آن */
+  #composer-shutter-sheet::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 30;
+    background: linear-gradient(135deg, var(--mint-accent) 0%, var(--mint-accent-strong) 100%);
+    opacity: 0;
+    transition: opacity calc(0.24s * var(--motion-scale)) ease;
+  }
+
+  #composer-shutter-sheet.is-morph-veiled::before {
+    opacity: 0.96;
+  }
+
+  #composer-shutter-sheet.is-morph-closing::before {
+    transition: opacity calc(0.22s * var(--motion-scale)) ease calc(0.14s * var(--motion-scale));
+    opacity: 0.94;
+  }
+
+  #composer-shutter-sheet.is-morph-content-hidden #composer-unified-header,
+  #composer-shutter-sheet.is-morph-content-hidden #composer-scroll-body,
+  #composer-shutter-sheet.is-morph-content-hidden #composer-grabber-zone {
+    opacity: 0;
   }
 
   #composer-scroll-body {
@@ -617,8 +629,11 @@ body.theme-light .day-tab-btn:not(.is-active) .day-tab-badge {
     overscroll-behavior-y: contain;
     -webkit-overflow-scrolling: touch;
     touch-action: pan-y;
+    opacity: 1;
     transform: translate3d(0, 0, 0);
-    transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+    transition:
+      transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity calc(0.24s * var(--motion-scale)) ease calc(0.08s * var(--motion-scale));
   }
 
   #composer-shutter-sheet.is-fullscreen #composer-scroll-body {
@@ -649,8 +664,11 @@ body.theme-light .day-tab-btn:not(.is-active) .day-tab-badge {
 /* هدر شیشه‌ای یکپارچه بین حالت نیمه‌باز و تمام‌صفحه — ۱۰۰٪ مبتنی بر GPU بدون تغییر چیدمان */
 #composer-unified-header {
   padding: 4px 16px 12px;
+  opacity: 1;
   transform: translate3d(0, 0, 0);
-  transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity calc(0.22s * var(--motion-scale)) ease calc(0.06s * var(--motion-scale));
 }
 
 #composer-shutter-sheet.is-fullscreen #composer-unified-header {
@@ -724,6 +742,12 @@ body.theme-light .composer-glass-capsule {
     color 0.2s ease;
 }
 
+@media (hover: hover) {
+  .composer-submit-pill:not(:disabled):hover {
+    box-shadow: 0 8px 22px rgba(var(--mint-accent-rgb), 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  }
+}
+
 .composer-submit-pill:disabled {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.04) 100%);
   color: var(--text-muted);
@@ -740,7 +764,7 @@ body.theme-light .composer-submit-pill:disabled {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
-/* ==================== کارت‌های تسک، نورپردازی لمس، سوایپ و دفترچه یادداشت ==================== */
+/* ==================== کارت‌های تسک، نورپردازی لمس و دفترچه یادداشت ==================== */
 .liquid-card {
   position: relative;
   background: var(--glass-card-bg);
@@ -753,12 +777,12 @@ body.theme-light .composer-submit-pill:disabled {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   transition:
-    transform calc(0.3s * var(--motion-scale)) var(--hyperos-hover-curve),
-    border-color 0.22s var(--hyperos-hover-curve),
-    background-color 0.22s ease;
+    transform calc(0.32s * var(--motion-scale)) var(--hyperos-hover-curve),
+    border-color 0.24s var(--hyperos-hover-curve),
+    background-color 0.24s ease;
 }
 
-/* درخشش موضعی زیر انگشت و نشانگر ماوس فقط روی کارت لمس‌شده */
+/* درخشش موضعی زیر انگشت و نشانگر ماوس روی کارت‌ها (HyperOS Specular Spot) */
 .liquid-card::after {
   content: "";
   position: absolute;
@@ -769,8 +793,8 @@ body.theme-light .composer-submit-pill:disabled {
   opacity: 0;
   background: radial-gradient(
     220px circle at var(--touch-x, 50%) var(--touch-y, 50%),
-    rgba(var(--mint-accent-rgb), 0.16) 0%,
-    rgba(255, 255, 255, 0.04) 42%,
+    rgba(var(--mint-accent-rgb), 0.15) 0%,
+    rgba(255, 255, 255, 0.03) 42%,
     transparent 72%
   );
   transition: opacity 0.26s var(--hyperos-hover-curve);
@@ -779,10 +803,14 @@ body.theme-light .composer-submit-pill:disabled {
 body.theme-light .liquid-card::after {
   background: radial-gradient(
     230px circle at var(--touch-x, 50%) var(--touch-y, 50%),
-    rgba(var(--mint-accent-rgb), 0.14) 0%,
-    rgba(255, 255, 255, 0.5) 45%,
+    rgba(var(--mint-accent-rgb), 0.13) 0%,
+    rgba(255, 255, 255, 0.45) 45%,
     transparent 74%
   );
+}
+
+body.gpu-tier-performance .liquid-card::after {
+  display: none;
 }
 
 .liquid-card.is-pointer-active::after {
@@ -794,34 +822,22 @@ body.theme-light .liquid-card::after {
   transition: transform 0.13s cubic-bezier(0.2, 0.9, 0.3, 1) !important;
 }
 
-@media (hover: hover) {
-  .liquid-card:hover {
-    border-color: rgba(var(--mint-accent-rgb), 0.42);
-    transform: translate3d(0, -2px, 0);
+/* هاله ملایم برای کارهای فوری، کار در حال تمرکز و خط‌خوردگی تیک خوردن */
+@keyframes urgentBorderBreathe {
+  0%, 100% {
+    border-color: rgba(251, 191, 36, 0.22);
+  }
+  50% {
+    border-color: rgba(251, 191, 36, 0.44);
   }
 }
 
-/* حالت‌های ویژه کارت تسک: فوری، در حال تمرکز، درگ و خط‌خوردگی ابریشمی */
 .task-card.is-urgent-card {
-  border-color: rgba(251, 191, 36, 0.34);
+  animation: urgentBorderBreathe 3.4s ease-in-out infinite;
 }
 
 .task-card.is-focused-card {
-  border-color: rgba(var(--mint-accent-rgb), 0.48);
-}
-
-.task-card.is-dragging {
-  opacity: 0.42;
-  transform: scale(0.985);
-}
-
-.task-card.is-inspected {
-  border-color: rgba(var(--mint-accent-rgb), 0.58) !important;
-  background: rgba(var(--mint-accent-rgb), 0.08) !important;
-}
-
-.task-card.is-task-completing {
-  border-color: rgba(var(--mint-accent-rgb), 0.55);
+  border-color: rgba(var(--mint-accent-rgb), 0.45);
 }
 
 .task-card h3 {
@@ -829,90 +845,33 @@ body.theme-light .liquid-card::after {
   transition: color 0.24s ease, opacity 0.24s ease;
 }
 
-/* خط‌خوردگی تدریجی و ابریشمی عنوان کار از راست به چپ هنگام تکمیل */
 .task-title-text {
   position: relative;
   display: inline;
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
   background-image: linear-gradient(currentColor, currentColor);
-  background-position: right 54%;
+  background-position: 100% 54%;
   background-repeat: no-repeat;
   background-size: 0% 1.6px;
-  transition:
-    background-size calc(0.32s * var(--motion-scale)) var(--ios-decelerate),
-    color calc(0.24s * var(--motion-scale)) ease;
+  transition: background-size calc(0.32s * var(--motion-scale)) var(--ios-decelerate);
 }
 
 .task-title-text.is-completed-title {
   background-size: 100% 1.6px;
 }
 
-/* اسلات سوایپ و ورود آبشاری ابریشمی کارت‌ها */
-@keyframes taskCardSilkyGlide {
+@keyframes taskCardCompleteGlow {
   0% {
-    opacity: 0;
-    transform: translate3d(0, 14px, 0);
-  }
-  42% {
-    opacity: 1;
+    border-color: rgba(var(--mint-accent-rgb), 0.72);
   }
   100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
+    border-color: var(--glass-border);
   }
 }
 
-.task-swipe-slot {
-  position: relative;
-  border-radius: var(--card-radius);
-  overflow: hidden;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
+.task-card.is-task-completing {
+  animation: taskCardCompleteGlow calc(0.65s * var(--motion-scale)) var(--ios-decelerate);
 }
 
-.task-swipe-slot.is-cascade-enter {
-  animation: taskCardSilkyGlide calc(0.4s * var(--motion-scale)) var(--ios-decelerate) backwards;
-  animation-delay: calc(var(--stagger-idx, 0) * 20ms);
-}
-
-.task-swipe-slot.is-actively-swiping .task-card {
-  will-change: transform;
-  transition: none !important;
-}
-
-.task-swipe-slot.drag-over-top {
-  box-shadow: 0 -3px 0 0 var(--mint-accent);
-}
-
-.task-swipe-slot.drag-over-bottom {
-  box-shadow: 0 3px 0 0 var(--mint-accent);
-}
-
-.task-swipe-backdrop {
-  position: absolute;
-  inset: 0;
-  border-radius: var(--card-radius);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 1.25rem;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.16s ease, background-color 0.16s ease;
-}
-
-.task-swipe-slot.is-swiping-complete .task-swipe-backdrop {
-  opacity: 1;
-  background: rgba(var(--mint-accent-rgb), 0.22);
-}
-
-.task-swipe-slot.is-swiping-delete .task-swipe-backdrop {
-  opacity: 1;
-  background: rgba(244, 63, 94, 0.22);
-}
-
-/* کارت‌های دفترچه یادداشت */
 .notebook-entry-card {
   position: relative;
   background: #12191b;
@@ -930,8 +889,7 @@ body.theme-light .liquid-card::after {
 
 .notebook-entry-card:active,
 .notebook-entry-card.is-card-pressing {
-  transform: scale3d(0.982, 0.982, 1) !important;
-  transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1) !important;
+  transform: scale3d(0.985, 0.985, 1);
 }
 
 .notebook-entry-card.is-pinned {
@@ -1058,7 +1016,14 @@ body.theme-light .focus-min-chip.bg-\[\#7fd5d8\] {
     transform calc(0.28s * var(--motion-scale)) var(--spring-curve),
     background-color 0.2s var(--hyperos-hover-curve),
     opacity 0.2s ease,
-    border-color 0.2s var(--hyperos-hover-curve);
+    border-color 0.2s var(--hyperos-hover-curve),
+    filter 0.2s ease;
+}
+
+@media (hover: hover) {
+  .spring-btn:not(:disabled):hover {
+    filter: brightness(1.06);
+  }
 }
 
 .spring-btn:not(:disabled):active {
@@ -1123,22 +1088,12 @@ body.theme-light .focus-min-chip.bg-\[\#7fd5d8\] {
   opacity: 1;
   transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
   transform-origin: top center;
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.34));
   transition:
     --island-inset-x calc(0.32s * var(--motion-scale)) var(--island-close-curve),
     --island-inset-b calc(0.32s * var(--motion-scale)) var(--island-close-curve),
     --island-radius calc(0.32s * var(--motion-scale)) var(--island-close-curve),
     transform calc(0.32s * var(--motion-scale)) var(--island-close-curve),
     opacity calc(0.22s * var(--motion-scale)) ease;
-}
-
-body.theme-light .obsidian-shell {
-  filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.12));
-}
-
-body.gpu-tier-balanced .obsidian-shell,
-body.gpu-tier-performance .obsidian-shell {
-  filter: none;
 }
 
 .island-gpu-rim {
@@ -1149,7 +1104,6 @@ body.gpu-tier-performance .obsidian-shell {
     radial-gradient(128px circle at var(--island-specular-x, 50%) 0%, rgba(255, 255, 255, 0.34) 0%, transparent 72%),
     linear-gradient(180deg, var(--specular-edge) 0%, var(--island-border) 32%, var(--island-border) 100%);
   clip-path: inset(0px var(--island-inset-x) var(--island-inset-b) var(--island-inset-x) round var(--island-radius));
-  will-change: clip-path;
   transition: background 0.24s ease;
 }
 
@@ -1179,7 +1133,6 @@ body.theme-light .island-gpu-rim {
     calc(var(--island-inset-x) + 1px)
     round calc(var(--island-radius) - 1px)
   );
-  will-change: clip-path;
   overflow: hidden;
   transition: background 0.24s ease;
 }
@@ -1328,6 +1281,7 @@ body.theme-light .island-gpu-rim {
   -webkit-touch-callout: none;
   transform-origin: top center;
   transform: translate3d(-50%, 0, 0) scale3d(1, 1, 1);
+  will-change: transform, opacity;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   opacity: 1;
@@ -1373,7 +1327,6 @@ body.island-legacy-box .obsidian-shell {
   background: var(--island-bg);
   border: 1px solid var(--island-border);
   box-shadow: var(--island-shadow);
-  filter: none;
   overflow: hidden;
   transition:
     width calc(0.32s * var(--motion-scale)) var(--island-close-curve),
@@ -1470,6 +1423,7 @@ body.theme-light #island-quick-complete-btn {
   opacity: 0;
   pointer-events: none;
   transform: translate3d(0, -6px, 0) scale3d(0.96, 0.96, 1);
+  will-change: transform, opacity;
   transition:
     opacity calc(0.2s * var(--motion-scale)) ease,
     transform calc(0.32s * var(--motion-scale)) var(--island-open-curve);
@@ -1546,7 +1500,7 @@ body.theme-light .island-expanded-toast-banner {
   }
 }
 
-/* ==================== چک‌باکس‌ها، موج تیک و نوارهای پیشرفت ==================== */
+/* ==================== چک‌باکس‌ها و نوارهای پیشرفت ==================== */
 @keyframes checkStrokeDraw {
   from {
     stroke-dashoffset: 24;
@@ -1556,14 +1510,12 @@ body.theme-light .island-expanded-toast-banner {
   }
 }
 
-@keyframes checkRippleExpand {
+@keyframes checkCircleRipple {
   0% {
-    opacity: 0.72;
-    transform: scale3d(0.85, 0.85, 1);
+    box-shadow: 0 0 0 0 rgba(var(--mint-accent-rgb), 0.52);
   }
   100% {
-    opacity: 0;
-    transform: scale3d(1.85, 1.85, 1);
+    box-shadow: 0 0 0 11px rgba(var(--mint-accent-rgb), 0);
   }
 }
 
@@ -1574,7 +1526,6 @@ body.theme-light .island-expanded-toast-banner {
 }
 
 .check-circle {
-  position: relative;
   width: 24px;
   height: 24px;
   border-radius: 999px;
@@ -1599,11 +1550,12 @@ body.theme-light .island-expanded-toast-banner {
 .check-circle.checked {
   background-color: var(--mint-accent);
   border-color: var(--mint-accent);
+  box-shadow: 0 3px 10px rgba(var(--mint-accent-rgb), 0.35);
   transform: scale3d(1.06, 1.06, 1);
+  animation: checkCircleRipple calc(0.5s * var(--motion-scale)) var(--ios-decelerate);
 }
 
 .subtask-check {
-  position: relative;
   width: 18px;
   height: 18px;
   border-radius: 6px;
@@ -1622,18 +1574,6 @@ body.theme-light .island-expanded-toast-banner {
   background-color: var(--mint-accent);
   border-color: var(--mint-accent);
   transform: scale3d(1.05, 1.05, 1);
-}
-
-.check-circle.checked::after,
-.subtask-check.checked::after {
-  content: '';
-  position: absolute;
-  inset: -3px;
-  border-radius: inherit;
-  border: 1.5px solid var(--mint-accent);
-  pointer-events: none;
-  opacity: 0;
-  animation: checkRippleExpand calc(0.46s * var(--motion-scale)) var(--ios-decelerate) forwards;
 }
 
 .liquid-bar-track {
@@ -1720,28 +1660,7 @@ body.theme-light .radar-node-core {
   border-color: rgba(var(--mint-accent-rgb), 0.52) !important;
 }
 
-/* ==================== پنجره‌ها، مودال‌ها و انیمیشن‌های تولد شیت ==================== */
-[id$="-modal"] {
-  height: var(--app-viewport-height);
-  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
-  background-color: rgba(6, 10, 12, 0.72) !important;
-}
-
-body.theme-light [id$="-modal"] {
-  background-color: rgba(15, 23, 42, 0.45) !important;
-}
-
-[id$="-modal"]:not(#task-composer-modal) > .liquid-glass {
-  background: var(--glass-modal-surface) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42), inset 0 1px 0 0 var(--specular-edge) !important;
-}
-
-[id$="-modal"]:not(#task-composer-modal) .sheet-animate {
-  max-height: calc(var(--app-viewport-height) - 1.5rem - env(safe-area-inset-top, 0px));
-}
-
+/* ==================== انیمیشن‌های مودال و شیت‌ها (Shared-Element Morphing) ==================== */
 @keyframes modalBackdropIn {
   from {
     opacity: 0;
@@ -1762,48 +1681,30 @@ body.theme-light [id$="-modal"] {
 
 @keyframes sheetSlideUpMobile {
   from {
-    transform: translate3d(0, 100%, 0);
+    opacity: 0.78;
+    transform: translate3d(var(--sheet-origin-x, 0px), var(--sheet-origin-y, 100%), 0) scale3d(var(--sheet-origin-scale, 1), var(--sheet-origin-scale, 1), 1);
   }
   to {
-    transform: translate3d(0, 0, 0);
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
   }
 }
 
 @keyframes sheetSlideDownMobile {
   from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(0, 100%, 0);
-  }
-}
-
-@keyframes sheetMorphFromCardMobile {
-  from {
-    opacity: 0.4;
-    transform: translate3d(var(--sheet-origin-x, 0px), var(--sheet-origin-y, 100%), 0) scale3d(var(--sheet-origin-scale, 0.94), var(--sheet-origin-scale, 0.94), 1);
-  }
-  to {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+  to {
+    opacity: 0.72;
+    transform: translate3d(var(--sheet-origin-x, 0px), var(--sheet-origin-y, 100%), 0) scale3d(var(--sheet-origin-scale, 1), var(--sheet-origin-scale, 1), 1);
   }
 }
 
 @keyframes sheetScaleInDesktop {
   from {
     opacity: 0;
-    transform: translate3d(0, 16px, 0) scale3d(0.95, 0.95, 1);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
-  }
-}
-
-@keyframes sheetMorphFromOriginDesktop {
-  from {
-    opacity: 0;
-    transform: translate3d(var(--morph-from-x, 0px), var(--morph-from-y, 18px), 0) scale3d(var(--morph-from-scale, 0.92), var(--morph-from-scale, 0.92), 1);
+    transform: translate3d(var(--morph-from-x, 0px), var(--morph-from-y, 16px), 0) scale3d(var(--morph-from-scale, 0.94), var(--morph-from-scale, 0.94), 1);
   }
   to {
     opacity: 1;
@@ -1818,7 +1719,7 @@ body.theme-light [id$="-modal"] {
   }
   to {
     opacity: 0;
-    transform: translate3d(0, 12px, 0) scale3d(0.96, 0.96, 1);
+    transform: translate3d(var(--morph-from-x, 0px), var(--morph-from-y, 12px), 0) scale3d(var(--morph-from-scale, 0.95), var(--morph-from-scale, 0.95), 1);
   }
 }
 
@@ -1833,17 +1734,11 @@ body.theme-light [id$="-modal"] {
 
 .sheet-animate {
   animation: sheetSlideUpMobile calc(0.46s * var(--motion-scale)) var(--sheet-curve) both;
+  will-change: transform;
 }
 
 [id$="-modal"]:not(#task-composer-modal).is-closing .sheet-animate {
   animation: sheetSlideDownMobile calc(0.32s * var(--motion-scale)) cubic-bezier(0.32, 0.72, 0, 1) forwards;
-}
-
-@media (max-width: 639px) {
-  #task-edit-modal:not(.is-closing):not(.is-drag-closing) .sheet-animate,
-  #note-editor-modal:not(.is-closing):not(.is-drag-closing) .sheet-animate {
-    animation: sheetMorphFromCardMobile calc(0.44s * var(--motion-scale)) var(--ios-decelerate) both;
-  }
 }
 
 @media (min-width: 640px) {
@@ -1858,12 +1753,6 @@ body.theme-light [id$="-modal"] {
 
   .sheet-animate {
     animation: sheetScaleInDesktop calc(0.4s * var(--motion-scale)) var(--sheet-curve) both;
-  }
-
-  #task-composer-modal:not(.is-closing) .sheet-animate,
-  #task-edit-modal:not(.is-closing):not(.is-drag-closing) .sheet-animate,
-  #note-editor-modal:not(.is-closing):not(.is-drag-closing) .sheet-animate {
-    animation: sheetMorphFromOriginDesktop calc(0.42s * var(--motion-scale)) var(--ios-decelerate) both;
   }
 
   [id$="-modal"].is-closing .sheet-animate {
@@ -1891,6 +1780,7 @@ body.theme-light [id$="-modal"] {
 @media (hover: hover) {
   .avatar-surface:hover {
     border-color: rgba(var(--mint-accent-rgb), 0.72);
+    box-shadow: 0 6px 18px rgba(var(--mint-accent-rgb), 0.22);
   }
 }
 
@@ -1960,6 +1850,7 @@ body.theme-light .avatar-surface {
   background-color: #ffffff;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
   transform-origin: center;
+  will-change: transform;
   transition: transform calc(0.32s * var(--motion-scale)) var(--spring-curve);
   transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
 }
@@ -2034,6 +1925,8 @@ body.theme-light .avatar-surface {
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
   border-top-color: var(--liquid-refraction-border);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
   box-shadow: var(--card-surface-shadow);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -2049,6 +1942,7 @@ body.theme-light .avatar-surface {
   right: 4px;
   width: calc(25% - 2px);
   height: calc(100% - 8px);
+  will-change: transform;
   transition: transform calc(0.44s * var(--motion-scale)) var(--spring-curve);
   pointer-events: none;
 }
@@ -2062,6 +1956,7 @@ body.theme-light .avatar-surface {
   border: 1px solid rgba(var(--mint-accent-rgb), 0.36);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
   transform-origin: center;
+  will-change: transform, filter;
   --stretch-x: 1.18;
   --squash-y: 0.91;
 }
@@ -2137,18 +2032,27 @@ body.theme-light .avatar-surface {
   border-radius: 999px;
   background: linear-gradient(135deg, var(--mint-accent), var(--mint-accent-strong));
   color: var(--mint-contrast-text);
-  box-shadow: 0 8px 20px rgba(var(--mint-accent-rgb), 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+  box-shadow: 0 8px 22px rgba(var(--mint-accent-rgb), 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.42);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   cursor: pointer;
-  transition: transform calc(0.36s * var(--motion-scale)) var(--spring-curve);
+  transition:
+    transform calc(0.36s * var(--motion-scale)) var(--spring-curve),
+    opacity calc(0.18s * var(--motion-scale)) ease;
+}
+
+.tg-fab-add.is-morphed-hidden {
+  opacity: 0;
+  transform: scale3d(0.72, 0.72, 1);
+  pointer-events: none;
 }
 
 @media (hover: hover) {
   .tg-fab-add:hover {
     transform: scale3d(1.05, 1.05, 1);
+    box-shadow: 0 12px 28px rgba(var(--mint-accent-rgb), 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.55);
   }
 }
 
@@ -2192,7 +2096,7 @@ body.theme-light .avatar-surface {
   animation: fabIconRotatePop calc(0.44s * var(--motion-scale)) var(--spring-curve);
 }
 
-/* ==================== ذرات جشن، جابه‌جایی تب‌ها و تغییر اعداد ==================== */
+/* ==================== ذرات جشن، ورود ابریشمی بدون پرش کارت‌ها و جابه‌جایی تب‌ها ==================== */
 .sparkle-particle {
   position: fixed;
   width: 7px;
@@ -2212,6 +2116,65 @@ body.theme-light .avatar-surface {
     opacity: 0;
     transform: translate3d(var(--dx), var(--dy), 0) scale(0.2);
   }
+}
+
+/* انیمیشن ورود ابریشمی کارت‌ها بدون تغییر Scale کسری (صفر پرش پیکسلی در انتهای حرکت) */
+@keyframes taskCardSilkyGlide {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  42% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.task-swipe-slot {
+  position: relative;
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition:
+    transform calc(0.38s * var(--motion-scale)) var(--interruptible-spring),
+    opacity calc(0.28s * var(--motion-scale)) ease;
+}
+
+.task-swipe-slot.is-cascade-enter {
+  animation: taskCardSilkyGlide calc(0.42s * var(--motion-scale)) var(--ios-decelerate) backwards;
+  animation-delay: calc(var(--stagger-idx, 0) * 22ms);
+}
+
+.task-swipe-slot.is-actively-swiping .task-card {
+  will-change: transform;
+  transition: none !important;
+}
+
+.task-swipe-backdrop {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--card-radius);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.25rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s ease, background-color 0.16s ease;
+}
+
+.task-swipe-slot.is-swiping-complete .task-swipe-backdrop {
+  opacity: 1;
+  background: rgba(var(--mint-accent-rgb), 0.22);
+}
+
+.task-swipe-slot.is-swiping-delete .task-swipe-backdrop {
+  opacity: 1;
+  background: rgba(244, 63, 94, 0.22);
 }
 
 /* انیمیشن جابه‌جایی جهت‌دار تب‌های اصلی (iOS & HyperOS Page Transition) */
@@ -2266,7 +2229,13 @@ body.theme-light .avatar-surface {
   animation: metricSmoothPop calc(0.28s * var(--motion-scale)) var(--ios-decelerate) both;
 }
 
-/* ==================== ریل ناوبری دسکتاپ، منطقه رهاسازی تمرکز و فرمان سریع ==================== */
+@media (hover: hover) {
+  .liquid-card:hover {
+    border-color: rgba(var(--mint-accent-rgb), 0.42);
+    transform: translate3d(0, -2px, 0);
+  }
+}
+
 .desktop-glass-rail {
   display: none;
 }
@@ -2292,6 +2261,8 @@ body.theme-light .avatar-surface {
     background: var(--glass-bg);
     border: 1px solid var(--glass-border);
     box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28), inset 0 1px 0 0 var(--specular-edge);
+    backdrop-filter: blur(var(--glass-blur));
+    -webkit-backdrop-filter: blur(var(--glass-blur));
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -2306,6 +2277,7 @@ body.theme-light .avatar-surface {
     left: 0;
     width: 46px;
     height: 46px;
+    will-change: transform;
     transition: transform calc(0.44s * var(--motion-scale)) var(--spring-curve);
     pointer-events: none;
   }
@@ -2318,6 +2290,7 @@ body.theme-light .avatar-surface {
     background: rgba(var(--mint-accent-rgb), 0.18);
     border: 1px solid rgba(var(--mint-accent-rgb), 0.38);
     transform-origin: center;
+    will-change: transform, filter;
     --stretch-y: 1.18;
     --squash-x: 0.91;
   }
@@ -2370,6 +2343,24 @@ body.theme-light .avatar-surface {
   .rail-nav-btn.is-active {
     color: var(--mint-accent);
   }
+}
+
+.task-card.is-dragging {
+  opacity: 0.42;
+  transform: scale(0.985);
+}
+
+.task-card.is-inspected {
+  border-color: rgba(var(--mint-accent-rgb), 0.58) !important;
+  background: rgba(var(--mint-accent-rgb), 0.08) !important;
+}
+
+.task-swipe-slot.drag-over-top {
+  box-shadow: 0 -3px 0 0 var(--mint-accent);
+}
+
+.task-swipe-slot.drag-over-bottom {
+  box-shadow: 0 3px 0 0 var(--mint-accent);
 }
 
 #desktop-focus-dropzone {
