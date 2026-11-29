@@ -810,7 +810,7 @@ function initAdaptiveRenderEngine() {
   });
 }
 
-/* ==================== موتور بازتاب نور شیشه‌ای با سنسور ژیروسکوپ (بدون بازمحاسبه کل صفحه) ==================== */
+/* ==================== موتور بازتاب نور شیشه‌ای با سنسور ژیروسکوپ ==================== */
 function initGyroscopeSpecularEngine() {
   const backdropEl = document.querySelector('.ambient-backdrop');
   const islandEl = document.getElementById('dynamic-island');
@@ -1840,39 +1840,6 @@ function renderToastPayloadIntoDom(toastData) {
   syncDynamicIslandSatellite();
 }
 
-  const showLiveChip = Boolean(state.focusRunning && state.activeIslandToast);
-  liveChip.classList.toggle('hidden', !showLiveChip);
-  liveChip.classList.toggle('inline-flex', showLiveChip);
-  liveChip.setAttribute('aria-hidden', showLiveChip ? 'false' : 'true');
-}
-
-function renderToastPayloadIntoDom(toastData) {
-  if (!toastData) return;
-  const iconEl = document.getElementById('island-toast-icon');
-  const textEl = document.getElementById('island-toast-text');
-  const actionBtn = document.getElementById('island-undo-btn');
-
-  const expIconEl = document.getElementById('island-expanded-toast-icon');
-  const expTextEl = document.getElementById('island-expanded-toast-text');
-  const expActionBtn = document.getElementById('island-expanded-undo-btn');
-
-  if (iconEl) iconEl.textContent = toastData.icon || '✨';
-  if (textEl) textEl.textContent = toastData.text || '';
-  if (actionBtn) {
-    actionBtn.textContent = toastData.actionLabel || 'بازگردانی';
-    actionBtn.classList.toggle('hidden', !toastData.hasAction);
-  }
-
-  if (expIconEl) expIconEl.textContent = toastData.icon || '✨';
-  if (expTextEl) expTextEl.textContent = toastData.text || '';
-  if (expActionBtn) {
-    expActionBtn.textContent = toastData.actionLabel || 'بازگردانی';
-    expActionBtn.classList.toggle('hidden', !toastData.hasAction);
-  }
-
-  syncToastLiveSplitPill();
-}
-
 function setExpandedToastBannerVisible(visible) {
   const banner = document.getElementById('island-expanded-toast-banner');
   if (!banner) return;
@@ -2117,7 +2084,6 @@ function updateDynamicIslandSmartState(completedCount, totalCount, pct) {
 
   const totalSec = Math.max(1, (state.focusDurationMinutes || 25) * 60);
   const remSec = Math.max(0, Math.min(totalSec, Number.isFinite(state.focusSeconds) ? state.focusSeconds : totalSec));
-  const clockText = `${String(Math.floor(remSec / 60)).padStart(2, '0')}:${String(remSec % 60).padStart(2, '0')}`;
   const focusElapsedRatio = Math.max(0, Math.min(1, 1 - remSec / totalSec));
 
   const isLive = Boolean(state.focusRunning || state.ambientMode !== 'off');
@@ -7479,7 +7445,7 @@ function initApp() {
           playTactileSound('pop');
           triggerHaptic(8);
         } else if (state.islandMode === 'toast' && !e.target.closest('#island-undo-btn')) {
-          if (state.pendingUpdateWorker && !e.target.closest('#island-toast-live-chip')) {
+          if (state.pendingUpdateWorker) {
             startAtomicAppUpdate();
           } else {
             setIslandMode('expanded');
