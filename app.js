@@ -175,7 +175,7 @@ const state = {
   dailyGoal: 5,
   accentTheme: 'mint',
   colorMode: 'dark',
-  cardRadius: 24,
+  cardRadius: 16,
   customFolders: [],
   quickNotes: [],
   notebookFilter: 'all',
@@ -1412,7 +1412,7 @@ function loadState() {
       if (ACCENT_PALETTES[parsed.accentTheme]) state.accentTheme = parsed.accentTheme;
       if (parsed.colorMode === 'light' || parsed.colorMode === 'dark') state.colorMode = parsed.colorMode;
       if (typeof parsed.cardRadius === 'number') {
-        state.cardRadius = Math.max(14, Math.min(32, parsed.cardRadius));
+        state.cardRadius = Math.max(12, Math.min(28, parsed.cardRadius));
       }
       if (Array.isArray(parsed.customFolders)) state.customFolders = parsed.customFolders;
       if (Array.isArray(parsed.quickNotes)) {
@@ -1586,7 +1586,7 @@ function getCategoryBadgeStyle(cat) {
 
 function applyThemePreferences() {
   const isLight = state.colorMode === 'light';
-  const activeBg = isLight ? '#eef3f5' : '#0b1012';
+  const activeBg = isLight ? '#F2F2F7' : '#000000';
   document.body.classList.toggle('theme-light', isLight);
   document.documentElement.style.backgroundColor = activeBg;
   document.body.style.backgroundColor = activeBg;
@@ -1608,7 +1608,7 @@ function applyThemePreferences() {
   root.style.setProperty('--mint-accent-strong', isLight ? palette.lightStrong : palette.strong);
   root.style.setProperty('--mint-accent-rgb', isLight ? palette.lightRgb : palette.rgb);
   root.style.setProperty('--mint-contrast-text', isLight ? '#ffffff' : '#0b1617');
-  root.style.setProperty('--card-radius', `${state.cardRadius || 24}px`);
+  root.style.setProperty('--card-radius', `${state.cardRadius || 16}px`);
 
   const summaryEl = document.getElementById('tg-val-appearance-summary');
   if (summaryEl) {
@@ -1629,8 +1629,8 @@ function applyThemePreferences() {
 
   const radiusVal = document.getElementById('card-radius-val');
   const radiusSlider = document.getElementById('card-radius-slider');
-  if (radiusVal) radiusVal.textContent = `${state.cardRadius || 24}px`;
-  if (radiusSlider) radiusSlider.value = String(state.cardRadius || 24);
+  if (radiusVal) radiusVal.textContent = `${state.cardRadius || 16}px`;
+  if (radiusSlider) radiusSlider.value = String(state.cardRadius || 16);
 
   document.querySelectorAll('.accent-card-btn').forEach((btn) => {
     const active = btn.dataset.accent === state.accentTheme;
@@ -1871,6 +1871,27 @@ function advanceSmartFocusTask(cycleNext = false, directionStep = 1) {
 function clearIslandAnimationClasses(shell) {
   if (!shell) return;
   shell.classList.remove('is-popping');
+}
+
+function syncDynamicIslandHiddenState(forceComposerFullscreen = null) {
+  const islandEl = document.getElementById('dynamic-island');
+  if (!islandEl) return;
+  const hiddenByComposer =
+    forceComposerFullscreen !== null
+      ? Boolean(forceComposerFullscreen && window.innerWidth < 640)
+      : Boolean(
+          window.innerWidth < 640 &&
+            composerShutterController &&
+            typeof composerShutterController.isFullscreenMode === 'function' &&
+            composerShutterController.isFullscreenMode()
+        );
+  const hiddenBySettings = state.activeTab === 'settings';
+  const shouldHide = hiddenByComposer || hiddenBySettings;
+  if (shouldHide && state.islandMode === 'expanded') {
+    setIslandMode('idle', { skipMorph: true });
+  }
+  islandEl.classList.toggle('is-hidden-for-sheet', shouldHide);
+  syncDynamicIslandSatellite();
 }
 
 /* ==================== همگام‌سازی جزیره ماهواره‌ای زنده (Dual Live Dynamic Island) ==================== */
@@ -4976,6 +4997,13 @@ function switchTab(tabName, options = {}) {
     document.getElementById('tg-settings-main')?.classList.remove('hidden');
   }
 
+  const mainStageEl = document.getElementById('app-main-stage');
+  if (mainStageEl) {
+    mainStageEl.style.paddingTop =
+      tabName === 'settings' ? 'calc(1rem + env(safe-area-inset-top, 0px))' : '';
+  }
+  syncDynamicIslandHiddenState();
+
   syncDesktopRailUI();
   if (typeof syncBackLayerCallback === 'function') {
     syncBackLayerCallback();
@@ -5750,13 +5778,7 @@ function initComposerShutterGesture() {
   };
 
   const syncIslandVisibilityForFullscreen = (hideIsland) => {
-    const islandEl = document.getElementById('dynamic-island');
-    if (!islandEl) return;
-    if (hideIsland && state.islandMode === 'expanded') {
-      setIslandMode('idle', { skipMorph: true });
-    }
-    islandEl.classList.toggle('is-hidden-for-sheet', Boolean(hideIsland));
-    syncDynamicIslandSatellite();
+    syncDynamicIslandHiddenState(Boolean(hideIsland));
   };
 
   const setFullscreenState = (nextFs) => {
@@ -7283,8 +7305,7 @@ function setupFullScreenViewportSync() {
 
     // باگ ۲۰: پاک‌سازی استایل‌های موبایل شیت هنگام تغییر سایز به دسکتاپ و بازمحاسبه ارتفاع نیمه‌باز در موبایل
     if (window.innerWidth >= 640) {
-      document.getElementById('dynamic-island')?.classList.remove('is-hidden-for-sheet');
-      syncDynamicIslandSatellite();
+      syncDynamicIslandHiddenState(false);
       if (
         composerShutterController &&
         !document.getElementById('task-composer-modal')?.classList.contains('hidden')
@@ -8910,7 +8931,7 @@ function initApp() {
   });
 
   document.getElementById('card-radius-slider')?.addEventListener('input', (e) => {
-    state.cardRadius = Number(e.target.value) || 24;
+    state.cardRadius = Number(e.target.value) || 16;
     applyThemePreferences();
     saveState();
   });
@@ -9174,7 +9195,7 @@ function initApp() {
     if (ACCENT_PALETTES[imported.accentTheme]) state.accentTheme = imported.accentTheme;
     if (imported.colorMode === 'light' || imported.colorMode === 'dark') state.colorMode = imported.colorMode;
     if (typeof imported.cardRadius === 'number' && Number.isFinite(imported.cardRadius)) {
-      state.cardRadius = Math.max(14, Math.min(32, Math.round(imported.cardRadius)));
+      state.cardRadius = Math.max(12, Math.min(28, Math.round(imported.cardRadius)));
     }
     if (typeof imported.autoSortCompleted === 'boolean') state.autoSortCompleted = imported.autoSortCompleted;
     if (typeof imported.privacyBlur === 'boolean') state.privacyBlur = imported.privacyBlur;
