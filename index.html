@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="color-scheme" content="dark light" />
-  <meta name="theme-color" id="meta-theme-color" content="#0b1012" />
+  <meta name="theme-color" id="meta-theme-color" content="#000000" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -85,8 +85,7 @@
               <circle cx="9" cy="9" r="7" fill="none" stroke="rgba(147, 163, 165, 0.22)" stroke-width="1.8" />
               <circle
                 id="island-dot-ring-circle"
-                cx="9"
-                cy="9"
+                cx="9" cy="9"
                 r="7"
                 fill="none"
                 stroke="var(--mint-accent)"
@@ -365,7 +364,7 @@
   <main id="app-main-stage" class="app-safe-main relative z-10 max-w-2xl lg:max-w-[1140px] mx-auto px-4 lg:pr-28 lg:pl-7">
     <div id="tab-view-tasks" class="tab-view flex flex-col gap-3.5 lg:grid lg:grid-cols-12 lg:gap-5 lg:items-start">
       <div class="lg:col-span-7 flex flex-col gap-3.5 lg:gap-3 min-w-0">
-        <section class="liquid-surface-fast rounded-3xl p-4 lg:px-4 lg:py-3 flex flex-col gap-3 lg:gap-2.5">
+        <section class="liquid-surface-fast rounded-2xl p-4 lg:px-4 lg:py-3 flex flex-col gap-3 lg:gap-2.5">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2.5 min-w-0">
               <button
@@ -522,7 +521,7 @@
       </div>
 
       <div class="lg:col-span-5 flex flex-col gap-3.5 lg:sticky lg:top-20 min-w-0">
-        <section id="desktop-task-inspector" class="hidden liquid-surface-fast rounded-3xl p-4 flex-col gap-3.5 border border-[#7fd5d8]/35">
+        <section id="desktop-task-inspector" class="hidden liquid-surface-fast rounded-2xl p-4 flex-col gap-3.5 border border-[#7fd5d8]/35">
           <div class="flex items-center justify-between gap-2">
             <button
               id="close-desktop-inspector-btn"
@@ -659,7 +658,7 @@
         </section>
 
         <div id="desktop-overview-stack" class="flex flex-col gap-3.5">
-          <section id="desktop-focus-widget" class="hidden lg:flex liquid-surface-fast rounded-3xl p-3.5 flex-col gap-2.5">
+          <section id="desktop-focus-widget" class="hidden lg:flex liquid-surface-fast rounded-2xl p-3.5 flex-col gap-2.5">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 min-w-0">
                 <span class="w-2 h-2 rounded-full bg-[#7fd5d8]"></span>
@@ -714,7 +713,7 @@
           </section>
 
           <!-- ==================== کارت دفترچه یادداشت در صفحه اصلی ==================== -->
-          <section id="quick-notes-card" class="liquid-surface-fast rounded-3xl p-3.5 flex flex-col gap-2.5">
+          <section id="quick-notes-card" class="liquid-surface-fast rounded-2xl p-3.5 flex flex-col gap-2.5">
             <div class="flex items-center justify-between gap-2">
               <button
                 id="open-notebook-header-btn"
@@ -777,7 +776,7 @@
     </div>
 
     <div id="tab-view-focus" class="tab-view hidden is-tab-hidden max-w-lg mx-auto">
-      <section class="liquid-surface-fast rounded-3xl p-6 flex flex-col items-center text-center gap-4">
+      <section class="liquid-surface-fast rounded-2xl p-6 flex flex-col items-center text-center gap-4">
         <span class="text-xs font-bold px-3 py-1 rounded-full bg-[#7fd5d8]/15 text-[#7fd5d8]">
           اتاق تمرکز عمیق (همگام با داینامیک آیلند)
         </span>
@@ -846,7 +845,7 @@
     </div>
 
     <div id="tab-view-stats" class="tab-view hidden is-tab-hidden max-w-3xl mx-auto flex flex-col gap-3.5">
-      <section class="liquid-surface-fast rounded-3xl p-4 sm:p-5 flex flex-col gap-3.5">
+      <section class="liquid-surface-fast rounded-2xl p-4 sm:p-5 flex flex-col gap-3.5">
         <div class="flex items-center justify-between gap-2">
           <div>
             <div class="flex items-center gap-1.5">
@@ -964,25 +963,25 @@
       </section>
 
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        <div class="liquid-surface-fast rounded-3xl p-3.5 text-center">
+        <div class="liquid-surface-fast rounded-2xl p-3.5 text-center">
           <span class="text-[11px] text-[#93a3a5]">تکمیل‌شده امروز</span>
           <div id="stat-done-count" class="text-xl font-extrabold text-[#7fd5d8] mt-1">۰</div>
         </div>
-        <div class="liquid-surface-fast rounded-3xl p-3.5 text-center">
+        <div class="liquid-surface-fast rounded-2xl p-3.5 text-center">
           <span class="text-[11px] text-[#93a3a5]">در جریان امروز</span>
           <div id="stat-active-count" class="text-xl font-extrabold text-white mt-1">۰</div>
         </div>
-        <div class="liquid-surface-fast rounded-3xl p-3.5 text-center">
+        <div class="liquid-surface-fast rounded-2xl p-3.5 text-center">
           <span class="text-[11px] text-[#93a3a5]">تمرکز امروز</span>
           <div id="stat-focus-minutes" class="text-lg font-extrabold text-emerald-300 mt-1">۰ دقیقه</div>
         </div>
-        <div class="liquid-surface-fast rounded-3xl p-3.5 text-center">
+        <div class="liquid-surface-fast rounded-2xl p-3.5 text-center">
           <span class="text-[11px] text-[#93a3a5]">استریک</span>
           <div id="stat-streak-count" class="text-xl font-extrabold text-amber-300 mt-1">۱ روز</div>
         </div>
       </div>
 
-      <section class="liquid-surface-fast rounded-3xl p-4 flex flex-col gap-3">
+      <section class="liquid-surface-fast rounded-2xl p-4 flex flex-col gap-3">
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-sm font-bold text-white">عملکرد ۷ روز گذشته</h2>
@@ -993,7 +992,7 @@
         <div id="weekly-chart-bars" class="grid grid-cols-7 gap-2 items-end h-32 pt-3 px-1"></div>
       </section>
 
-      <section class="liquid-surface-fast rounded-3xl p-4 flex flex-col gap-3">
+      <section class="liquid-surface-fast rounded-2xl p-4 flex flex-col gap-3">
         <h2 class="text-sm font-bold text-white">پیشرفت بر اساس پوشه‌ها</h2>
         <div id="category-breakdown-list" class="flex flex-col gap-3"></div>
       </section>
@@ -1006,7 +1005,7 @@
             id="tg-top-sync-btn"
             type="button"
             title="انتقال سریع بین دستگاه‌ها"
-            class="spring-btn w-9 h-9 rounded-full liquid-surface-fast flex items-center justify-center text-white cursor-pointer"
+            class="spring-btn w-10 h-10 rounded-full liquid-surface-fast flex items-center justify-center text-white cursor-pointer"
           >
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 013.75 9.375v-4.5zM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5zM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0113.5 9.375v-4.5z" />
@@ -1055,10 +1054,10 @@
             class="spring-btn relative group cursor-pointer"
             aria-label="تغییر آواتار و پروفایل"
           >
-            <div class="avatar-surface w-24 h-24 rounded-full flex items-center justify-center text-4xl overflow-hidden">
+            <div class="avatar-surface w-[84px] h-[84px] rounded-full flex items-center justify-center text-4xl overflow-hidden">
               <span id="tg-profile-avatar-display" class="w-full h-full flex items-center justify-center">🧑‍💻</span>
             </div>
-            <span style="border-color: var(--bg-primary);" class="w-7 h-7 rounded-full bg-[#7fd5d8] text-[#0b1617] border-2 flex items-center justify-center absolute bottom-0 left-0 shadow-md">
+            <span style="border-color: var(--bg-primary);" class="w-[26px] h-[26px] rounded-full bg-[#7fd5d8] text-[#0b1617] border-2 flex items-center justify-center absolute bottom-0 left-0">
               <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
                 <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
@@ -1072,7 +1071,7 @@
 
         <div class="flex flex-col gap-1.5">
           <span class="text-[11px] font-bold text-[#7fd5d8] px-2">حساب و شخصی‌سازی</span>
-          <div class="liquid-surface-fast rounded-3xl overflow-hidden divide-y divide-white/[0.07]">
+          <div class="liquid-surface-fast rounded-2xl overflow-hidden divide-y divide-white/[0.07]">
             <button id="tg-row-profile" type="button" class="tg-settings-row">
               <div class="flex items-center gap-3 min-w-0">
                 <span class="tg-icon-circle bg-[#0ea5e9]">
@@ -1108,7 +1107,7 @@
         <!-- ==================== بخش اعلان‌ها و یادآورها ==================== -->
         <div class="flex flex-col gap-1.5">
           <span class="text-[11px] font-bold text-[#7fd5d8] px-2">اعلان‌ها و یادآورها</span>
-          <div class="liquid-surface-fast rounded-3xl overflow-hidden divide-y divide-white/[0.07]">
+          <div class="liquid-surface-fast rounded-2xl overflow-hidden divide-y divide-white/[0.07]">
             <button id="tg-row-notif-permission" type="button" class="tg-settings-row">
               <div class="flex items-center gap-3 min-w-0">
                 <span class="tg-icon-circle bg-[#06b6d4]">
@@ -1182,7 +1181,7 @@
 
         <div class="flex flex-col gap-1.5">
           <span class="text-[11px] font-bold text-[#7fd5d8] px-2">تمرکز و رفتار هوشمند</span>
-          <div class="liquid-surface-fast rounded-3xl overflow-hidden divide-y divide-white/[0.07]">
+          <div class="liquid-surface-fast rounded-2xl overflow-hidden divide-y divide-white/[0.07]">
             <button id="tg-row-daily-goal" type="button" class="tg-settings-row">
               <div class="flex items-center gap-3 min-w-0">
                 <span class="tg-icon-circle bg-[#10b981]">
@@ -1262,7 +1261,7 @@
 
         <div class="flex flex-col gap-1.5">
           <span class="text-[11px] font-bold text-[#7fd5d8] px-2">حریم خصوصی، داده‌ها و صدا</span>
-          <div class="liquid-surface-fast rounded-3xl overflow-hidden divide-y divide-white/[0.07]">
+          <div class="liquid-surface-fast rounded-2xl overflow-hidden divide-y divide-white/[0.07]">
             <button id="tg-row-privacy" type="button" class="tg-settings-row">
               <div class="flex items-center gap-3 min-w-0">
                 <span class="tg-icon-circle bg-[#22c55e]">
@@ -1327,7 +1326,7 @@
 
         <div class="flex flex-col gap-1.5">
           <span class="text-[11px] font-bold text-[#7fd5d8] px-2">نسخه و بروزرسانی برنامه</span>
-          <div class="liquid-surface-fast rounded-3xl overflow-hidden divide-y divide-white/[0.07]">
+          <div class="liquid-surface-fast rounded-2xl overflow-hidden divide-y divide-white/[0.07]">
             <button id="tg-row-app-update" type="button" class="tg-settings-row">
               <div class="flex items-center gap-3 min-w-0">
                 <span class="tg-icon-circle bg-[#0ea5e9]">
@@ -1364,7 +1363,7 @@
           <span class="w-16"></span>
         </div>
 
-        <div class="liquid-surface-fast rounded-3xl p-4 flex flex-col gap-3">
+        <div class="liquid-surface-fast rounded-2xl p-4 flex flex-col gap-3">
           <span class="text-[11px] font-bold text-[#7fd5d8]">پیش‌نمایش زنده رابط کاربری</span>
           <div class="rounded-2xl p-3 bg-black/15 border border-white/10 flex flex-col gap-2.5">
             <div class="mx-auto w-44 h-8 rounded-full px-3 flex items-center justify-between" style="background: var(--island-bg); border: 1px solid var(--island-border);">
@@ -1385,7 +1384,7 @@
           </div>
         </div>
 
-        <div class="liquid-surface-fast rounded-3xl overflow-hidden divide-y divide-white/[0.07]">
+        <div class="liquid-surface-fast rounded-2xl overflow-hidden divide-y divide-white/[0.07]">
           <div class="p-4 flex flex-col gap-3">
             <span class="text-xs font-bold text-[#7fd5d8]">تم رنگی (Color Theme)</span>
             <div class="grid grid-cols-4 gap-2">
@@ -1435,17 +1434,17 @@
           </button>
         </div>
 
-        <div class="liquid-surface-fast rounded-3xl p-4 flex flex-col gap-2.5">
+        <div class="liquid-surface-fast rounded-2xl p-4 flex flex-col gap-2.5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-[#7fd5d8]">انحنای گوشه کارت‌ها (Card Corners)</span>
-            <span id="card-radius-val" class="ltr font-mono text-xs font-bold text-[#7fd5d8]">24px</span>
+            <span id="card-radius-val" class="ltr font-mono text-xs font-bold text-[#7fd5d8]">16px</span>
           </div>
           <input
             id="card-radius-slider"
             type="range"
-            min="14"
-            max="32"
-            value="24"
+            min="12"
+            max="28"
+            value="16"
             class="w-full accent-[#7fd5d8] cursor-pointer"
           />
         </div>
@@ -1612,7 +1611,7 @@
           <button type="button" data-editor-tag="later" class="note-tag-choice-btn spring-btn whitespace-nowrap text-[11px] px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/10 text-slate-300 cursor-pointer">🔖 مراجعه بعدی</button>
         </div>
 
-        <div class="rounded-3xl bg-[#12191b] border border-white/10 overflow-hidden">
+        <div class="rounded-2xl bg-[#12191b] border border-white/10 overflow-hidden">
           <div class="px-4 pt-3 pb-2">
             <input
               id="note-editor-title-input"
@@ -2018,7 +2017,7 @@
 
       <div id="composer-scroll-body" class="flex-1 overflow-y-auto px-4 pt-1">
         <form id="task-composer-form" action="javascript:void(0)" class="flex flex-col gap-3.5">
-          <div class="rounded-3xl bg-[#12191b]/90 border border-white/10 overflow-hidden">
+          <div class="rounded-2xl bg-[#12191b]/90 border border-white/10 overflow-hidden">
             <div class="px-4 pb-1.5 pt-3">
               <input
                 id="composer-title-input"
@@ -2055,7 +2054,7 @@
           </div>
 
           <div class="flex flex-col gap-1.5">
-            <div class="rounded-3xl bg-[#12191b]/90 border border-white/10 overflow-hidden">
+            <div class="rounded-2xl bg-[#12191b]/90 border border-white/10 overflow-hidden">
               <div class="px-4 pt-3.5 pb-1.5 flex items-center justify-between">
                 <span class="text-xs font-extrabold text-[#7fd5d8]">زیرکارها (ریزکارها)</span>
                 <span id="composer-subtasks-badge" class="text-[11px] text-[#93a3a5]">۰ مورد</span>
@@ -2081,7 +2080,7 @@
             </p>
           </div>
 
-          <div class="rounded-3xl bg-[#12191b]/90 border border-white/10 overflow-hidden divide-y divide-white/[0.07]">
+          <div class="rounded-2xl bg-[#12191b]/90 border border-white/10 overflow-hidden divide-y divide-white/[0.07]">
             <div class="px-4 pt-3 pb-1">
               <span class="text-xs font-extrabold text-[#7fd5d8]">تنظیمات کار</span>
             </div>
@@ -2239,8 +2238,8 @@
     aria-modal="true"
     aria-labelledby="update-overlay-title"
   >
-    <div class="liquid-surface-fast rounded-3xl w-full max-w-sm p-6 flex flex-col items-center text-center gap-4 border border-[#7fd5d8]/35 shadow-2xl">
-      <div class="relative w-16 h-16 rounded-3xl bg-[#7fd5d8]/15 border border-[#7fd5d8]/40 flex items-center justify-center text-3xl shadow-lg">
+    <div class="liquid-surface-fast rounded-2xl w-full max-w-sm p-6 flex flex-col items-center text-center gap-4 border border-[#7fd5d8]/35 shadow-2xl">
+      <div class="relative w-16 h-16 rounded-2xl bg-[#7fd5d8]/15 border border-[#7fd5d8]/40 flex items-center justify-center text-3xl shadow-lg">
         <span id="update-overlay-icon">✨</span>
       </div>
 
