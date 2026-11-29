@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '2.7.8';
+const APP_VERSION = '2.7.7';
 let audioCtx = null;
 let memoryFallbackStorage = null;
 let suppressNextCardClick = false;
@@ -5683,7 +5683,7 @@ function closeModal(id, fromDrag = false) {
   modalCloseTimers.set(id, timer);
 }
 
-/* ==================== موتور شیت کرکره‌ای تمام‌GPU بخش «کار جدید» با تولد واقعی از دل دکمه + ==================== */
+/* ==================== موتور شیت کرکره‌ای تمام‌GPU بخش «کار جدید» (iOS 27 Scroll-Driven Detent + Spring Morph) ==================== */
 function initComposerShutterGesture() {
   const modal = document.getElementById('task-composer-modal');
   const sheet = document.getElementById('composer-shutter-sheet');
@@ -5695,7 +5695,6 @@ function initComposerShutterGesture() {
   if (!modal || !sheet || !scrollBody) return null;
 
   let isFullscreen = false;
-  let startedInFullscreen = false;
   let currentY = 0;
   let currentScaleX = 1;
   let currentScaleY = 1;
@@ -5705,15 +5704,18 @@ function initComposerShutterGesture() {
   let suppressComposerTap = false;
   let startTouchY = 0;
   let startTouchX = 0;
+  let lastTouchY = 0;
+  let lastTouchTime = 0;
   let startSheetY = 0;
   let startedOnDragZone = false;
   let touchSamples = [];
   let rafPending = false;
   let dragLocked = false;
   let settleTimer = null;
-  // باگ ۱۶: ذخیره شناسه تایمر بازگرداندن دکمه شناور + جهت جلوگیری از تداخل در باز و بسته کردن سریع
   let fabUnhideTimer = null;
+  let detentHapticFired = false;
 
+  const IOS_SPRING_CURVE = 'cubic-bezier(0.22, 1.16, 0.36, 1)';
   const IOS_SILK_CURVE = 'cubic-bezier(0.22, 1, 0.36, 1)';
   const IOS_CLOSE_CURVE = 'cubic-bezier(0.32, 0.72, 0, 1)';
   const isMobileShutter = () => window.innerWidth < 640;
@@ -5793,13 +5795,13 @@ function initComposerShutterGesture() {
 
   const computeHalfMetrics = () => {
     const vh = getViewportH();
-    const grabH = grabberZone ? grabberZone.offsetHeight : 22;
-    const headH = unifiedHeader ? unifiedHeader.offsetHeight : 56;
+    const grabH = grabberZone ? grabberZone.offsetHeight : 20;
+    const headH = unifiedHeader ? unifiedHeader.offsetHeight : 52;
     const formH = formEl ? formEl.offsetHeight : 360;
-    const bottomSafePad = 22;
+    const bottomSafePad = 24;
 
     const totalContentH = grabH + headH + formH + bottomSafePad;
-    const maxHalfH = Math.round(vh * 0.85);
+    const maxHalfH = Math.round(vh * 0.84);
     const visibleH = Math.min(maxHalfH, Math.max(260, totalContentH));
     const computedRestY = Math.max(54, vh - visibleH);
     const maxScrollBodyH = Math.max(160, visibleH - grabH - headH);
@@ -5809,9 +5811,9 @@ function initComposerShutterGesture() {
 
   const computeAdaptiveDuration = (distPx, velY) => {
     const speed = Math.abs(velY);
-    if (speed > 1400) return 440;
-    if (speed > 700) return 500;
-    return Math.min(600, Math.max(480, Math.round(460 + Math.abs(distPx) * 0.25)));
+    if (speed > 1400) return 420;
+    if (speed > 700) return 470;
+    return Math.min(540, Math.max(440, Math.round(440 + Math.abs(distPx) * 0.22)));
   };
 
   const snapToHalf = (initialVel = 0) => {
@@ -5833,7 +5835,7 @@ function initComposerShutterGesture() {
     sheet.style.clipPath = 'none';
     sheet.style.transformOrigin = 'center top';
     sheet.style.opacity = '1';
-    sheet.style.transition = `transform ${dur}ms ${IOS_SILK_CURVE}`;
+    sheet.style.transition = `transform ${dur}ms ${IOS_SPRING_CURVE}`;
     sheet.style.transform = `translate3d(0, ${restY.toFixed(1)}px, 0) scale3d(1, 1, 1)`;
     currentY = restY;
     currentScaleX = 1;
@@ -5864,21 +5866,15 @@ function initComposerShutterGesture() {
     sheet.style.clipPath = 'none';
     sheet.style.transformOrigin = 'center top';
     sheet.style.opacity = '1';
-    const entryStretchY = Math.min(1.022, 1.01 + Math.min(800, Math.abs(initialVel)) * 0.000014);
-    const entrySquashX = 2 - entryStretchY;
-    sheet.style.transition = `transform ${Math.round(dur * 0.34)}ms cubic-bezier(0.2, 0.9, 0.3, 1)`;
-    sheet.style.transform = `translate3d(0, 0, 0) scale3d(${entrySquashX.toFixed(4)}, ${entryStretchY.toFixed(4)}, 1)`;
+    sheet.style.transition = `transform ${dur}ms ${IOS_SPRING_CURVE}`;
+    sheet.style.transform = `translate3d(0, 0, 0) scale3d(1, 1, 1)`;
     currentY = 0;
     currentScaleX = 1;
     currentScaleY = 1;
 
     settleTimer = setTimeout(() => {
-      sheet.style.transition = `transform ${Math.round(dur * 0.66)}ms ${IOS_SILK_CURVE}`;
-      sheet.style.transform = `translate3d(0, 0, 0) scale3d(1, 1, 1)`;
-      settleTimer = setTimeout(() => {
-        sheet.style.transition = 'none';
-      }, Math.round(dur * 0.66) + 20);
-    }, Math.round(dur * 0.32));
+      sheet.style.transition = 'none';
+    }, dur + 20);
 
     playTactileSound('pop');
     triggerHaptic(8);
@@ -5898,7 +5894,6 @@ function initComposerShutterGesture() {
     currentScaleY = 1;
   };
 
-  // باگ ۲۰: پاک‌سازی استایل‌های inline موبایل هنگام تغییر سایز به دسکتاپ در زمان باز بودن شیت
   const handleDesktopResize = () => {
     clearSettleTimer();
     clearFabUnhideTimer();
@@ -5941,7 +5936,7 @@ function initComposerShutterGesture() {
         ? Math.max(0, Math.round(originRect.top - 16))
         : Math.max(0, metrics.vh - 86);
     const startClip = getCircleClipBox(originEl, startShiftY, vw, metrics.vh);
-    const endClip = `inset(0px 0px ${restY}px 0px round 30px 30px 0px 0px)`;
+    const endClip = `inset(0px 0px ${restY}px 0px round 28px 28px 0px 0px)`;
 
     if (originEl === fabEl) {
       setFabHiddenState(true);
@@ -5955,7 +5950,7 @@ function initComposerShutterGesture() {
     sheet.classList.remove('is-morph-closing');
     sheet.classList.add('is-morph-veiled', 'is-morph-content-hidden');
     sheet.style.clipPath = startClip.clipPath;
-    sheet.style.transform = `translate3d(0, ${startShiftY}px, 0) scale3d(1, 1, 1)`;
+    sheet.style.transform = `translate3d(0, ${startShiftY}px, 0) scale3d(0.96, 0.96, 1)`;
     currentY = startShiftY;
     currentScaleX = 1;
     currentScaleY = 1;
@@ -5963,12 +5958,12 @@ function initComposerShutterGesture() {
 
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        modal.style.transition = `opacity 440ms ${IOS_SILK_CURVE}`;
+        modal.style.transition = `opacity 380ms ${IOS_SILK_CURVE}`;
         modal.style.opacity = '1';
         updateMainStageDepth(0.65, true);
 
         sheet.classList.remove('is-morph-veiled', 'is-morph-content-hidden');
-        sheet.style.transition = `transform 490ms ${IOS_SILK_CURVE}, clip-path 490ms ${IOS_SILK_CURVE}`;
+        sheet.style.transition = `transform 460ms ${IOS_SPRING_CURVE}, clip-path 440ms ${IOS_SILK_CURVE}`;
         sheet.style.clipPath = endClip;
         sheet.style.transform = `translate3d(0, ${restY.toFixed(1)}px, 0) scale3d(1, 1, 1)`;
         currentY = restY;
@@ -5977,7 +5972,7 @@ function initComposerShutterGesture() {
           sheet.style.transition = 'none';
           sheet.style.clipPath = 'none';
           sheet.style.transformOrigin = 'center top';
-        }, 510);
+        }, 480);
       });
     });
   };
@@ -5992,7 +5987,7 @@ function initComposerShutterGesture() {
     const vh = getViewportH();
     const liveY = Math.max(0, readLiveTranslateY());
     const dist = Math.max(120, vh - liveY);
-    const dur = Math.min(410, Math.max(330, computeAdaptiveDuration(dist, initialVel) - 70));
+    const dur = Math.min(390, Math.max(300, computeAdaptiveDuration(dist, initialVel) - 80));
 
     const fabEl = document.getElementById('fab-quick-add-btn');
     const fabRect = fabEl ? fabEl.getBoundingClientRect() : null;
@@ -6001,12 +5996,12 @@ function initComposerShutterGesture() {
         ? Math.max(0, Math.round(fabRect.top - 16))
         : Math.max(0, vh - 86);
     const endClip = getCircleClipBox(fabEl, endShiftY, vw, vh);
-    const currentTopRadius = liveY <= 8 ? 0 : 30;
+    const currentTopRadius = liveY <= 8 ? 0 : 28;
     const startClip = `inset(0px 0px ${Math.round(liveY)}px 0px round ${currentTopRadius}px ${currentTopRadius}px 0px 0px)`;
 
     sheet.style.transition = 'none';
     sheet.style.clipPath = startClip;
-    sheet.style.transform = `translate3d(0, ${liveY.toFixed(1)}px, 0) scale3d(1, 1, 1)`;
+    sheet.style.transform = `translate3d(0, ${liveY.toFixed(1)}px, 0) scale3d(${currentScaleX.toFixed(4)}, ${currentScaleY.toFixed(4)}, 1)`;
     void sheet.offsetWidth;
 
     modal.style.transition = `opacity ${dur}ms ${IOS_CLOSE_CURVE}`;
@@ -6017,7 +6012,7 @@ function initComposerShutterGesture() {
     sheet.classList.add('is-morph-closing', 'is-morph-content-hidden');
     sheet.style.transition = `transform ${dur}ms ${IOS_CLOSE_CURVE}, clip-path ${dur}ms ${IOS_CLOSE_CURVE}`;
     sheet.style.clipPath = endClip.clipPath;
-    sheet.style.transform = `translate3d(0, ${endShiftY}px, 0) scale3d(1, 1, 1)`;
+    sheet.style.transform = `translate3d(0, ${endShiftY}px, 0) scale3d(0.94, 0.94, 1)`;
     currentY = vh;
     currentScaleX = 1;
     currentScaleY = 1;
@@ -6025,14 +6020,13 @@ function initComposerShutterGesture() {
     fabUnhideTimer = setTimeout(() => {
       fabUnhideTimer = null;
       setFabHiddenState(false);
-    }, Math.max(140, dur - 110));
+    }, Math.max(120, dur - 110));
   };
 
   const resetState = () => {
     clearSettleTimer();
     clearFabUnhideTimer();
     isFullscreen = false;
-    startedInFullscreen = false;
     currentY = 0;
     currentScaleX = 1;
     currentScaleY = 1;
@@ -6138,45 +6132,60 @@ function initComposerShutterGesture() {
       const now = performance.now();
       startTouchY = touch.clientY;
       startTouchX = touch.clientX;
+      lastTouchY = touch.clientY;
+      lastTouchTime = now;
       startSheetY = liveY;
-      startedInFullscreen = isFullscreen;
       cachedVh = getViewportH();
       startedOnDragZone = Boolean(e.target.closest('[data-composer-drag-zone]'));
       touchSamples = [{ y: touch.clientY, t: now }];
       dragging = false;
       suppressComposerTap = false;
       dragLocked = false;
+      detentHapticFired = false;
     },
     { passive: true }
   );
 
+  /* اتصال پیوسته اسکرول به ارتفاع شیت (iOS 27 Scroll-Driven Detent) + جمع‌شدگی افقی هنگام بستن */
   sheet.addEventListener(
     'touchmove',
     (e) => {
       if (!isMobileShutter() || !startTouchY || dragLocked) return;
       const touch = e.touches[0];
-      const dy = touch.clientY - startTouchY;
-      const dx = touch.clientX - startTouchX;
+      const totalDy = touch.clientY - startTouchY;
+      const totalDx = touch.clientX - startTouchX;
+      const stepDy = touch.clientY - lastTouchY;
+      const now = performance.now();
+      const dt = Math.max(8, now - lastTouchTime);
+      const instantVel = stepDy / dt;
+      lastTouchY = touch.clientY;
+      lastTouchTime = now;
 
       if (!dragging) {
-        if (Math.abs(dx) > Math.abs(dy) * 1.25 && Math.abs(dx) > 10) {
+        if (Math.abs(totalDx) > Math.abs(totalDy) * 1.25 && Math.abs(totalDx) > 10) {
           dragLocked = true;
           return;
         }
-        if (Math.abs(dy) < 7) return;
+        if (Math.abs(totalDy) < 6) return;
 
+        // ۱) لمس روی نوار هدر یا دستگیره: همیشه شیت را جابه‌جا کند
         if (startedOnDragZone) {
           dragging = true;
-        } else if (!isFullscreen && dy < 0) {
+        }
+        // ۲) شیت نیمه‌باز است و کاربر به بالا می‌کشد: ابتدا شیت با انگشت تا سقف بالا برود
+        else if (!isFullscreen && totalDy < 0) {
           dragging = true;
-        } else if (!isFullscreen && dy > 0 && scrollBody.scrollTop <= 2) {
-          dragging = true;
-        } else if (isFullscreen && dy > 0 && scrollBody.scrollTop <= 2) {
-          dragging = true;
-        } else if (isFullscreen && dy > 0 && scrollBody.scrollTop > 2) {
+        }
+        // ۳) شیت در سقف است و کاربر به بالا می‌کشد: اسکرول طبیعی محتوای داخلی
+        else if (isFullscreen && totalDy < 0) {
           return;
-        } else {
-          dragLocked = true;
+        }
+        // ۴) کاربر به پایین می‌کشد و اسکرول داخلی به ابتدای لیست رسیده است: جمع شدن یا بسته شدن شیت
+        else if (totalDy > 0 && scrollBody.scrollTop <= 2) {
+          dragging = true;
+        }
+        // ۵) کاربر به پایین می‌کشد اما هنوز در میانه محتوای اسکرول‌شده است: اسکرول طبیعی به بالا
+        else {
           return;
         }
 
@@ -6190,24 +6199,68 @@ function initComposerShutterGesture() {
       }
 
       if (dragging) {
+        // انتقال پیوسته (Hand-off): اگر در حین کشیدن به بالا به سقف رسیدیم و لمس روی محتوا بود،
+        // بدون نیاز به برداشتن انگشت، ادامه حرکت تبدیل به اسکرول محتوای داخلی شود!
+        if (!startedOnDragZone && stepDy < 0 && currentY <= 0.5) {
+          currentY = 0;
+          currentScaleX = 1;
+          currentScaleY = 1;
+          sheet.style.transform = 'translate3d(0, 0, 0) scale3d(1, 1, 1)';
+          setFullscreenState(true);
+          updateMainStageDepth(1, false);
+          scrollBody.scrollTop = Math.max(0, scrollBody.scrollTop - stepDy);
+          return;
+        }
+
+        // انتقال پیوسته معکوس: اگر کاربر بعد از اسکرول به پایین برگردد و به ابتدای لیست برسد،
+        // دوباره شیت همراه با انگشت پایین بیاید
+        if (!startedOnDragZone && stepDy > 0 && scrollBody.scrollTop > 2) {
+          scrollBody.scrollTop = Math.max(0, scrollBody.scrollTop - stepDy);
+          return;
+        }
+
         if (e.cancelable) e.preventDefault();
-        const now = performance.now();
-        const prevSample = touchSamples[touchSamples.length - 1];
-        const instantVel = prevSample ? (touch.clientY - prevSample.y) / Math.max(8, now - prevSample.t) : 0;
         touchSamples.push({ y: touch.clientY, t: now });
         if (touchSamples.length > 6) touchSamples.shift();
 
-        let nextY = startSheetY + dy;
+        let nextY = currentY + stepDy;
+        const vh = cachedVh || getViewportH();
+
         if (nextY < 0) {
-          const overscroll = computeIosRubberBand(nextY, 44);
-          nextY = overscroll;
-          const pullRatio = Math.min(1, Math.abs(overscroll) / 24);
-          currentScaleY = 1 + pullRatio * 0.022;
-          currentScaleX = 1 - pullRatio * 0.011;
+          if (startedOnDragZone) {
+            const overscroll = computeIosRubberBand(nextY, 44);
+            nextY = overscroll;
+            const pullRatio = Math.min(1, Math.abs(overscroll) / 24);
+            currentScaleY = 1 + pullRatio * 0.022;
+            currentScaleX = 1 - pullRatio * 0.011;
+          } else {
+            nextY = 0;
+            currentScaleX = 1;
+            currentScaleY = 1;
+          }
+        } else if (nextY > restY) {
+          // جمع‌شدگی افقی نرم (scaleX -> 0.95) هنگام کشیدن شیت به پایین برای بستن
+          const dismissProgress = Math.min(1, (nextY - restY) / Math.max(120, vh - restY));
+          currentScaleX = 1 - dismissProgress * 0.05;
+          currentScaleY = 1 - dismissProgress * 0.015;
+          modal.style.opacity = `${Math.max(0.25, 1 - dismissProgress * 0.72).toFixed(3)}`;
+          updateMainStageDepth(Math.max(0, 0.65 * (1 - dismissProgress)), false);
         } else {
-          const velStretch = Math.max(-0.016, Math.min(0.016, -instantVel * 0.008));
+          // بازه بین نیمه‌باز و تمام‌صفحه: تغییر پیوسته ارتفاع و عمق صفحه پشت
+          const expandProgress = 1 - nextY / Math.max(1, restY);
+          const velStretch = Math.max(-0.012, Math.min(0.012, -instantVel * 0.006));
           currentScaleY = 1 + velStretch;
           currentScaleX = 1 - velStretch * 0.5;
+          updateMainStageDepth(0.65 + expandProgress * 0.35, false);
+
+          if (!detentHapticFired && nextY <= 16) {
+            detentHapticFired = true;
+            setFullscreenState(true);
+            triggerHaptic(6);
+          } else if (detentHapticFired && nextY > 36) {
+            detentHapticFired = false;
+            setFullscreenState(false);
+          }
         }
 
         currentY = nextY;
@@ -6231,33 +6284,17 @@ function initComposerShutterGesture() {
     const velocityY = computeReleaseVelocity();
     touchSamples = [];
     const vh = cachedVh || getViewportH();
-    const ninetyPercentOpenY = Math.round(vh * 0.10);
+    const closeThresholdY = restY + 85;
 
-    if (startedInFullscreen) {
-      const halfThresholdY = Math.round(vh * 0.22);
-      const closeThresholdY = Math.round(vh * 0.56);
-      if (currentY >= closeThresholdY || (velocityY > 1400 && currentY >= vh * 0.34)) {
-        animateClose(velocityY);
-        playTactileSound('pop');
-        triggerHaptic(8);
-        closeModal('task-composer-modal', true);
-      } else if (currentY >= halfThresholdY || (velocityY > 240 && currentY > 24)) {
-        snapToHalf(velocityY);
-        playTactileSound('pop');
-      } else {
-        snapToFullscreen(velocityY);
-      }
+    if (currentY >= closeThresholdY || (velocityY > 680 && currentY > restY + 24)) {
+      animateClose(velocityY);
+      playTactileSound('pop');
+      triggerHaptic(8);
+      closeModal('task-composer-modal', true);
+    } else if (currentY <= restY * 0.48 || (velocityY < -540 && currentY < restY * 0.85)) {
+      snapToFullscreen(velocityY);
     } else {
-      if (currentY <= ninetyPercentOpenY || (velocityY < -720 && currentY < restY * 0.65)) {
-        snapToFullscreen(velocityY);
-      } else if (currentY >= restY + 85 || (velocityY > 680 && currentY > restY + 30)) {
-        animateClose(velocityY);
-        playTactileSound('pop');
-        triggerHaptic(8);
-        closeModal('task-composer-modal', true);
-      } else {
-        snapToHalf(velocityY);
-      }
+      snapToHalf(velocityY);
     }
 
     setTimeout(() => {
