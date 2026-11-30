@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '2.7.9';
+const APP_VERSION = '2.7.7';
 let audioCtx = null;
 let memoryFallbackStorage = null;
 let suppressNextCardClick = false;
@@ -5683,7 +5683,7 @@ function closeModal(id, fromDrag = false) {
   modalCloseTimers.set(id, timer);
 }
 
-/* ==================== موتور شیت کرکره‌ای تمام‌GPU بخش «کار جدید» (iOS 27 Scroll-Driven Detent + Spring Morph) ==================== */
+/* ==================== موتور شیت کرکره‌ای تمام‌GPU بخش «کار جدید» (iOS 27 FLIP Morph + Scroll-Driven Detent) ==================== */
 function initComposerShutterGesture() {
   const modal = document.getElementById('task-composer-modal');
   const sheet = document.getElementById('composer-shutter-sheet');
@@ -5695,18 +5695,19 @@ function initComposerShutterGesture() {
   if (!modal || !sheet || !scrollBody) return null;
 
   let isFullscreen = false;
+  let currentX = 0;
   let currentY = 0;
   let currentScaleX = 1;
   let currentScaleY = 1;
   let restY = 240;
   let cachedVh = 0;
+  let cachedVw = 0;
   let dragging = false;
   let suppressComposerTap = false;
   let startTouchY = 0;
   let startTouchX = 0;
   let lastTouchY = 0;
   let lastTouchTime = 0;
-  let startSheetY = 0;
   let startedOnDragZone = false;
   let touchSamples = [];
   let rafPending = false;
@@ -5715,7 +5716,7 @@ function initComposerShutterGesture() {
   let fabUnhideTimer = null;
   let detentHapticFired = false;
 
-  const IOS_SPRING_CURVE = 'cubic-bezier(0.22, 1.16, 0.36, 1)';
+  const IOS_SHEET_SPRING = 'var(--ios27-sheet-spring, cubic-bezier(0.22, 1.14, 0.36, 1))';
   const IOS_SILK_CURVE = 'cubic-bezier(0.22, 1, 0.36, 1)';
   const IOS_CLOSE_CURVE = 'cubic-bezier(0.32, 0.72, 0, 1)';
   const isMobileShutter = () => window.innerWidth < 640;
@@ -5725,28 +5726,43 @@ function initComposerShutterGesture() {
     return vv ? Math.round(vv.height) : window.innerHeight;
   };
 
-  const getCircleClipBox = (targetEl, sheetShiftY, vw, vh) => {
+  /* محاسبه هندسه دقیق FLIP برای تبدیل پیوسته حباب دکمه + به شیت (Matched Geometry) */
+  const computeFlipGeometryFromOrigin = (targetEl, sheetW, sheetH) => {
     const fabEl = document.getElementById('fab-quick-add-btn');
     const el = targetEl && typeof targetEl.getBoundingClientRect === 'function' ? targetEl : fabEl;
     let rect = el ? el.getBoundingClientRect() : null;
     if (!rect || rect.width <= 0 || rect.height <= 0) {
       rect = fabEl ? fabEl.getBoundingClientRect() : null;
     }
-    if (!rect || rect.width <= 0 || rect.height <= 0) {
-      const size = 56;
-      const left = 16;
-      const top = Math.max(0, vh - 70);
-      rect = { left, top, right: left + size, bottom: top + size, width: size, height: size };
+
+    const size = 56;
+    let left = 16;
+    let top = Math.max(0, sheetH - 70);
+    let width = size;
+    let height = size;
+
+    if (rect && rect.width > 0 && rect.height > 0) {
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      width = el === fabEl ? size : Math.max(36, rect.width);
+      height = el === fabEl ? size : Math.max(36, rect.height);
+      left = cx - width / 2;
+      top = cy - height / 2;
     }
-    const radius = Math.round(Math.min(rect.width, rect.height) / 2);
-    const top = Math.max(0, Math.round(rect.top - sheetShiftY));
-    const right = Math.max(0, Math.round(vw - rect.right));
-    const bottom = Math.max(0, Math.round(vh + sheetShiftY - rect.bottom));
-    const left = Math.max(0, Math.round(rect.left));
+
+    const scaleX = Math.max(0.05, width / Math.max(1, sheetW));
+    const scaleY = Math.max(0.05, height / Math.max(1, sheetH));
+    const radius = Math.min(width, height) / 2;
+    const rx = Math.round(radius / scaleX);
+    const ry = Math.round(radius / scaleY);
+
     return {
-      rect,
-      radius,
-      clipPath: `inset(${top}px ${right}px ${bottom}px ${left}px round ${radius}px ${radius}px ${radius}px ${radius}px)`,
+      left,
+      top,
+      scaleX,
+      scaleY,
+      transform: `translate3d(${left.toFixed(1)}px, ${top.toFixed(1)}px, 0) scale3d(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)}, 1)`,
+      borderRadius: `${rx}px ${rx}px ${rx}px ${rx}px / ${ry}px ${ry}px ${ry}px ${ry}px`,
     };
   };
 
@@ -5760,6 +5776,7 @@ function initComposerShutterGesture() {
   const setFabHiddenState = (hidden) => {
     const fabEl = document.getElementById('fab-quick-add-btn');
     if (fabEl) {
+      fabEl.classList.remove('is-liquid-popping');
       fabEl.classList.toggle('is-morphed-hidden', Boolean(hidden));
     }
   };
@@ -5771,12 +5788,17 @@ function initComposerShutterGesture() {
     }
   };
 
-  const readLiveTranslateY = () => {
+  const readLiveTransform = () => {
     try {
       const matrix = new DOMMatrixReadOnly(getComputedStyle(sheet).transform);
-      if (Number.isFinite(matrix.m42)) return matrix.m42;
+      return {
+        x: Number.isFinite(matrix.m41) ? matrix.m41 : currentX,
+        y: Number.isFinite(matrix.m42) ? matrix.m42 : currentY,
+        scaleX: Number.isFinite(matrix.a) && matrix.a > 0.01 ? matrix.a : currentScaleX,
+        scaleY: Number.isFinite(matrix.d) && matrix.d > 0.01 ? matrix.d : currentScaleY,
+      };
     } catch (e) {}
-    return currentY;
+    return { x: currentX, y: currentY, scaleX: currentScaleX, scaleY: currentScaleY };
   };
 
   const syncIslandVisibilityForFullscreen = (hideIsland) => {
@@ -5822,21 +5844,25 @@ function initComposerShutterGesture() {
     setFullscreenState(false);
 
     const metrics = computeHalfMetrics();
+    cachedVw = window.innerWidth;
     cachedVh = metrics.vh;
     restY = metrics.restY;
-    const liveY = readLiveTranslateY();
-    const dur = computeAdaptiveDuration(restY - liveY, initialVel);
+    sheet.style.setProperty('--composer-sheet-h', `${metrics.vh}px`);
+
+    const live = readLiveTransform();
+    const dur = computeAdaptiveDuration(restY - live.y, initialVel);
 
     modal.style.transition = `opacity ${dur}ms ${IOS_SILK_CURVE}`;
     modal.style.opacity = '1';
     updateMainStageDepth(0.65, true);
 
     sheet.classList.remove('is-morph-veiled', 'is-morph-closing', 'is-morph-content-hidden');
-    sheet.style.clipPath = 'none';
-    sheet.style.transformOrigin = 'center top';
+    sheet.style.transformOrigin = '0 0';
     sheet.style.opacity = '1';
-    sheet.style.transition = `transform ${dur}ms ${IOS_SPRING_CURVE}`;
-    sheet.style.transform = `translate3d(0, ${restY.toFixed(1)}px, 0) scale3d(1, 1, 1)`;
+    sheet.style.transition = `transform ${dur}ms ${IOS_SHEET_SPRING}, border-radius ${Math.round(dur * 0.85)}ms ${IOS_SILK_CURVE}`;
+    sheet.style.borderRadius = '28px 28px 0px 0px';
+    sheet.style.transform = `translate3d(0px, ${restY.toFixed(1)}px, 0) scale3d(1, 1, 1)`;
+    currentX = 0;
     currentY = restY;
     currentScaleX = 1;
     currentScaleY = 1;
@@ -5853,8 +5879,14 @@ function initComposerShutterGesture() {
     if (!isMobileShutter()) return;
     clearSettleTimer();
 
-    const liveY = readLiveTranslateY();
-    const dur = computeAdaptiveDuration(liveY, initialVel);
+    const metrics = computeHalfMetrics();
+    cachedVw = window.innerWidth;
+    cachedVh = metrics.vh;
+    restY = metrics.restY;
+    sheet.style.setProperty('--composer-sheet-h', `${metrics.vh}px`);
+
+    const live = readLiveTransform();
+    const dur = computeAdaptiveDuration(live.y, initialVel);
     scrollBody.style.maxHeight = '';
     setFullscreenState(true);
 
@@ -5863,11 +5895,12 @@ function initComposerShutterGesture() {
     updateMainStageDepth(1, true);
 
     sheet.classList.remove('is-morph-veiled', 'is-morph-closing', 'is-morph-content-hidden');
-    sheet.style.clipPath = 'none';
-    sheet.style.transformOrigin = 'center top';
+    sheet.style.transformOrigin = '0 0';
     sheet.style.opacity = '1';
-    sheet.style.transition = `transform ${dur}ms ${IOS_SPRING_CURVE}`;
-    sheet.style.transform = `translate3d(0, 0, 0) scale3d(1, 1, 1)`;
+    sheet.style.transition = `transform ${dur}ms ${IOS_SHEET_SPRING}, border-radius ${Math.round(dur * 0.85)}ms ${IOS_SILK_CURVE}`;
+    sheet.style.borderRadius = '0px 0px 0px 0px';
+    sheet.style.transform = 'translate3d(0px, 0px, 0) scale3d(1, 1, 1)';
+    currentX = 0;
     currentY = 0;
     currentScaleX = 1;
     currentScaleY = 1;
@@ -5884,11 +5917,15 @@ function initComposerShutterGesture() {
     if (!isMobileShutter() || isFullscreen || dragging) return;
     if (modal.classList.contains('hidden') || modal.classList.contains('is-closing')) return;
     const metrics = computeHalfMetrics();
+    cachedVw = window.innerWidth;
     cachedVh = metrics.vh;
     restY = metrics.restY;
+    sheet.style.setProperty('--composer-sheet-h', `${metrics.vh}px`);
     scrollBody.style.maxHeight = `${metrics.maxScrollBodyH}px`;
     sheet.style.transition = `transform 340ms ${IOS_SILK_CURVE}`;
-    sheet.style.transform = `translate3d(0, ${restY.toFixed(1)}px, 0) scale3d(1, 1, 1)`;
+    sheet.style.borderRadius = '28px 28px 0px 0px';
+    sheet.style.transform = `translate3d(0px, ${restY.toFixed(1)}px, 0) scale3d(1, 1, 1)`;
+    currentX = 0;
     currentY = restY;
     currentScaleX = 1;
     currentScaleY = 1;
@@ -5900,8 +5937,9 @@ function initComposerShutterGesture() {
     setFullscreenState(false);
     setFabHiddenState(false);
     scrollBody.style.maxHeight = '';
+    sheet.style.removeProperty('--composer-sheet-h');
     sheet.classList.remove('is-fullscreen', 'is-morph-veiled', 'is-morph-closing', 'is-morph-content-hidden');
-    sheet.style.clipPath = '';
+    sheet.style.borderRadius = '';
     sheet.style.transformOrigin = '';
     sheet.style.transition = '';
     sheet.style.transform = '';
@@ -5924,19 +5962,16 @@ function initComposerShutterGesture() {
 
     const metrics = computeHalfMetrics();
     const vw = window.innerWidth;
-    cachedVh = metrics.vh;
+    const vh = metrics.vh;
+    cachedVw = vw;
+    cachedVh = vh;
     restY = metrics.restY;
+    sheet.style.setProperty('--composer-sheet-h', `${vh}px`);
     scrollBody.style.maxHeight = `${metrics.maxScrollBodyH}px`;
 
     const fabEl = document.getElementById('fab-quick-add-btn');
     const originEl = sourceEl && typeof sourceEl.getBoundingClientRect === 'function' ? sourceEl : fabEl;
-    const originRect = originEl ? originEl.getBoundingClientRect() : null;
-    const startShiftY =
-      originRect && originRect.top > 0
-        ? Math.max(0, Math.round(originRect.top - 16))
-        : Math.max(0, metrics.vh - 86);
-    const startClip = getCircleClipBox(originEl, startShiftY, vw, metrics.vh);
-    const endClip = `inset(0px 0px ${restY}px 0px round 28px 28px 0px 0px)`;
+    const flipStart = computeFlipGeometryFromOrigin(originEl, vw, vh);
 
     if (originEl === fabEl) {
       setFabHiddenState(true);
@@ -5946,14 +5981,15 @@ function initComposerShutterGesture() {
     modal.style.opacity = '0';
     sheet.style.transition = 'none';
     sheet.style.opacity = '1';
-    sheet.style.transformOrigin = 'center top';
+    sheet.style.transformOrigin = '0 0';
     sheet.classList.remove('is-morph-closing');
     sheet.classList.add('is-morph-veiled', 'is-morph-content-hidden');
-    sheet.style.clipPath = startClip.clipPath;
-    sheet.style.transform = `translate3d(0, ${startShiftY}px, 0) scale3d(0.96, 0.96, 1)`;
-    currentY = startShiftY;
-    currentScaleX = 1;
-    currentScaleY = 1;
+    sheet.style.borderRadius = flipStart.borderRadius;
+    sheet.style.transform = flipStart.transform;
+    currentX = flipStart.left;
+    currentY = flipStart.top;
+    currentScaleX = flipStart.scaleX;
+    currentScaleY = flipStart.scaleY;
     updateMainStageDepth(0, false);
 
     requestAnimationFrame(() => {
@@ -5963,16 +5999,17 @@ function initComposerShutterGesture() {
         updateMainStageDepth(0.65, true);
 
         sheet.classList.remove('is-morph-veiled', 'is-morph-content-hidden');
-        sheet.style.transition = `transform 460ms ${IOS_SPRING_CURVE}, clip-path 440ms ${IOS_SILK_CURVE}`;
-        sheet.style.clipPath = endClip;
-        sheet.style.transform = `translate3d(0, ${restY.toFixed(1)}px, 0) scale3d(1, 1, 1)`;
+        sheet.style.transition = `transform 470ms ${IOS_SHEET_SPRING}, border-radius 390ms ${IOS_SILK_CURVE}`;
+        sheet.style.borderRadius = '28px 28px 0px 0px';
+        sheet.style.transform = `translate3d(0px, ${restY.toFixed(1)}px, 0) scale3d(1, 1, 1)`;
+        currentX = 0;
         currentY = restY;
+        currentScaleX = 1;
+        currentScaleY = 1;
 
         settleTimer = setTimeout(() => {
           sheet.style.transition = 'none';
-          sheet.style.clipPath = 'none';
-          sheet.style.transformOrigin = 'center top';
-        }, 480);
+        }, 490);
       });
     });
   };
@@ -5985,23 +6022,20 @@ function initComposerShutterGesture() {
 
     const vw = window.innerWidth;
     const vh = getViewportH();
-    const liveY = Math.max(0, readLiveTranslateY());
-    const dist = Math.max(120, vh - liveY);
-    const dur = Math.min(390, Math.max(300, computeAdaptiveDuration(dist, initialVel) - 80));
+    sheet.style.setProperty('--composer-sheet-h', `${vh}px`);
+    const live = readLiveTransform();
+    const dist = Math.max(120, vh - live.y);
+    const dur = Math.min(395, Math.max(310, computeAdaptiveDuration(dist, initialVel) - 75));
 
     const fabEl = document.getElementById('fab-quick-add-btn');
-    const fabRect = fabEl ? fabEl.getBoundingClientRect() : null;
-    const endShiftY =
-      fabRect && fabRect.top > 0
-        ? Math.max(0, Math.round(fabRect.top - 16))
-        : Math.max(0, vh - 86);
-    const endClip = getCircleClipBox(fabEl, endShiftY, vw, vh);
-    const currentTopRadius = liveY <= 8 ? 0 : 28;
-    const startClip = `inset(0px 0px ${Math.round(liveY)}px 0px round ${currentTopRadius}px ${currentTopRadius}px 0px 0px)`;
+    const flipEnd = computeFlipGeometryFromOrigin(fabEl, vw, vh);
+    const liveTopRadius = live.y <= 8 ? 0 : 28;
+    const liveBottomRadius = live.scaleX < 0.995 ? Math.round((1 - live.scaleX) * 420) : 0;
 
     sheet.style.transition = 'none';
-    sheet.style.clipPath = startClip;
-    sheet.style.transform = `translate3d(0, ${liveY.toFixed(1)}px, 0) scale3d(${currentScaleX.toFixed(4)}, ${currentScaleY.toFixed(4)}, 1)`;
+    sheet.style.transformOrigin = '0 0';
+    sheet.style.borderRadius = `${liveTopRadius}px ${liveTopRadius}px ${liveBottomRadius}px ${liveBottomRadius}px`;
+    sheet.style.transform = `translate3d(${live.x.toFixed(1)}px, ${live.y.toFixed(1)}px, 0) scale3d(${live.scaleX.toFixed(4)}, ${live.scaleY.toFixed(4)}, 1)`;
     void sheet.offsetWidth;
 
     modal.style.transition = `opacity ${dur}ms ${IOS_CLOSE_CURVE}`;
@@ -6010,23 +6044,25 @@ function initComposerShutterGesture() {
 
     sheet.classList.remove('is-morph-veiled');
     sheet.classList.add('is-morph-closing', 'is-morph-content-hidden');
-    sheet.style.transition = `transform ${dur}ms ${IOS_CLOSE_CURVE}, clip-path ${dur}ms ${IOS_CLOSE_CURVE}`;
-    sheet.style.clipPath = endClip.clipPath;
-    sheet.style.transform = `translate3d(0, ${endShiftY}px, 0) scale3d(0.94, 0.94, 1)`;
-    currentY = vh;
-    currentScaleX = 1;
-    currentScaleY = 1;
+    sheet.style.transition = `transform ${dur}ms ${IOS_CLOSE_CURVE}, border-radius ${Math.round(dur * 0.92)}ms ${IOS_CLOSE_CURVE}`;
+    sheet.style.borderRadius = flipEnd.borderRadius;
+    sheet.style.transform = flipEnd.transform;
+    currentX = flipEnd.left;
+    currentY = flipEnd.top;
+    currentScaleX = flipEnd.scaleX;
+    currentScaleY = flipEnd.scaleY;
 
     fabUnhideTimer = setTimeout(() => {
       fabUnhideTimer = null;
       setFabHiddenState(false);
-    }, Math.max(120, dur - 110));
+    }, Math.max(120, dur - 115));
   };
 
   const resetState = () => {
     clearSettleTimer();
     clearFabUnhideTimer();
     isFullscreen = false;
+    currentX = 0;
     currentY = 0;
     currentScaleX = 1;
     currentScaleY = 1;
@@ -6040,9 +6076,10 @@ function initComposerShutterGesture() {
     modal.style.transition = '';
     modal.style.opacity = '';
     scrollBody.style.maxHeight = '';
+    sheet.style.removeProperty('--composer-sheet-h');
     sheet.classList.remove('is-fullscreen', 'is-morph-veiled', 'is-morph-closing', 'is-morph-content-hidden');
-    sheet.style.clipPath = 'none';
-    sheet.style.transformOrigin = 'center top';
+    sheet.style.borderRadius = '';
+    sheet.style.transformOrigin = '';
     sheet.style.transition = 'none';
     sheet.style.opacity = '';
     sheet.style.transform = '';
@@ -6090,7 +6127,7 @@ function initComposerShutterGesture() {
   const renderDragFrame = () => {
     rafPending = false;
     if (!dragging) return;
-    sheet.style.transform = `translate3d(0, ${currentY.toFixed(1)}px, 0) scale3d(${currentScaleX.toFixed(4)}, ${currentScaleY.toFixed(4)}, 1)`;
+    sheet.style.transform = `translate3d(${currentX.toFixed(1)}px, ${currentY.toFixed(1)}px, 0) scale3d(${currentScaleX.toFixed(4)}, ${currentScaleY.toFixed(4)}, 1)`;
   };
 
   const computeReleaseVelocity = () => {
@@ -6114,16 +6151,21 @@ function initComposerShutterGesture() {
       if (e.target.closest('[data-liquid-scrub-bar]')) return;
 
       clearSettleTimer();
-      const liveY = readLiveTranslateY();
+      const live = readLiveTransform();
+      cachedVw = window.innerWidth;
+      cachedVh = getViewportH();
+      sheet.style.setProperty('--composer-sheet-h', `${cachedVh}px`);
+
       sheet.classList.remove('is-morph-veiled', 'is-morph-closing', 'is-morph-content-hidden');
-      sheet.style.clipPath = 'none';
-      sheet.style.transformOrigin = 'center top';
+      sheet.style.transformOrigin = '0 0';
       sheet.style.transition = 'none';
       sheet.style.opacity = '1';
-      sheet.style.transform = `translate3d(0, ${liveY.toFixed(1)}px, 0) scale3d(1, 1, 1)`;
-      currentY = liveY;
-      currentScaleX = 1;
-      currentScaleY = 1;
+      sheet.style.borderRadius = live.y <= 8 ? '0px 0px 0px 0px' : '28px 28px 0px 0px';
+      sheet.style.transform = `translate3d(${live.x.toFixed(1)}px, ${live.y.toFixed(1)}px, 0) scale3d(${live.scaleX.toFixed(4)}, ${live.scaleY.toFixed(4)}, 1)`;
+      currentX = live.x;
+      currentY = live.y;
+      currentScaleX = live.scaleX;
+      currentScaleY = live.scaleY;
 
       modal.style.transition = 'none';
       modal.style.opacity = '1';
@@ -6134,8 +6176,6 @@ function initComposerShutterGesture() {
       startTouchX = touch.clientX;
       lastTouchY = touch.clientY;
       lastTouchTime = now;
-      startSheetY = liveY;
-      cachedVh = getViewportH();
       startedOnDragZone = Boolean(e.target.closest('[data-composer-drag-zone]'));
       touchSamples = [{ y: touch.clientY, t: now }];
       dragging = false;
@@ -6199,21 +6239,22 @@ function initComposerShutterGesture() {
       }
 
       if (dragging) {
-        // انتقال پیوسته (Hand-off): اگر در حین کشیدن به بالا به سقف رسیدیم و لمس روی محتوا بود،
+        // انتقال پیوسته (Hand-off): وقتی شیت به سقف رسید و لمس روی محتوا بود،
         // بدون نیاز به برداشتن انگشت، ادامه حرکت تبدیل به اسکرول محتوای داخلی شود!
         if (!startedOnDragZone && stepDy < 0 && currentY <= 0.5) {
+          currentX = 0;
           currentY = 0;
           currentScaleX = 1;
           currentScaleY = 1;
-          sheet.style.transform = 'translate3d(0, 0, 0) scale3d(1, 1, 1)';
+          sheet.style.borderRadius = '0px 0px 0px 0px';
+          sheet.style.transform = 'translate3d(0px, 0px, 0) scale3d(1, 1, 1)';
           setFullscreenState(true);
           updateMainStageDepth(1, false);
           scrollBody.scrollTop = Math.max(0, scrollBody.scrollTop - stepDy);
           return;
         }
 
-        // انتقال پیوسته معکوس: اگر کاربر بعد از اسکرول به پایین برگردد و به ابتدای لیست برسد،
-        // دوباره شیت همراه با انگشت پایین بیاید
+        // انتقال پیوسته معکوس: اگر بعد از اسکرول به پایین برگردد و هنوز به ابتدای لیست نرسیده باشد
         if (!startedOnDragZone && stepDy > 0 && scrollBody.scrollTop > 2) {
           scrollBody.scrollTop = Math.max(0, scrollBody.scrollTop - stepDy);
           return;
@@ -6224,6 +6265,7 @@ function initComposerShutterGesture() {
         if (touchSamples.length > 6) touchSamples.shift();
 
         let nextY = currentY + stepDy;
+        const vw = cachedVw || window.innerWidth;
         const vh = cachedVh || getViewportH();
 
         if (nextY < 0) {
@@ -6233,24 +6275,34 @@ function initComposerShutterGesture() {
             const pullRatio = Math.min(1, Math.abs(overscroll) / 24);
             currentScaleY = 1 + pullRatio * 0.022;
             currentScaleX = 1 - pullRatio * 0.011;
+            currentX = (vw * (1 - currentScaleX)) / 2;
+            sheet.style.borderRadius = '28px 28px 0px 0px';
           } else {
             nextY = 0;
+            currentX = 0;
             currentScaleX = 1;
             currentScaleY = 1;
+            sheet.style.borderRadius = '0px 0px 0px 0px';
           }
         } else if (nextY > restY) {
-          // جمع‌شدگی افقی نرم (scaleX -> 0.95) هنگام کشیدن شیت به پایین برای بستن
+          // جمع‌شدگی افقی متقارن (scaleX -> 0.945) هنگام کشیدن شیت به پایین برای بستن
           const dismissProgress = Math.min(1, (nextY - restY) / Math.max(120, vh - restY));
-          currentScaleX = 1 - dismissProgress * 0.05;
+          currentScaleX = 1 - dismissProgress * 0.055;
           currentScaleY = 1 - dismissProgress * 0.015;
+          currentX = (vw * (1 - currentScaleX)) / 2;
+          const bottomR = Math.round(dismissProgress * 26);
+          sheet.style.borderRadius = `28px 28px ${bottomR}px ${bottomR}px`;
           modal.style.opacity = `${Math.max(0.25, 1 - dismissProgress * 0.72).toFixed(3)}`;
           updateMainStageDepth(Math.max(0, 0.65 * (1 - dismissProgress)), false);
         } else {
-          // بازه بین نیمه‌باز و تمام‌صفحه: تغییر پیوسته ارتفاع و عمق صفحه پشت
+          // بازه بین نیمه‌باز و تمام‌صفحه: تغییر پیوسته ارتفاع، شعاع گوشه‌ها و عمق صفحه پشت
           const expandProgress = 1 - nextY / Math.max(1, restY);
           const velStretch = Math.max(-0.012, Math.min(0.012, -instantVel * 0.006));
           currentScaleY = 1 + velStretch;
           currentScaleX = 1 - velStretch * 0.5;
+          currentX = (vw * (1 - currentScaleX)) / 2;
+          const topR = Math.round(28 * (1 - expandProgress));
+          sheet.style.borderRadius = `${topR}px ${topR}px 0px 0px`;
           updateMainStageDepth(0.65 + expandProgress * 0.35, false);
 
           if (!detentHapticFired && nextY <= 16) {
@@ -6283,7 +6335,6 @@ function initComposerShutterGesture() {
 
     const velocityY = computeReleaseVelocity();
     touchSamples = [];
-    const vh = cachedVh || getViewportH();
     const closeThresholdY = restY + 85;
 
     if (currentY >= closeThresholdY || (velocityY > 680 && currentY > restY + 24)) {
@@ -8395,7 +8446,9 @@ function initApp() {
 
   const fabBtn = document.getElementById('fab-quick-add-btn');
   fabBtn?.addEventListener('click', () => {
-    triggerFabLiquidPop(fabBtn);
+    if (window.innerWidth >= 640) {
+      triggerFabLiquidPop(fabBtn);
+    }
     openTaskComposer(null, fabBtn);
   });
   const railNewBtn = document.getElementById('rail-new-task-btn');

@@ -51,6 +51,12 @@
     0.945 37%, 0.986 50%, 0.998 66%, 1
   );
   --sheet-curve: cubic-bezier(0.2, 1.04, 0.32, 1);
+  --ios27-sheet-spring: cubic-bezier(0.22, 1.14, 0.36, 1);
+  --ios27-sheet-spring: linear(
+    0, 0.008 1.8%, 0.032 3.7%, 0.125 7.8%, 0.395 14.5%, 0.685 21.5%,
+    0.885 28.5%, 0.985 35.5%, 1.014 42.5%, 1.015 49%, 1.007 57%,
+    1.001 66%, 0.999 78%, 1
+  );
   --ios-fluid-curve: cubic-bezier(0.2, 0.9, 0.25, 1);
   --ios-fluid-curve: linear(
     0, 0.010 2.5%, 0.040 5.2%, 0.155 11%, 0.47 21%, 0.75 32%,
@@ -2220,11 +2226,18 @@ body.theme-light .tg-fab-add {
 
 .tg-fab-add.is-morphed-hidden {
   opacity: 0;
-  transform: scale3d(0.68, 0.68, 1);
+  transform: scale3d(0.84, 0.84, 1) !important;
+  animation: none !important;
   pointer-events: none;
   transition:
-    opacity 0.10s ease,
-    transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1);
+    opacity 0.085s ease,
+    transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.tg-fab-add.is-morphed-hidden svg {
+  transform: rotate(45deg) scale(0.74) !important;
+  animation: none !important;
+  transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 
 @media (hover: hover) {
@@ -2631,27 +2644,25 @@ body.theme-light #task-composer-modal {
     right: 0;
     width: 100%;
     max-width: 100%;
-    height: var(--app-viewport-height);
+    height: var(--composer-sheet-h, var(--app-viewport-height));
     max-height: var(--app-viewport-height);
     background: var(--composer-sheet-bg);
     backdrop-filter: var(--lg-blur);
     -webkit-backdrop-filter: var(--lg-blur);
     box-shadow:
-      inset 0 1px 0.5px rgba(255, 255, 255, 0.24),
-      0 -12px 38px -8px rgba(0, 0, 0, 0.55);
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.36),
+      inset 0 -0.5px 0 rgba(255, 255, 255, 0.08),
+      0 -14px 42px -8px rgba(0, 0, 0, 0.62);
     border: 0.5px solid var(--lg-border);
-    border-left: none;
-    border-right: none;
-    border-bottom: none;
     border-bottom-left-radius: 0px;
     border-bottom-right-radius: 0px;
     border-top-left-radius: 28px;
     border-top-right-radius: 28px;
-    transform-origin: center top;
+    transform-origin: 0 0;
     transform: translate3d(0, 100%, 0) scale3d(1, 1, 1);
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
-    will-change: transform, clip-path;
+    will-change: transform, border-radius, opacity;
     animation: none;
     transition: none;
     overflow: hidden;
@@ -2660,10 +2671,18 @@ body.theme-light #task-composer-modal {
 
   body.theme-light #composer-shutter-sheet {
     box-shadow:
-      inset 0 1px 0 #FFFFFF,
-      0 -10px 32px -8px rgba(15, 23, 42, 0.14);
+      inset 0 1.5px 1px #FFFFFF,
+      inset 0 -0.5px 0 rgba(0, 0, 0, 0.04),
+      0 -12px 36px -8px rgba(15, 23, 42, 0.16);
   }
 
+  body.gpu-tier-performance #composer-shutter-sheet {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--composer-sheet-solid);
+  }
+
+  /* حباب درخشان ادغام شیشه‌ای هنگام باز و بسته شدن از دل دکمه + (iOS 27 Liquid Coalescence) */
   #composer-shutter-sheet::before {
     content: "";
     position: absolute;
@@ -2671,36 +2690,49 @@ body.theme-light #task-composer-modal {
     border-radius: inherit;
     pointer-events: none;
     z-index: 30;
-    background: radial-gradient(
-      120% 90% at 50% 10%,
-      rgba(255, 255, 255, 0.18) 0%,
-      rgba(var(--mint-accent-rgb), 0.16) 100%
-    );
+    background:
+      radial-gradient(125% 125% at 30% 18%, rgba(255, 255, 255, 0.44) 0%, transparent 52%),
+      linear-gradient(135deg, rgba(var(--mint-accent-rgb), 0.72) 0%, rgba(var(--mint-accent-rgb), 0.36) 100%);
+    box-shadow:
+      inset 0 1.5px 2px rgba(255, 255, 255, 0.68),
+      0 10px 28px -4px rgba(var(--mint-accent-rgb), 0.42);
     opacity: 0;
-    transition: opacity 0.16s ease;
+    transition: opacity calc(0.24s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   body.theme-light #composer-shutter-sheet::before {
-    background: radial-gradient(
-      120% 90% at 50% 10%,
-      rgba(255, 255, 255, 0.85) 0%,
-      rgba(242, 242, 247, 0.65) 100%
-    );
+    background:
+      radial-gradient(125% 125% at 30% 18%, rgba(255, 255, 255, 0.92) 0%, transparent 56%),
+      linear-gradient(135deg, rgba(var(--mint-accent-rgb), 0.64) 0%, rgba(var(--mint-accent-rgb), 0.28) 100%);
   }
 
   #composer-shutter-sheet.is-morph-veiled::before {
-    opacity: 0.82;
+    opacity: 0.96;
+    transition: none;
   }
 
   #composer-shutter-sheet.is-morph-closing::before {
-    transition: opacity 0.16s ease 0.10s;
-    opacity: 0.78;
+    transition: opacity calc(0.18s * var(--motion-scale)) ease calc(0.05s * var(--motion-scale));
+    opacity: 0.95;
+  }
+
+  #composer-shutter-sheet #composer-unified-header,
+  #composer-shutter-sheet #composer-scroll-body,
+  #composer-shutter-sheet #composer-grabber-zone {
+    transition:
+      opacity calc(0.22s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1) calc(0.065s * var(--motion-scale)),
+      transform calc(0.42s * var(--motion-scale)) var(--ios27-sheet-spring);
   }
 
   #composer-shutter-sheet.is-morph-content-hidden #composer-unified-header,
   #composer-shutter-sheet.is-morph-content-hidden #composer-scroll-body,
   #composer-shutter-sheet.is-morph-content-hidden #composer-grabber-zone {
     opacity: 0;
+    transition: opacity 0.09s ease 0s;
+  }
+
+  #composer-shutter-sheet.is-morph-content-hidden #composer-scroll-body {
+    transform: translate3d(0, 12px, 0) scale3d(0.955, 0.955, 1);
   }
 
   #composer-scroll-body {
@@ -2709,10 +2741,7 @@ body.theme-light #task-composer-modal {
     -webkit-overflow-scrolling: touch;
     touch-action: pan-y;
     opacity: 1;
-    transform: translate3d(0, 0, 0);
-    transition:
-      transform 0.48s var(--spring-curve),
-      opacity 0.18s ease 0.04s;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
   }
 
   #composer-shutter-sheet.is-fullscreen #composer-scroll-body {
@@ -2764,7 +2793,7 @@ body.theme-light #task-composer-modal {
   opacity: 1;
   transform: translate3d(0, 0, 0);
   transition:
-    transform 0.48s var(--spring-curve),
+    transform calc(0.46s * var(--motion-scale)) var(--ios27-sheet-spring),
     opacity 0.18s ease 0.04s;
 }
 
