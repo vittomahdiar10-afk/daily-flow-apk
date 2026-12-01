@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '2.8.1';
+const APP_VERSION = '2.7.7';
 let audioCtx = null;
 let memoryFallbackStorage = null;
 let suppressNextCardClick = false;
@@ -5666,7 +5666,7 @@ function closeModal(id, fromDrag = false) {
     syncBackLayerCallback();
   }
 
-  const closeDelay = isMobileComposer ? 430 : 340;
+  const closeDelay = isMobileComposer ? 440 : 340;
   const timer = setTimeout(() => {
     el.classList.add('hidden');
     el.classList.remove('flex', 'is-closing', 'is-drag-closing');
@@ -5683,9 +5683,10 @@ function closeModal(id, fromDrag = false) {
   modalCloseTimers.set(id, timer);
 }
 
-/* ==================== موتور شیت کرکره‌ای تمام‌GPU بخش «کار جدید» (iOS 27 Pure Compositor FLIP + Scroll-Driven Detent) ==================== */
+/* ==================== موتور شیت کرکره‌ای تمام‌GPU بخش «کار جدید» (iOS 27 Liquid Droplet Coalescence + Damped Spring) ==================== */
 function initComposerShutterGesture() {
   const modal = document.getElementById('task-composer-modal');
+  const droplet = document.getElementById('composer-liquid-droplet');
   const sheet = document.getElementById('composer-shutter-sheet');
   const scrollBody = document.getElementById('composer-scroll-body');
   const leadingBtn = document.getElementById('composer-leading-btn');
@@ -5704,7 +5705,6 @@ function initComposerShutterGesture() {
   let pendingStageDepth = 0.65;
   let restY = 240;
   let cachedVh = 0;
-  let cachedVw = 0;
   let dragging = false;
   let suppressComposerTap = false;
   let startTouchY = 0;
@@ -5716,10 +5716,15 @@ function initComposerShutterGesture() {
   let rafPending = false;
   let dragLocked = false;
   let settleTimer = null;
-  let fabUnhideTimer = null;
+  let stageLaunchTimer = null;
+  let veilDissolveTimer = null;
+  let dropletCloseTimer = null;
+  let fabCatchTimer = null;
+  let fabSettleTimer = null;
   let detentHapticFired = false;
 
-  const IOS_SHEET_SPRING = 'var(--ios27-sheet-spring, cubic-bezier(0.22, 1.12, 0.36, 1))';
+  const IOS_SHEET_SPRING = 'var(--ios27-sheet-spring, cubic-bezier(0.22, 1.24, 0.36, 1))';
+  const IOS_DROPLET_SPRING = 'var(--ios27-droplet-spring, cubic-bezier(0.2, 1.28, 0.34, 1))';
   const IOS_SILK_CURVE = 'cubic-bezier(0.22, 1, 0.36, 1)';
   const IOS_CLOSE_CURVE = 'cubic-bezier(0.32, 0.72, 0, 1)';
   const isMobileShutter = () => window.innerWidth < 640;
@@ -5729,61 +5734,77 @@ function initComposerShutterGesture() {
     return vv ? Math.round(vv.height) : window.innerHeight;
   };
 
-  /* محاسبه مختصات FLIP با عملیات خالص GPU بدون تغییر border-radius */
-  const computeFlipGeometryFromOrigin = (targetEl, sheetW, sheetH) => {
+  const getOriginCenterPoint = (targetEl, vw, vh) => {
     const fabEl = document.getElementById('fab-quick-add-btn');
     const el = targetEl && typeof targetEl.getBoundingClientRect === 'function' ? targetEl : fabEl;
     let rect = el ? el.getBoundingClientRect() : null;
     if (!rect || rect.width <= 0 || rect.height <= 0) {
       rect = fabEl ? fabEl.getBoundingClientRect() : null;
     }
-
-    const size = 56;
-    let left = 16;
-    let top = Math.max(0, sheetH - 70);
-    let width = size;
-    let height = size;
-
     if (rect && rect.width > 0 && rect.height > 0) {
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      width = el === fabEl ? size : Math.max(36, rect.width);
-      height = el === fabEl ? size : Math.max(36, rect.height);
-      left = cx - width / 2;
-      top = cy - height / 2;
+      return {
+        cx: rect.left + rect.width / 2,
+        cy: rect.top + rect.height / 2,
+        isFab: el === fabEl,
+      };
     }
-
-    const scaleX = Math.max(0.06, width / Math.max(1, sheetW));
-    const scaleY = Math.max(0.06, height / Math.max(1, sheetH));
-
     return {
-      left,
-      top,
-      scaleX,
-      scaleY,
-      transform: `translate3d(${left.toFixed(1)}px, ${top.toFixed(1)}px, 0) scale3d(${scaleX.toFixed(4)}, ${scaleY.toFixed(4)}, 1)`,
+      cx: 44,
+      cy: Math.max(44, vh - 42),
+      isFab: true,
     };
   };
 
-  const clearFabUnhideTimer = () => {
-    if (fabUnhideTimer) {
-      clearTimeout(fabUnhideTimer);
-      fabUnhideTimer = null;
-    }
-  };
-
-  const setFabHiddenState = (hidden) => {
-    const fabEl = document.getElementById('fab-quick-add-btn');
-    if (fabEl) {
-      fabEl.classList.remove('is-liquid-popping');
-      fabEl.classList.toggle('is-morphed-hidden', Boolean(hidden));
-    }
-  };
-
-  const clearSettleTimer = () => {
+  const clearAllChoreographyTimers = () => {
     if (settleTimer) {
       clearTimeout(settleTimer);
       settleTimer = null;
+    }
+    if (stageLaunchTimer) {
+      clearTimeout(stageLaunchTimer);
+      stageLaunchTimer = null;
+    }
+    if (veilDissolveTimer) {
+      clearTimeout(veilDissolveTimer);
+      veilDissolveTimer = null;
+    }
+    if (dropletCloseTimer) {
+      clearTimeout(dropletCloseTimer);
+      dropletCloseTimer = null;
+    }
+    if (fabCatchTimer) {
+      clearTimeout(fabCatchTimer);
+      fabCatchTimer = null;
+    }
+    if (fabSettleTimer) {
+      clearTimeout(fabSettleTimer);
+      fabSettleTimer = null;
+    }
+  };
+
+  const hideDropletImmediate = () => {
+    if (!droplet) return;
+    droplet.style.transition = 'none';
+    droplet.style.opacity = '0';
+    droplet.style.transform = 'translate3d(0px, 0px, 0) scale3d(1, 1, 1)';
+  };
+
+  const setFabVisualPhase = (phase) => {
+    const fabEl = document.getElementById('fab-quick-add-btn');
+    if (!fabEl) return;
+    fabEl.classList.remove('is-liquid-popping', 'is-coalescing-out', 'is-morphed-hidden', 'is-catching-droplet');
+    if (phase === 'coalescing-out') {
+      void fabEl.offsetWidth;
+      fabEl.classList.add('is-coalescing-out');
+    } else if (phase === 'hidden') {
+      fabEl.classList.add('is-morphed-hidden');
+    } else if (phase === 'catching') {
+      void fabEl.offsetWidth;
+      fabEl.classList.add('is-catching-droplet');
+      fabSettleTimer = setTimeout(() => {
+        fabSettleTimer = null;
+        fabEl.classList.remove('is-catching-droplet');
+      }, 460);
     }
   };
 
@@ -5832,18 +5853,18 @@ function initComposerShutterGesture() {
 
   const computeAdaptiveDuration = (distPx, velY) => {
     const speed = Math.abs(velY);
-    if (speed > 1400) return 380;
-    if (speed > 700) return 430;
-    return Math.min(500, Math.max(400, Math.round(400 + Math.abs(distPx) * 0.20)));
+    if (speed > 1400) return 390;
+    if (speed > 700) return 440;
+    return Math.min(510, Math.max(410, Math.round(410 + Math.abs(distPx) * 0.20)));
   };
 
   const snapToHalf = (initialVel = 0) => {
     if (!isMobileShutter()) return;
-    clearSettleTimer();
+    clearAllChoreographyTimers();
+    hideDropletImmediate();
     setFullscreenState(false);
 
     const metrics = computeHalfMetrics();
-    cachedVw = window.innerWidth;
     cachedVh = metrics.vh;
     restY = metrics.restY;
     sheet.style.setProperty('--composer-sheet-h', `${metrics.vh}px`);
@@ -5856,7 +5877,7 @@ function initComposerShutterGesture() {
     updateMainStageDepth(0.65, true);
 
     sheet.classList.remove('is-morph-veiled', 'is-morph-closing', 'is-morph-content-hidden');
-    sheet.style.transformOrigin = '0 0';
+    sheet.style.transformOrigin = 'center top';
     sheet.style.opacity = '1';
     sheet.style.transition = `transform ${dur}ms ${IOS_SHEET_SPRING}`;
     sheet.style.transform = `translate3d(0px, ${restY.toFixed(1)}px, 0) scale3d(1, 1, 1)`;
@@ -5875,10 +5896,10 @@ function initComposerShutterGesture() {
 
   const snapToFullscreen = (initialVel = 0) => {
     if (!isMobileShutter()) return;
-    clearSettleTimer();
+    clearAllChoreographyTimers();
+    hideDropletImmediate();
 
     const metrics = computeHalfMetrics();
-    cachedVw = window.innerWidth;
     cachedVh = metrics.vh;
     restY = metrics.restY;
     sheet.style.setProperty('--composer-sheet-h', `${metrics.vh}px`);
@@ -5893,10 +5914,10 @@ function initComposerShutterGesture() {
     updateMainStageDepth(1, true);
 
     sheet.classList.remove('is-morph-veiled', 'is-morph-closing', 'is-morph-content-hidden');
-    sheet.style.transformOrigin = '0 0';
+    sheet.style.transformOrigin = 'center top';
     sheet.style.opacity = '1';
     sheet.style.transition = `transform ${dur}ms ${IOS_SHEET_SPRING}`;
-    sheet.style.transform = 'translate3d(0px, 0px, 0) scale3d(1, 1, 1)';
+    sheet.style.transform = 'translate3d(0px, 0px, 0) scale3d(1, 1, 1)`;
     currentX = 0;
     currentY = 0;
     currentScaleX = 1;
@@ -5914,7 +5935,6 @@ function initComposerShutterGesture() {
     if (!isMobileShutter() || isFullscreen || dragging) return;
     if (modal.classList.contains('hidden') || modal.classList.contains('is-closing')) return;
     const metrics = computeHalfMetrics();
-    cachedVw = window.innerWidth;
     cachedVh = metrics.vh;
     restY = metrics.restY;
     sheet.style.setProperty('--composer-sheet-h', `${metrics.vh}px`);
@@ -5928,13 +5948,19 @@ function initComposerShutterGesture() {
   };
 
   const handleDesktopResize = () => {
-    clearSettleTimer();
-    clearFabUnhideTimer();
+    clearAllChoreographyTimers();
+    hideDropletImmediate();
     setFullscreenState(false);
-    setFabHiddenState(false);
+    setFabVisualPhase('idle');
     scrollBody.style.maxHeight = '';
     sheet.style.removeProperty('--composer-sheet-h');
-    sheet.classList.remove('is-fullscreen', 'is-morph-veiled', 'is-morph-closing', 'is-morph-content-hidden');
+    sheet.classList.remove(
+      'is-fullscreen',
+      'is-morph-veiled',
+      'is-morph-closing',
+      'is-morph-content-hidden',
+      'is-specular-sweeping'
+    );
     sheet.style.transformOrigin = '';
     sheet.style.transition = '';
     sheet.style.transform = '';
@@ -5943,9 +5969,12 @@ function initComposerShutterGesture() {
     modal.style.opacity = '';
   };
 
+  /* منطق زمان‌بندی سه‌مرحله‌ای باز شدن (iOS 27 Liquid Coalescence):
+     مرحله ۱ (۰ms): کشش رو به بالای دکمه + و چرخش ۴۵ درجه
+     مرحله ۲ (۰ تا ۲۳۰ms): پرتاب قطره جیوه با کشسانی عمودی از مرکز دکمه به سمت بالای شیت
+     مرحله ۳ (۵۵ تا ۵۲۰ms): ادغام قطره در شیت، جهش فنری هارمونیک و عبور موج نور شیشه */
   const animateOpen = (sourceEl = null) => {
-    clearSettleTimer();
-    clearFabUnhideTimer();
+    clearAllChoreographyTimers();
     if (!isMobileShutter()) {
       handleDesktopResize();
       return;
@@ -5958,58 +5987,95 @@ function initComposerShutterGesture() {
     const metrics = computeHalfMetrics();
     const vw = window.innerWidth;
     const vh = metrics.vh;
-    cachedVw = vw;
     cachedVh = vh;
     restY = metrics.restY;
     sheet.style.setProperty('--composer-sheet-h', `${vh}px`);
     scrollBody.style.maxHeight = `${metrics.maxScrollBodyH}px`;
 
-    const fabEl = document.getElementById('fab-quick-add-btn');
-    const originEl = sourceEl && typeof sourceEl.getBoundingClientRect === 'function' ? sourceEl : fabEl;
-    const flipStart = computeFlipGeometryFromOrigin(originEl, vw, vh);
+    const origin = getOriginCenterPoint(sourceEl, vw, vh);
 
-    if (originEl === fabEl) {
-      setFabHiddenState(true);
+    // مرحله ۱: کشش و ادغام دکمه + به سمت بالا
+    if (origin.isFab) {
+      setFabVisualPhase('coalescing-out');
     }
+
+    // مختصات پرتاب قطره جیوه (از مرکز دکمه تا تاج شیت)
+    const startDropX = origin.cx - 28;
+    const startDropY = origin.cy - 28;
+    const endDropX = vw / 2 - 28;
+    const endDropY = Math.max(24, restY - 4);
+
+    if (droplet) {
+      droplet.style.transition = 'none';
+      droplet.style.opacity = '1';
+      droplet.style.transform = `translate3d(${startDropX.toFixed(1)}px, ${startDropY.toFixed(1)}px, 0) scale3d(0.92, 0.92, 1)`;
+    }
+
+    // آماده‌سازی اولیه شیت با نقطه اتکای center top
+    const startSheetX = (origin.cx - vw / 2) * 0.62;
+    const startSheetY = Math.max(restY + 42, origin.cy - 26);
 
     modal.style.transition = 'none';
     modal.style.opacity = '0';
     sheet.style.transition = 'none';
-    sheet.style.opacity = '1';
-    sheet.style.transformOrigin = '0 0';
-    sheet.classList.remove('is-morph-closing');
+    sheet.style.opacity = '0';
+    sheet.style.transformOrigin = 'center top';
+    sheet.classList.remove('is-morph-closing', 'is-specular-sweeping');
     sheet.classList.add('is-morph-veiled', 'is-morph-content-hidden');
-    sheet.style.transform = flipStart.transform;
-    currentX = flipStart.left;
-    currentY = flipStart.top;
-    currentScaleX = flipStart.scaleX;
-    currentScaleY = flipStart.scaleY;
+    sheet.style.transform = `translate3d(${startSheetX.toFixed(1)}px, ${startSheetY.toFixed(1)}px, 0) scale3d(0.24, 0.14, 1)`;
+    currentX = startSheetX;
+    currentY = startSheetY;
+    currentScaleX = 0.24;
+    currentScaleY = 0.14;
     updateMainStageDepth(0, false);
 
     void sheet.offsetWidth;
 
+    // مرحله ۲: پرتاب قطره جیوه با کشسانی عمودی (scaleX: 0.82, scaleY: 1.34)
     requestAnimationFrame(() => {
-      modal.style.transition = `opacity 340ms ${IOS_SILK_CURVE}`;
+      if (droplet) {
+        droplet.style.transition = `transform 230ms ${IOS_DROPLET_SPRING}, opacity 105ms ease 145ms`;
+        droplet.style.transform = `translate3d(${endDropX.toFixed(1)}px, ${endDropY.toFixed(1)}px, 0) scale3d(0.82, 1.34, 1)`;
+        droplet.style.opacity = '0';
+      }
+
+      modal.style.transition = `opacity 350ms ${IOS_SILK_CURVE}`;
       modal.style.opacity = '1';
       updateMainStageDepth(0.65, true);
 
-      sheet.classList.remove('is-morph-veiled', 'is-morph-content-hidden');
-      sheet.style.transition = `transform 430ms ${IOS_SHEET_SPRING}`;
-      sheet.style.transform = `translate3d(0px, ${restY.toFixed(1)}px, 0) scale3d(1, 1, 1)`;
-      currentX = 0;
-      currentY = restY;
-      currentScaleX = 1;
-      currentScaleY = 1;
+      // مرحله ۳: جهش فنری شیت و حل شدن هاله ادغام در شیشه
+      stageLaunchTimer = setTimeout(() => {
+        stageLaunchTimer = null;
+        sheet.style.transition = `transform 465ms ${IOS_SHEET_SPRING}, opacity 130ms ease`;
+        sheet.style.opacity = '1';
+        sheet.style.transform = `translate3d(0px, ${restY.toFixed(1)}px, 0) scale3d(1, 1, 1)`;
+        sheet.classList.add('is-specular-sweeping');
+        currentX = 0;
+        currentY = restY;
+        currentScaleX = 1;
+        currentScaleY = 1;
 
-      settleTimer = setTimeout(() => {
-        sheet.style.transition = 'none';
-      }, 450);
+        veilDissolveTimer = setTimeout(() => {
+          veilDissolveTimer = null;
+          sheet.classList.remove('is-morph-veiled', 'is-morph-content-hidden');
+        }, 28);
+
+        settleTimer = setTimeout(() => {
+          settleTimer = null;
+          sheet.style.transition = 'none';
+          sheet.classList.remove('is-specular-sweeping');
+          hideDropletImmediate();
+        }, 485);
+      }, 55);
     });
   };
 
+  /* منطق زمان‌بندی سه‌مرحله‌ای بسته شدن (ادغام معکوس به داخل دکمه +):
+     مرحله ۱: جمع شدن شیت به نقطه مرکزی بالا و پوشش شیشه‌ای
+     مرحله ۲: پرتاب قطره جیوه از تاج شیت به سمت مختصات دقیق دکمه +
+     مرحله ۳: بلعیده شدن قطره توسط دکمه + با لرزش ژله‌ای (is-catching-droplet) */
   const animateClose = (initialVel = 0) => {
-    clearSettleTimer();
-    clearFabUnhideTimer();
+    clearAllChoreographyTimers();
     if (!isMobileShutter()) return;
     setFullscreenState(false);
 
@@ -6020,11 +6086,18 @@ function initComposerShutterGesture() {
     const dist = Math.max(120, vh - live.y);
     const dur = Math.min(370, Math.max(290, computeAdaptiveDuration(dist, initialVel) - 80));
 
-    const fabEl = document.getElementById('fab-quick-add-btn');
-    const flipEnd = computeFlipGeometryFromOrigin(fabEl, vw, vh);
+    const fabOrigin = getOriginCenterPoint(null, vw, vh);
+    const endSheetX = (fabOrigin.cx - vw / 2) * 0.62;
+    const endSheetY = Math.max(restY + 38, fabOrigin.cy - 22);
+
+    // شروع بازگشت قطره جیوه از تاج فعلی شیت
+    const dropStartX = vw / 2 + live.x - 28;
+    const dropStartY = Math.max(18, live.y + 6);
+    const dropEndX = fabOrigin.cx - 28;
+    const dropEndY = fabOrigin.cy - 28;
 
     sheet.style.transition = 'none';
-    sheet.style.transformOrigin = '0 0';
+    sheet.style.transformOrigin = 'center top';
     sheet.style.transform = `translate3d(${live.x.toFixed(1)}px, ${live.y.toFixed(1)}px, 0) scale3d(${live.scaleX.toFixed(4)}, ${live.scaleY.toFixed(4)}, 1)`;
     void sheet.offsetWidth;
 
@@ -6032,24 +6105,39 @@ function initComposerShutterGesture() {
     modal.style.opacity = '0';
     updateMainStageDepth(0, true);
 
-    sheet.classList.remove('is-morph-veiled');
+    sheet.classList.remove('is-morph-veiled', 'is-specular-sweeping');
     sheet.classList.add('is-morph-closing', 'is-morph-content-hidden');
-    sheet.style.transition = `transform ${dur}ms ${IOS_CLOSE_CURVE}`;
-    sheet.style.transform = flipEnd.transform;
-    currentX = flipEnd.left;
-    currentY = flipEnd.top;
-    currentScaleX = flipEnd.scaleX;
-    currentScaleY = flipEnd.scaleY;
+    sheet.style.transition = `transform ${Math.round(dur * 0.82)}ms ${IOS_CLOSE_CURVE}, opacity ${Math.round(dur * 0.65)}ms ease ${Math.round(dur * 0.18)}ms`;
+    sheet.style.transform = `translate3d(${endSheetX.toFixed(1)}px, ${endSheetY.toFixed(1)}px, 0) scale3d(0.22, 0.12, 1)`;
+    sheet.style.opacity = '0';
+    currentX = endSheetX;
+    currentY = endSheetY;
+    currentScaleX = 0.22;
+    currentScaleY = 0.12;
 
-    fabUnhideTimer = setTimeout(() => {
-      fabUnhideTimer = null;
-      setFabHiddenState(false);
-    }, Math.max(110, dur - 110));
+    if (droplet) {
+      droplet.style.transition = 'none';
+      droplet.style.opacity = '0.96';
+      droplet.style.transform = `translate3d(${dropStartX.toFixed(1)}px, ${dropStartY.toFixed(1)}px, 0) scale3d(0.84, 1.30, 1)`;
+      void droplet.offsetWidth;
+
+      dropletCloseTimer = setTimeout(() => {
+        dropletCloseTimer = null;
+        droplet.style.transition = `transform ${Math.round(dur * 0.78)}ms ${IOS_CLOSE_CURVE}, opacity 85ms ease ${Math.round(dur * 0.56)}ms`;
+        droplet.style.transform = `translate3d(${dropEndX.toFixed(1)}px, ${dropEndY.toFixed(1)}px, 0) scale3d(0.94, 0.94, 1)`;
+        droplet.style.opacity = '0';
+      }, 32);
+    }
+
+    fabCatchTimer = setTimeout(() => {
+      fabCatchTimer = null;
+      setFabVisualPhase('catching');
+    }, Math.max(165, Math.round(dur * 0.68)));
   };
 
   const resetState = () => {
-    clearSettleTimer();
-    clearFabUnhideTimer();
+    clearAllChoreographyTimers();
+    hideDropletImmediate();
     isFullscreen = false;
     currentX = 0;
     currentY = 0;
@@ -6060,13 +6148,19 @@ function initComposerShutterGesture() {
     dragLocked = false;
     rafPending = false;
     touchSamples = [];
-    setFabHiddenState(false);
+    setFabVisualPhase('idle');
     syncIslandVisibilityForFullscreen(false);
     modal.style.transition = '';
     modal.style.opacity = '';
     scrollBody.style.maxHeight = '';
     sheet.style.removeProperty('--composer-sheet-h');
-    sheet.classList.remove('is-fullscreen', 'is-morph-veiled', 'is-morph-closing', 'is-morph-content-hidden');
+    sheet.classList.remove(
+      'is-fullscreen',
+      'is-morph-veiled',
+      'is-morph-closing',
+      'is-morph-content-hidden',
+      'is-specular-sweeping'
+    );
     sheet.style.transformOrigin = '';
     sheet.style.transition = 'none';
     sheet.style.opacity = '';
@@ -6145,18 +6239,23 @@ function initComposerShutterGesture() {
       if (!isMobileShutter() || e.touches.length !== 1) return;
       if (e.target.closest('[data-liquid-scrub-bar]')) return;
 
-      clearSettleTimer();
+      clearAllChoreographyTimers();
+      hideDropletImmediate();
       const live = readLiveTransform();
-      cachedVw = window.innerWidth;
       cachedVh = getViewportH();
       sheet.style.setProperty('--composer-sheet-h', `${cachedVh}px`);
 
-      sheet.classList.remove('is-morph-veiled', 'is-morph-closing', 'is-morph-content-hidden');
-      sheet.style.transformOrigin = '0 0';
+      sheet.classList.remove(
+        'is-morph-veiled',
+        'is-morph-closing',
+        'is-morph-content-hidden',
+        'is-specular-sweeping'
+      );
+      sheet.style.transformOrigin = 'center top';
       sheet.style.transition = 'none';
       sheet.style.opacity = '1';
-      sheet.style.transform = `translate3d(${live.x.toFixed(1)}px, ${live.y.toFixed(1)}px, 0) scale3d(${live.scaleX.toFixed(4)}, ${live.scaleY.toFixed(4)}, 1)`;
-      currentX = live.x;
+      sheet.style.transform = `translate3d(0px, ${live.y.toFixed(1)}px, 0) scale3d(${live.scaleX.toFixed(4)}, ${live.scaleY.toFixed(4)}, 1)`;
+      currentX = 0;
       currentY = live.y;
       currentScaleX = live.scaleX;
       currentScaleY = live.scaleY;
@@ -6268,7 +6367,6 @@ function initComposerShutterGesture() {
         if (touchSamples.length > 6) touchSamples.shift();
 
         let nextY = currentY + stepDy;
-        const vw = cachedVw || window.innerWidth;
         const vh = cachedVh || getViewportH();
 
         if (nextY < 0) {
@@ -6278,7 +6376,7 @@ function initComposerShutterGesture() {
             const pullRatio = Math.min(1, Math.abs(overscroll) / 24);
             currentScaleY = 1 + pullRatio * 0.020;
             currentScaleX = 1 - pullRatio * 0.010;
-            currentX = (vw * (1 - currentScaleX)) / 2;
+            currentX = 0;
           } else {
             nextY = 0;
             currentX = 0;
@@ -6292,7 +6390,7 @@ function initComposerShutterGesture() {
           const dismissProgress = Math.min(1, (nextY - restY) / Math.max(120, vh - restY));
           currentScaleX = 1 - dismissProgress * 0.055;
           currentScaleY = 1 - dismissProgress * 0.015;
-          currentX = (vw * (1 - currentScaleX)) / 2;
+          currentX = 0;
           pendingModalOpacity = Math.max(0.25, 1 - dismissProgress * 0.72);
           pendingStageDepth = Math.max(0, 0.65 * (1 - dismissProgress));
         } else {
@@ -6301,7 +6399,7 @@ function initComposerShutterGesture() {
           const velStretch = Math.max(-0.010, Math.min(0.010, -instantVel * 0.005));
           currentScaleY = 1 + velStretch;
           currentScaleX = 1 - velStretch * 0.5;
-          currentX = (vw * (1 - currentScaleX)) / 2;
+          currentX = 0;
           pendingModalOpacity = 1;
           pendingStageDepth = 0.65 + expandProgress * 0.35;
 
