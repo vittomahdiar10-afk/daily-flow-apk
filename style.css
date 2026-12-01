@@ -51,16 +51,11 @@
     0.945 37%, 0.986 50%, 0.998 66%, 1
   );
   --sheet-curve: cubic-bezier(0.2, 1.04, 0.32, 1);
-  --ios27-sheet-spring: cubic-bezier(0.22, 1.24, 0.36, 1);
+  --ios27-sheet-spring: cubic-bezier(0.22, 1.06, 0.36, 1);
   --ios27-sheet-spring: linear(
-    0, 0.014 2%, 0.056 4.2%, 0.195 8.5%, 0.485 15%, 0.785 22%,
-    0.968 29%, 1.032 36%, 1.028 43%, 1.006 52%, 0.992 62%,
-    0.997 72%, 1.003 82%, 1.001 91%, 1
-  );
-  --ios27-droplet-spring: cubic-bezier(0.2, 1.28, 0.34, 1);
-  --ios27-droplet-spring: linear(
-    0, 0.022 2%, 0.088 4.4%, 0.285 9%, 0.62 16%, 0.895 24%,
-    1.038 33%, 1.024 43%, 0.994 55%, 1.004 68%, 0.999 82%, 1
+    0, 0.025 2%, 0.108 4.5%, 0.271 8%, 0.494 12.5%, 0.719 18%,
+    0.881 24%, 0.976 31%, 1.009 38%, 1.015 44%, 1.011 52%,
+    1.004 62%, 1.001 74%, 1 87%, 1
   );
   --ios-fluid-curve: cubic-bezier(0.2, 0.9, 0.25, 1);
   --ios-fluid-curve: linear(
@@ -2204,7 +2199,7 @@ body.theme-light .tg-nav-btn {
   transform: scale3d(0.92, 0.92, 1);
 }
 
-/* دکمه شناور + با چیدمان ثابت و رندر سبک بدون بلور اضافه */
+/* دکمه شناور + ثابت در جایگاه خود (iOS 27 In-Place Matched Geometry) */
 .tg-fab-add {
   pointer-events: auto;
   width: 56px;
@@ -2219,9 +2214,13 @@ body.theme-light .tg-nav-btn {
   justify-content: center;
   flex-shrink: 0;
   cursor: pointer;
+  transform: scale3d(1, 1, 1);
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   transition:
-    transform calc(0.36s * var(--motion-scale)) var(--spring-curve),
-    opacity calc(0.18s * var(--motion-scale)) ease;
+    transform calc(0.34s * var(--motion-scale)) var(--ios27-sheet-spring),
+    opacity calc(0.16s * var(--motion-scale)) ease;
 }
 
 body.theme-light .tg-fab-add {
@@ -2229,91 +2228,69 @@ body.theme-light .tg-fab-add {
   box-shadow: 0 8px 20px -6px rgba(var(--mint-accent-rgb), 0.36);
 }
 
-/* ادغام دوطرفه دکمه + با قطره مایع (iOS 27 Bidirectional Liquid Coalescence) */
 .tg-fab-add svg {
   transform: rotate(0deg) scale(1);
   transform-origin: center;
-  transition: transform calc(0.32s * var(--motion-scale)) var(--ios27-sheet-spring);
+  will-change: transform;
+  transition: transform calc(0.26s * var(--motion-scale)) var(--ios27-sheet-spring);
 }
 
-.tg-fab-add.is-coalescing-out {
+/* محو شدن سریع درجا (Cross-Dissolve) با چرخش ۴۵ درجه آیکون + بدون جابه‌جایی عمودی */
+.tg-fab-add.is-bloom-hidden {
   opacity: 0;
-  transform: translate3d(0, -14px, 0) scale3d(0.84, 1.22, 1) !important;
+  transform: scale3d(0.90, 0.90, 1) !important;
   animation: none !important;
   pointer-events: none;
   transition:
-    transform calc(0.18s * var(--motion-scale)) cubic-bezier(0.2, 0.95, 0.3, 1),
-    opacity calc(0.12s * var(--motion-scale)) ease calc(0.05s * var(--motion-scale));
+    transform calc(0.16s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1),
+    opacity calc(0.12s * var(--motion-scale)) ease calc(0.02s * var(--motion-scale));
 }
 
-.tg-fab-add.is-coalescing-out svg {
-  transform: rotate(45deg) scale(0.72) !important;
+.tg-fab-add.is-bloom-hidden svg {
+  transform: rotate(45deg) scale(0.86) !important;
   animation: none !important;
-  transition: transform calc(0.15s * var(--motion-scale)) cubic-bezier(0.2, 0.9, 0.3, 1);
+  transition: transform calc(0.16s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.tg-fab-add.is-morphed-hidden {
-  opacity: 0;
-  transform: translate3d(0, -10px, 0) scale3d(0.82, 0.82, 1) !important;
-  animation: none !important;
-  pointer-events: none;
-  transition:
-    opacity 0.09s ease,
-    transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1);
-}
-
-.tg-fab-add.is-morphed-hidden svg {
-  transform: rotate(45deg) scale(0.72) !important;
-  animation: none !important;
-  transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1);
-}
-
-@keyframes fabCatchLiquidDroplet {
+@keyframes fabInPlaceRebound {
   0% {
-    opacity: 0.72;
-    transform: translate3d(0, -6px, 0) scale3d(1.24, 0.84, 1);
+    opacity: 0;
+    transform: scale3d(0.88, 0.88, 1);
   }
   34% {
     opacity: 1;
-    transform: translate3d(0, 2px, 0) scale3d(0.88, 1.15, 1);
+    transform: scale3d(1.045, 1.045, 1);
   }
-  64% {
+  68% {
     opacity: 1;
-    transform: translate3d(0, -1px, 0) scale3d(1.06, 0.95, 1);
-  }
-  84% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale3d(0.985, 1.015, 1);
+    transform: scale3d(0.992, 0.992, 1);
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+    transform: scale3d(1, 1, 1);
   }
 }
 
-@keyframes fabIconCatchRebound {
+@keyframes fabIconInPlaceReturn {
   0% {
-    transform: rotate(45deg) scale(0.72);
+    transform: rotate(45deg) scale(0.86);
   }
-  42% {
-    transform: rotate(-10deg) scale(1.12);
-  }
-  75% {
-    transform: rotate(4deg) scale(0.97);
+  55% {
+    transform: rotate(-4deg) scale(1.04);
   }
   100% {
     transform: rotate(0deg) scale(1);
   }
 }
 
-.tg-fab-add.is-catching-droplet {
+.tg-fab-add.is-bloom-returning {
   opacity: 1 !important;
   pointer-events: auto;
-  animation: fabCatchLiquidDroplet calc(0.44s * var(--motion-scale)) var(--ios27-sheet-spring) both;
+  animation: fabInPlaceRebound calc(0.36s * var(--motion-scale)) var(--ios27-sheet-spring) both;
 }
 
-.tg-fab-add.is-catching-droplet svg {
-  animation: fabIconCatchRebound calc(0.44s * var(--motion-scale)) var(--ios27-sheet-spring) both;
+.tg-fab-add.is-bloom-returning svg {
+  animation: fabIconInPlaceReturn calc(0.36s * var(--motion-scale)) var(--ios27-sheet-spring) both;
 }
 
 @media (hover: hover) {
@@ -2323,8 +2300,8 @@ body.theme-light .tg-fab-add {
 }
 
 .tg-fab-add:active {
-  transform: scale3d(0.86, 0.86, 1) !important;
-  transition: transform 0.11s cubic-bezier(0.2, 0.9, 0.3, 1) !important;
+  transform: scale3d(0.90, 0.90, 1) !important;
+  transition: transform 0.10s cubic-bezier(0.2, 0.9, 0.3, 1) !important;
 }
 
 @keyframes fabLiquidPop {
@@ -2657,7 +2634,7 @@ body.theme-light [id$="-modal"] {
   animation: sheetSlideDownMobile calc(0.32s * var(--motion-scale)) cubic-bezier(0.32, 0.72, 0, 1) forwards;
 }
 
-/* شیت کرکره‌ای دوحالته بخش «کار جدید» (Telegram iOS + iOS 27 Liquid Coalescence) */
+/* شیت کرکره‌ای دوحالته بخش «کار جدید» (Telegram iOS + iOS 27 In-Place Pivot Bloom) */
 #task-composer-modal {
   padding: 0 !important;
   --composer-sheet-bg: rgba(22, 22, 25, 0.96);
@@ -2671,60 +2648,22 @@ body.theme-light #task-composer-modal {
   --composer-card-bg: #FFFFFF;
 }
 
-/* قطره جیوه ایزوله (Pure GPU Compositor Layer — بدون فرزند سنگین) */
-#composer-liquid-droplet {
-  display: none;
-}
-
-@media (max-width: 639px) {
-  #composer-liquid-droplet {
-    display: block;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 56px;
-    height: 56px;
-    border-radius: 999px;
-    pointer-events: none;
-    z-index: 52;
-    opacity: 0;
-    background:
-      radial-gradient(120% 120% at 30% 20%, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.14) 45%, transparent 72%),
-      linear-gradient(135deg, var(--mint-accent) 0%, var(--mint-accent-strong) 100%);
-    box-shadow:
-      inset 0 1.5px 1.5px rgba(255, 255, 255, 0.72),
-      0 8px 24px -4px rgba(var(--mint-accent-rgb), 0.46);
-    transform-origin: center center;
-    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-    will-change: transform, opacity;
-    contain: strict;
-  }
-
-  body.theme-light #composer-liquid-droplet {
-    background:
-      radial-gradient(120% 120% at 30% 20%, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.24) 48%, transparent 74%),
-      linear-gradient(135deg, var(--mint-accent) 0%, var(--mint-accent-strong) 100%);
-  }
-}
-
-/* موج درخشش نور شیشه مایع روی لبه بالایی شیت (Specular Light Sweep) */
+/* موج درخشش نور سفید شیشه مایع روی لبه بالایی شیت (Specular Light Sweep) */
 #composer-specular-sweep {
   position: absolute;
   top: 0;
   left: -45%;
   width: 65%;
-  height: 56px;
+  height: 52px;
   pointer-events: none;
   z-index: 26;
   opacity: 0;
   background: linear-gradient(
     105deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.08) 32%,
-    rgba(255, 255, 255, 0.34) 50%,
-    rgba(var(--mint-accent-rgb), 0.18) 68%,
+    rgba(255, 255, 255, 0.12) 30%,
+    rgba(255, 255, 255, 0.44) 50%,
+    rgba(255, 255, 255, 0.14) 70%,
     transparent 100%
   );
   transform: translate3d(-40%, 0, 0) skewX(-18deg);
@@ -2735,9 +2674,9 @@ body.theme-light #composer-specular-sweep {
   background: linear-gradient(
     105deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.25) 34%,
-    rgba(255, 255, 255, 0.85) 50%,
-    rgba(var(--mint-accent-rgb), 0.22) 68%,
+    rgba(255, 255, 255, 0.30) 30%,
+    rgba(255, 255, 255, 0.92) 50%,
+    rgba(255, 255, 255, 0.32) 70%,
     transparent 100%
   );
 }
@@ -2747,11 +2686,11 @@ body.theme-light #composer-specular-sweep {
     opacity: 0;
     transform: translate3d(-30%, 0, 0) skewX(-18deg);
   }
-  28% {
+  26% {
     opacity: 0.95;
   }
-  78% {
-    opacity: 0.75;
+  76% {
+    opacity: 0.72;
   }
   100% {
     opacity: 0;
@@ -2760,7 +2699,7 @@ body.theme-light #composer-specular-sweep {
 }
 
 #composer-shutter-sheet.is-specular-sweeping #composer-specular-sweep {
-  animation: composerSpecularSweepRun calc(0.56s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: composerSpecularSweepRun calc(0.52s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .composer-section-label {
@@ -2805,7 +2744,7 @@ body.theme-light #composer-specular-sweep {
     pointer-events: none;
   }
 
-  /* موتور کامپوزیت ۶۰/۱۲۰ فریم با فنر هارمونیک میراشونده iOS 27 */
+  /* موتور کامپوزیت ۶۰/۱۲۰ فریم — شکفتن درجا از مرکز دکمه + (In-Place Pivot Bloom) */
   #composer-shutter-sheet {
     position: fixed;
     top: 0;
@@ -2843,7 +2782,7 @@ body.theme-light #composer-specular-sweep {
     border-radius: 0px 0px 0px 0px;
   }
 
-  /* هاله ادغام شیشه‌ای هنگام جذب قطره مایع به داخل شیت */
+  /* لایه پیوند رنگی شیشه مایع (Matched Geometry Tint) در لحظه شکفتن و جمع شدن روی دکمه + */
   #composer-shutter-sheet::before {
     content: "";
     position: absolute;
@@ -2852,46 +2791,47 @@ body.theme-light #composer-specular-sweep {
     pointer-events: none;
     z-index: 30;
     background:
-      radial-gradient(120% 90% at 50% 6%, rgba(255, 255, 255, 0.36) 0%, transparent 56%),
-      linear-gradient(135deg, rgba(var(--mint-accent-rgb), 0.72) 0%, rgba(var(--mint-accent-rgb), 0.34) 100%);
+      radial-gradient(120% 90% at 50% 6%, rgba(255, 255, 255, 0.28) 0%, transparent 56%),
+      linear-gradient(135deg, rgba(var(--mint-accent-rgb), 0.72) 0%, rgba(var(--mint-accent-rgb), 0.36) 100%);
     opacity: 0;
     will-change: opacity;
-    transition: opacity calc(0.24s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity calc(0.20s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   body.theme-light #composer-shutter-sheet::before {
     background:
-      radial-gradient(120% 90% at 50% 6%, rgba(255, 255, 255, 0.92) 0%, transparent 58%),
-      linear-gradient(135deg, rgba(var(--mint-accent-rgb), 0.62) 0%, rgba(var(--mint-accent-rgb), 0.26) 100%);
+      radial-gradient(120% 90% at 50% 6%, rgba(255, 255, 255, 0.88) 0%, transparent 58%),
+      linear-gradient(135deg, rgba(var(--mint-accent-rgb), 0.58) 0%, rgba(var(--mint-accent-rgb), 0.26) 100%);
   }
 
-  #composer-shutter-sheet.is-morph-veiled::before {
-    opacity: 0.94;
+  #composer-shutter-sheet.is-bloom-veiled::before {
+    opacity: 0.90;
     transition: none;
   }
 
-  #composer-shutter-sheet.is-morph-closing::before {
-    transition: opacity calc(0.16s * var(--motion-scale)) ease calc(0.03s * var(--motion-scale));
-    opacity: 0.92;
+  #composer-shutter-sheet.is-bloom-closing::before {
+    transition: opacity calc(0.16s * var(--motion-scale)) ease calc(0.04s * var(--motion-scale));
+    opacity: 0.88;
   }
 
+  /* ظاهر شدن محتوای فرم با تأخیر ~50ms هم‌زمان با شکفتن شیت */
   #composer-shutter-sheet #composer-unified-header,
   #composer-shutter-sheet #composer-scroll-body,
   #composer-shutter-sheet #composer-grabber-zone {
     transition:
-      opacity calc(0.22s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1) calc(0.06s * var(--motion-scale)),
-      transform calc(0.44s * var(--motion-scale)) var(--ios27-sheet-spring);
+      opacity calc(0.22s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1) calc(0.05s * var(--motion-scale)),
+      transform calc(0.42s * var(--motion-scale)) var(--ios27-sheet-spring);
   }
 
-  #composer-shutter-sheet.is-morph-content-hidden #composer-unified-header,
-  #composer-shutter-sheet.is-morph-content-hidden #composer-scroll-body,
-  #composer-shutter-sheet.is-morph-content-hidden #composer-grabber-zone {
+  #composer-shutter-sheet.is-bloom-content-hidden #composer-unified-header,
+  #composer-shutter-sheet.is-bloom-content-hidden #composer-scroll-body,
+  #composer-shutter-sheet.is-bloom-content-hidden #composer-grabber-zone {
     opacity: 0;
     transition: opacity 0.08s ease 0s;
   }
 
-  #composer-shutter-sheet.is-morph-content-hidden #composer-scroll-body {
-    transform: translate3d(0, 14px, 0) scale3d(0.96, 0.96, 1);
+  #composer-shutter-sheet.is-bloom-content-hidden #composer-scroll-body {
+    transform: translate3d(0, 10px, 0);
   }
 
   #composer-scroll-body {
