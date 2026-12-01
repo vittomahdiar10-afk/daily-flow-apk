@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '2.8.2';
+const APP_VERSION = '2.7.7';
 let audioCtx = null;
 let memoryFallbackStorage = null;
 let suppressNextCardClick = false;
@@ -5917,7 +5917,7 @@ function initComposerShutterGesture() {
     sheet.style.transformOrigin = 'center top';
     sheet.style.opacity = '1';
     sheet.style.transition = `transform ${dur}ms ${IOS_SHEET_SPRING}`;
-    sheet.style.transform = 'translate3d(0px, 0px, 0) scale3d(1, 1, 1)`;
+    sheet.style.transform = 'translate3d(0px, 0px, 0) scale3d(1, 1, 1)';
     currentX = 0;
     currentY = 0;
     currentScaleX = 1;
