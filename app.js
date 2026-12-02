@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '2.8.4';
+const APP_VERSION = '2.7.7';
 let audioCtx = null;
 let memoryFallbackStorage = null;
 let suppressNextCardClick = false;
@@ -5683,7 +5683,7 @@ function closeModal(id, fromDrag = false) {
   modalCloseTimers.set(id, timer);
 }
 
-/* ==================== موتور شیت کرکره‌ای تمام‌GPU بخش «کار جدید» (iOS 27 In-Place Matched Geometry & Liquid Glass Spring) ==================== */
+/* ==================== موتور شیت کرکره‌ای تمام‌GPU بخش «کار جدید» (iOS 27 Anisotropic Liquid Spring & Velocity-Coupled Detents) ==================== */
 function initComposerShutterGesture() {
   const modal = document.getElementById('task-composer-modal');
   const sheet = document.getElementById('composer-shutter-sheet');
@@ -5716,16 +5716,23 @@ function initComposerShutterGesture() {
   let touchSamples = [];
   let rafPending = false;
   let dragLocked = false;
+  let activeSheetAnim = null;
   let settleTimer = null;
   let fabReturnTimer = null;
   let fabSettleTimer = null;
   let detentHapticFired = false;
 
-  const IOS_SHEET_SPRING = 'var(--ios27-sheet-spring, cubic-bezier(0.22, 1.06, 0.36, 1))';
+  const IOS_SHEET_SPRING = 'var(--ios27-sheet-spring, cubic-bezier(0.22, 1.05, 0.36, 1))';
   const IOS_SILK_CURVE = 'cubic-bezier(0.22, 1, 0.36, 1)';
   const IOS_CLOSE_CURVE = 'cubic-bezier(0.32, 0.72, 0, 1)';
-  const BLOOM_MIN_SCALE = 0.16;
+  const BLOOM_MIN_SCALE_X = 0.17;
+  const BLOOM_MIN_SCALE_Y = 0.15;
   const isMobileShutter = () => window.innerWidth < 640;
+
+  const readMotionScale = () => {
+    const raw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--motion-scale'));
+    return Number.isFinite(raw) && raw > 0.5 && raw < 1.4 ? raw : 1;
+  };
 
   const getViewportH = () => {
     const vv = window.visualViewport;
@@ -5745,6 +5752,17 @@ function initComposerShutterGesture() {
       cx: 44,
       cy: Math.max(44, vh - 42),
     };
+  };
+
+  const cancelSheetAnimation = () => {
+    if (activeSheetAnim) {
+      activeSheetAnim.onfinish = null;
+      activeSheetAnim.oncancel = null;
+      try {
+        activeSheetAnim.cancel();
+      } catch (e) {}
+      activeSheetAnim = null;
+    }
   };
 
   const clearAllChoreographyTimers = (includeFabSettle = false) => {
@@ -5769,7 +5787,12 @@ function initComposerShutterGesture() {
       clearTimeout(fabSettleTimer);
       fabSettleTimer = null;
     }
-    fabEl.classList.remove('is-liquid-popping', 'is-bloom-hidden', 'is-bloom-returning');
+    fabEl.classList.remove(
+      'is-touch-pressed',
+      'is-liquid-popping',
+      'is-bloom-hidden',
+      'is-bloom-returning'
+    );
     if (phase === 'hidden') {
       void fabEl.offsetWidth;
       fabEl.classList.add('is-bloom-hidden');
@@ -5779,7 +5802,7 @@ function initComposerShutterGesture() {
       fabSettleTimer = setTimeout(() => {
         fabSettleTimer = null;
         fabEl.classList.remove('is-bloom-returning');
-      }, 390);
+      }, Math.round(440 * readMotionScale()));
     }
   };
 
@@ -5806,6 +5829,169 @@ function initComposerShutterGesture() {
       };
     } catch (e) {}
     return { x: currentX, y: currentY, scaleX: currentScaleX, scaleY: currentScaleY };
+  };
+
+  /* تولید کی‌فریم‌های فنر هارمونیک نامتقارن ۵۲۰ میلی‌ثانیه‌ای (Anisotropic Spring):
+     محور افقی (scaleX) کمی سریع‌تر از عمودی (scaleY) شکفته می‌شود با ریز-جهش مخملی ~1.4% و میرایی بدون لرزش */
+  const buildAnisotropicBloomKeyframes = (targetY) => {
+    const steps = 28;
+    const zeta = 0.794;
+    const s = Math.sqrt(1 - zeta * zeta);
+    const wdY = Math.PI / 0.45;
+    const wnY = wdY / s;
+    const wdX = Math.PI / 0.38;
+    const wnX = wdX / s;
+
+    const evalHarmonic = (u, wn, wd) => {
+      if (u <= 0) return 0;
+      if (u >= 1) return 1;
+      const env = Math.exp(-zeta * wn * u);
+      let val = 1 - env * (Math.cos(wd * u) + (zeta / s) * Math.sin(wd * u));
+      if (u > 0.88) {
+        const k = (u - 0.88) / 0.12;
+        const smooth = k * k * (3 - 2 * k);
+        val = val * (1 - smooth) + smooth;
+      }
+      return val;
+    };
+
+    const yFixed = targetY.toFixed(1);
+    const frames = [];
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      const px = evalHarmonic(u, wnX, wdX);
+      const py = evalHarmonic(u, wnY, wdY);
+      const sx = BLOOM_MIN_SCALE_X + (1 - BLOOM_MIN_SCALE_X) * px;
+      const sy = BLOOM_MIN_SCALE_Y + (1 - BLOOM_MIN_SCALE_Y) * py;
+      const op = u >= 0.14 ? 1 : Math.min(1, u / 0.14);
+      frames.push({
+        offset: u,
+        opacity: Number(op.toFixed(3)),
+        transform: `translate3d(0px, ${yFixed}px, 0) scale3d(${sx.toFixed(4)}, ${sy.toFixed(4)}, 1)`,
+      });
+    }
+    return frames;
+  };
+
+  /* تولید کی‌فریم‌های فنر هارمونیک متصل به سرعت واقعی انگشت (Velocity-Coupled Detent Spring)
+     برای نشستن مخملی شیت روی حالت نیمه‌باز یا تمام‌صفحه بدون هیچ پرش یا شکاف پایینی */
+  const buildVelocityDetentKeyframes = ({
+    fromX,
+    fromY,
+    fromScaleX,
+    fromScaleY,
+    toY,
+    velY,
+    vh,
+    isFullscreenTarget,
+    durationMs,
+  }) => {
+    const steps = 28;
+    const T = Math.max(0.32, durationMs / 1000);
+    const v0 = Math.max(-2200, Math.min(2200, Number(velY) || 0));
+    const speedNorm = Math.min(1, Math.abs(v0) / 1800);
+    const zeta = 0.805 - speedNorm * 0.055;
+    const s = Math.sqrt(1 - zeta * zeta);
+    const wn = (12.0 + speedNorm * 2.2) / (T / 0.5);
+    const wd = wn * s;
+
+    const A = fromY - toY;
+    const B = (v0 + zeta * wn * A) / wd;
+
+    const frames = [];
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      const t = u * T;
+      const env = Math.exp(-zeta * wn * t);
+      const easeProg = 1 - Math.pow(1 - u, 3);
+
+      let yRaw = toY + env * (A * Math.cos(wd * t) + B * Math.sin(wd * t));
+      if (u > 0.86) {
+        const k = (u - 0.86) / 0.14;
+        const smooth = k * k * (3 - 2 * k);
+        yRaw = yRaw * (1 - smooth) + toY * smooth;
+      }
+
+      const xVal = fromX * (1 - easeProg);
+      let sx = fromScaleX + (1 - fromScaleX) * easeProg;
+      let sy = fromScaleY + (1 - fromScaleY) * easeProg;
+      let yEff = yRaw;
+
+      if (isFullscreenTarget && yRaw < 0) {
+        // تبدیل انرژی مازاد رسیدن به سقف به کشسانی بسیار لطیف عمودی تا لبه پایینی هیچ‌گاه از کادر جدا نشود
+        const over = Math.min(20, Math.abs(yRaw));
+        yEff = -over * 0.10;
+        const stretch = (over / Math.max(360, vh)) * 0.72;
+        sy += stretch;
+        sx -= stretch * 0.32;
+      } else {
+        yEff = Math.max(-14, Math.min(vh, yRaw));
+      }
+
+      if (i === steps) {
+        yEff = toY;
+        sx = 1;
+        sy = 1;
+      }
+
+      frames.push({
+        offset: u,
+        transform: `translate3d(${xVal.toFixed(1)}px, ${yEff.toFixed(1)}px, 0) scale3d(${sx.toFixed(4)}, ${sy.toFixed(4)}, 1)`,
+      });
+    }
+    return frames;
+  };
+
+  /* تولید کی‌فریم‌های جمع شدن معکوس نامتقارن به سمت مرکز دکمه + */
+  const buildReverseBloomKeyframes = ({ startX, startY, startScaleX, startScaleY, targetY }) => {
+    const steps = 20;
+    const frames = [];
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      // منحنی شتاب‌گیر نرم معکوس (smooth ease-in-out با پیشروی اندک عمودی برای جمع شدن طبیعی)
+      const easeMain = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      const easeY = Math.min(1, Math.pow(u, 0.88) * (1 - 0.12 * (1 - u)) + 0.12 * easeMain);
+      const easeX = Math.min(1, Math.pow(u, 1.06));
+      const x = startX * (1 - easeMain);
+      const y = startY + (targetY - startY) * easeMain;
+      const sx = startScaleX + (BLOOM_MIN_SCALE_X - startScaleX) * easeX;
+      const sy = startScaleY + (BLOOM_MIN_SCALE_Y - startScaleY) * easeY;
+      const op = u < 0.56 ? 1 : Math.max(0, 1 - (u - 0.56) / 0.44);
+      frames.push({
+        offset: u,
+        opacity: Number(op.toFixed(3)),
+        transform: `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale3d(${sx.toFixed(4)}, ${sy.toFixed(4)}, 1)`,
+      });
+    }
+    return frames;
+  };
+
+  const runSheetWaapi = (keyframes, durationMs, finalTransform, finalOpacity, onComplete) => {
+    cancelSheetAnimation();
+    sheet.style.transition = 'none';
+
+    if (typeof sheet.animate === 'function') {
+      const anim = sheet.animate(keyframes, {
+        duration: Math.max(120, Math.round(durationMs)),
+        easing: 'linear',
+        fill: 'forwards',
+      });
+      activeSheetAnim = anim;
+      anim.onfinish = () => {
+        if (activeSheetAnim !== anim) return;
+        sheet.style.transform = finalTransform;
+        if (finalOpacity !== null && finalOpacity !== undefined) {
+          sheet.style.opacity = String(finalOpacity);
+        }
+        activeSheetAnim = null;
+        try {
+          anim.cancel();
+        } catch (e) {}
+        if (typeof onComplete === 'function') onComplete();
+      };
+      return true;
+    }
+    return false;
   };
 
   const syncIslandVisibilityForFullscreen = (hideIsland) => {
@@ -5839,59 +6025,86 @@ function initComposerShutterGesture() {
   };
 
   const computeAdaptiveDuration = (distPx, velY) => {
-    const speed = Math.abs(velY);
-    if (speed > 1400) return 380;
-    if (speed > 700) return 420;
-    return Math.min(480, Math.max(390, Math.round(390 + Math.abs(distPx) * 0.18)));
+    const speedNorm = Math.min(1, Math.abs(velY) / 1800);
+    const baseDur = Math.round(510 - speedNorm * 85 + Math.min(30, Math.abs(distPx) * 0.04));
+    return Math.round(Math.max(410, Math.min(530, baseDur)) * readMotionScale());
   };
 
   const snapToHalf = (initialVel = 0) => {
     if (!isMobileShutter()) return;
+    const live = readLiveTransform();
     clearAllChoreographyTimers(false);
+    cancelSheetAnimation();
     setFullscreenState(false);
 
     const metrics = computeHalfMetrics();
+    const vw = window.innerWidth;
     cachedVh = metrics.vh;
     restY = metrics.restY;
     sheet.style.setProperty('--composer-sheet-h', `${metrics.vh}px`);
 
-    const live = readLiveTransform();
-    const dur = computeAdaptiveDuration(restY - live.y, initialVel);
+    const startX = live.x + (currentOriginX - vw / 2) * (1 - live.scaleX);
+    const startY = live.y + currentOriginY * (1 - live.scaleY);
+    const dur = computeAdaptiveDuration(restY - startY, initialVel);
 
     modal.style.transition = `opacity ${dur}ms ${IOS_SILK_CURVE}`;
     modal.style.opacity = '1';
     updateMainStageDepth(0.65, true);
 
     sheet.classList.remove('is-bloom-veiled', 'is-bloom-closing', 'is-bloom-content-hidden');
-    setSheetOriginCenterTop();
+    setSheetOriginCenterTop(vw);
     sheet.style.opacity = '1';
-    sheet.style.transition = `transform ${dur}ms ${IOS_SHEET_SPRING}`;
-    sheet.style.transform = `translate3d(0px, ${restY.toFixed(1)}px, 0) scale3d(1, 1, 1)`;
+
+    const finalTransform = `translate3d(0px, ${restY.toFixed(1)}px, 0) scale3d(1, 1, 1)`;
+    const keyframes = buildVelocityDetentKeyframes({
+      fromX: startX,
+      fromY: startY,
+      fromScaleX: live.scaleX,
+      fromScaleY: live.scaleY,
+      toY: restY,
+      velY: initialVel,
+      vh: metrics.vh,
+      isFullscreenTarget: false,
+      durationMs: dur,
+    });
+
     currentX = 0;
     currentY = restY;
     currentScaleX = 1;
     currentScaleY = 1;
 
-    settleTimer = setTimeout(() => {
-      settleTimer = null;
+    const onDone = () => {
       sheet.style.transition = 'none';
       if (!isFullscreen) {
         scrollBody.style.maxHeight = `${metrics.maxScrollBodyH}px`;
       }
-    }, dur + 20);
+    };
+
+    if (!runSheetWaapi(keyframes, dur, finalTransform, 1, onDone)) {
+      sheet.style.transition = `transform ${dur}ms ${IOS_SHEET_SPRING}`;
+      sheet.style.transform = finalTransform;
+      settleTimer = setTimeout(() => {
+        settleTimer = null;
+        onDone();
+      }, dur + 20);
+    }
   };
 
   const snapToFullscreen = (initialVel = 0) => {
     if (!isMobileShutter()) return;
+    const live = readLiveTransform();
     clearAllChoreographyTimers(false);
+    cancelSheetAnimation();
 
     const metrics = computeHalfMetrics();
+    const vw = window.innerWidth;
     cachedVh = metrics.vh;
     restY = metrics.restY;
     sheet.style.setProperty('--composer-sheet-h', `${metrics.vh}px`);
 
-    const live = readLiveTransform();
-    const dur = computeAdaptiveDuration(live.y, initialVel);
+    const startX = live.x + (currentOriginX - vw / 2) * (1 - live.scaleX);
+    const startY = live.y + currentOriginY * (1 - live.scaleY);
+    const dur = computeAdaptiveDuration(startY, initialVel);
     scrollBody.style.maxHeight = '';
     setFullscreenState(true);
 
@@ -5900,26 +6113,46 @@ function initComposerShutterGesture() {
     updateMainStageDepth(1, true);
 
     sheet.classList.remove('is-bloom-veiled', 'is-bloom-closing', 'is-bloom-content-hidden');
-    setSheetOriginCenterTop();
+    setSheetOriginCenterTop(vw);
     sheet.style.opacity = '1';
-    sheet.style.transition = `transform ${dur}ms ${IOS_SHEET_SPRING}`;
-    sheet.style.transform = 'translate3d(0px, 0px, 0) scale3d(1, 1, 1)';
+
+    const finalTransform = 'translate3d(0px, 0px, 0) scale3d(1, 1, 1)';
+    const keyframes = buildVelocityDetentKeyframes({
+      fromX: startX,
+      fromY: startY,
+      fromScaleX: live.scaleX,
+      fromScaleY: live.scaleY,
+      toY: 0,
+      velY: initialVel,
+      vh: metrics.vh,
+      isFullscreenTarget: true,
+      durationMs: dur,
+    });
+
     currentX = 0;
     currentY = 0;
     currentScaleX = 1;
     currentScaleY = 1;
 
-    settleTimer = setTimeout(() => {
-      settleTimer = null;
+    const onDone = () => {
       sheet.style.transition = 'none';
-    }, dur + 20);
+    };
+
+    if (!runSheetWaapi(keyframes, dur, finalTransform, 1, onDone)) {
+      sheet.style.transition = `transform ${dur}ms ${IOS_SHEET_SPRING}`;
+      sheet.style.transform = finalTransform;
+      settleTimer = setTimeout(() => {
+        settleTimer = null;
+        onDone();
+      }, dur + 20);
+    }
 
     playTactileSound('pop');
     triggerHaptic(8);
   };
 
   const recalculateHalfHeight = () => {
-    if (!isMobileShutter() || isFullscreen || dragging) return;
+    if (!isMobileShutter() || isFullscreen || dragging || activeSheetAnim) return;
     if (modal.classList.contains('hidden') || modal.classList.contains('is-closing')) return;
     const metrics = computeHalfMetrics();
     cachedVh = metrics.vh;
@@ -5927,7 +6160,7 @@ function initComposerShutterGesture() {
     sheet.style.setProperty('--composer-sheet-h', `${metrics.vh}px`);
     scrollBody.style.maxHeight = `${metrics.maxScrollBodyH}px`;
     setSheetOriginCenterTop();
-    sheet.style.transition = `transform 320ms ${IOS_SILK_CURVE}`;
+    sheet.style.transition = `transform 340ms ${IOS_SILK_CURVE}`;
     sheet.style.transform = `translate3d(0px, ${restY.toFixed(1)}px, 0) scale3d(1, 1, 1)`;
     currentX = 0;
     currentY = restY;
@@ -5937,6 +6170,7 @@ function initComposerShutterGesture() {
 
   const handleDesktopResize = () => {
     clearAllChoreographyTimers(true);
+    cancelSheetAnimation();
     setFullscreenState(false);
     setFabVisualPhase('idle');
     scrollBody.style.maxHeight = '';
@@ -5956,13 +6190,13 @@ function initComposerShutterGesture() {
     modal.style.opacity = '';
   };
 
-  /* شکفتن درجا از مختصات دقیق مرکز دکمه + (iOS 27 In-Place Pivot Bloom):
+  /* شکفتن درجا از مختصات دقیق مرکز دکمه + (iOS 27 Anisotropic Liquid Spring):
      - قفل کردن transform-origin دقیقاً روی مرکز دکمه + نسبت به جایگاه شیت (pivotX = fabCx, pivotY = fabCy - restY)
-     - محو شدن درجا (Cross-Dissolve) و چرخش ۴۵ درجه آیکون + بدون پرتاب عمودی
-     - شکفتن شیت از scale3d(0.16, 0.16, 1) به scale3d(1, 1, 1) با فنر هارمونیک ~1.5% overshoot
-     - عبور هم‌زمان موج نور سفید بالایی و ظاهر شدن محتوای فرم با تأخیر ~50ms */
+     - شکفتن نامتقارن ۵۲۰ میلی‌ثانیه‌ای (scaleX سریع‌تر از scaleY با ریز-جهش مخملی ~1.4%)
+     - عبور موج نور سفید بالایی و ورود موجی محتوای داخلی (35ms هدر، 65ms عنوان، 95ms زیرکارها و تنظیمات) */
   const animateOpen = () => {
     clearAllChoreographyTimers(true);
+    cancelSheetAnimation();
     if (!isMobileShutter()) {
       handleDesktopResize();
       return;
@@ -5993,23 +6227,24 @@ function initComposerShutterGesture() {
     setSheetOriginPivot(pivotX, pivotY);
     sheet.classList.remove('is-bloom-closing', 'is-specular-sweeping');
     sheet.classList.add('is-bloom-veiled', 'is-bloom-content-hidden');
-    sheet.style.transform = `translate3d(0px, ${restY.toFixed(1)}px, 0) scale3d(${BLOOM_MIN_SCALE}, ${BLOOM_MIN_SCALE}, 1)`;
+    sheet.style.transform = `translate3d(0px, ${restY.toFixed(1)}px, 0) scale3d(${BLOOM_MIN_SCALE_X}, ${BLOOM_MIN_SCALE_Y}, 1)`;
     currentX = 0;
     currentY = restY;
-    currentScaleX = BLOOM_MIN_SCALE;
-    currentScaleY = BLOOM_MIN_SCALE;
+    currentScaleX = BLOOM_MIN_SCALE_X;
+    currentScaleY = BLOOM_MIN_SCALE_Y;
     updateMainStageDepth(0, false);
 
     void sheet.offsetWidth;
 
+    const bloomDuration = Math.round(520 * readMotionScale());
+    const finalTransform = `translate3d(0px, ${restY.toFixed(1)}px, 0) scale3d(1, 1, 1)`;
+    const bloomKeyframes = buildAnisotropicBloomKeyframes(restY);
+
     requestAnimationFrame(() => {
-      modal.style.transition = `opacity 320ms ${IOS_SILK_CURVE}`;
+      modal.style.transition = `opacity ${Math.round(340 * readMotionScale())}ms ${IOS_SILK_CURVE}`;
       modal.style.opacity = '1';
       updateMainStageDepth(0.65, true);
 
-      sheet.style.transition = `transform 460ms ${IOS_SHEET_SPRING}, opacity 110ms ease`;
-      sheet.style.opacity = '1';
-      sheet.style.transform = `translate3d(0px, ${restY.toFixed(1)}px, 0) scale3d(1, 1, 1)`;
       sheet.classList.add('is-specular-sweeping');
       sheet.classList.remove('is-bloom-veiled', 'is-bloom-content-hidden');
       currentX = 0;
@@ -6017,28 +6252,38 @@ function initComposerShutterGesture() {
       currentScaleX = 1;
       currentScaleY = 1;
 
-      settleTimer = setTimeout(() => {
-        settleTimer = null;
+      const onOpenSettled = () => {
         sheet.style.transition = 'none';
         sheet.classList.remove('is-specular-sweeping');
         setSheetOriginCenterTop(window.innerWidth);
-      }, 480);
+      };
+
+      if (!runSheetWaapi(bloomKeyframes, bloomDuration, finalTransform, 1, onOpenSettled)) {
+        sheet.style.transition = `transform ${bloomDuration}ms ${IOS_SHEET_SPRING}, opacity 110ms ease`;
+        sheet.style.opacity = '1';
+        sheet.style.transform = finalTransform;
+        settleTimer = setTimeout(() => {
+          settleTimer = null;
+          onOpenSettled();
+        }, bloomDuration + 20);
+      }
     });
   };
 
-  /* جمع شدن معکوس دقیق به همان نقطه مرکز دکمه + (scale3d -> 0.16)
-     و بازگشت دکمه + در جای خودش با ریز-جهش فنری نرم */
+  /* جمع شدن معکوس دقیق و سیال به همان نقطه مرکز دکمه + و بازگشت فنری درجا */
   const animateClose = (initialVel = 0) => {
-    clearAllChoreographyTimers(false);
     if (!isMobileShutter()) return;
+    const live = readLiveTransform();
+    clearAllChoreographyTimers(false);
+    cancelSheetAnimation();
     setFullscreenState(false);
 
     const vw = window.innerWidth;
     const vh = getViewportH();
     sheet.style.setProperty('--composer-sheet-h', `${vh}px`);
-    const live = readLiveTransform();
-    const dist = Math.max(120, vh - live.y);
-    const dur = Math.min(340, Math.max(250, computeAdaptiveDuration(dist, initialVel) - 110));
+
+    const speedBoost = Math.min(1, Math.abs(initialVel) / 1600);
+    const dur = Math.round((330 - speedBoost * 75) * readMotionScale());
 
     const fabCenter = getFabCenterPoint(vw, vh);
     const pivotX = fabCenter.cx;
@@ -6059,22 +6304,36 @@ function initComposerShutterGesture() {
 
     sheet.classList.remove('is-bloom-veiled', 'is-specular-sweeping');
     sheet.classList.add('is-bloom-closing', 'is-bloom-content-hidden');
-    sheet.style.transition = `transform ${dur}ms ${IOS_CLOSE_CURVE}, opacity ${Math.round(dur * 0.42)}ms ease ${Math.round(dur * 0.54)}ms`;
-    sheet.style.transform = `translate3d(0px, ${restY.toFixed(1)}px, 0) scale3d(${BLOOM_MIN_SCALE}, ${BLOOM_MIN_SCALE}, 1)`;
-    sheet.style.opacity = '0';
+
+    const finalTransform = `translate3d(0px, ${restY.toFixed(1)}px, 0) scale3d(${BLOOM_MIN_SCALE_X}, ${BLOOM_MIN_SCALE_Y}, 1)`;
+    const closeKeyframes = buildReverseBloomKeyframes({
+      startX,
+      startY,
+      startScaleX: live.scaleX,
+      startScaleY: live.scaleY,
+      targetY: restY,
+    });
+
     currentX = 0;
     currentY = restY;
-    currentScaleX = BLOOM_MIN_SCALE;
-    currentScaleY = BLOOM_MIN_SCALE;
+    currentScaleX = BLOOM_MIN_SCALE_X;
+    currentScaleY = BLOOM_MIN_SCALE_Y;
+
+    if (!runSheetWaapi(closeKeyframes, dur, finalTransform, 0, null)) {
+      sheet.style.transition = `transform ${dur}ms ${IOS_CLOSE_CURVE}, opacity ${Math.round(dur * 0.42)}ms ease ${Math.round(dur * 0.54)}ms`;
+      sheet.style.transform = finalTransform;
+      sheet.style.opacity = '0';
+    }
 
     fabReturnTimer = setTimeout(() => {
       fabReturnTimer = null;
       setFabVisualPhase('returning');
-    }, Math.max(130, Math.round(dur * 0.56)));
+    }, Math.max(125, Math.round(dur * 0.54)));
   };
 
   const resetState = () => {
     clearAllChoreographyTimers(false);
+    cancelSheetAnimation();
     isFullscreen = false;
     currentX = 0;
     currentY = 0;
@@ -6128,14 +6387,14 @@ function initComposerShutterGesture() {
     const tag = e.target?.tagName;
     if ((tag === 'INPUT' || tag === 'TEXTAREA') && !isFullscreen) {
       scrollBody.scrollTop = 0;
-      snapToFullscreen(-280);
+      snapToFullscreen(-360);
     }
   });
 
   leadingBtn?.addEventListener('click', (e) => {
     e.stopPropagation();
     if (isMobileShutter() && isFullscreen) {
-      snapToHalf(260);
+      snapToHalf(320);
       playTactileSound('pop');
     } else {
       closeModal('task-composer-modal');
@@ -6146,7 +6405,7 @@ function initComposerShutterGesture() {
     if (e.target.closest('button')) return;
     if (!isMobileShutter() || dragging) return;
     if (!isFullscreen) {
-      snapToFullscreen(-420);
+      snapToFullscreen(-520);
     }
   });
 
@@ -6183,9 +6442,10 @@ function initComposerShutterGesture() {
       if (!isMobileShutter() || e.touches.length !== 1) return;
       if (e.target.closest('[data-liquid-scrub-bar]')) return;
 
-      clearAllChoreographyTimers(false);
       const vw = window.innerWidth;
       const live = readLiveTransform();
+      clearAllChoreographyTimers(false);
+      cancelSheetAnimation();
       cachedVh = getViewportH();
       sheet.style.setProperty('--composer-sheet-h', `${cachedVh}px`);
 
@@ -8490,12 +8750,30 @@ function initApp() {
   });
 
   const fabBtn = document.getElementById('fab-quick-add-btn');
-  fabBtn?.addEventListener('click', () => {
-    if (window.innerWidth >= 640) {
-      triggerFabLiquidPop(fabBtn);
-    }
-    openTaskComposer(null, fabBtn);
-  });
+  if (fabBtn) {
+    const clearFabPress = () => fabBtn.classList.remove('is-touch-pressed');
+    fabBtn.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        if (window.innerWidth < 640) {
+          fabBtn.classList.add('is-touch-pressed');
+          triggerHaptic(5);
+        }
+      },
+      { passive: true }
+    );
+    fabBtn.addEventListener('pointerup', clearFabPress, { passive: true });
+    fabBtn.addEventListener('pointercancel', clearFabPress, { passive: true });
+    fabBtn.addEventListener('pointerleave', clearFabPress, { passive: true });
+    fabBtn.addEventListener('click', () => {
+      clearFabPress();
+      if (window.innerWidth >= 640) {
+        triggerFabLiquidPop(fabBtn);
+      }
+      openTaskComposer(null, fabBtn);
+    });
+  }
   const railNewBtn = document.getElementById('rail-new-task-btn');
   railNewBtn?.addEventListener('click', () => openTaskComposer(null, railNewBtn));
   const railAvatarBtn = document.getElementById('rail-avatar-btn');
