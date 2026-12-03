@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '2.8.6';
+const APP_VERSION = '2.7.7';
 let audioCtx = null;
 let memoryFallbackStorage = null;
 let suppressNextCardClick = false;
@@ -5666,7 +5666,7 @@ function closeModal(id, fromDrag = false) {
     syncBackLayerCallback();
   }
 
-  const closeDelay = isMobileComposer ? 360 : 340;
+  const closeDelay = isMobileComposer ? 430 : 340;
   const timer = setTimeout(() => {
     el.classList.add('hidden');
     el.classList.remove('flex', 'is-closing', 'is-drag-closing');
@@ -5683,7 +5683,7 @@ function closeModal(id, fromDrag = false) {
   modalCloseTimers.set(id, timer);
 }
 
-/* ==================== موتور فنر فیزیکی واقعی تمام‌GPU بخش «کار جدید» (iOS 27 rAF Spring Engine + Scroll-Driven Detent) ==================== */
+/* ==================== موتور جیوه مایع تمام‌GPU بخش «کار جدید» (Ultra-Liquid Mercury rAF Spring Engine) ==================== */
 function initComposerShutterGesture() {
   const modal = document.getElementById('task-composer-modal');
   const sheet = document.getElementById('composer-shutter-sheet');
@@ -5710,7 +5710,14 @@ function initComposerShutterGesture() {
   let dragLocked = false;
   let detentHapticFired = false;
 
-  /* وضعیت پیوسته موتور فیزیک فنر (Damped Harmonic Oscillator) */
+  /* فیلتر نرم‌سازی پیوسته برای کشسانی جیوه‌ای حین درگ با انگشت */
+  let smoothedDragVel = 0;
+  let dragTargetSx = 1;
+  let dragTargetSy = 1;
+  let dragTargetBd = 1;
+  let dragTargetSd = 0.65;
+
+  /* وضعیت پیوسته موتور فیزیک جیوه مایع (Plush Damped Harmonic Oscillator) */
   let springRafId = null;
   let springLastTime = 0;
   let springMode = 'idle'; // 'idle' | 'open' | 'detent' | 'close'
@@ -5722,13 +5729,13 @@ function initComposerShutterGesture() {
   let activeOriginY = null;
 
   const phys = {
-    x: 0, vx: 0, tx: 0, kx: 340, cx: 28,
-    y: 0, vy: 0, ty: 0, ky: 300, cy: 25,
-    sx: 1, vsx: 0, tsx: 1, ksx: 350, csx: 25.5,
-    sy: 1, vsy: 0, tsy: 1, ksy: 285, csy: 22.2,
-    op: 1, vop: 0, top: 1, kop: 520, cop: 36,
-    bd: 0, vbd: 0, tbd: 0, kbd: 270, cbd: 28,
-    sd: 0, vsd: 0, tsd: 0, ksd: 250, csd: 27,
+    x: 0, vx: 0, tx: 0, kx: 225, cx: 22.8,
+    y: 0, vy: 0, ty: 0, ky: 185, cy: 19.6,
+    sx: 1, vsx: 0, tsx: 1, ksx: 225, csx: 22.8,
+    sy: 1, vsy: 0, tsy: 1, ksy: 188, csy: 19.3,
+    op: 1, vop: 0, top: 1, kop: 320, cop: 34.0,
+    bd: 0, vbd: 0, tbd: 0, kbd: 195, cbd: 24.5,
+    sd: 0, vsd: 0, tsd: 0, ksd: 180, csd: 23.0,
   };
 
   const isMobileShutter = () => window.innerWidth < 640;
@@ -5807,7 +5814,7 @@ function initComposerShutterGesture() {
       fabReboundClearTimer = setTimeout(() => {
         fabReboundClearTimer = null;
         fabEl.classList.remove('is-fab-rebounding');
-      }, 440);
+      }, 480);
     }
   };
 
@@ -5838,14 +5845,14 @@ function initComposerShutterGesture() {
       } else {
         mainStageEl.classList.add('is-stage-animating', 'is-stage-settled-back');
         mainStageEl.style.transition = 'none';
-        const stageScale = 1 - clampedDepth * 0.046;
-        const stageY = clampedDepth * 10;
+        const stageScale = 1 - clampedDepth * 0.048;
+        const stageY = clampedDepth * 11;
         mainStageEl.style.transform = `translate3d(0, ${stageY.toFixed(2)}px, 0) scale3d(${stageScale.toFixed(4)}, ${stageScale.toFixed(4)}, 1)`;
       }
     }
   };
 
-  /* حل‌کننده عددی فنر میراشونده با گام‌های ریز ثابت (Semi-Implicit Euler Sub-stepping) */
+  /* حل‌کننده عددی فنر میراشونده با زیرگام‌های ریز ۴ میلی‌ثانیه‌ای برای نرمی مطلق روی ۶۰ تا ۱۴۴ هرتز */
   const stepSpring = (pos, vel, target, stiffness, damping, dt) => {
     const accel = -stiffness * (pos - target) - damping * vel;
     const nextVel = vel + accel * dt;
@@ -5862,8 +5869,8 @@ function initComposerShutterGesture() {
     const rawDt = Math.min(0.032, Math.max(0.001, (now - springLastTime) / 1000));
     springLastTime = now;
 
-    // تقسیم فریم به زیرگام‌های حداکثر ۸ میلی‌ثانیه‌ای برای پایداری کامل روی 60/90/120/144Hz
-    const subSteps = Math.max(1, Math.ceil(rawDt / 0.008));
+    // تقسیم فریم به زیرگام‌های ۴ میلی‌ثانیه‌ای برای دقت ریاضی و دمپای ابریشمی بی‌نقص
+    const subSteps = Math.max(1, Math.ceil(rawDt / 0.004));
     const dt = rawDt / subSteps;
 
     for (let s = 0; s < subSteps; s++) {
@@ -5882,22 +5889,23 @@ function initComposerShutterGesture() {
     phys.bd = clampNum(phys.bd, 0, 1);
     phys.sd = clampNum(phys.sd, 0, 1);
 
-    // در حالت بستن، به محض رسیدن شیت به نزدیکی دکمه +، ریز-جهش درجا روی دکمه اجرا شود
-    if (springMode === 'close' && !fabReboundFired && (phys.sx <= 0.26 || phys.op <= 0.20)) {
+    // هم‌زمانی دقیق بازگشت فنری دکمه + هنگام جذب جیوه‌ای شیت به داخل دکمه
+    if (springMode === 'close' && !fabReboundFired && (phys.sx <= 0.25 || phys.op <= 0.18)) {
       fabReboundFired = true;
       setFabVisualPhase('rebounding');
     }
 
     renderPhysicsFrame();
 
+    // آستانه‌های بسیار ریز برای حفظ دمپای مخملی انتهای انیمیشن بدون قطع شدن ناگهانی
     const settled =
-      isChannelSettled(phys.x, phys.vx, phys.tx, 0.25, 4) &&
-      isChannelSettled(phys.y, phys.vy, phys.ty, 0.3, 4) &&
-      isChannelSettled(phys.sx, phys.vsx, phys.tsx, 0.0012, 0.015) &&
-      isChannelSettled(phys.sy, phys.vsy, phys.tsy, 0.0012, 0.015) &&
-      isChannelSettled(phys.op, phys.vop, phys.top, 0.005, 0.04) &&
-      isChannelSettled(phys.bd, phys.vbd, phys.tbd, 0.005, 0.04) &&
-      isChannelSettled(phys.sd, phys.vsd, phys.tsd, 0.004, 0.03);
+      isChannelSettled(phys.x, phys.vx, phys.tx, 0.08, 0.8) &&
+      isChannelSettled(phys.y, phys.vy, phys.ty, 0.08, 0.8) &&
+      isChannelSettled(phys.sx, phys.vsx, phys.tsx, 0.0004, 0.006) &&
+      isChannelSettled(phys.sy, phys.vsy, phys.tsy, 0.0004, 0.006) &&
+      isChannelSettled(phys.op, phys.vop, phys.top, 0.002, 0.02) &&
+      isChannelSettled(phys.bd, phys.vbd, phys.tbd, 0.002, 0.02) &&
+      isChannelSettled(phys.sd, phys.vsd, phys.tsd, 0.002, 0.02);
 
     if (settled) {
       const finishedMode = springMode;
@@ -5980,18 +5988,18 @@ function initComposerShutterGesture() {
     sheet.classList.remove('is-spring-veiled', 'is-spring-closing', 'is-spring-content-hidden');
     applyTransformOrigin(null, null);
 
-    const clampedVel = clampNum(initialVel, -3200, 3200);
-    phys.tx = 0; phys.kx = 340; phys.cx = 28;
-    phys.ty = restY; phys.vy = clampedVel; phys.ky = 315; phys.cy = 26.2;
-    phys.tsx = 1; phys.ksx = 340; phys.csx = 26;
-    phys.tsy = 1; phys.ksy = 310; phys.csy = 24.5;
-    // کشسانی بسیار ظریف وابسته به سرعت رها کردن انگشت
-    const velImpulse = clampNum(-clampedVel * 0.00018, -0.22, 0.22);
+    const clampedVel = clampNum(initialVel, -2800, 2800);
+    phys.tx = 0; phys.kx = 210; phys.cx = 22.5;
+    phys.ty = restY; phys.vy = clampedVel; phys.ky = 190; phys.cy = 21.4;
+    phys.tsx = 1; phys.ksx = 220; phys.csx = 21.8;
+    phys.tsy = 1; phys.ksy = 185; phys.csy = 19.2;
+    // تنفس جیوه‌ای نرم و حافظ حجم متناسب با شتاب واقعی انگشت
+    const velImpulse = clampNum(-clampedVel * 0.00024, -0.28, 0.28);
     phys.vsy += velImpulse;
-    phys.vsx -= velImpulse * 0.45;
-    phys.top = 1; phys.kop = 520; phys.cop = 36;
-    phys.tbd = 1; phys.kbd = 320; phys.cbd = 30;
-    phys.tsd = 0.65; phys.ksd = 280; phys.csd = 28;
+    phys.vsx -= velImpulse * 0.48;
+    phys.top = 1; phys.kop = 340; phys.cop = 34;
+    phys.tbd = 1; phys.kbd = 210; phys.cbd = 25;
+    phys.tsd = 0.65; phys.ksd = 185; phys.csd = 23.5;
 
     startSpringLoop('detent');
   };
@@ -6011,17 +6019,17 @@ function initComposerShutterGesture() {
     sheet.classList.remove('is-spring-veiled', 'is-spring-closing', 'is-spring-content-hidden');
     applyTransformOrigin(null, null);
 
-    const clampedVel = clampNum(initialVel, -3200, 3200);
-    phys.tx = 0; phys.kx = 340; phys.cx = 28;
-    phys.ty = 0; phys.vy = clampedVel; phys.ky = 325; phys.cy = 27.5;
-    phys.tsx = 1; phys.ksx = 340; phys.csx = 26;
-    phys.tsy = 1; phys.ksy = 310; phys.csy = 25;
-    const velImpulse = clampNum(-clampedVel * 0.00016, -0.2, 0.2);
+    const clampedVel = clampNum(initialVel, -2800, 2800);
+    phys.tx = 0; phys.kx = 210; phys.cx = 22.5;
+    phys.ty = 0; phys.vy = clampedVel; phys.ky = 192; phys.cy = 21.8;
+    phys.tsx = 1; phys.ksx = 220; phys.csx = 22.0;
+    phys.tsy = 1; phys.ksy = 188; phys.csy = 19.6;
+    const velImpulse = clampNum(-clampedVel * 0.00022, -0.26, 0.26);
     phys.vsy += velImpulse;
-    phys.vsx -= velImpulse * 0.45;
-    phys.top = 1; phys.kop = 520; phys.cop = 36;
-    phys.tbd = 1; phys.kbd = 320; phys.cbd = 30;
-    phys.tsd = 1; phys.ksd = 280; phys.csd = 28;
+    phys.vsx -= velImpulse * 0.48;
+    phys.top = 1; phys.kop = 340; phys.cop = 34;
+    phys.tbd = 1; phys.kbd = 210; phys.cbd = 25;
+    phys.tsd = 1; phys.ksd = 185; phys.csd = 23.5;
 
     startSpringLoop('detent');
 
@@ -6039,7 +6047,7 @@ function initComposerShutterGesture() {
     scrollBody.style.maxHeight = `${metrics.maxScrollBodyH}px`;
 
     phys.tx = 0;
-    phys.ty = restY; phys.ky = 320; phys.cy = 28;
+    phys.ty = restY; phys.ky = 195; phys.cy = 22.0;
     phys.tsx = 1; phys.tsy = 1;
     phys.top = 1; phys.tbd = 1; phys.tsd = 0.65;
     startSpringLoop('detent');
@@ -6073,7 +6081,7 @@ function initComposerShutterGesture() {
     }
   };
 
-  /* باز شدن شیت با فیزیک فنر نامتقارن واقعی از نقطه مرکز دکمه + (In-Place Pivot Bloom) */
+  /* شکفتن جیوه مایع فوق‌نرم از مرکز دکمه + (Plush Mercury Bloom — بدون ضربه اولیه تیز، با دمپای ابریشمی) */
   const animateOpen = (sourceEl = null) => {
     stopSpringLoop();
     clearAuxTimers();
@@ -6107,14 +6115,15 @@ function initComposerShutterGesture() {
     sheet.classList.remove('is-spring-closing', 'is-specular-sweeping');
     sheet.classList.add('is-spring-veiled', 'is-spring-content-hidden');
 
-    // وضعیت شروع دقیق روی مرکز دکمه + با فنر نامتقارن میراشونده (عرض +۰.۸٪ و ارتفاع +۱.۴٪ بدون لرزش اضافی)
-    phys.x = 0; phys.vx = 0; phys.tx = 0; phys.kx = 340; phys.cx = 28;
-    phys.y = restY + 16; phys.vy = -165; phys.ty = restY; phys.ky = 300; phys.cy = 27.5;
-    phys.sx = 0.16; phys.vsx = 1.4; phys.tsx = 1; phys.ksx = 360; phys.csx = 29.5;
-    phys.sy = 0.14; phys.vsy = 1.1; phys.tsy = 1; phys.ksy = 295; phys.csy = 25.8;
-    phys.op = 0.22; phys.vop = 4.2; phys.top = 1; phys.kop = 500; phys.cop = 36;
-    phys.bd = 0; phys.vbd = 0; phys.tbd = 1; phys.kbd = 265; phys.cbd = 28;
-    phys.sd = 0; phys.vsd = 0; phys.tsd = 0.65; phys.ksd = 245; phys.csd = 27;
+    // فیزیک جیوه مایع با وزن و کشش سطحی مخملی:
+    // عرض (+۱.۵٪ بدون برش لبه)، ارتفاع (+۳.۲٪ تنفس نرم مایع) و شناوری عمودی ۳۶px با آرام‌گیری ۶۰۰ms
+    phys.x = 0; phys.vx = 0; phys.tx = 0; phys.kx = 225; phys.cx = 22.8;
+    phys.y = restY + 36; phys.vy = -45; phys.ty = restY; phys.ky = 185; phys.cy = 19.6;
+    phys.sx = 0.22; phys.vsx = 0.35; phys.tsx = 1; phys.ksx = 225; phys.csx = 22.8;
+    phys.sy = 0.18; phys.vsy = 0.25; phys.tsy = 1; phys.ksy = 188; phys.csy = 19.3;
+    phys.op = 0.12; phys.vop = 1.8; phys.top = 1; phys.kop = 320; phys.cop = 34.0;
+    phys.bd = 0; phys.vbd = 0; phys.tbd = 1; phys.kbd = 195; phys.cbd = 24.5;
+    phys.sd = 0; phys.vsd = 0; phys.tsd = 0.65; phys.ksd = 180; phys.csd = 23.0;
 
     fabReboundFired = false;
     renderPhysicsFrame();
@@ -6130,11 +6139,11 @@ function initComposerShutterGesture() {
       specularClearTimer = setTimeout(() => {
         specularClearTimer = null;
         sheet.classList.remove('is-specular-sweeping');
-      }, 540);
+      }, 560);
     });
   };
 
-  /* بسته شدن معکوس پیوسته به سمت نقطه مرکز دکمه + بدون هیچ پرش اولیه حتی از وسط درگ یا تمام‌صفحه */
+  /* مکش مغناطیسی نرم به سمت مرکز دکمه + (Silky Magnetic Suction — بدون پرش از هر ارتفاع) */
   const animateClose = (initialVel = 0) => {
     stopSpringLoop();
     clearAuxTimers();
@@ -6151,8 +6160,8 @@ function initComposerShutterGesture() {
 
     // محاسبه جبران مختصات قبل از تغییر transform-origin تا هیچ پرش بصری رخ ندهد
     const rect = sheet.getBoundingClientRect();
-    const liveSx = Math.max(0.12, phys.sx || 1);
-    const liveSy = Math.max(0.12, phys.sy || 1);
+    const liveSx = Math.max(0.14, phys.sx || 1);
+    const liveSy = Math.max(0.14, phys.sy || 1);
     applyTransformOrigin(pivX, pivY);
 
     const compensatedX = Number.isFinite(rect.left) ? rect.left - pivX * (1 - liveSx) : phys.x;
@@ -6161,14 +6170,14 @@ function initComposerShutterGesture() {
     sheet.classList.remove('is-spring-veiled', 'is-specular-sweeping');
     sheet.classList.add('is-spring-closing', 'is-spring-content-hidden');
 
-    const releaseVelY = clampNum(initialVel, -800, 3200);
-    phys.x = compensatedX; phys.vx = 0; phys.tx = 0; phys.kx = 380; phys.cx = 36;
-    phys.y = compensatedY; phys.vy = releaseVelY * 0.42; phys.ty = restY + 12; phys.ky = 380; phys.cy = 36;
-    phys.sx = liveSx; phys.vsx = -1.2; phys.tsx = 0.14; phys.ksx = 380; phys.csx = 36;
-    phys.sy = liveSy; phys.vsy = -1.5; phys.tsy = 0.14; phys.ksy = 365; phys.csy = 35;
-    phys.op = Math.min(1, Math.max(0.2, phys.op)); phys.vop = -0.8; phys.top = 0; phys.kop = 360; phys.cop = 34;
-    phys.tbd = 0; phys.kbd = 360; phys.cbd = 34;
-    phys.tsd = 0; phys.ksd = 340; phys.csd = 32;
+    const releaseVelY = clampNum(initialVel, -600, 2800);
+    phys.x = compensatedX; phys.vx = 0; phys.tx = 0; phys.kx = 260; phys.cx = 28.5;
+    phys.y = compensatedY; phys.vy = releaseVelY * 0.36; phys.ty = restY + 18; phys.ky = 250; phys.cy = 28.0;
+    phys.sx = liveSx; phys.vsx = -0.35; phys.tsx = 0.16; phys.ksx = 260; phys.csx = 28.5;
+    phys.sy = liveSy; phys.vsy = -0.45; phys.tsy = 0.14; phys.ksy = 240; phys.csy = 27.2;
+    phys.op = Math.min(1, Math.max(0.18, phys.op)); phys.vop = -0.25; phys.top = 0; phys.kop = 250; phys.cop = 28.0;
+    phys.tbd = 0; phys.kbd = 240; phys.cbd = 27.5;
+    phys.tsd = 0; phys.ksd = 220; phys.csd = 26.5;
 
     fabReboundFired = false;
     renderPhysicsFrame();
@@ -6185,6 +6194,11 @@ function initComposerShutterGesture() {
     dragRafPending = false;
     touchSamples = [];
     fabReboundFired = false;
+    smoothedDragVel = 0;
+    dragTargetSx = 1;
+    dragTargetSy = 1;
+    dragTargetBd = 0;
+    dragTargetSd = 0;
 
     phys.x = 0; phys.vx = 0; phys.tx = 0;
     phys.y = 0; phys.vy = 0; phys.ty = 0;
@@ -6236,14 +6250,14 @@ function initComposerShutterGesture() {
     const tag = e.target?.tagName;
     if ((tag === 'INPUT' || tag === 'TEXTAREA') && !isFullscreen) {
       scrollBody.scrollTop = 0;
-      snapToFullscreen(-340);
+      snapToFullscreen(-260);
     }
   });
 
   leadingBtn?.addEventListener('click', (e) => {
     e.stopPropagation();
     if (isMobileShutter() && isFullscreen) {
-      snapToHalf(280);
+      snapToHalf(220);
       playTactileSound('pop');
     } else {
       closeModal('task-composer-modal');
@@ -6254,14 +6268,29 @@ function initComposerShutterGesture() {
     if (e.target.closest('button')) return;
     if (!isMobileShutter() || dragging) return;
     if (!isFullscreen) {
-      snapToFullscreen(-480);
+      snapToFullscreen(-340);
     }
   });
 
+  /* دنبال‌کننده جیوه‌ای زنده حین لمس: موقعیت عمودی قفل روی انگشت، اما کشسانی و عمق صفحه با اینرسی ابریشمی */
   const renderDragFrame = () => {
     dragRafPending = false;
     if (!dragging) return;
+    phys.sx += (dragTargetSx - phys.sx) * 0.28;
+    phys.sy += (dragTargetSy - phys.sy) * 0.28;
+    phys.bd += (dragTargetBd - phys.bd) * 0.26;
+    phys.sd += (dragTargetSd - phys.sd) * 0.26;
     renderPhysicsFrame();
+
+    const stillSmoothing =
+      Math.abs(dragTargetSx - phys.sx) > 0.0008 ||
+      Math.abs(dragTargetSy - phys.sy) > 0.0008 ||
+      Math.abs(dragTargetBd - phys.bd) > 0.004 ||
+      Math.abs(dragTargetSd - phys.sd) > 0.004;
+    if (stillSmoothing) {
+      dragRafPending = true;
+      requestAnimationFrame(renderDragFrame);
+    }
   };
 
   const computeReleaseVelocity = () => {
@@ -6278,7 +6307,7 @@ function initComposerShutterGesture() {
     return ((newest.y - oldest.y) / dt) * 1000;
   };
 
-  /* قابلیت قطع کردن فوری انیمیشن وسط حرکت (Interruptible Spring) */
+  /* قابلیت قطع کردن فوری انیمیشن وسط حرکت (Interruptible Mercury Spring) */
   sheet.addEventListener(
     'touchstart',
     (e) => {
@@ -6310,6 +6339,11 @@ function initComposerShutterGesture() {
       phys.op = 1;
       phys.bd = 1;
       phys.sd = isFullscreen ? 1 : 0.65;
+      smoothedDragVel = 0;
+      dragTargetSx = 1;
+      dragTargetSy = 1;
+      dragTargetBd = 1;
+      dragTargetSd = phys.sd;
 
       applyTransformOrigin(null, null);
       sheet.classList.remove(
@@ -6336,7 +6370,7 @@ function initComposerShutterGesture() {
     { passive: true }
   );
 
-  /* اتصال پیوسته اسکرول به ارتفاع شیت (iOS 27 Scroll-Driven Detent) + جمع‌شدگی افقی هنگام بستن */
+  /* اتصال پیوسته اسکرول به ارتفاع شیت (Scroll-Driven Detent) + کشسانی جیوه‌ای حافظ حجم */
   sheet.addEventListener(
     'touchmove',
     (e) => {
@@ -6348,6 +6382,7 @@ function initComposerShutterGesture() {
       const now = performance.now();
       const dt = Math.max(8, now - lastTouchTime);
       const instantVel = stepDy / dt;
+      smoothedDragVel = smoothedDragVel * 0.72 + instantVel * 0.28;
       lastTouchY = touch.clientY;
       lastTouchTime = now;
 
@@ -6394,10 +6429,10 @@ function initComposerShutterGesture() {
         if (!startedOnDragZone && stepDy < 0 && phys.y <= 0.5) {
           phys.x = 0;
           phys.y = 0;
-          phys.sx = 1;
-          phys.sy = 1;
-          phys.bd = 1;
-          phys.sd = 1;
+          dragTargetSx = 1;
+          dragTargetSy = 1;
+          dragTargetBd = 1;
+          dragTargetSd = 1;
           setFullscreenState(true);
           if (!dragRafPending) {
             dragRafPending = true;
@@ -6422,37 +6457,37 @@ function initComposerShutterGesture() {
 
         if (nextY < 0) {
           if (startedOnDragZone) {
-            const overscroll = computeIosRubberBand(nextY, 44);
+            const overscroll = computeIosRubberBand(nextY, 56);
             nextY = overscroll;
-            const pullRatio = Math.min(1, Math.abs(overscroll) / 24);
-            phys.sy = 1 + pullRatio * 0.022;
-            phys.sx = 1 - pullRatio * 0.011;
+            const pullRatio = Math.min(1, Math.abs(overscroll) / 28);
+            dragTargetSy = 1 + pullRatio * 0.032;
+            dragTargetSx = 1 - pullRatio * 0.015;
             phys.x = 0;
           } else {
             nextY = 0;
             phys.x = 0;
-            phys.sx = 1;
-            phys.sy = 1;
+            dragTargetSx = 1;
+            dragTargetSy = 1;
           }
-          phys.bd = 1;
-          phys.sd = 1;
+          dragTargetBd = 1;
+          dragTargetSd = 1;
         } else if (nextY > restY) {
-          // جمع‌شدگی افقی متقارن (scaleX -> 0.945) هنگام کشیدن شیت به پایین برای بستن
+          // جمع‌شدگی افقی جیوه‌ای متقارن (scaleX -> 0.938) هنگام کشیدن شیت به پایین برای بستن
           const dismissProgress = Math.min(1, (nextY - restY) / Math.max(120, vh - restY));
-          phys.sx = 1 - dismissProgress * 0.055;
-          phys.sy = 1 - dismissProgress * 0.015;
+          dragTargetSx = 1 - dismissProgress * 0.062;
+          dragTargetSy = 1 - dismissProgress * 0.018;
           phys.x = 0;
-          phys.bd = Math.max(0.25, 1 - dismissProgress * 0.72);
-          phys.sd = Math.max(0, 0.65 * (1 - dismissProgress));
+          dragTargetBd = Math.max(0.22, 1 - dismissProgress * 0.76);
+          dragTargetSd = Math.max(0, 0.65 * (1 - dismissProgress));
         } else {
-          // بازه بین نیمه‌باز و تمام‌صفحه: تغییر پیوسته ارتفاع و عمق صفحه پشت
+          // بازه بین نیمه‌باز و تمام‌صفحه: کشسانی نرم وابسته به سرعت نرم‌شده انگشت
           const expandProgress = 1 - nextY / Math.max(1, restY);
-          const velStretch = clampNum(-instantVel * 0.0055, -0.012, 0.012);
-          phys.sy = 1 + velStretch;
-          phys.sx = 1 - velStretch * 0.5;
+          const velStretch = clampNum(-smoothedDragVel * 0.014, -0.022, 0.022);
+          dragTargetSy = 1 + velStretch;
+          dragTargetSx = 1 - velStretch * 0.52;
           phys.x = 0;
-          phys.bd = 1;
-          phys.sd = 0.65 + expandProgress * 0.35;
+          dragTargetBd = 1;
+          dragTargetSd = 0.65 + expandProgress * 0.35;
 
           if (!detentHapticFired && nextY <= 16) {
             detentHapticFired = true;
@@ -6486,12 +6521,12 @@ function initComposerShutterGesture() {
     touchSamples = [];
     const closeThresholdY = restY + 85;
 
-    if (phys.y >= closeThresholdY || (velocityY > 680 && phys.y > restY + 24)) {
+    if (phys.y >= closeThresholdY || (velocityY > 640 && phys.y > restY + 22)) {
       animateClose(velocityY);
       playTactileSound('pop');
       triggerHaptic(8);
       closeModal('task-composer-modal', true);
-    } else if (phys.y <= restY * 0.48 || (velocityY < -540 && phys.y < restY * 0.85)) {
+    } else if (phys.y <= restY * 0.48 || (velocityY < -500 && phys.y < restY * 0.85)) {
       snapToFullscreen(velocityY);
     } else {
       snapToHalf(velocityY);
