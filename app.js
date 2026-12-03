@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '2.8.5';
+const APP_VERSION = '2.7.7';
 let audioCtx = null;
 let memoryFallbackStorage = null;
 let suppressNextCardClick = false;
@@ -5683,7 +5683,7 @@ function closeModal(id, fromDrag = false) {
   modalCloseTimers.set(id, timer);
 }
 
-/* ==================== موتور شیت کرکره‌ای تمام‌GPU بخش «کار جدید» (iOS 27 Anisotropic Liquid Spring & Velocity-Coupled Detents) ==================== */
+/* ==================== موتور فنر فیزیکی واقعی تمام‌GPU بخش «کار جدید» (iOS 27 rAF Spring Engine + Scroll-Driven Detent) ==================== */
 function initComposerShutterGesture() {
   const modal = document.getElementById('task-composer-modal');
   const sheet = document.getElementById('composer-shutter-sheet');
@@ -5696,14 +5696,6 @@ function initComposerShutterGesture() {
   if (!modal || !sheet || !scrollBody) return null;
 
   let isFullscreen = false;
-  let currentX = 0;
-  let currentY = 0;
-  let currentScaleX = 1;
-  let currentScaleY = 1;
-  let currentOriginX = window.innerWidth / 2;
-  let currentOriginY = 0;
-  let pendingModalOpacity = 1;
-  let pendingStageDepth = 0.65;
   let restY = 240;
   let cachedVh = 0;
   let dragging = false;
@@ -5714,284 +5706,235 @@ function initComposerShutterGesture() {
   let lastTouchTime = 0;
   let startedOnDragZone = false;
   let touchSamples = [];
-  let rafPending = false;
+  let dragRafPending = false;
   let dragLocked = false;
-  let activeSheetAnim = null;
-  let settleTimer = null;
-  let fabReturnTimer = null;
-  let fabSettleTimer = null;
   let detentHapticFired = false;
 
-  const IOS_SHEET_SPRING = 'var(--ios27-sheet-spring, cubic-bezier(0.22, 1.05, 0.36, 1))';
-  const IOS_SILK_CURVE = 'cubic-bezier(0.22, 1, 0.36, 1)';
-  const IOS_CLOSE_CURVE = 'cubic-bezier(0.32, 0.72, 0, 1)';
-  const BLOOM_MIN_SCALE_X = 0.17;
-  const BLOOM_MIN_SCALE_Y = 0.15;
-  const isMobileShutter = () => window.innerWidth < 640;
+  /* وضعیت پیوسته موتور فیزیک فنر (Damped Harmonic Oscillator) */
+  let springRafId = null;
+  let springLastTime = 0;
+  let springMode = 'idle'; // 'idle' | 'open' | 'detent' | 'close'
+  let fabReboundFired = false;
+  let fabReboundClearTimer = null;
+  let specularClearTimer = null;
+  let contentRevealRafId = null;
+  let activeOriginX = null;
+  let activeOriginY = null;
 
-  const readMotionScale = () => {
-    const raw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--motion-scale'));
-    return Number.isFinite(raw) && raw > 0.5 && raw < 1.4 ? raw : 1;
+  const phys = {
+    x: 0, vx: 0, tx: 0, kx: 340, cx: 28,
+    y: 0, vy: 0, ty: 0, ky: 300, cy: 25,
+    sx: 1, vsx: 0, tsx: 1, ksx: 350, csx: 25.5,
+    sy: 1, vsy: 0, tsy: 1, ksy: 285, csy: 22.2,
+    op: 1, vop: 0, top: 1, kop: 520, cop: 36,
+    bd: 0, vbd: 0, tbd: 0, kbd: 270, cbd: 28,
+    sd: 0, vsd: 0, tsd: 0, ksd: 250, csd: 27,
   };
+
+  const isMobileShutter = () => window.innerWidth < 640;
 
   const getViewportH = () => {
     const vv = window.visualViewport;
     return vv ? Math.round(vv.height) : window.innerHeight;
   };
 
-  const getFabCenterPoint = (vw, vh) => {
+  const clampNum = (v, min, max) => Math.max(min, Math.min(max, v));
+
+  const getOriginCenterPoint = (targetEl, vw, vh) => {
     const fabEl = document.getElementById('fab-quick-add-btn');
-    const rect = fabEl ? fabEl.getBoundingClientRect() : null;
+    const el = targetEl && typeof targetEl.getBoundingClientRect === 'function' ? targetEl : fabEl;
+    let rect = el ? el.getBoundingClientRect() : null;
+    if (!rect || rect.width <= 0 || rect.height <= 0) {
+      rect = fabEl ? fabEl.getBoundingClientRect() : null;
+    }
     if (rect && rect.width > 0 && rect.height > 0) {
       return {
         cx: rect.left + rect.width / 2,
         cy: rect.top + rect.height / 2,
+        isFab: el === fabEl,
       };
     }
     return {
       cx: 44,
       cy: Math.max(44, vh - 42),
+      isFab: true,
     };
   };
 
-  const cancelSheetAnimation = () => {
-    if (activeSheetAnim) {
-      activeSheetAnim.onfinish = null;
-      activeSheetAnim.oncancel = null;
-      try {
-        activeSheetAnim.cancel();
-      } catch (e) {}
-      activeSheetAnim = null;
+  const clearAuxTimers = () => {
+    if (fabReboundClearTimer) {
+      clearTimeout(fabReboundClearTimer);
+      fabReboundClearTimer = null;
+    }
+    if (specularClearTimer) {
+      clearTimeout(specularClearTimer);
+      specularClearTimer = null;
+    }
+    if (contentRevealRafId) {
+      cancelAnimationFrame(contentRevealRafId);
+      contentRevealRafId = null;
     }
   };
 
-  const clearAllChoreographyTimers = (includeFabSettle = false) => {
-    if (settleTimer) {
-      clearTimeout(settleTimer);
-      settleTimer = null;
+  const stopSpringLoop = () => {
+    if (springRafId) {
+      cancelAnimationFrame(springRafId);
+      springRafId = null;
     }
-    if (fabReturnTimer) {
-      clearTimeout(fabReturnTimer);
-      fabReturnTimer = null;
-    }
-    if (includeFabSettle && fabSettleTimer) {
-      clearTimeout(fabSettleTimer);
-      fabSettleTimer = null;
-    }
+    springLastTime = 0;
+    springMode = 'idle';
   };
 
   const setFabVisualPhase = (phase) => {
     const fabEl = document.getElementById('fab-quick-add-btn');
     if (!fabEl) return;
-    if (fabSettleTimer) {
-      clearTimeout(fabSettleTimer);
-      fabSettleTimer = null;
+    if (fabReboundClearTimer) {
+      clearTimeout(fabReboundClearTimer);
+      fabReboundClearTimer = null;
     }
     fabEl.classList.remove(
-      'is-touch-pressed',
       'is-liquid-popping',
-      'is-bloom-hidden',
-      'is-bloom-returning'
+      'is-fab-pressing',
+      'is-fab-dissolved',
+      'is-morphed-hidden',
+      'is-fab-rebounding'
     );
-    if (phase === 'hidden') {
+    if (phase === 'dissolved') {
+      fabEl.classList.add('is-fab-dissolved');
+    } else if (phase === 'rebounding') {
       void fabEl.offsetWidth;
-      fabEl.classList.add('is-bloom-hidden');
-    } else if (phase === 'returning') {
-      void fabEl.offsetWidth;
-      fabEl.classList.add('is-bloom-returning');
-      fabSettleTimer = setTimeout(() => {
-        fabSettleTimer = null;
-        fabEl.classList.remove('is-bloom-returning');
-      }, Math.round(440 * readMotionScale()));
+      fabEl.classList.add('is-fab-rebounding');
+      fabReboundClearTimer = setTimeout(() => {
+        fabReboundClearTimer = null;
+        fabEl.classList.remove('is-fab-rebounding');
+      }, 440);
     }
   };
 
-  const setSheetOriginCenterTop = (vw = window.innerWidth) => {
-    sheet.style.transformOrigin = 'center top';
-    currentOriginX = vw / 2;
-    currentOriginY = 0;
-  };
-
-  const setSheetOriginPivot = (ox, oy) => {
-    sheet.style.transformOrigin = `${ox.toFixed(1)}px ${oy.toFixed(1)}px`;
-    currentOriginX = ox;
-    currentOriginY = oy;
-  };
-
-  const readLiveTransform = () => {
-    try {
-      const matrix = new DOMMatrixReadOnly(getComputedStyle(sheet).transform);
-      return {
-        x: Number.isFinite(matrix.m41) ? matrix.m41 : currentX,
-        y: Number.isFinite(matrix.m42) ? matrix.m42 : currentY,
-        scaleX: Number.isFinite(matrix.a) && matrix.a > 0.01 ? matrix.a : currentScaleX,
-        scaleY: Number.isFinite(matrix.d) && matrix.d > 0.01 ? matrix.d : currentScaleY,
-      };
-    } catch (e) {}
-    return { x: currentX, y: currentY, scaleX: currentScaleX, scaleY: currentScaleY };
-  };
-
-  /* تولید کی‌فریم‌های فنر هارمونیک نامتقارن ۵۲۰ میلی‌ثانیه‌ای (Anisotropic Spring):
-     محور افقی (scaleX) کمی سریع‌تر از عمودی (scaleY) شکفته می‌شود با ریز-جهش مخملی ~1.4% و میرایی بدون لرزش */
-  const buildAnisotropicBloomKeyframes = (targetY) => {
-    const steps = 28;
-    const zeta = 0.794;
-    const s = Math.sqrt(1 - zeta * zeta);
-    const wdY = Math.PI / 0.45;
-    const wnY = wdY / s;
-    const wdX = Math.PI / 0.38;
-    const wnX = wdX / s;
-
-    const evalHarmonic = (u, wn, wd) => {
-      if (u <= 0) return 0;
-      if (u >= 1) return 1;
-      const env = Math.exp(-zeta * wn * u);
-      let val = 1 - env * (Math.cos(wd * u) + (zeta / s) * Math.sin(wd * u));
-      if (u > 0.88) {
-        const k = (u - 0.88) / 0.12;
-        const smooth = k * k * (3 - 2 * k);
-        val = val * (1 - smooth) + smooth;
-      }
-      return val;
-    };
-
-    const yFixed = targetY.toFixed(1);
-    const frames = [];
-    for (let i = 0; i <= steps; i++) {
-      const u = i / steps;
-      const px = evalHarmonic(u, wnX, wdX);
-      const py = evalHarmonic(u, wnY, wdY);
-      const sx = BLOOM_MIN_SCALE_X + (1 - BLOOM_MIN_SCALE_X) * px;
-      const sy = BLOOM_MIN_SCALE_Y + (1 - BLOOM_MIN_SCALE_Y) * py;
-      const op = u >= 0.14 ? 1 : Math.min(1, u / 0.14);
-      frames.push({
-        offset: u,
-        opacity: Number(op.toFixed(3)),
-        transform: `translate3d(0px, ${yFixed}px, 0) scale3d(${sx.toFixed(4)}, ${sy.toFixed(4)}, 1)`,
-      });
+  const applyTransformOrigin = (ox, oy) => {
+    if (ox === null || oy === null) {
+      activeOriginX = null;
+      activeOriginY = null;
+      sheet.style.transformOrigin = 'center top';
+    } else {
+      activeOriginX = ox;
+      activeOriginY = oy;
+      sheet.style.transformOrigin = `${ox.toFixed(1)}px ${oy.toFixed(1)}px`;
     }
-    return frames;
   };
 
-  /* تولید کی‌فریم‌های فنر هارمونیک متصل به سرعت واقعی انگشت (Velocity-Coupled Detent Spring)
-     برای نشستن مخملی شیت روی حالت نیمه‌باز یا تمام‌صفحه بدون هیچ پرش یا شکاف پایینی */
-  const buildVelocityDetentKeyframes = ({
-    fromX,
-    fromY,
-    fromScaleX,
-    fromScaleY,
-    toY,
-    velY,
-    vh,
-    isFullscreenTarget,
-    durationMs,
-  }) => {
-    const steps = 28;
-    const T = Math.max(0.32, durationMs / 1000);
-    const v0 = Math.max(-2200, Math.min(2200, Number(velY) || 0));
-    const speedNorm = Math.min(1, Math.abs(v0) / 1800);
-    const zeta = 0.805 - speedNorm * 0.055;
-    const s = Math.sqrt(1 - zeta * zeta);
-    const wn = (12.0 + speedNorm * 2.2) / (T / 0.5);
-    const wd = wn * s;
+  /* اعمال یک‌جا و مستقیم وضعیت فعلی فنر روی لایه‌های GPU (صرفاً transform و opacity) */
+  const renderPhysicsFrame = () => {
+    sheet.style.transform = `translate3d(${phys.x.toFixed(2)}px, ${phys.y.toFixed(2)}px, 0) scale3d(${phys.sx.toFixed(4)}, ${phys.sy.toFixed(4)}, 1)`;
+    sheet.style.opacity = clampNum(phys.op, 0, 1).toFixed(3);
+    modal.style.opacity = clampNum(phys.bd, 0, 1).toFixed(3);
 
-    const A = fromY - toY;
-    const B = (v0 + zeta * wn * A) / wd;
-
-    const frames = [];
-    for (let i = 0; i <= steps; i++) {
-      const u = i / steps;
-      const t = u * T;
-      const env = Math.exp(-zeta * wn * t);
-      const easeProg = 1 - Math.pow(1 - u, 3);
-
-      let yRaw = toY + env * (A * Math.cos(wd * t) + B * Math.sin(wd * t));
-      if (u > 0.86) {
-        const k = (u - 0.86) / 0.14;
-        const smooth = k * k * (3 - 2 * k);
-        yRaw = yRaw * (1 - smooth) + toY * smooth;
-      }
-
-      const xVal = fromX * (1 - easeProg);
-      let sx = fromScaleX + (1 - fromScaleX) * easeProg;
-      let sy = fromScaleY + (1 - fromScaleY) * easeProg;
-      let yEff = yRaw;
-
-      if (isFullscreenTarget && yRaw < 0) {
-        // تبدیل انرژی مازاد رسیدن به سقف به کشسانی بسیار لطیف عمودی تا لبه پایینی هیچ‌گاه از کادر جدا نشود
-        const over = Math.min(20, Math.abs(yRaw));
-        yEff = -over * 0.10;
-        const stretch = (over / Math.max(360, vh)) * 0.72;
-        sy += stretch;
-        sx -= stretch * 0.32;
+    if (mainStageEl) {
+      const clampedDepth = clampNum(phys.sd, 0, 1);
+      if (clampedDepth <= 0.001) {
+        mainStageEl.classList.remove('is-stage-settled-back', 'is-stage-animating', 'is-stage-restoring');
+        mainStageEl.style.transition = '';
+        mainStageEl.style.transform = '';
       } else {
-        yEff = Math.max(-14, Math.min(vh, yRaw));
+        mainStageEl.classList.add('is-stage-animating', 'is-stage-settled-back');
+        mainStageEl.style.transition = 'none';
+        const stageScale = 1 - clampedDepth * 0.046;
+        const stageY = clampedDepth * 10;
+        mainStageEl.style.transform = `translate3d(0, ${stageY.toFixed(2)}px, 0) scale3d(${stageScale.toFixed(4)}, ${stageScale.toFixed(4)}, 1)`;
       }
-
-      if (i === steps) {
-        yEff = toY;
-        sx = 1;
-        sy = 1;
-      }
-
-      frames.push({
-        offset: u,
-        transform: `translate3d(${xVal.toFixed(1)}px, ${yEff.toFixed(1)}px, 0) scale3d(${sx.toFixed(4)}, ${sy.toFixed(4)}, 1)`,
-      });
     }
-    return frames;
   };
 
-  /* تولید کی‌فریم‌های جمع شدن معکوس نامتقارن به سمت مرکز دکمه + */
-  const buildReverseBloomKeyframes = ({ startX, startY, startScaleX, startScaleY, targetY }) => {
-    const steps = 20;
-    const frames = [];
-    for (let i = 0; i <= steps; i++) {
-      const u = i / steps;
-      // منحنی شتاب‌گیر نرم معکوس (smooth ease-in-out با پیشروی اندک عمودی برای جمع شدن طبیعی)
-      const easeMain = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
-      const easeY = Math.min(1, Math.pow(u, 0.88) * (1 - 0.12 * (1 - u)) + 0.12 * easeMain);
-      const easeX = Math.min(1, Math.pow(u, 1.06));
-      const x = startX * (1 - easeMain);
-      const y = startY + (targetY - startY) * easeMain;
-      const sx = startScaleX + (BLOOM_MIN_SCALE_X - startScaleX) * easeX;
-      const sy = startScaleY + (BLOOM_MIN_SCALE_Y - startScaleY) * easeY;
-      const op = u < 0.56 ? 1 : Math.max(0, 1 - (u - 0.56) / 0.44);
-      frames.push({
-        offset: u,
-        opacity: Number(op.toFixed(3)),
-        transform: `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale3d(${sx.toFixed(4)}, ${sy.toFixed(4)}, 1)`,
-      });
-    }
-    return frames;
+  /* حل‌کننده عددی فنر میراشونده با گام‌های ریز ثابت (Semi-Implicit Euler Sub-stepping) */
+  const stepSpring = (pos, vel, target, stiffness, damping, dt) => {
+    const accel = -stiffness * (pos - target) - damping * vel;
+    const nextVel = vel + accel * dt;
+    const nextPos = pos + nextVel * dt;
+    return [nextPos, nextVel];
   };
 
-  const runSheetWaapi = (keyframes, durationMs, finalTransform, finalOpacity, onComplete) => {
-    cancelSheetAnimation();
-    sheet.style.transition = 'none';
+  const isChannelSettled = (pos, vel, target, posEps, velEps) =>
+    Math.abs(pos - target) <= posEps && Math.abs(vel) <= velEps;
 
-    if (typeof sheet.animate === 'function') {
-      const anim = sheet.animate(keyframes, {
-        duration: Math.max(120, Math.round(durationMs)),
-        easing: 'linear',
-        fill: 'forwards',
-      });
-      activeSheetAnim = anim;
-      anim.onfinish = () => {
-        if (activeSheetAnim !== anim) return;
-        sheet.style.transform = finalTransform;
-        if (finalOpacity !== null && finalOpacity !== undefined) {
-          sheet.style.opacity = String(finalOpacity);
-        }
-        activeSheetAnim = null;
-        try {
-          anim.cancel();
-        } catch (e) {}
-        if (typeof onComplete === 'function') onComplete();
-      };
-      return true;
+  const runSpringFrame = (now) => {
+    if (!springRafId) return;
+    if (!springLastTime) springLastTime = now;
+    const rawDt = Math.min(0.032, Math.max(0.001, (now - springLastTime) / 1000));
+    springLastTime = now;
+
+    // تقسیم فریم به زیرگام‌های حداکثر ۸ میلی‌ثانیه‌ای برای پایداری کامل روی 60/90/120/144Hz
+    const subSteps = Math.max(1, Math.ceil(rawDt / 0.008));
+    const dt = rawDt / subSteps;
+
+    for (let s = 0; s < subSteps; s++) {
+      [phys.x, phys.vx] = stepSpring(phys.x, phys.vx, phys.tx, phys.kx, phys.cx, dt);
+      [phys.y, phys.vy] = stepSpring(phys.y, phys.vy, phys.ty, phys.ky, phys.cy, dt);
+      [phys.sx, phys.vsx] = stepSpring(phys.sx, phys.vsx, phys.tsx, phys.ksx, phys.csx, dt);
+      [phys.sy, phys.vsy] = stepSpring(phys.sy, phys.vsy, phys.tsy, phys.ksy, phys.csy, dt);
+      [phys.op, phys.vop] = stepSpring(phys.op, phys.vop, phys.top, phys.kop, phys.cop, dt);
+      [phys.bd, phys.vbd] = stepSpring(phys.bd, phys.vbd, phys.tbd, phys.kbd, phys.cbd, dt);
+      [phys.sd, phys.vsd] = stepSpring(phys.sd, phys.vsd, phys.tsd, phys.ksd, phys.csd, dt);
     }
-    return false;
+
+    phys.sx = Math.max(0.08, phys.sx);
+    phys.sy = Math.max(0.08, phys.sy);
+    phys.op = clampNum(phys.op, 0, 1);
+    phys.bd = clampNum(phys.bd, 0, 1);
+    phys.sd = clampNum(phys.sd, 0, 1);
+
+    // در حالت بستن، به محض رسیدن شیت به نزدیکی دکمه +، ریز-جهش درجا روی دکمه اجرا شود
+    if (springMode === 'close' && !fabReboundFired && (phys.sx <= 0.26 || phys.op <= 0.20)) {
+      fabReboundFired = true;
+      setFabVisualPhase('rebounding');
+    }
+
+    renderPhysicsFrame();
+
+    const settled =
+      isChannelSettled(phys.x, phys.vx, phys.tx, 0.25, 4) &&
+      isChannelSettled(phys.y, phys.vy, phys.ty, 0.3, 4) &&
+      isChannelSettled(phys.sx, phys.vsx, phys.tsx, 0.0012, 0.015) &&
+      isChannelSettled(phys.sy, phys.vsy, phys.tsy, 0.0012, 0.015) &&
+      isChannelSettled(phys.op, phys.vop, phys.top, 0.005, 0.04) &&
+      isChannelSettled(phys.bd, phys.vbd, phys.tbd, 0.005, 0.04) &&
+      isChannelSettled(phys.sd, phys.vsd, phys.tsd, 0.004, 0.03);
+
+    if (settled) {
+      const finishedMode = springMode;
+      phys.x = phys.tx; phys.vx = 0;
+      phys.y = phys.ty; phys.vy = 0;
+      phys.sx = phys.tsx; phys.vsx = 0;
+      phys.sy = phys.tsy; phys.vsy = 0;
+      phys.op = phys.top; phys.vop = 0;
+      phys.bd = phys.tbd; phys.vbd = 0;
+      phys.sd = phys.tsd; phys.vsd = 0;
+      renderPhysicsFrame();
+      stopSpringLoop();
+
+      if (finishedMode === 'open') {
+        applyTransformOrigin(null, null);
+        sheet.classList.remove('is-specular-sweeping');
+      } else if (finishedMode === 'detent' && !isFullscreen) {
+        const m = computeHalfMetrics();
+        scrollBody.style.maxHeight = `${m.maxScrollBodyH}px`;
+      } else if (finishedMode === 'close' && !fabReboundFired) {
+        fabReboundFired = true;
+        setFabVisualPhase('rebounding');
+      }
+      return;
+    }
+
+    springRafId = requestAnimationFrame(runSpringFrame);
+  };
+
+  const startSpringLoop = (mode) => {
+    if (springRafId) {
+      cancelAnimationFrame(springRafId);
+      springRafId = null;
+    }
+    springMode = mode;
+    springLastTime = performance.now();
+    springRafId = requestAnimationFrame(runSpringFrame);
   };
 
   const syncIslandVisibilityForFullscreen = (hideIsland) => {
@@ -6024,179 +5967,116 @@ function initComposerShutterGesture() {
     return { vh, restY: computedRestY, maxScrollBodyH };
   };
 
-  const computeAdaptiveDuration = (distPx, velY) => {
-    const speedNorm = Math.min(1, Math.abs(velY) / 1800);
-    const baseDur = Math.round(510 - speedNorm * 85 + Math.min(30, Math.abs(distPx) * 0.04));
-    return Math.round(Math.max(410, Math.min(530, baseDur)) * readMotionScale());
-  };
-
   const snapToHalf = (initialVel = 0) => {
     if (!isMobileShutter()) return;
-    const live = readLiveTransform();
-    clearAllChoreographyTimers(false);
-    cancelSheetAnimation();
+    clearAuxTimers();
     setFullscreenState(false);
 
     const metrics = computeHalfMetrics();
-    const vw = window.innerWidth;
     cachedVh = metrics.vh;
     restY = metrics.restY;
     sheet.style.setProperty('--composer-sheet-h', `${metrics.vh}px`);
 
-    const startX = live.x + (currentOriginX - vw / 2) * (1 - live.scaleX);
-    const startY = live.y + currentOriginY * (1 - live.scaleY);
-    const dur = computeAdaptiveDuration(restY - startY, initialVel);
+    sheet.classList.remove('is-spring-veiled', 'is-spring-closing', 'is-spring-content-hidden');
+    applyTransformOrigin(null, null);
 
-    modal.style.transition = `opacity ${dur}ms ${IOS_SILK_CURVE}`;
-    modal.style.opacity = '1';
-    updateMainStageDepth(0.65, true);
+    const clampedVel = clampNum(initialVel, -3200, 3200);
+    phys.tx = 0; phys.kx = 340; phys.cx = 28;
+    phys.ty = restY; phys.vy = clampedVel; phys.ky = 315; phys.cy = 26.2;
+    phys.tsx = 1; phys.ksx = 340; phys.csx = 26;
+    phys.tsy = 1; phys.ksy = 310; phys.csy = 24.5;
+    // کشسانی بسیار ظریف وابسته به سرعت رها کردن انگشت
+    const velImpulse = clampNum(-clampedVel * 0.00018, -0.22, 0.22);
+    phys.vsy += velImpulse;
+    phys.vsx -= velImpulse * 0.45;
+    phys.top = 1; phys.kop = 520; phys.cop = 36;
+    phys.tbd = 1; phys.kbd = 320; phys.cbd = 30;
+    phys.tsd = 0.65; phys.ksd = 280; phys.csd = 28;
 
-    sheet.classList.remove('is-bloom-veiled', 'is-bloom-closing', 'is-bloom-content-hidden');
-    setSheetOriginCenterTop(vw);
-    sheet.style.opacity = '1';
-
-    const finalTransform = `translate3d(0px, ${restY.toFixed(1)}px, 0) scale3d(1, 1, 1)`;
-    const keyframes = buildVelocityDetentKeyframes({
-      fromX: startX,
-      fromY: startY,
-      fromScaleX: live.scaleX,
-      fromScaleY: live.scaleY,
-      toY: restY,
-      velY: initialVel,
-      vh: metrics.vh,
-      isFullscreenTarget: false,
-      durationMs: dur,
-    });
-
-    currentX = 0;
-    currentY = restY;
-    currentScaleX = 1;
-    currentScaleY = 1;
-
-    const onDone = () => {
-      sheet.style.transition = 'none';
-      if (!isFullscreen) {
-        scrollBody.style.maxHeight = `${metrics.maxScrollBodyH}px`;
-      }
-    };
-
-    if (!runSheetWaapi(keyframes, dur, finalTransform, 1, onDone)) {
-      sheet.style.transition = `transform ${dur}ms ${IOS_SHEET_SPRING}`;
-      sheet.style.transform = finalTransform;
-      settleTimer = setTimeout(() => {
-        settleTimer = null;
-        onDone();
-      }, dur + 20);
-    }
+    startSpringLoop('detent');
   };
 
   const snapToFullscreen = (initialVel = 0) => {
     if (!isMobileShutter()) return;
-    const live = readLiveTransform();
-    clearAllChoreographyTimers(false);
-    cancelSheetAnimation();
+    clearAuxTimers();
 
     const metrics = computeHalfMetrics();
-    const vw = window.innerWidth;
     cachedVh = metrics.vh;
     restY = metrics.restY;
     sheet.style.setProperty('--composer-sheet-h', `${metrics.vh}px`);
 
-    const startX = live.x + (currentOriginX - vw / 2) * (1 - live.scaleX);
-    const startY = live.y + currentOriginY * (1 - live.scaleY);
-    const dur = computeAdaptiveDuration(startY, initialVel);
     scrollBody.style.maxHeight = '';
     setFullscreenState(true);
 
-    modal.style.transition = `opacity ${dur}ms ${IOS_SILK_CURVE}`;
-    modal.style.opacity = '1';
-    updateMainStageDepth(1, true);
+    sheet.classList.remove('is-spring-veiled', 'is-spring-closing', 'is-spring-content-hidden');
+    applyTransformOrigin(null, null);
 
-    sheet.classList.remove('is-bloom-veiled', 'is-bloom-closing', 'is-bloom-content-hidden');
-    setSheetOriginCenterTop(vw);
-    sheet.style.opacity = '1';
+    const clampedVel = clampNum(initialVel, -3200, 3200);
+    phys.tx = 0; phys.kx = 340; phys.cx = 28;
+    phys.ty = 0; phys.vy = clampedVel; phys.ky = 325; phys.cy = 27.5;
+    phys.tsx = 1; phys.ksx = 340; phys.csx = 26;
+    phys.tsy = 1; phys.ksy = 310; phys.csy = 25;
+    const velImpulse = clampNum(-clampedVel * 0.00016, -0.2, 0.2);
+    phys.vsy += velImpulse;
+    phys.vsx -= velImpulse * 0.45;
+    phys.top = 1; phys.kop = 520; phys.cop = 36;
+    phys.tbd = 1; phys.kbd = 320; phys.cbd = 30;
+    phys.tsd = 1; phys.ksd = 280; phys.csd = 28;
 
-    const finalTransform = 'translate3d(0px, 0px, 0) scale3d(1, 1, 1)';
-    const keyframes = buildVelocityDetentKeyframes({
-      fromX: startX,
-      fromY: startY,
-      fromScaleX: live.scaleX,
-      fromScaleY: live.scaleY,
-      toY: 0,
-      velY: initialVel,
-      vh: metrics.vh,
-      isFullscreenTarget: true,
-      durationMs: dur,
-    });
-
-    currentX = 0;
-    currentY = 0;
-    currentScaleX = 1;
-    currentScaleY = 1;
-
-    const onDone = () => {
-      sheet.style.transition = 'none';
-    };
-
-    if (!runSheetWaapi(keyframes, dur, finalTransform, 1, onDone)) {
-      sheet.style.transition = `transform ${dur}ms ${IOS_SHEET_SPRING}`;
-      sheet.style.transform = finalTransform;
-      settleTimer = setTimeout(() => {
-        settleTimer = null;
-        onDone();
-      }, dur + 20);
-    }
+    startSpringLoop('detent');
 
     playTactileSound('pop');
     triggerHaptic(8);
   };
 
   const recalculateHalfHeight = () => {
-    if (!isMobileShutter() || isFullscreen || dragging || activeSheetAnim) return;
+    if (!isMobileShutter() || isFullscreen || dragging) return;
     if (modal.classList.contains('hidden') || modal.classList.contains('is-closing')) return;
     const metrics = computeHalfMetrics();
     cachedVh = metrics.vh;
     restY = metrics.restY;
     sheet.style.setProperty('--composer-sheet-h', `${metrics.vh}px`);
     scrollBody.style.maxHeight = `${metrics.maxScrollBodyH}px`;
-    setSheetOriginCenterTop();
-    sheet.style.transition = `transform 340ms ${IOS_SILK_CURVE}`;
-    sheet.style.transform = `translate3d(0px, ${restY.toFixed(1)}px, 0) scale3d(1, 1, 1)`;
-    currentX = 0;
-    currentY = restY;
-    currentScaleX = 1;
-    currentScaleY = 1;
+
+    phys.tx = 0;
+    phys.ty = restY; phys.ky = 320; phys.cy = 28;
+    phys.tsx = 1; phys.tsy = 1;
+    phys.top = 1; phys.tbd = 1; phys.tsd = 0.65;
+    startSpringLoop('detent');
   };
 
   const handleDesktopResize = () => {
-    clearAllChoreographyTimers(true);
-    cancelSheetAnimation();
+    stopSpringLoop();
+    clearAuxTimers();
     setFullscreenState(false);
     setFabVisualPhase('idle');
     scrollBody.style.maxHeight = '';
     sheet.style.removeProperty('--composer-sheet-h');
     sheet.classList.remove(
       'is-fullscreen',
-      'is-bloom-veiled',
-      'is-bloom-closing',
-      'is-bloom-content-hidden',
+      'is-spring-veiled',
+      'is-spring-closing',
+      'is-spring-content-hidden',
       'is-specular-sweeping'
     );
+    applyTransformOrigin(null, null);
     sheet.style.transformOrigin = '';
     sheet.style.transition = '';
     sheet.style.transform = '';
     sheet.style.opacity = '';
     modal.style.transition = '';
     modal.style.opacity = '';
+    if (mainStageEl) {
+      mainStageEl.classList.remove('is-stage-settled-back', 'is-stage-animating', 'is-stage-restoring');
+      mainStageEl.style.transition = '';
+      mainStageEl.style.transform = '';
+    }
   };
 
-  /* شکفتن درجا از مختصات دقیق مرکز دکمه + (iOS 27 Anisotropic Liquid Spring):
-     - قفل کردن transform-origin دقیقاً روی مرکز دکمه + نسبت به جایگاه شیت (pivotX = fabCx, pivotY = fabCy - restY)
-     - شکفتن نامتقارن ۵۲۰ میلی‌ثانیه‌ای (scaleX سریع‌تر از scaleY با ریز-جهش مخملی ~1.4%)
-     - عبور موج نور سفید بالایی و ورود موجی محتوای داخلی (35ms هدر، 65ms عنوان، 95ms زیرکارها و تنظیمات) */
-  const animateOpen = () => {
-    clearAllChoreographyTimers(true);
-    cancelSheetAnimation();
+  /* باز شدن شیت با فیزیک فنر نامتقارن واقعی از نقطه مرکز دکمه + (In-Place Pivot Bloom) */
+  const animateOpen = (sourceEl = null) => {
+    stopSpringLoop();
+    clearAuxTimers();
     if (!isMobileShutter()) {
       handleDesktopResize();
       return;
@@ -6214,144 +6094,107 @@ function initComposerShutterGesture() {
     sheet.style.setProperty('--composer-sheet-h', `${vh}px`);
     scrollBody.style.maxHeight = `${metrics.maxScrollBodyH}px`;
 
-    const fabCenter = getFabCenterPoint(vw, vh);
-    const pivotX = fabCenter.cx;
-    const pivotY = fabCenter.cy - restY;
+    const origin = getOriginCenterPoint(sourceEl, vw, vh);
+    if (origin.isFab) {
+      setFabVisualPhase('dissolved');
+    }
 
-    setFabVisualPhase('hidden');
+    // قفل کردن نقطه اتکا (transform-origin) دقیقاً روی مرکز دکمه + در دستگاه مختصات شیت
+    const pivX = clampNum(origin.cx, 24, vw - 24);
+    const pivY = clampNum(origin.cy - restY, 24, vh - 24);
+    applyTransformOrigin(pivX, pivY);
 
-    modal.style.transition = 'none';
-    modal.style.opacity = '0';
-    sheet.style.transition = 'none';
-    sheet.style.opacity = '0';
-    setSheetOriginPivot(pivotX, pivotY);
-    sheet.classList.remove('is-bloom-closing', 'is-specular-sweeping');
-    sheet.classList.add('is-bloom-veiled', 'is-bloom-content-hidden');
-    sheet.style.transform = `translate3d(0px, ${restY.toFixed(1)}px, 0) scale3d(${BLOOM_MIN_SCALE_X}, ${BLOOM_MIN_SCALE_Y}, 1)`;
-    currentX = 0;
-    currentY = restY;
-    currentScaleX = BLOOM_MIN_SCALE_X;
-    currentScaleY = BLOOM_MIN_SCALE_Y;
-    updateMainStageDepth(0, false);
+    sheet.classList.remove('is-spring-closing', 'is-specular-sweeping');
+    sheet.classList.add('is-spring-veiled', 'is-spring-content-hidden');
 
+    // وضعیت شروع دقیق روی مرکز دکمه + با فنر نامتقارن میراشونده (عرض +۰.۸٪ و ارتفاع +۱.۴٪ بدون لرزش اضافی)
+    phys.x = 0; phys.vx = 0; phys.tx = 0; phys.kx = 340; phys.cx = 28;
+    phys.y = restY + 16; phys.vy = -165; phys.ty = restY; phys.ky = 300; phys.cy = 27.5;
+    phys.sx = 0.16; phys.vsx = 1.4; phys.tsx = 1; phys.ksx = 360; phys.csx = 29.5;
+    phys.sy = 0.14; phys.vsy = 1.1; phys.tsy = 1; phys.ksy = 295; phys.csy = 25.8;
+    phys.op = 0.22; phys.vop = 4.2; phys.top = 1; phys.kop = 500; phys.cop = 36;
+    phys.bd = 0; phys.vbd = 0; phys.tbd = 1; phys.kbd = 265; phys.cbd = 28;
+    phys.sd = 0; phys.vsd = 0; phys.tsd = 0.65; phys.ksd = 245; phys.csd = 27;
+
+    fabReboundFired = false;
+    renderPhysicsFrame();
     void sheet.offsetWidth;
 
-    const bloomDuration = Math.round(520 * readMotionScale());
-    const finalTransform = `translate3d(0px, ${restY.toFixed(1)}px, 0) scale3d(1, 1, 1)`;
-    const bloomKeyframes = buildAnisotropicBloomKeyframes(restY);
+    startSpringLoop('open');
 
-    requestAnimationFrame(() => {
-      modal.style.transition = `opacity ${Math.round(340 * readMotionScale())}ms ${IOS_SILK_CURVE}`;
-      modal.style.opacity = '1';
-      updateMainStageDepth(0.65, true);
-
+    // رهاسازی موجی محتوای داخلی و عبور موج نور شیشه روی فریم بعدی
+    contentRevealRafId = requestAnimationFrame(() => {
+      contentRevealRafId = null;
+      sheet.classList.remove('is-spring-veiled', 'is-spring-content-hidden');
       sheet.classList.add('is-specular-sweeping');
-      sheet.classList.remove('is-bloom-veiled', 'is-bloom-content-hidden');
-      currentX = 0;
-      currentY = restY;
-      currentScaleX = 1;
-      currentScaleY = 1;
-
-      const onOpenSettled = () => {
-        sheet.style.transition = 'none';
+      specularClearTimer = setTimeout(() => {
+        specularClearTimer = null;
         sheet.classList.remove('is-specular-sweeping');
-        setSheetOriginCenterTop(window.innerWidth);
-      };
-
-      if (!runSheetWaapi(bloomKeyframes, bloomDuration, finalTransform, 1, onOpenSettled)) {
-        sheet.style.transition = `transform ${bloomDuration}ms ${IOS_SHEET_SPRING}, opacity 110ms ease`;
-        sheet.style.opacity = '1';
-        sheet.style.transform = finalTransform;
-        settleTimer = setTimeout(() => {
-          settleTimer = null;
-          onOpenSettled();
-        }, bloomDuration + 20);
-      }
+      }, 540);
     });
   };
 
-  /* جمع شدن معکوس دقیق و سیال به همان نقطه مرکز دکمه + و بازگشت فنری درجا */
+  /* بسته شدن معکوس پیوسته به سمت نقطه مرکز دکمه + بدون هیچ پرش اولیه حتی از وسط درگ یا تمام‌صفحه */
   const animateClose = (initialVel = 0) => {
+    stopSpringLoop();
+    clearAuxTimers();
     if (!isMobileShutter()) return;
-    const live = readLiveTransform();
-    clearAllChoreographyTimers(false);
-    cancelSheetAnimation();
     setFullscreenState(false);
 
     const vw = window.innerWidth;
     const vh = getViewportH();
     sheet.style.setProperty('--composer-sheet-h', `${vh}px`);
 
-    const speedBoost = Math.min(1, Math.abs(initialVel) / 1600);
-    const dur = Math.round((330 - speedBoost * 75) * readMotionScale());
+    const fabOrigin = getOriginCenterPoint(null, vw, vh);
+    const pivX = clampNum(fabOrigin.cx, 24, vw - 24);
+    const pivY = clampNum(fabOrigin.cy - restY, 24, vh - 24);
 
-    const fabCenter = getFabCenterPoint(vw, vh);
-    const pivotX = fabCenter.cx;
-    const pivotY = fabCenter.cy - restY;
+    // محاسبه جبران مختصات قبل از تغییر transform-origin تا هیچ پرش بصری رخ ندهد
+    const rect = sheet.getBoundingClientRect();
+    const liveSx = Math.max(0.12, phys.sx || 1);
+    const liveSy = Math.max(0.12, phys.sy || 1);
+    applyTransformOrigin(pivX, pivY);
 
-    // جبران ریاضی تغییر نقطه اتکا تا هنگام شروع بسته شدن هیچ پرش پیکسلی ایجاد نشود
-    const startX = live.x + (currentOriginX - pivotX) * (1 - live.scaleX);
-    const startY = live.y + (currentOriginY - pivotY) * (1 - live.scaleY);
+    const compensatedX = Number.isFinite(rect.left) ? rect.left - pivX * (1 - liveSx) : phys.x;
+    const compensatedY = Number.isFinite(rect.top) ? rect.top - pivY * (1 - liveSy) : phys.y;
 
-    sheet.style.transition = 'none';
-    setSheetOriginPivot(pivotX, pivotY);
-    sheet.style.transform = `translate3d(${startX.toFixed(1)}px, ${startY.toFixed(1)}px, 0) scale3d(${live.scaleX.toFixed(4)}, ${live.scaleY.toFixed(4)}, 1)`;
-    void sheet.offsetWidth;
+    sheet.classList.remove('is-spring-veiled', 'is-specular-sweeping');
+    sheet.classList.add('is-spring-closing', 'is-spring-content-hidden');
 
-    modal.style.transition = `opacity ${dur}ms ${IOS_CLOSE_CURVE}`;
-    modal.style.opacity = '0';
-    updateMainStageDepth(0, true);
+    const releaseVelY = clampNum(initialVel, -800, 3200);
+    phys.x = compensatedX; phys.vx = 0; phys.tx = 0; phys.kx = 380; phys.cx = 36;
+    phys.y = compensatedY; phys.vy = releaseVelY * 0.42; phys.ty = restY + 12; phys.ky = 380; phys.cy = 36;
+    phys.sx = liveSx; phys.vsx = -1.2; phys.tsx = 0.14; phys.ksx = 380; phys.csx = 36;
+    phys.sy = liveSy; phys.vsy = -1.5; phys.tsy = 0.14; phys.ksy = 365; phys.csy = 35;
+    phys.op = Math.min(1, Math.max(0.2, phys.op)); phys.vop = -0.8; phys.top = 0; phys.kop = 360; phys.cop = 34;
+    phys.tbd = 0; phys.kbd = 360; phys.cbd = 34;
+    phys.tsd = 0; phys.ksd = 340; phys.csd = 32;
 
-    sheet.classList.remove('is-bloom-veiled', 'is-specular-sweeping');
-    sheet.classList.add('is-bloom-closing', 'is-bloom-content-hidden');
-
-    const finalTransform = `translate3d(0px, ${restY.toFixed(1)}px, 0) scale3d(${BLOOM_MIN_SCALE_X}, ${BLOOM_MIN_SCALE_Y}, 1)`;
-    const closeKeyframes = buildReverseBloomKeyframes({
-      startX,
-      startY,
-      startScaleX: live.scaleX,
-      startScaleY: live.scaleY,
-      targetY: restY,
-    });
-
-    currentX = 0;
-    currentY = restY;
-    currentScaleX = BLOOM_MIN_SCALE_X;
-    currentScaleY = BLOOM_MIN_SCALE_Y;
-
-    if (!runSheetWaapi(closeKeyframes, dur, finalTransform, 0, null)) {
-      sheet.style.transition = `transform ${dur}ms ${IOS_CLOSE_CURVE}, opacity ${Math.round(dur * 0.42)}ms ease ${Math.round(dur * 0.54)}ms`;
-      sheet.style.transform = finalTransform;
-      sheet.style.opacity = '0';
-    }
-
-    fabReturnTimer = setTimeout(() => {
-      fabReturnTimer = null;
-      setFabVisualPhase('returning');
-    }, Math.max(125, Math.round(dur * 0.54)));
+    fabReboundFired = false;
+    renderPhysicsFrame();
+    startSpringLoop('close');
   };
 
   const resetState = () => {
-    clearAllChoreographyTimers(false);
-    cancelSheetAnimation();
+    stopSpringLoop();
+    clearAuxTimers();
     isFullscreen = false;
-    currentX = 0;
-    currentY = 0;
-    currentScaleX = 1;
-    currentScaleY = 1;
-    currentOriginX = window.innerWidth / 2;
-    currentOriginY = 0;
     dragging = false;
     suppressComposerTap = false;
     dragLocked = false;
-    rafPending = false;
+    dragRafPending = false;
     touchSamples = [];
+    fabReboundFired = false;
 
-    const fabEl = document.getElementById('fab-quick-add-btn');
-    if (fabEl && !fabEl.classList.contains('is-bloom-returning')) {
-      setFabVisualPhase('idle');
-    }
+    phys.x = 0; phys.vx = 0; phys.tx = 0;
+    phys.y = 0; phys.vy = 0; phys.ty = 0;
+    phys.sx = 1; phys.vsx = 0; phys.tsx = 1;
+    phys.sy = 1; phys.vsy = 0; phys.tsy = 1;
+    phys.op = 1; phys.vop = 0; phys.top = 1;
+    phys.bd = 0; phys.vbd = 0; phys.tbd = 0;
+    phys.sd = 0; phys.vsd = 0; phys.tsd = 0;
 
+    setFabVisualPhase('idle');
     syncIslandVisibilityForFullscreen(false);
     modal.style.transition = '';
     modal.style.opacity = '';
@@ -6359,15 +6202,21 @@ function initComposerShutterGesture() {
     sheet.style.removeProperty('--composer-sheet-h');
     sheet.classList.remove(
       'is-fullscreen',
-      'is-bloom-veiled',
-      'is-bloom-closing',
-      'is-bloom-content-hidden',
+      'is-spring-veiled',
+      'is-spring-closing',
+      'is-spring-content-hidden',
       'is-specular-sweeping'
     );
+    applyTransformOrigin(null, null);
     sheet.style.transformOrigin = '';
-    sheet.style.transition = 'none';
+    sheet.style.transition = '';
     sheet.style.opacity = '';
     sheet.style.transform = '';
+    if (mainStageEl) {
+      mainStageEl.classList.remove('is-stage-settled-back', 'is-stage-animating', 'is-stage-restoring');
+      mainStageEl.style.transition = '';
+      mainStageEl.style.transform = '';
+    }
   };
 
   sheet.addEventListener(
@@ -6387,14 +6236,14 @@ function initComposerShutterGesture() {
     const tag = e.target?.tagName;
     if ((tag === 'INPUT' || tag === 'TEXTAREA') && !isFullscreen) {
       scrollBody.scrollTop = 0;
-      snapToFullscreen(-360);
+      snapToFullscreen(-340);
     }
   });
 
   leadingBtn?.addEventListener('click', (e) => {
     e.stopPropagation();
     if (isMobileShutter() && isFullscreen) {
-      snapToHalf(320);
+      snapToHalf(280);
       playTactileSound('pop');
     } else {
       closeModal('task-composer-modal');
@@ -6405,21 +6254,14 @@ function initComposerShutterGesture() {
     if (e.target.closest('button')) return;
     if (!isMobileShutter() || dragging) return;
     if (!isFullscreen) {
-      snapToFullscreen(-520);
+      snapToFullscreen(-480);
     }
   });
 
-  /* تمام تغییرات GPU (شیت، پس‌زمینه مودال و عمق صفحه پشت) فقط یک‌بار در هر فریم rAF اعمال می‌شوند */
   const renderDragFrame = () => {
-    rafPending = false;
+    dragRafPending = false;
     if (!dragging) return;
-    sheet.style.transform = `translate3d(${currentX.toFixed(1)}px, ${currentY.toFixed(1)}px, 0) scale3d(${currentScaleX.toFixed(4)}, ${currentScaleY.toFixed(4)}, 1)`;
-    modal.style.opacity = pendingModalOpacity.toFixed(3);
-    if (mainStageEl) {
-      const stageScale = 1 - pendingStageDepth * 0.046;
-      const stageY = pendingStageDepth * 10;
-      mainStageEl.style.transform = `translate3d(0, ${stageY.toFixed(1)}px, 0) scale3d(${stageScale.toFixed(4)}, ${stageScale.toFixed(4)}, 1)`;
-    }
+    renderPhysicsFrame();
   };
 
   const computeReleaseVelocity = () => {
@@ -6436,45 +6278,47 @@ function initComposerShutterGesture() {
     return ((newest.y - oldest.y) / dt) * 1000;
   };
 
+  /* قابلیت قطع کردن فوری انیمیشن وسط حرکت (Interruptible Spring) */
   sheet.addEventListener(
     'touchstart',
     (e) => {
       if (!isMobileShutter() || e.touches.length !== 1) return;
       if (e.target.closest('[data-liquid-scrub-bar]')) return;
 
-      const vw = window.innerWidth;
-      const live = readLiveTransform();
-      clearAllChoreographyTimers(false);
-      cancelSheetAnimation();
+      const wasAnimating = springRafId !== null;
+      stopSpringLoop();
+      clearAuxTimers();
+
       cachedVh = getViewportH();
       sheet.style.setProperty('--composer-sheet-h', `${cachedVh}px`);
 
-      const handoffX = live.x + (currentOriginX - vw / 2) * (1 - live.scaleX);
-      const handoffY = live.y + currentOriginY * (1 - live.scaleY);
+      // اگر کاربر وسط باز شدن لمس کرد، مختصات بصری واقعی را بدون پرش به محور center top منتقل می‌کنیم
+      if (wasAnimating && (activeOriginX !== null || Math.abs(phys.sx - 1) > 0.02)) {
+        const liveRect = sheet.getBoundingClientRect();
+        phys.y = Number.isFinite(liveRect.top) ? clampNum(liveRect.top, 0, cachedVh) : restY;
+        phys.x = 0;
+        phys.sx = 1;
+        phys.sy = 1;
+      } else {
+        phys.x = 0;
+      }
 
+      phys.vx = 0;
+      phys.vy = 0;
+      phys.vsx = 0;
+      phys.vsy = 0;
+      phys.op = 1;
+      phys.bd = 1;
+      phys.sd = isFullscreen ? 1 : 0.65;
+
+      applyTransformOrigin(null, null);
       sheet.classList.remove(
-        'is-bloom-veiled',
-        'is-bloom-closing',
-        'is-bloom-content-hidden',
+        'is-spring-veiled',
+        'is-spring-closing',
+        'is-spring-content-hidden',
         'is-specular-sweeping'
       );
-      setSheetOriginCenterTop(vw);
-      sheet.style.transition = 'none';
-      sheet.style.opacity = '1';
-      sheet.style.transform = `translate3d(${handoffX.toFixed(1)}px, ${handoffY.toFixed(1)}px, 0) scale3d(${live.scaleX.toFixed(4)}, ${live.scaleY.toFixed(4)}, 1)`;
-      currentX = handoffX;
-      currentY = handoffY;
-      currentScaleX = live.scaleX;
-      currentScaleY = live.scaleY;
-      pendingModalOpacity = 1;
-      pendingStageDepth = isFullscreen ? 1 : 0.65;
-
-      modal.style.transition = 'none';
-      modal.style.opacity = '1';
-      if (mainStageEl) {
-        mainStageEl.classList.add('is-stage-animating', 'is-stage-settled-back');
-        mainStageEl.style.transition = 'none';
-      }
+      renderPhysicsFrame();
 
       const touch = e.touches[0];
       const now = performance.now();
@@ -6547,16 +6391,16 @@ function initComposerShutterGesture() {
       if (dragging) {
         // انتقال پیوسته (Hand-off): وقتی شیت به سقف رسید و لمس روی محتوا بود،
         // بدون نیاز به برداشتن انگشت، ادامه حرکت تبدیل به اسکرول محتوای داخلی شود!
-        if (!startedOnDragZone && stepDy < 0 && currentY <= 0.5) {
-          currentX = 0;
-          currentY = 0;
-          currentScaleX = 1;
-          currentScaleY = 1;
-          pendingModalOpacity = 1;
-          pendingStageDepth = 1;
+        if (!startedOnDragZone && stepDy < 0 && phys.y <= 0.5) {
+          phys.x = 0;
+          phys.y = 0;
+          phys.sx = 1;
+          phys.sy = 1;
+          phys.bd = 1;
+          phys.sd = 1;
           setFullscreenState(true);
-          if (!rafPending) {
-            rafPending = true;
+          if (!dragRafPending) {
+            dragRafPending = true;
             requestAnimationFrame(renderDragFrame);
           }
           scrollBody.scrollTop = Math.max(0, scrollBody.scrollTop - stepDy);
@@ -6573,7 +6417,7 @@ function initComposerShutterGesture() {
         touchSamples.push({ y: touch.clientY, t: now });
         if (touchSamples.length > 6) touchSamples.shift();
 
-        let nextY = currentY + stepDy;
+        let nextY = phys.y + stepDy;
         const vh = cachedVh || getViewportH();
 
         if (nextY < 0) {
@@ -6581,34 +6425,34 @@ function initComposerShutterGesture() {
             const overscroll = computeIosRubberBand(nextY, 44);
             nextY = overscroll;
             const pullRatio = Math.min(1, Math.abs(overscroll) / 24);
-            currentScaleY = 1 + pullRatio * 0.020;
-            currentScaleX = 1 - pullRatio * 0.010;
-            currentX = 0;
+            phys.sy = 1 + pullRatio * 0.022;
+            phys.sx = 1 - pullRatio * 0.011;
+            phys.x = 0;
           } else {
             nextY = 0;
-            currentX = 0;
-            currentScaleX = 1;
-            currentScaleY = 1;
+            phys.x = 0;
+            phys.sx = 1;
+            phys.sy = 1;
           }
-          pendingModalOpacity = 1;
-          pendingStageDepth = 1;
+          phys.bd = 1;
+          phys.sd = 1;
         } else if (nextY > restY) {
           // جمع‌شدگی افقی متقارن (scaleX -> 0.945) هنگام کشیدن شیت به پایین برای بستن
           const dismissProgress = Math.min(1, (nextY - restY) / Math.max(120, vh - restY));
-          currentScaleX = 1 - dismissProgress * 0.055;
-          currentScaleY = 1 - dismissProgress * 0.015;
-          currentX = 0;
-          pendingModalOpacity = Math.max(0.25, 1 - dismissProgress * 0.72);
-          pendingStageDepth = Math.max(0, 0.65 * (1 - dismissProgress));
+          phys.sx = 1 - dismissProgress * 0.055;
+          phys.sy = 1 - dismissProgress * 0.015;
+          phys.x = 0;
+          phys.bd = Math.max(0.25, 1 - dismissProgress * 0.72);
+          phys.sd = Math.max(0, 0.65 * (1 - dismissProgress));
         } else {
           // بازه بین نیمه‌باز و تمام‌صفحه: تغییر پیوسته ارتفاع و عمق صفحه پشت
           const expandProgress = 1 - nextY / Math.max(1, restY);
-          const velStretch = Math.max(-0.010, Math.min(0.010, -instantVel * 0.005));
-          currentScaleY = 1 + velStretch;
-          currentScaleX = 1 - velStretch * 0.5;
-          currentX = 0;
-          pendingModalOpacity = 1;
-          pendingStageDepth = 0.65 + expandProgress * 0.35;
+          const velStretch = clampNum(-instantVel * 0.0055, -0.012, 0.012);
+          phys.sy = 1 + velStretch;
+          phys.sx = 1 - velStretch * 0.5;
+          phys.x = 0;
+          phys.bd = 1;
+          phys.sd = 0.65 + expandProgress * 0.35;
 
           if (!detentHapticFired && nextY <= 16) {
             detentHapticFired = true;
@@ -6620,10 +6464,10 @@ function initComposerShutterGesture() {
           }
         }
 
-        currentY = nextY;
+        phys.y = nextY;
 
-        if (!rafPending) {
-          rafPending = true;
+        if (!dragRafPending) {
+          dragRafPending = true;
           requestAnimationFrame(renderDragFrame);
         }
       }
@@ -6636,18 +6480,18 @@ function initComposerShutterGesture() {
     dragLocked = false;
     if (!dragging) return;
     dragging = false;
-    rafPending = false;
+    dragRafPending = false;
 
     const velocityY = computeReleaseVelocity();
     touchSamples = [];
     const closeThresholdY = restY + 85;
 
-    if (currentY >= closeThresholdY || (velocityY > 680 && currentY > restY + 24)) {
+    if (phys.y >= closeThresholdY || (velocityY > 680 && phys.y > restY + 24)) {
       animateClose(velocityY);
       playTactileSound('pop');
       triggerHaptic(8);
       closeModal('task-composer-modal', true);
-    } else if (currentY <= restY * 0.48 || (velocityY < -540 && currentY < restY * 0.85)) {
+    } else if (phys.y <= restY * 0.48 || (velocityY < -540 && phys.y < restY * 0.85)) {
       snapToFullscreen(velocityY);
     } else {
       snapToHalf(velocityY);
@@ -8751,23 +8595,25 @@ function initApp() {
 
   const fabBtn = document.getElementById('fab-quick-add-btn');
   if (fabBtn) {
-    const clearFabPress = () => fabBtn.classList.remove('is-touch-pressed');
+    const clearFabPressAnticipation = () => {
+      fabBtn.classList.remove('is-fab-pressing');
+    };
     fabBtn.addEventListener(
       'pointerdown',
       (e) => {
-        if (e.button !== 0 && e.pointerType === 'mouse') return;
-        if (window.innerWidth < 640) {
-          fabBtn.classList.add('is-touch-pressed');
+        if (window.innerWidth < 640 && (e.pointerType !== 'mouse' || e.button === 0)) {
+          fabBtn.classList.remove('is-fab-rebounding');
+          fabBtn.classList.add('is-fab-pressing');
           triggerHaptic(5);
         }
       },
       { passive: true }
     );
-    fabBtn.addEventListener('pointerup', clearFabPress, { passive: true });
-    fabBtn.addEventListener('pointercancel', clearFabPress, { passive: true });
-    fabBtn.addEventListener('pointerleave', clearFabPress, { passive: true });
+    fabBtn.addEventListener('pointerup', clearFabPressAnticipation, { passive: true });
+    fabBtn.addEventListener('pointercancel', clearFabPressAnticipation, { passive: true });
+    fabBtn.addEventListener('pointerleave', clearFabPressAnticipation, { passive: true });
     fabBtn.addEventListener('click', () => {
-      clearFabPress();
+      fabBtn.classList.remove('is-fab-pressing');
       if (window.innerWidth >= 640) {
         triggerFabLiquidPop(fabBtn);
       }
