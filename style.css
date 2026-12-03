@@ -318,6 +318,15 @@ body.theme-light input[type="time"]::-webkit-calendar-picker-indicator {
   transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
 }
 
+/* حذف مقیاس‌دهی سنگین کل صفحه پشت در گوشی‌های اقتصادی و حالت فوق‌سریع */
+body.gpu-tier-performance .app-safe-main.is-stage-animating {
+  will-change: auto;
+}
+
+body.gpu-tier-performance .app-safe-main.is-stage-settled-back {
+  transform: none !important;
+}
+
 @media (min-width: 1024px) {
   .app-safe-main {
     padding-top: calc(5.35rem + env(safe-area-inset-top, 0px));
@@ -2261,16 +2270,16 @@ body.theme-light .tg-fab-add {
 
 @keyframes fabInPlaceRebound {
   0% {
-    opacity: 0.35;
-    transform: scale3d(0.84, 0.84, 1);
+    opacity: 0.32;
+    transform: scale3d(0.85, 0.85, 1);
   }
-  38% {
+  40% {
     opacity: 1;
-    transform: scale3d(1.065, 1.065, 1);
+    transform: scale3d(1.055, 1.055, 1);
   }
-  70% {
+  72% {
     opacity: 1;
-    transform: scale3d(0.986, 0.986, 1);
+    transform: scale3d(0.99, 0.99, 1);
   }
   100% {
     opacity: 1;
@@ -2280,13 +2289,13 @@ body.theme-light .tg-fab-add {
 
 @keyframes fabIconInPlaceRebound {
   0% {
-    transform: rotate(45deg) scale(0.76);
+    transform: rotate(45deg) scale(0.78);
   }
-  44% {
-    transform: rotate(-8deg) scale(1.08);
+  46% {
+    transform: rotate(-6deg) scale(1.06);
   }
-  76% {
-    transform: rotate(3deg) scale(0.985);
+  78% {
+    transform: rotate(2deg) scale(0.99);
   }
   100% {
     transform: rotate(0deg) scale(1);
@@ -2296,11 +2305,11 @@ body.theme-light .tg-fab-add {
 .tg-fab-add.is-fab-rebounding {
   opacity: 1 !important;
   pointer-events: auto;
-  animation: fabInPlaceRebound calc(0.42s * var(--motion-scale)) var(--ios27-sheet-spring) both;
+  animation: fabInPlaceRebound calc(0.48s * var(--motion-scale)) var(--ios27-sheet-spring) both;
 }
 
 .tg-fab-add.is-fab-rebounding svg {
-  animation: fabIconInPlaceRebound calc(0.42s * var(--motion-scale)) var(--ios27-sheet-spring) both;
+  animation: fabIconInPlaceRebound calc(0.48s * var(--motion-scale)) var(--ios27-sheet-spring) both;
 }
 
 @media (hover: hover) {
@@ -2743,19 +2752,41 @@ body.theme-light #composer-specular-sweep {
 }
 
 @media (max-width: 639px) {
-  #task-composer-modal,
-  #task-composer-modal.is-closing {
+  /* لایه همیشه آماده (Pre-Warmed Layer): حذف کامل display:none برای تأخیر صفر میلی‌ثانیه در فریم ۰ */
+  #task-composer-modal {
+    display: flex !important;
     align-items: stretch !important;
-    animation: none !important;
-    transition: none !important;
-    will-change: opacity;
+    animation: none;
+    transition: none;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  #task-composer-modal.hidden {
+    display: flex !important;
+    visibility: hidden;
+    pointer-events: none;
+    opacity: 0;
   }
 
   #task-composer-modal.is-closing {
     pointer-events: none;
+    animation: none;
+    transition: none;
   }
 
-  /* لایه کامپوزیت خالص GPU تحت کنترل کامل موتور فنر فیزیکی rAF در app.js */
+  /* ارتقای لایه روی GPU فقط در لحظه پیش‌گرم‌سازی (pointerdown) یا هنگام باز بودن شیت */
+  #task-composer-modal.is-prewarming,
+  #task-composer-modal:not(.hidden) {
+    will-change: opacity;
+  }
+
+  #task-composer-modal.is-prewarming #composer-shutter-sheet,
+  #task-composer-modal:not(.hidden) #composer-shutter-sheet {
+    will-change: transform, opacity;
+  }
+
+  /* لایه کامپوزیت خالص GPU آماده اجرای مستقیم WAAPI روی ترد گرافیک (Compositor Thread) */
   #composer-shutter-sheet {
     position: fixed;
     top: 0;
@@ -2768,7 +2799,7 @@ body.theme-light #composer-specular-sweep {
     background: var(--composer-sheet-bg);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
     border-top: 0.5px solid var(--lg-border);
     border-left: none;
     border-right: none;
@@ -2778,11 +2809,15 @@ body.theme-light #composer-specular-sweep {
     transform: translate3d(0, 100%, 0) scale3d(1, 1, 1);
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
-    will-change: transform, opacity;
-    animation: none !important;
-    transition: none !important;
+    animation: none;
+    transition: none;
     overflow: hidden;
     contain: layout paint style;
+  }
+
+  #task-composer-modal.hidden #composer-shutter-sheet {
+    opacity: 0;
+    transform: translate3d(0, 100%, 0) scale3d(1, 1, 1);
   }
 
   body.theme-light #composer-shutter-sheet {
@@ -2793,7 +2828,7 @@ body.theme-light #composer-specular-sweep {
     border-radius: 0px 0px 0px 0px;
   }
 
-  /* هاله شکفتن لطیف هنگام تولد شیت از نقطه دکمه + (In-Place Bloom Veil) */
+  /* هاله شکفتن لطیف هنگام تولد شیت (حذف خودکار روی گوشی‌های ضعیف / حالت فوق‌سریع) */
   #composer-shutter-sheet::before {
     content: "";
     position: absolute;
@@ -2802,91 +2837,42 @@ body.theme-light #composer-specular-sweep {
     pointer-events: none;
     z-index: 30;
     background:
-      radial-gradient(110% 85% at 50% 8%, rgba(255, 255, 255, 0.26) 0%, transparent 56%),
-      linear-gradient(135deg, rgba(var(--mint-accent-rgb), 0.42) 0%, rgba(var(--mint-accent-rgb), 0.16) 100%);
+      radial-gradient(110% 85% at 50% 8%, rgba(255, 255, 255, 0.24) 0%, transparent 56%),
+      linear-gradient(135deg, rgba(var(--mint-accent-rgb), 0.36) 0%, rgba(var(--mint-accent-rgb), 0.14) 100%);
     opacity: 0;
-    will-change: opacity;
-    transition: opacity calc(0.24s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity calc(0.26s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   body.theme-light #composer-shutter-sheet::before {
     background:
-      radial-gradient(110% 85% at 50% 8%, rgba(255, 255, 255, 0.85) 0%, transparent 58%),
-      linear-gradient(135deg, rgba(var(--mint-accent-rgb), 0.34) 0%, rgba(var(--mint-accent-rgb), 0.12) 100%);
+      radial-gradient(110% 85% at 50% 8%, rgba(255, 255, 255, 0.84) 0%, transparent 58%),
+      linear-gradient(135deg, rgba(var(--mint-accent-rgb), 0.30) 0%, rgba(var(--mint-accent-rgb), 0.10) 100%);
   }
 
   #composer-shutter-sheet.is-spring-veiled::before {
-    opacity: 0.78;
+    opacity: 0.72;
     transition: none;
   }
 
   #composer-shutter-sheet.is-spring-closing::before {
-    opacity: 0.62;
+    opacity: 0.54;
     transition: opacity calc(0.14s * var(--motion-scale)) ease 0s;
   }
 
-  /* ورود موجی و ابریشمی محتوای داخلی شیت (Staggered Content Cascade) */
+  body.gpu-tier-performance #composer-shutter-sheet::before,
+  body.gpu-tier-performance #composer-specular-sweep {
+    display: none;
+  }
+
+  /* بودجه فوق‌سبک ۲ لایه GPU: تجمیع ورود محتوای فرم در یک لایه واحد (#composer-scroll-body) بدون ایجاد بافت اضافه برای کارت‌ها */
   #composer-shutter-sheet #composer-grabber-zone {
-    transition:
-      opacity calc(0.22s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1) calc(0.025s * var(--motion-scale)),
-      transform calc(0.38s * var(--motion-scale)) var(--ios27-sheet-spring) calc(0.025s * var(--motion-scale));
+    transition: opacity calc(0.22s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1) calc(0.02s * var(--motion-scale));
   }
 
   #composer-shutter-sheet #composer-unified-header {
     transition:
-      opacity calc(0.22s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1) calc(0.035s * var(--motion-scale)),
-      transform calc(0.42s * var(--motion-scale)) var(--ios27-sheet-spring) calc(0.035s * var(--motion-scale));
-  }
-
-  #composer-shutter-sheet #task-composer-form > * {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
-    will-change: transform, opacity;
-    transition:
-      opacity calc(0.24s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1),
-      transform calc(0.46s * var(--motion-scale)) var(--ios27-sheet-spring);
-  }
-
-  #composer-shutter-sheet #task-composer-form > :nth-child(1) {
-    transition-delay: calc(0.055s * var(--motion-scale));
-  }
-
-  #composer-shutter-sheet #task-composer-form > :nth-child(2) {
-    transition-delay: calc(0.088s * var(--motion-scale));
-  }
-
-  #composer-shutter-sheet #task-composer-form > :nth-child(3) {
-    transition-delay: calc(0.120s * var(--motion-scale));
-  }
-
-  #composer-shutter-sheet.is-spring-content-hidden #composer-grabber-zone {
-    opacity: 0;
-    transform: translate3d(0, 6px, 0);
-    transition: opacity 0.08s ease 0s, transform 0.08s ease 0s;
-  }
-
-  #composer-shutter-sheet.is-spring-content-hidden #composer-unified-header {
-    opacity: 0;
-    transform: translate3d(0, 8px, 0);
-    transition: opacity 0.085s ease 0s, transform 0.085s ease 0s;
-  }
-
-  #composer-shutter-sheet.is-spring-content-hidden #task-composer-form > :nth-child(1) {
-    opacity: 0;
-    transform: translate3d(0, 14px, 0) scale3d(0.978, 0.978, 1);
-    transition: opacity 0.085s ease 0s, transform 0.085s ease 0s;
-  }
-
-  #composer-shutter-sheet.is-spring-content-hidden #task-composer-form > :nth-child(2) {
-    opacity: 0;
-    transform: translate3d(0, 20px, 0) scale3d(0.972, 0.972, 1);
-    transition: opacity 0.085s ease 0s, transform 0.085s ease 0s;
-  }
-
-  #composer-shutter-sheet.is-spring-content-hidden #task-composer-form > :nth-child(3) {
-    opacity: 0;
-    transform: translate3d(0, 26px, 0) scale3d(0.968, 0.968, 1);
-    transition: opacity 0.085s ease 0s, transform 0.085s ease 0s;
+      opacity calc(0.24s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1) calc(0.025s * var(--motion-scale)),
+      transform calc(0.42s * var(--motion-scale)) var(--ios27-sheet-spring);
   }
 
   #composer-scroll-body {
@@ -2896,7 +2882,26 @@ body.theme-light #composer-specular-sweep {
     touch-action: pan-y;
     opacity: 1;
     transform: translate3d(0, 0, 0);
-    transition: transform calc(0.42s * var(--motion-scale)) var(--ios27-sheet-spring);
+    transition:
+      opacity calc(0.28s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1) calc(0.045s * var(--motion-scale)),
+      transform calc(0.46s * var(--motion-scale)) var(--ios27-sheet-spring) calc(0.02s * var(--motion-scale));
+  }
+
+  #composer-shutter-sheet.is-spring-content-hidden #composer-grabber-zone {
+    opacity: 0;
+    transition: opacity 0.08s ease 0s;
+  }
+
+  #composer-shutter-sheet.is-spring-content-hidden #composer-unified-header {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+    transition: opacity 0.08s ease 0s, transform 0.08s ease 0s;
+  }
+
+  #composer-shutter-sheet.is-spring-content-hidden #composer-scroll-body {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+    transition: opacity 0.085s ease 0s, transform 0.085s ease 0s;
   }
 
   #composer-shutter-sheet.is-fullscreen #composer-scroll-body {
