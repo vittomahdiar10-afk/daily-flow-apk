@@ -68,7 +68,7 @@
     data-island-progress-ring="true"
     data-island-content-blur="true"
   >
-    <!-- لایه برداری خالص Teardrop (بدون فیلتر بلور SVG — با گرادیان دقیق هم‌رنگ شیشه مایع و لبه نوری) -->
+    <!-- لایه برداری خالص Teardrop (بدون بوردر و بدون فیلتر بلور SVG — ۱۲۰ فریم واقعی) -->
     <svg
       id="island-metaball-stage"
       class="island-metaball-stage"
@@ -84,15 +84,10 @@
           <stop offset="0%" class="island-td-fill-stop-top" />
           <stop offset="100%" class="island-td-fill-stop-bottom" />
         </linearGradient>
-        <linearGradient id="island-teardrop-rim-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" class="island-td-rim-stop-top" />
-          <stop offset="35%" class="island-td-rim-stop-mid" />
-          <stop offset="100%" class="island-td-rim-stop-bottom" />
-        </linearGradient>
       </defs>
-      <path id="island-teardrop-merged" class="island-teardrop-path island-teardrop-merged-path" d="" />
-      <path id="island-teardrop-main" class="island-teardrop-path island-teardrop-main-path" d="" />
-      <path id="island-teardrop-sat" class="island-teardrop-path island-teardrop-sat-path" d="" />
+      <path id="island-teardrop-merged" class="island-teardrop-path" d="" />
+      <path id="island-teardrop-main" class="island-teardrop-path" d="" />
+      <path id="island-teardrop-sat" class="island-teardrop-path" d="" />
     </svg>
 
     <div id="dynamic-island" class="obsidian-shell" role="region" aria-label="داینامیک آیلند هوشمند تمرکز">

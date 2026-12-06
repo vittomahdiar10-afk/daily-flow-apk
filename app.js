@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '3.0.0';
+const APP_VERSION = '2.7.7';
 let audioCtx = null;
 let memoryFallbackStorage = null;
 let suppressNextCardClick = false;
@@ -2204,7 +2204,7 @@ function computeIslandTeardropMetrics(isToastMode) {
   };
 }
 
-/* موتور برداری خالص Teardrop (خروج واقعی از دل آیلند -> گردن کشسان -> قطع -> Crossfade نرم بدون پرش بوردر) */
+/* موتور برداری خالص Teardrop بدون بوردر (خروج واقعی از دل آیلند -> گردن کشسان -> قطع -> Crossfade نرم ۱:۱) */
 function playIslandTeardropAnimation(isSeparating, startDelayMs = 0) {
   const stage = getIslandStageEl();
   const shell = document.getElementById('dynamic-island');
@@ -2355,18 +2355,14 @@ function playIslandTeardropAnimation(isSeparating, startDelayMs = 0) {
       const satScaleX = rx / m.satRadius;
       const satScaleY = ry / m.satRadius;
 
-      /* جبران دقیق 0.5px برای ضخامت خط 1px جهت هم‌اندازی مطلق با کپسول‌های CSS */
-      const inset = 0.5;
-      const rMainIn = m.pillRadius - inset;
-      const satRxIn = Math.max(4, rx - inset);
-      const satRyIn = Math.max(4, ry - inset);
-      const mainLeftIn = mainLeft + inset;
-      const mainRightIn = mainRight - inset;
+      /* مختصات دقیق ۱:۱ بدون جبران خط دور (مسیر برداری بدون stroke و هم‌ابعاد کامل با ۴۴px/۴۸px) */
+      const satRx = Math.max(4, rx);
+      const satRy = Math.max(4, ry);
 
       if (isConnected) {
         mergedPath.setAttribute(
           'd',
-          buildVectorMergedTeardrop(mainLeftIn, mainRightIn, m.cy, rMainIn, satCx, satRxIn, satRyIn, pinch)
+          buildVectorMergedTeardrop(mainLeft, mainRight, m.cy, m.pillRadius, satCx, satRx, satRy, pinch)
         );
         if (mainPath.getAttribute('d')) mainPath.setAttribute('d', '');
         if (satPath.getAttribute('d')) satPath.setAttribute('d', '');
@@ -2374,11 +2370,11 @@ function playIslandTeardropAnimation(isSeparating, startDelayMs = 0) {
         if (mergedPath.getAttribute('d')) mergedPath.setAttribute('d', '');
         mainPath.setAttribute(
           'd',
-          buildVectorPillWithLeftTip(mainLeftIn, mainRightIn, m.cy, rMainIn, tailMain)
+          buildVectorPillWithLeftTip(mainLeft, mainRight, m.cy, m.pillRadius, tailMain)
         );
         satPath.setAttribute(
           'd',
-          buildVectorDropletWithRightTail(satCx, m.cy, satRxIn, satRyIn, tailSat)
+          buildVectorDropletWithRightTail(satCx, m.cy, satRx, satRy, tailSat)
         );
       }
 

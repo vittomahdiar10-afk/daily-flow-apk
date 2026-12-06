@@ -127,12 +127,6 @@
   --island-td-fill-top-alpha: 0.78;
   --island-td-fill-bottom: #121214;
   --island-td-fill-bottom-alpha: 0.84;
-  --island-td-rim-top: #ffffff;
-  --island-td-rim-top-alpha: 0.42;
-  --island-td-rim-mid: #ffffff;
-  --island-td-rim-mid-alpha: 0.20;
-  --island-td-rim-bottom: #ffffff;
-  --island-td-rim-bottom-alpha: 0.10;
 }
 
 /* ==================== توکن‌های Telegram iOS & Liquid Glass — لایت مود (Clean Neutral Light) ==================== */
@@ -200,12 +194,6 @@ body.theme-light {
   --island-td-fill-top-alpha: 0.86;
   --island-td-fill-bottom: #f8f8fc;
   --island-td-fill-bottom-alpha: 0.78;
-  --island-td-rim-top: #ffffff;
-  --island-td-rim-top-alpha: 0.96;
-  --island-td-rim-mid: #ffffff;
-  --island-td-rim-mid-alpha: 0.84;
-  --island-td-rim-bottom: #0f172a;
-  --island-td-rim-bottom-alpha: 0.08;
 }
 
 /* ==================== سطوح بهینه‌سازی GPU برای نرخ فریم‌های مختلف ==================== */
@@ -1456,7 +1444,7 @@ body.theme-light .focus-min-chip.bg-\[\#7fd5d8\] {
   --td-shell-opacity: 0;
 }
 
-/* لایه برداری خالص Teardrop (بدون فیلتر بلور SVG — هم‌رنگ و هم‌حاشیه با شیشه مایع + Crossfade پایان حرکت) */
+/* لایه برداری خالص Teardrop (کاملاً بدون بوردر و بدون فیلتر بلور SVG — ۱۲۰ فریم واقعی) */
 .island-metaball-stage {
   position: absolute;
   top: -20px;
@@ -1472,7 +1460,7 @@ body.theme-light .focus-min-chip.bg-\[\#7fd5d8\] {
   transition: none;
 }
 
-/* توقف‌های گرادیان بدنه و لبه نوری SVG منطبق بر .island-gpu-core و .island-gpu-rim */
+/* توقف‌های گرادیان بدنه شیشه‌ای SVG منطبق بر .island-gpu-core (بدون هیچ خط دور) */
 .island-td-fill-stop-top {
   stop-color: var(--island-td-fill-top);
   stop-opacity: var(--island-td-fill-top-alpha);
@@ -1483,73 +1471,11 @@ body.theme-light .focus-min-chip.bg-\[\#7fd5d8\] {
   stop-opacity: var(--island-td-fill-bottom-alpha);
 }
 
-.island-td-rim-stop-top {
-  stop-color: var(--island-td-rim-top);
-  stop-opacity: var(--island-td-rim-top-alpha);
-}
-
-.island-td-rim-stop-mid {
-  stop-color: var(--island-td-rim-mid);
-  stop-opacity: var(--island-td-rim-mid-alpha);
-}
-
-.island-td-rim-stop-bottom {
-  stop-color: var(--island-td-rim-bottom);
-  stop-opacity: var(--island-td-rim-bottom-alpha);
-}
-
-/* همگام‌سازی گرادیان لبه نوری SVG در حالت زنده (مطابق .obsidian-shell.is-live .island-gpu-rim) */
-.island-stage.has-satellite .island-td-rim-stop-top {
-  stop-color: #ffffff;
-  stop-opacity: 0.48;
-}
-
-.island-stage.has-satellite .island-td-rim-stop-mid {
-  stop-color: var(--mint-accent);
-  stop-opacity: 0.32;
-}
-
-.island-stage.has-satellite .island-td-rim-stop-bottom {
-  stop-color: var(--mint-accent);
-  stop-opacity: 0.36;
-}
-
-body.theme-light .island-stage.has-satellite .island-td-rim-stop-top {
-  stop-color: #ffffff;
-  stop-opacity: 0.86;
-}
-
-body.theme-light .island-stage.has-satellite .island-td-rim-stop-mid {
-  stop-color: var(--mint-accent);
-  stop-opacity: 0.28;
-}
-
-body.theme-light .island-stage.has-satellite .island-td-rim-stop-bottom {
-  stop-color: var(--mint-accent);
-  stop-opacity: 0.34;
-}
-
 .island-teardrop-path {
   fill: url(#island-teardrop-fill-grad);
-  stroke: url(#island-teardrop-rim-grad);
-  stroke-width: 1px;
-  stroke-linejoin: round;
-  stroke-linecap: round;
-  vector-effect: non-scaling-stroke;
+  stroke: none;
+  stroke-width: 0;
   shape-rendering: geometricPrecision;
-}
-
-/* هم‌ترازی دقیق حاشیه کپسول فرعی با حالت واقعی خودش تا هیچ بوردر اضافی دیده یا حذف نشود */
-.island-teardrop-sat-path {
-  stroke: var(--island-border);
-}
-
-.island-stage[data-island-progress-ring="true"] .island-teardrop-sat-path {
-  stroke: rgba(255, 255, 255, 0.09);
-}
-
-body.theme-light .island-stage[data-island-progress-ring="true"] .island-teardrop-sat-path {
-  stroke: rgba(0, 0, 0, 0.05);
 }
 
 .island-stage[data-island-separation="teardrop"].is-teardrop-morphing:not(.is-sheet-hidden):not(.is-island-expanded) .island-metaball-stage {
@@ -1710,11 +1636,11 @@ body.theme-light .island-satellite-shell::before {
 }
 
 .island-stage[data-island-progress-ring="true"] .island-satellite-shell::before {
-  border-color: rgba(255, 255, 255, 0.09);
+  border-color: transparent;
 }
 
 body.theme-light .island-stage[data-island-progress-ring="true"] .island-satellite-shell::before {
-  border-color: rgba(0, 0, 0, 0.05);
+  border-color: transparent;
 }
 
 .island-satellite-sheen {
