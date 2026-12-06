@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '2.9.2';
+const APP_VERSION = '2.7.7';
 let audioCtx = null;
 let memoryFallbackStorage = null;
 let suppressNextCardClick = false;
@@ -21,9 +21,11 @@ let composerFormDirty = true;
 let composerFormSyncSignature = '';
 let hasInitializedApp = false;
 let islandTeardropTimer = null;
+let islandTeardropRaf = null;
 let islandContentMorphTimer = null;
 let islandLastSatelliteVisible = false;
 let islandLastVisualMode = 'idle';
+let islandCollapsedFromExpandedAt = 0;
 
 /* ==================== کانال‌ها و شناسه‌های موتور نوتیفیکیشن بومی ==================== */
 const NOTIFICATION_CHANNELS = {
@@ -776,11 +778,9 @@ function applyAdaptiveRenderCalibration(forcedTier = null) {
   body.classList.remove('gpu-tier-ultra', 'gpu-tier-balanced', 'gpu-tier-performance');
   body.classList.add(`gpu-tier-${tier}`);
   if (tier === 'performance') {
-    if (islandTeardropTimer) {
-      clearTimeout(islandTeardropTimer);
-      islandTeardropTimer = null;
+    if (typeof stopIslandTeardropAnimation === 'function') {
+      stopIslandTeardropAnimation();
     }
-    document.getElementById('island-stage')?.classList.remove('is-teardrop-morphing');
   }
 
   updateGpuSettingsLabels();
@@ -1976,6 +1976,30 @@ function getMotionScaleFactor() {
   return Number.isFinite(raw) && raw > 0 ? raw : 1;
 }
 
+function stopIslandTeardropAnimation() {
+  if (islandTeardropTimer) {
+    clearTimeout(islandTeardropTimer);
+    islandTeardropTimer = null;
+  }
+  if (islandTeardropRaf) {
+    cancelAnimationFrame(islandTeardropRaf);
+    islandTeardropRaf = null;
+  }
+  const stage = getIslandStageEl();
+  const shell = document.getElementById('dynamic-island');
+  const satellite = document.getElementById('island-satellite');
+  if (stage) {
+    stage.classList.remove('is-teardrop-morphing', 'is-teardrop-js-driven');
+  }
+  if (shell && !shell.classList.contains('is-island-pulling')) {
+    shell.style.transform = '';
+  }
+  if (satellite) {
+    satellite.style.transform = '';
+    satellite.style.opacity = '';
+  }
+}
+
 function applyDynamicIslandPreferences() {
   const stage = getIslandStageEl();
   if (!stage) return;
@@ -1987,11 +2011,7 @@ function applyDynamicIslandPreferences() {
   stage.dataset.islandContentBlur = state.islandContentBlur !== false ? 'true' : 'false';
 
   if (sepMode !== 'teardrop') {
-    if (islandTeardropTimer) {
-      clearTimeout(islandTeardropTimer);
-      islandTeardropTimer = null;
-    }
-    stage.classList.remove('is-teardrop-morphing');
+    stopIslandTeardropAnimation();
   }
 }
 
@@ -2025,9 +2045,55 @@ function triggerIslandMorphHaptic(pattern = 8) {
   triggerHaptic(pattern);
 }
 
-function triggerIslandTeardropBridge(baseDurationMs = 540) {
+/* محاسبه ابعاد دقیق پیکسلی آیلند اصلی و کپسول دوم مطابق CSS برای هم‌ترازی بی‌نقص SVG */
+function computeIslandTeardropMetrics(isToastMode) {
+  const vw = Math.max(320, window.innerWidth || 390);
+  const satW = 44;
+  const satGap = 12;
+  const satRadius = satW / 2;
+  const svgCenterX = 190;
+  const svgTopY = 20;
+
+  const pillH = isToastMode ? 48 : 44;
+  const pillRx = pillH / 2;
+  const satY = isToastMode ? 2 : 0;
+  const satCy = svgTopY + satY + satRadius;
+
+  const singleW = isToastMode
+    ? Math.min(vw * 0.9, 336)
+    : Math.min(vw * 0.84, 226);
+
+  const splitW = isToastMode
+    ? Math.min(Math.max(228, Math.min(vw * 0.68, 276)), vw * 0.94 - satW - satGap)
+    : Math.min(Math.max(178, Math.min(vw * 0.54, 218)), vw * 0.94 - satW - satGap);
+
+  const shiftXSplit = (satW + satGap) / 2;
+
+  return {
+    satW,
+    satGap,
+    satRadius,
+    svgCenterX,
+    svgTopY,
+    pillH,
+    pillRx,
+    satY,
+    satCy,
+    singleW,
+    splitW,
+    shiftXSplit,
+  };
+}
+
+/* موتور فیزیک واقعی Teardrop (کشش سطحی -> باریک شدن گردن و قطع ناگهانی -> لرزش ژله‌ای) */
+function playIslandTeardropAnimation(isSeparating, startDelayMs = 0) {
   const stage = getIslandStageEl();
-  if (!stage) return;
+  const shell = document.getElementById('dynamic-island');
+  const satellite = document.getElementById('island-satellite');
+  const gooMain = document.getElementById('island-goo-main');
+  const gooSat = document.getElementById('island-goo-satellite');
+  if (!stage || !shell || !satellite || !gooMain || !gooSat) return;
+
   if (
     state.islandSeparation !== 'teardrop' ||
     state.activeGpuTier === 'performance' ||
@@ -2035,21 +2101,185 @@ function triggerIslandTeardropBridge(baseDurationMs = 540) {
     stage.classList.contains('is-sheet-hidden') ||
     stage.classList.contains('is-island-expanded')
   ) {
-    stage.classList.remove('is-teardrop-morphing');
+    stopIslandTeardropAnimation();
     return;
   }
 
-  if (islandTeardropTimer) {
-    clearTimeout(islandTeardropTimer);
-    islandTeardropTimer = null;
-  }
+  stopIslandTeardropAnimation();
 
-  stage.classList.add('is-teardrop-morphing');
-  const scaledDuration = Math.max(260, Math.round(baseDurationMs * getMotionScaleFactor()));
-  islandTeardropTimer = setTimeout(() => {
+  const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+  const smoothstep = (a, b, x) => {
+    const t = clamp01((x - a) / (b - a));
+    return t * t * (3 - 2 * t);
+  };
+
+  const launchPhysicsLoop = () => {
     islandTeardropTimer = null;
-    stage.classList.remove('is-teardrop-morphing');
-  }, scaledDuration);
+    if (
+      state.islandSeparation !== 'teardrop' ||
+      state.activeGpuTier === 'performance' ||
+      stage.classList.contains('is-sheet-hidden') ||
+      stage.classList.contains('is-island-expanded')
+    ) {
+      stopIslandTeardropAnimation();
+      return;
+    }
+
+    const isToastMode = state.islandMode === 'toast';
+    const m = computeIslandTeardropMetrics(isToastMode);
+    const scale = getMotionScaleFactor();
+    const durationMs = Math.max(300, Math.round((isSeparating ? 620 : 540) * scale));
+    let startTs = null;
+    let pinchHapticFired = false;
+
+    stage.classList.add('is-teardrop-morphing', 'is-teardrop-js-driven');
+
+    const renderPhysicsStep = (now) => {
+      if (
+        stage.classList.contains('is-sheet-hidden') ||
+        stage.classList.contains('is-island-expanded') ||
+        shell.classList.contains('is-island-pulling')
+      ) {
+        stopIslandTeardropAnimation();
+        return;
+      }
+
+      if (startTs === null) startTs = now;
+      const u = clamp01((now - startTs) / durationMs);
+
+      let gap = 0;
+      let rx = m.satRadius;
+      let ry = m.satRadius;
+      let mainT = 0;
+      let mainBulge = 0;
+      let satOpacity = 1;
+
+      if (isSeparating) {
+        /* فاز ۱ (0..0.44): خروج کُند با کشش سطحی و کشیدگی افقی قطره */
+        if (u < 0.44) {
+          const p = u / 0.44;
+          const eased = 1 - Math.pow(1 - p, 1.65);
+          gap = -22 + 30.8 * eased;
+        } else if (u < 0.62) {
+          /* فاز ۲ (0.44..0.62): باریک شدن گردن و قطع ناگهانی با پرش کوتاه */
+          const p = (u - 0.44) / 0.18;
+          const s = p * p * (3 - 2 * p);
+          gap = 8.8 + 5.6 * s;
+        } else {
+          /* فاز ۳ (0.62..1.00): بازگشت فنری نرم به فاصله نهایی 12px */
+          const p = (u - 0.62) / 0.38;
+          const decay = Math.exp(-4.8 * p) * Math.cos(Math.PI * 1.15 * p);
+          gap = m.satGap + 2.4 * decay;
+        }
+
+        if (u < 0.46) {
+          const p = u / 0.46;
+          const stretch = Math.sin(p * Math.PI * 0.5) * 5.0;
+          rx = m.satRadius + stretch;
+          ry = m.satRadius - stretch * 0.6;
+        } else {
+          const p = (u - 0.46) / 0.54;
+          const osc = 5.0 * Math.exp(-3.2 * p) * Math.cos(p * Math.PI * 2.55);
+          rx = m.satRadius + osc;
+          ry = m.satRadius - osc * 0.68;
+        }
+
+        if (!pinchHapticFired && u >= 0.48) {
+          pinchHapticFired = true;
+          triggerIslandMorphHaptic(9);
+        }
+
+        const endBlend = smoothstep(0.9, 1.0, u);
+        gap = gap * (1 - endBlend) + m.satGap * endBlend;
+        rx = rx * (1 - endBlend) + m.satRadius * endBlend;
+        ry = ry * (1 - endBlend) + m.satRadius * endBlend;
+        mainT = smoothstep(0.0, 0.72, u);
+        satOpacity = smoothstep(0.08, 0.36, u);
+      } else {
+        /* بازگشت و ذوب شدن قطره در بدنه اصلی */
+        if (u < 0.32) {
+          const p = u / 0.32;
+          gap = m.satGap - 5.5 * (p * p);
+          const stretch = Math.sin(p * Math.PI * 0.5) * 4.2;
+          rx = m.satRadius + stretch;
+          ry = m.satRadius - stretch * 0.58;
+        } else if (u < 0.74) {
+          const p = (u - 0.32) / 0.42;
+          const s = p * p * (3 - 2 * p);
+          gap = 6.5 - 28.5 * s;
+          const stretch = Math.cos(p * Math.PI * 0.5) * 4.2;
+          rx = m.satRadius + stretch;
+          ry = m.satRadius - stretch * 0.58;
+        } else {
+          gap = -22;
+          rx = m.satRadius;
+          ry = m.satRadius;
+        }
+
+        if (!pinchHapticFired && u >= 0.34) {
+          pinchHapticFired = true;
+          triggerIslandMorphHaptic(7);
+        }
+
+        mainT = 1 - smoothstep(0.18, 0.94, u);
+        if (u > 0.5 && u < 0.98) {
+          const bulgeP = clamp01((u - 0.5) / 0.48);
+          mainBulge = Math.sin(bulgeP * Math.PI) * 6.0;
+        }
+        satOpacity = 1 - smoothstep(0.42, 0.7, u);
+      }
+
+      const mainW = m.singleW + (m.splitW - m.singleW) * mainT + mainBulge;
+      const mainShiftX = m.shiftXSplit * mainT;
+      const mainCx = m.svgCenterX + mainShiftX;
+      const mainLeft = mainCx - mainW / 2;
+      const satCx = mainLeft - gap - m.satRadius;
+      const satOffsetFromCenter = satCx - m.svgCenterX;
+      const satScaleX = rx / m.satRadius;
+      const satScaleY = ry / m.satRadius;
+
+      /* به‌روزرسانی هم‌زمان شکل‌های داخل SVG متابال */
+      gooMain.setAttribute('x', mainLeft.toFixed(2));
+      gooMain.setAttribute('y', String(m.svgTopY));
+      gooMain.setAttribute('width', mainW.toFixed(2));
+      gooMain.setAttribute('height', String(m.pillH));
+      gooMain.setAttribute('rx', String(m.pillRx));
+      gooMain.setAttribute('ry', String(m.pillRx));
+
+      gooSat.setAttribute('cx', satCx.toFixed(2));
+      gooSat.setAttribute('cy', String(m.satCy));
+      gooSat.setAttribute('rx', rx.toFixed(2));
+      gooSat.setAttribute('ry', ry.toFixed(2));
+
+      /* قفل کردن ۱:۱ لایه متن، تایمر و حلقه پیشرفت روی مختصات و کشسانی قطره SVG */
+      shell.style.transform = `translate3d(${mainShiftX.toFixed(2)}px, 0, 0) scale3d(1, 1, 1)`;
+      satellite.style.transform = `translate3d(calc(-50% + ${satOffsetFromCenter.toFixed(2)}px), ${m.satY}px, 0) scale3d(${satScaleX.toFixed(4)}, ${satScaleY.toFixed(4)}, 1)`;
+      satellite.style.opacity = satOpacity.toFixed(3);
+
+      if (u < 1) {
+        islandTeardropRaf = requestAnimationFrame(renderPhysicsStep);
+      } else {
+        islandTeardropRaf = null;
+        /* تحویل بی‌درز به لایه شیشه مایع CSS پس از پایان حرکت */
+        stage.classList.remove('is-teardrop-morphing', 'is-teardrop-js-driven');
+        shell.style.transform = '';
+        satellite.style.transform = '';
+        satellite.style.opacity = '';
+      }
+    };
+
+    islandTeardropRaf = requestAnimationFrame(renderPhysicsStep);
+  };
+
+  if (startDelayMs > 0) {
+    /* در هنگام بسته شدن آیلند باز، صبر کوتاه برای جمع شدن کپسول و سپس خروج قطره */
+    if (isSeparating) {
+      satellite.style.opacity = '0';
+    }
+    islandTeardropTimer = setTimeout(launchPhysicsLoop, startDelayMs);
+  } else {
+    launchPhysicsLoop();
+  }
 }
 
 function triggerIslandContentBlurPulse(layerEl) {
@@ -2138,24 +2368,27 @@ function syncDynamicIslandSatellite(dailyProgressRatio = null) {
   stage.classList.toggle('is-island-expanded', isExpanded);
   stage.classList.toggle('is-sheet-hidden', isHiddenForSheet);
 
-  if (satelliteToggled && hasInitializedApp && !isExpanded && !isHiddenForSheet) {
-    triggerIslandTeardropBridge(showSatellite ? 560 : 520);
-    triggerIslandMorphHaptic(showSatellite ? [6, 26, 9] : 7);
-  } else if (isExpanded || isHiddenForSheet) {
-    if (islandTeardropTimer) {
-      clearTimeout(islandTeardropTimer);
-      islandTeardropTimer = null;
-    }
-    stage.classList.remove('is-teardrop-morphing');
-  }
-
-  islandLastSatelliteVisible = showSatellite;
-
   stage.classList.toggle('has-satellite', hasLiveActivity);
   stage.classList.toggle('is-satellite-visible', showSatellite);
   stage.classList.toggle('is-toast-split', showSatellite && isToast);
   satellite.setAttribute('aria-hidden', showSatellite ? 'false' : 'true');
   satellite.tabIndex = showSatellite ? 0 : -1;
+
+  if (satelliteToggled && hasInitializedApp && !isExpanded && !isHiddenForSheet) {
+    const justCollapsed = performance.now() - islandCollapsedFromExpandedAt < 220;
+    if (state.islandSeparation === 'teardrop' && state.activeGpuTier !== 'performance') {
+      playIslandTeardropAnimation(showSatellite, showSatellite && justCollapsed ? 155 : 0);
+      if (showSatellite) {
+        triggerIslandMorphHaptic(5);
+      }
+    } else {
+      triggerIslandMorphHaptic(showSatellite ? [6, 26, 9] : 7);
+    }
+  } else if (isExpanded || isHiddenForSheet) {
+    stopIslandTeardropAnimation();
+  }
+
+  islandLastSatelliteVisible = showSatellite;
 }
 
 function renderToastPayloadIntoDom(toastData) {
@@ -2269,8 +2502,10 @@ function applyIslandVisualState(mode) {
 
   if (mode !== prevMode && hasInitializedApp) {
     if (isExpanded) {
+      stopIslandTeardropAnimation();
       triggerIslandMorphHaptic(10);
     } else if (prevMode === 'expanded') {
+      islandCollapsedFromExpandedAt = performance.now();
       triggerIslandMorphHaptic(7);
     } else if (isToast) {
       triggerIslandMorphHaptic(6);

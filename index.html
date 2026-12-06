@@ -60,39 +60,6 @@
   <div class="status-bar-scrim" aria-hidden="true"></div>
   <div class="nav-bar-scrim" aria-hidden="true"></div>
 
-  <!-- ==================== فیلتر SVG متابال جیوه مغناطیسی (Teardrop Liquid Bridge) ==================== -->
-  <svg
-    id="island-metaball-svg-defs"
-    width="0"
-    height="0"
-    style="position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none;"
-    aria-hidden="true"
-    focusable="false"
-  >
-    <defs>
-      <filter
-        id="island-metaball-goo"
-        x="-25%"
-        y="-60%"
-        width="150%"
-        height="220%"
-        color-interpolation-filters="sRGB"
-      >
-        <feGaussianBlur in="SourceGraphic" stdDeviation="6.2" result="blur" />
-        <feColorMatrix
-          in="blur"
-          mode="matrix"
-          values="1 0 0 0 0
-                  0 1 0 0 0
-                  0 0 1 0 0
-                  0 0 0 20 -9.5"
-          result="goo"
-        />
-        <feComposite in="SourceGraphic" in2="goo" operator="atop" />
-      </filter>
-    </defs>
-  </svg>
-
   <!-- ==================== داینامیک آیلند دوتایی هوشمند شناور بالای صفحه ==================== -->
   <header
     id="island-stage"
@@ -101,11 +68,67 @@
     data-island-progress-ring="true"
     data-island-content-blur="true"
   >
-    <!-- لایه زیرین جیوه مغناطیسی (صرفاً بافت خام بدون متن برای تشکیل پل آب‌وروغنی بدون تاری متن) -->
-    <div id="island-metaball-stage" class="island-metaball-stage" aria-hidden="true">
-      <span id="island-goo-main" class="island-goo-blob island-goo-main"></span>
-      <span id="island-goo-satellite" class="island-goo-blob island-goo-satellite"></span>
-    </div>
+    <!-- لایه یکپارچه SVG متابال جیوه‌ای (ادغام واقعی دو شکل + حاشیه نورانی ۱px روی گردن قطره) -->
+    <svg
+      id="island-metaball-stage"
+      class="island-metaball-stage"
+      width="380"
+      height="84"
+      viewBox="0 0 380 84"
+      overflow="visible"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <defs>
+        <filter
+          id="island-metaball-goo"
+          x="-20%"
+          y="-45%"
+          width="140%"
+          height="190%"
+          color-interpolation-filters="sRGB"
+        >
+          <feGaussianBlur in="SourceGraphic" stdDeviation="9" result="blur" />
+          <feColorMatrix
+            in="blur"
+            mode="matrix"
+            values="1 0 0 0 0
+                    0 1 0 0 0
+                    0 0 1 0 0
+                    0 0 0 28 -13"
+            result="goo"
+          />
+          <feMorphology in="goo" operator="erode" radius="1" result="gooInner" />
+          <feComposite in="goo" in2="gooInner" operator="out" result="gooRimMask" />
+          <feFlood class="island-goo-rim-flood" flood-color="#ffffff" flood-opacity="0.34" result="gooRimFlood" />
+          <feComposite in="gooRimFlood" in2="gooRimMask" operator="in" result="gooRim" />
+          <feMerge>
+            <feMergeNode in="goo" />
+            <feMergeNode in="gooRim" />
+          </feMerge>
+        </filter>
+      </defs>
+      <g id="island-goo-group" filter="url(#island-metaball-goo)">
+        <rect
+          id="island-goo-main"
+          class="island-goo-shape"
+          x="77"
+          y="20"
+          width="226"
+          height="44"
+          rx="22"
+          ry="22"
+        />
+        <ellipse
+          id="island-goo-satellite"
+          class="island-goo-shape"
+          cx="104"
+          cy="42"
+          rx="22"
+          ry="22"
+        />
+      </g>
+    </svg>
 
     <div id="dynamic-island" class="obsidian-shell" role="region" aria-label="داینامیک آیلند هوشمند تمرکز">
       <div class="island-gpu-rim" aria-hidden="true"></div>
