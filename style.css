@@ -1301,6 +1301,7 @@ body.theme-light .focus-min-chip.bg-\[\#7fd5d8\] {
   transform: translate(-50%, -50%) !important;
   margin: 0 !important;
   pointer-events: none !important;
+  shape-rendering: geometricPrecision;
 }
 
 /* تغییر شکل برداری آیکون پخش / توقف در داینامیک آیلند */
@@ -2670,27 +2671,123 @@ body.theme-light #composer-shutter-sheet .divide-y > .tg-settings-row + .tg-sett
   transform: scale3d(0.992, 0.992, 1);
 }
 
-/* قاب مربعِ گوشه‌گرد (Squircle 29x29px) دقیقاً مثل آیکون‌های تنظیمات تلگرام */
+/* قاب مربعِ گوشه‌گرد (Squircle 29x29px) یکپارچه به سبک iOS 27 و تلگرام با لبه نوری ظریف */
 .tg-icon-circle {
+  position: relative;
   width: 29px;
   height: 29px;
-  border-radius: 8px;
+  border-radius: 8.5px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #FFFFFF;
+  color: #FFFFFF !important;
   flex-shrink: 0;
-  transition: transform 0.28s var(--spring-curve);
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.34),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.16),
+    0 1px 2px rgba(0, 0, 0, 0.16);
+  transition: transform 0.28s var(--spring-curve), filter 0.2s ease;
+}
+
+.tg-icon-circle > svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.9;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+body.theme-light .tg-icon-circle {
+  color: #FFFFFF !important;
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.42),
+    0 1px 2.5px rgba(15, 23, 42, 0.14);
 }
 
 @media (hover: hover) {
   .tg-settings-row:hover .tg-icon-circle {
     transform: scale(1.06);
+    filter: brightness(1.05);
   }
 }
 
 .tg-settings-row:active .tg-icon-circle {
   transform: scale(0.94);
+}
+
+/* ==================== سیستم یکپارچه آیکون‌های برداری (SF Symbols / Telegram Minimal SVG) ==================== */
+.sf-icon {
+  display: inline-block;
+  vertical-align: -0.125em;
+  flex-shrink: 0;
+  overflow: visible;
+  shape-rendering: geometricPrecision;
+  transition:
+    transform calc(0.26s * var(--motion-scale)) var(--spring-curve),
+    color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.sf-accent-amber {
+  color: #fbbf24;
+}
+
+.sf-accent-indigo {
+  color: #a5b4fc;
+}
+
+body.theme-light .sf-accent-amber {
+  color: #d97706;
+}
+
+body.theme-light .sf-accent-indigo {
+  color: #4f46e5;
+}
+
+.day-tab-btn.is-active .sf-icon,
+.ambient-chip.is-active .sf-icon {
+  color: var(--mint-accent);
+}
+
+.radar-axis-pill.is-selected .sf-icon {
+  transform: scale(1.1);
+}
+
+/* قاب شیشه‌ای کوچک آیکون‌های سرستون (دفترچه یادداشت و مودال‌ها) */
+.ui-badge-icon {
+  border: 0.5px solid rgba(var(--mint-accent-rgb), 0.26);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+body.theme-light .ui-badge-icon {
+  background-color: rgba(var(--mint-accent-rgb), 0.12) !important;
+  border-color: rgba(var(--mint-accent-rgb), 0.22);
+  color: var(--mint-accent) !important;
+  box-shadow: none;
+}
+
+/* قاب پیش‌نمایش ۴ تم رنگی در زیرصفحه ظاهر (حفظ سفید خالص آیکون در لایت‌مود و دارک‌مود) */
+.accent-swatch-well {
+  position: relative;
+  color: #FFFFFF !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.28),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.22);
+}
+
+body.theme-light .accent-swatch-well {
+  color: #FFFFFF !important;
+  border-color: rgba(0, 0, 0, 0.06);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.36),
+    0 2px 6px -2px rgba(15, 23, 42, 0.16);
+}
+
+.accent-swatch-well .sf-icon {
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.28));
 }
 
 .tg-switch {
