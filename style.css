@@ -123,6 +123,7 @@
     0 24px 52px -10px rgba(0, 0, 0, 0.82);
   --island-text: #FFFFFF;
   --island-subtext: #8E8E93;
+  --island-goo-fill: #16161a;
 }
 
 /* ==================== توکن‌های Telegram iOS & Liquid Glass — لایت مود (Clean Neutral Light) ==================== */
@@ -186,6 +187,7 @@ body.theme-light {
     0 0 0 0.5px rgba(0, 0, 0, 0.06);
   --island-text: #000000;
   --island-subtext: #8E8E93;
+  --island-goo-fill: #f3f3f8;
 }
 
 /* ==================== سطوح بهینه‌سازی GPU برای نرخ فریم‌های مختلف ==================== */
@@ -1417,7 +1419,7 @@ body.theme-light .focus-min-chip.bg-\[\#7fd5d8\] {
   transition-delay: 0.11s;
 }
 
-/* ==================== داینامیک آیلند دوتایی هوشمند — شیشه مایع بازتاب‌دار (Refractive Liquid Glass) ==================== */
+/* ==================== داینامیک آیلند دوتایی جیوه‌ای (Teardrop / Pop / Slide + Progress Ring + Content Blur) ==================== */
 .island-stage {
   position: fixed;
   top: calc(12px + env(safe-area-inset-top, 0px));
@@ -1428,10 +1430,97 @@ body.theme-light .focus-min-chip.bg-\[\#7fd5d8\] {
   display: flex;
   justify-content: center;
   pointer-events: none;
-  --sat-width: 86px;
-  --sat-gap: 8px;
-  --split-idle-w: min(clamp(164px, 47vw, 192px), calc(94vw - var(--sat-width) - var(--sat-gap)));
-  --split-toast-w: min(clamp(210px, 60vw, 246px), calc(94vw - var(--sat-width) - var(--sat-gap)));
+  --sat-width: 44px;
+  --sat-gap: 11px;
+  --split-idle-w: min(clamp(178px, 54vw, 218px), calc(94vw - var(--sat-width) - var(--sat-gap)));
+  --split-toast-w: min(clamp(228px, 68vw, 276px), calc(94vw - var(--sat-width) - var(--sat-gap)));
+  --island-goo-main-w: min(84vw, 224px);
+  --island-goo-main-h: 42px;
+  --island-goo-main-x: 0px;
+  --island-goo-sat-x: calc((var(--split-idle-w) - var(--sat-width)) / -2 + 12px);
+  --island-goo-sat-y: 0px;
+  --island-goo-sat-scale: 0.72;
+}
+
+/* لایه زیرین فیلتر متابال SVG (صرفاً بافت خام برای تشکیل پل آب‌وروغنی بدون تار شدن متن‌ها) */
+.island-metaball-stage {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: min(98vw, 376px);
+  height: 74px;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-50%, 0, 0);
+  filter: url(#island-metaball-goo);
+  will-change: opacity;
+  transition: opacity calc(0.18s * var(--motion-scale)) ease;
+}
+
+.island-stage[data-island-separation="teardrop"].is-teardrop-morphing:not(.is-sheet-hidden):not(.is-island-expanded) .island-metaball-stage {
+  opacity: 1;
+  transition: opacity 0.04s linear;
+}
+
+.island-stage:has(.obsidian-shell.is-expanded) .island-metaball-stage,
+.island-stage.is-sheet-hidden .island-metaball-stage {
+  opacity: 0 !important;
+}
+
+.island-stage:not([data-island-separation="teardrop"]) .island-metaball-stage,
+body.gpu-tier-performance .island-metaball-stage,
+body.island-legacy-box .island-metaball-stage {
+  display: none !important;
+  filter: none !important;
+}
+
+.island-goo-blob {
+  position: absolute;
+  top: 13px;
+  left: 50%;
+  border-radius: 999px;
+  background: var(--island-goo-fill);
+  pointer-events: none;
+  will-change: transform, width, height;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.island-goo-main {
+  width: var(--island-goo-main-w);
+  height: var(--island-goo-main-h);
+  transform: translate3d(calc(-50% + var(--island-goo-main-x)), 0, 0);
+  transition:
+    transform calc(0.46s * var(--motion-scale)) var(--island-open-curve),
+    width calc(0.38s * var(--motion-scale)) var(--island-open-curve),
+    height calc(0.32s * var(--motion-scale)) var(--island-open-curve);
+}
+
+.island-goo-satellite {
+  width: calc(var(--sat-width) - 2px);
+  height: calc(var(--sat-width) - 2px);
+  transform: translate3d(calc(-50% + var(--island-goo-sat-x)), var(--island-goo-sat-y), 0) scale3d(var(--island-goo-sat-scale), var(--island-goo-sat-scale), 1);
+  transition:
+    transform calc(0.50s * var(--motion-scale)) cubic-bezier(0.22, 1.18, 0.36, 1);
+}
+
+.island-stage.has-satellite.is-satellite-visible {
+  --island-goo-main-w: calc(var(--split-idle-w) - 2px);
+  --island-goo-main-h: 42px;
+  --island-goo-main-x: calc((var(--sat-width) + var(--sat-gap)) / 2);
+  --island-goo-sat-x: calc((var(--split-idle-w) + var(--sat-gap)) / -2);
+  --island-goo-sat-y: 0px;
+  --island-goo-sat-scale: 1;
+}
+
+.island-stage.has-satellite.is-satellite-visible.is-toast-split {
+  --island-goo-main-w: calc(var(--split-toast-w) - 2px);
+  --island-goo-main-h: 46px;
+  --island-goo-main-x: calc((var(--sat-width) + var(--sat-gap)) / 2);
+  --island-goo-sat-x: calc((var(--split-toast-w) + var(--sat-gap)) / -2);
+  --island-goo-sat-y: 2px;
+  --island-goo-sat-scale: 1;
 }
 
 .obsidian-shell {
@@ -1440,7 +1529,7 @@ body.theme-light .focus-min-chip.bg-\[\#7fd5d8\] {
   overscroll-behavior: contain;
   -webkit-touch-callout: none;
   position: relative;
-  z-index: 2;
+  z-index: 3;
   width: min(92vw, 344px);
   --island-expanded-h: 168px;
   --island-closed-inset-x: max(18px, calc(50% - 113px));
@@ -1464,20 +1553,20 @@ body.theme-light .focus-min-chip.bg-\[\#7fd5d8\] {
     --island-inset-x calc(0.36s * var(--motion-scale)) var(--island-close-curve),
     --island-inset-b calc(0.36s * var(--motion-scale)) var(--island-close-curve),
     --island-radius calc(0.36s * var(--motion-scale)) var(--island-close-curve),
-    transform calc(0.38s * var(--motion-scale)) var(--island-open-curve),
+    transform calc(0.42s * var(--motion-scale)) var(--island-open-curve),
     opacity calc(0.22s * var(--motion-scale)) ease;
 }
 
-/* کپسول ماهواره‌ای زنده دوم با شیشه مایع بازتاب‌دار */
+/* ==================== جزیره زنده دوم (دایره جمع‌وجور ۴۴px با حلقه پیشرفت SVG) ==================== */
 .island-satellite-shell {
   position: absolute;
   top: 0;
   left: 50%;
-  z-index: 1;
-  height: 44px;
+  z-index: 2;
   width: var(--sat-width);
-  padding: 0 11px;
-  border-radius: 22px;
+  height: var(--sat-width);
+  padding: 0;
+  border-radius: 999px;
   background: var(--island-bg);
   border: 1px solid var(--island-border);
   backdrop-filter: var(--lg-blur);
@@ -1486,26 +1575,33 @@ body.theme-light .focus-min-chip.bg-\[\#7fd5d8\] {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
   overflow: hidden;
   cursor: pointer;
   pointer-events: none;
   opacity: 0;
-  --sat-x: calc(-50% - 34px);
+  --sat-x: calc(-50% - (var(--split-idle-w) - var(--sat-width)) / 2 + 12px);
   --sat-y: 0px;
   will-change: transform, opacity;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  transform: translate3d(var(--sat-x), var(--sat-y), 0) scale3d(0.45, 0.72, 1);
+  transform: translate3d(var(--sat-x), var(--sat-y), 0) scale3d(0.72, 0.84, 1);
   transition:
-    transform calc(0.44s * var(--motion-scale)) var(--island-open-curve),
-    opacity calc(0.22s * var(--motion-scale)) ease,
+    transform calc(0.48s * var(--motion-scale)) cubic-bezier(0.22, 1.16, 0.36, 1),
+    opacity calc(0.20s * var(--motion-scale)) ease,
     border-color 0.24s ease;
 }
 
 body.theme-light .island-satellite-shell {
   border-color: var(--island-border);
   box-shadow: var(--island-shadow);
+}
+
+.island-stage[data-island-progress-ring="true"] .island-satellite-shell {
+  border-color: rgba(255, 255, 255, 0.09);
+}
+
+body.theme-light .island-stage[data-island-progress-ring="true"] .island-satellite-shell {
+  border-color: rgba(0, 0, 0, 0.05);
 }
 
 .island-satellite-sheen {
@@ -1515,15 +1611,66 @@ body.theme-light .island-satellite-shell {
   right: 0;
   height: 16px;
   pointer-events: none;
-  background: radial-gradient(74% 100% at 50% 0%, rgba(255, 255, 255, 0.36) 0%, transparent 100%);
+  background: radial-gradient(76% 100% at 50% 0%, rgba(255, 255, 255, 0.34) 0%, transparent 100%);
+}
+
+/* حلقه پیشرفت SVG پیرامون کپسول دایره‌ای دوم */
+.island-sat-ring-svg {
+  opacity: 1;
+  transform: rotate(-90deg) scale(1);
+  transition:
+    opacity calc(0.24s * var(--motion-scale)) ease,
+    transform calc(0.32s * var(--motion-scale)) var(--spring-curve);
+}
+
+.island-stage[data-island-progress-ring="false"] .island-sat-ring-svg {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.86);
+}
+
+.island-sat-ring-track {
+  stroke: rgba(255, 255, 255, 0.14);
+}
+
+body.theme-light .island-sat-ring-track {
+  stroke: rgba(0, 0, 0, 0.09);
+}
+
+.island-sat-ring-fill {
+  stroke: var(--mint-accent);
+  transition: stroke-dashoffset 0.36s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+/* محتوای داخلی کپسول دایره‌ای (امواج صوتی فشرده + زمان زنده بدون سرریز) */
+.island-satellite-content {
+  width: 36px;
+  transition:
+    opacity calc(0.22s * var(--motion-scale)) ease,
+    transform calc(0.34s * var(--motion-scale)) var(--island-open-curve),
+    filter calc(0.24s * var(--motion-scale)) ease;
+}
+
+.island-satellite-wave .audio-wave-bar {
+  width: 2px;
+  height: 8px;
+}
+
+.island-satellite-clock {
+  max-width: 34px;
+  letter-spacing: -0.03em;
+  text-align: center;
+  color: var(--mint-accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
 }
 
 .island-stage.has-satellite.is-satellite-visible .island-satellite-shell:active {
-  transform: translate3d(var(--sat-x), var(--sat-y), 0) scale3d(0.92, 0.92, 1) !important;
+  transform: translate3d(var(--sat-x), var(--sat-y), 0) scale3d(0.90, 0.90, 1) !important;
   transition: transform 0.12s cubic-bezier(0.2, 0.9, 0.3, 1) !important;
 }
 
-/* وضعیت دوتایی فعال: جدا شدن کپسول زنده به سمت چپ و جابه‌جایی متقارن آیلند اصلی به راست */
+/* وضعیت دوتایی فعال: جابه‌جایی متقارن آیلند اصلی به راست و دایره دوم به چپ */
 .island-stage.has-satellite .obsidian-shell:not(.is-expanded) {
   --island-shift-x: calc((var(--sat-width) + var(--sat-gap)) / 2);
 }
@@ -1544,7 +1691,20 @@ body.theme-light .island-satellite-shell {
   width: var(--split-toast-w);
 }
 
-.island-stage.has-satellite.is-satellite-visible .island-satellite-shell {
+/* ==================== ۳ سبک جداسازی کپسول دوم (Teardrop • Pop • Slide) ==================== */
+
+/* ۱) Teardrop — بیرون کشیده شدن کشسان و قطره‌ای از دل آیلند اصلی */
+.island-stage[data-island-separation="teardrop"] .island-satellite-shell {
+  --sat-x: calc(-50% - (var(--split-idle-w) - var(--sat-width)) / 2 + 12px);
+  --sat-y: 0px;
+  transform: translate3d(var(--sat-x), var(--sat-y), 0) scale3d(0.72, 0.84, 1);
+  transition:
+    transform calc(0.50s * var(--motion-scale)) cubic-bezier(0.22, 1.18, 0.36, 1),
+    opacity calc(0.16s * var(--motion-scale)) ease 0.04s,
+    border-color 0.24s ease;
+}
+
+.island-stage[data-island-separation="teardrop"].has-satellite.is-satellite-visible .island-satellite-shell {
   opacity: 1;
   pointer-events: auto;
   --sat-x: calc(-50% - (var(--split-idle-w) + var(--sat-gap)) / 2);
@@ -1552,7 +1712,54 @@ body.theme-light .island-satellite-shell {
   transform: translate3d(var(--sat-x), var(--sat-y), 0) scale3d(1, 1, 1);
 }
 
-.island-stage.has-satellite.is-satellite-visible.is-toast-split .island-satellite-shell {
+.island-stage[data-island-separation="teardrop"].has-satellite.is-satellite-visible.is-toast-split .island-satellite-shell {
+  --sat-x: calc(-50% - (var(--split-toast-w) + var(--sat-gap)) / 2);
+  --sat-y: 2px;
+  transform: translate3d(var(--sat-x), var(--sat-y), 0) scale3d(1, 1, 1);
+}
+
+/* ۲) Pop — جهش فنری درجا در جایگاه نهایی بدون لغزش عرضی */
+.island-stage[data-island-separation="pop"] .island-satellite-shell {
+  --sat-x: calc(-50% - (var(--split-idle-w) + var(--sat-gap)) / 2);
+  --sat-y: 0px;
+  transform: translate3d(var(--sat-x), var(--sat-y), 0) scale3d(0.32, 0.32, 1);
+  transition:
+    transform calc(0.42s * var(--motion-scale)) var(--spring-curve),
+    opacity calc(0.18s * var(--motion-scale)) ease,
+    border-color 0.24s ease;
+}
+
+.island-stage[data-island-separation="pop"].is-toast-split .island-satellite-shell {
+  --sat-x: calc(-50% - (var(--split-toast-w) + var(--sat-gap)) / 2);
+  --sat-y: 2px;
+}
+
+.island-stage[data-island-separation="pop"].has-satellite.is-satellite-visible .island-satellite-shell {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate3d(var(--sat-x), var(--sat-y), 0) scale3d(1, 1, 1);
+}
+
+/* ۳) Slide — لغزش نرم و بدون جهش از پشت لبه آیلند به بیرون */
+.island-stage[data-island-separation="slide"] .island-satellite-shell {
+  --sat-x: calc(-50% - (var(--split-idle-w) - var(--sat-width)) / 2 + 6px);
+  --sat-y: 0px;
+  transform: translate3d(var(--sat-x), var(--sat-y), 0) scale3d(0.92, 0.92, 1);
+  transition:
+    transform calc(0.36s * var(--motion-scale)) var(--ios-decelerate),
+    opacity calc(0.20s * var(--motion-scale)) ease,
+    border-color 0.24s ease;
+}
+
+.island-stage[data-island-separation="slide"].has-satellite.is-satellite-visible .island-satellite-shell {
+  opacity: 1;
+  pointer-events: auto;
+  --sat-x: calc(-50% - (var(--split-idle-w) + var(--sat-gap)) / 2);
+  --sat-y: 0px;
+  transform: translate3d(var(--sat-x), var(--sat-y), 0) scale3d(1, 1, 1);
+}
+
+.island-stage[data-island-separation="slide"].has-satellite.is-satellite-visible.is-toast-split .island-satellite-shell {
   --sat-x: calc(-50% - (var(--split-toast-w) + var(--sat-gap)) / 2);
   --sat-y: 2px;
   transform: translate3d(var(--sat-x), var(--sat-y), 0) scale3d(1, 1, 1);
@@ -1561,7 +1768,7 @@ body.theme-light .island-satellite-shell {
 .island-stage.is-sheet-hidden .island-satellite-shell {
   opacity: 0 !important;
   pointer-events: none !important;
-  transform: translate3d(calc(-50% - 28px), -28px, 0) scale3d(0.5, 0.5, 1) !important;
+  transform: translate3d(calc(-50% - 24px), -28px, 0) scale3d(0.5, 0.5, 1) !important;
   transition:
     opacity calc(0.2s * var(--motion-scale)) ease,
     transform calc(0.3s * var(--motion-scale)) var(--island-close-curve) !important;
@@ -1896,6 +2103,61 @@ body.theme-light #island-quick-complete-btn {
     transform calc(0.24s * var(--motion-scale)) var(--island-open-curve) 0s;
 }
 
+/* ==================== بلور نرم محتوا حین تغییر شکل آیلند (Content Softening Blur) ==================== */
+@keyframes islandContentSoftBlur {
+  0% {
+    opacity: 0.34;
+    filter: blur(4.5px);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px);
+  }
+}
+
+.island-stage[data-island-content-blur="true"] #island-idle-layer,
+.island-stage[data-island-content-blur="true"] #island-toast-layer,
+.island-stage[data-island-content-blur="true"] #island-expanded-layer {
+  transition:
+    opacity calc(0.20s * var(--motion-scale)) ease calc(0.08s * var(--motion-scale)),
+    transform calc(0.34s * var(--motion-scale)) var(--island-open-curve) calc(0.03s * var(--motion-scale)),
+    width calc(0.34s * var(--motion-scale)) var(--island-open-curve),
+    filter calc(0.22s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1) calc(0.06s * var(--motion-scale));
+}
+
+.island-stage[data-island-content-blur="true"] #island-idle-layer.is-hidden,
+.island-stage[data-island-content-blur="true"] #island-toast-layer.is-hidden {
+  filter: blur(5px);
+  transition:
+    opacity calc(0.11s * var(--motion-scale)) ease 0s,
+    transform calc(0.24s * var(--motion-scale)) var(--island-close-curve) 0s,
+    filter calc(0.13s * var(--motion-scale)) ease 0s;
+}
+
+.island-stage[data-island-content-blur="true"] #island-expanded-layer.is-hidden {
+  filter: blur(6px);
+  transition:
+    opacity calc(0.12s * var(--motion-scale)) ease 0s,
+    transform calc(0.28s * var(--motion-scale)) var(--island-close-curve) 0s,
+    filter calc(0.14s * var(--motion-scale)) ease 0s;
+}
+
+.island-stage[data-island-content-blur="true"]:not(.is-satellite-visible) .island-satellite-content {
+  opacity: 0;
+  filter: blur(4px);
+  transform: scale3d(0.84, 0.84, 1);
+}
+
+.island-stage[data-island-content-blur="true"].is-satellite-visible .island-satellite-content {
+  opacity: 1;
+  filter: blur(0px);
+  transform: scale3d(1, 1, 1);
+}
+
+.island-stage[data-island-content-blur="true"] .island-layer.is-content-morphing {
+  animation: islandContentSoftBlur calc(0.26s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .island-primary-text {
   color: var(--island-text) !important;
 }
@@ -1928,13 +2190,37 @@ body.theme-light #island-quick-complete-btn {
   will-change: transform, opacity;
   transition:
     opacity calc(0.2s * var(--motion-scale)) ease,
-    transform calc(0.32s * var(--motion-scale)) var(--island-open-curve);
+    transform calc(0.32s * var(--motion-scale)) var(--island-open-curve),
+    filter calc(0.2s * var(--motion-scale)) ease;
 }
 
 .island-expanded-toast-banner.is-visible {
   opacity: 1;
   pointer-events: auto;
   transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+}
+
+.island-stage[data-island-content-blur="true"] .island-expanded-toast-banner:not(.is-visible) {
+  filter: blur(4px);
+}
+
+.island-stage[data-island-content-blur="true"] .island-expanded-toast-banner.is-visible {
+  filter: blur(0px);
+}
+
+/* خاموشی کامل بلور محتوا در حالت فوق‌سریع یا زمان غیرفعال بودن گزینه Blur */
+body.gpu-tier-performance .island-layer,
+body.gpu-tier-performance .island-satellite-content,
+body.gpu-tier-performance .island-expanded-toast-banner,
+.island-stage[data-island-content-blur="false"] .island-layer,
+.island-stage[data-island-content-blur="false"] .island-satellite-content,
+.island-stage[data-island-content-blur="false"] .island-expanded-toast-banner {
+  filter: none !important;
+}
+
+body.gpu-tier-performance .island-layer.is-content-morphing,
+.island-stage[data-island-content-blur="false"] .island-layer.is-content-morphing {
+  animation: none !important;
 }
 
 @keyframes islandDotPulse {

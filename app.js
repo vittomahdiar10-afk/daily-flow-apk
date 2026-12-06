@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '2.9.1';
+const APP_VERSION = '2.7.7';
 let audioCtx = null;
 let memoryFallbackStorage = null;
 let suppressNextCardClick = false;
@@ -19,6 +19,11 @@ let pendingOfflineFocusCompletionMinutes = null;
 let isSubmittingComposer = false;
 let composerFormDirty = true;
 let composerFormSyncSignature = '';
+let hasInitializedApp = false;
+let islandTeardropTimer = null;
+let islandContentMorphTimer = null;
+let islandLastSatelliteVisible = false;
+let islandLastVisualMode = 'idle';
 
 /* ==================== کانال‌ها و شناسه‌های موتور نوتیفیکیشن بومی ==================== */
 const NOTIFICATION_CHANNELS = {
@@ -157,6 +162,10 @@ const state = {
   focusHistory: {},
   ambientMode: 'off',
   islandMode: 'idle',
+  islandSeparation: 'teardrop',
+  islandProgressRing: true,
+  islandContentBlur: true,
+  islandMorphHaptics: true,
   activeIslandToast: null,
   toastTimeout: null,
   toastActionCallback: null,
@@ -766,6 +775,13 @@ function applyAdaptiveRenderCalibration(forcedTier = null) {
   state.activeGpuTier = tier;
   body.classList.remove('gpu-tier-ultra', 'gpu-tier-balanced', 'gpu-tier-performance');
   body.classList.add(`gpu-tier-${tier}`);
+  if (tier === 'performance') {
+    if (islandTeardropTimer) {
+      clearTimeout(islandTeardropTimer);
+      islandTeardropTimer = null;
+    }
+    document.getElementById('island-stage')?.classList.remove('is-teardrop-morphing');
+  }
 
   updateGpuSettingsLabels();
 }
@@ -1328,6 +1344,10 @@ function saveState() {
     dailyReminderEnabled: state.dailyReminderEnabled,
     dailyReminderTime: state.dailyReminderTime,
     gpuQualityMode: state.gpuQualityMode,
+    islandSeparation: state.islandSeparation,
+    islandProgressRing: state.islandProgressRing,
+    islandContentBlur: state.islandContentBlur,
+    islandMorphHaptics: state.islandMorphHaptics,
     autoSortCompleted: state.autoSortCompleted,
     privacyBlur: state.privacyBlur,
     dailyGoal: state.dailyGoal,
@@ -1445,6 +1465,18 @@ function loadState() {
       }
       if (['auto', 'ultra', 'balanced', 'performance'].includes(parsed.gpuQualityMode)) {
         state.gpuQualityMode = parsed.gpuQualityMode;
+      }
+      if (['teardrop', 'pop', 'slide'].includes(parsed.islandSeparation)) {
+        state.islandSeparation = parsed.islandSeparation;
+      }
+      if (typeof parsed.islandProgressRing === 'boolean') {
+        state.islandProgressRing = parsed.islandProgressRing;
+      }
+      if (typeof parsed.islandContentBlur === 'boolean') {
+        state.islandContentBlur = parsed.islandContentBlur;
+      }
+      if (typeof parsed.islandMorphHaptics === 'boolean') {
+        state.islandMorphHaptics = parsed.islandMorphHaptics;
       }
       if (typeof parsed.autoSortCompleted === 'boolean') state.autoSortCompleted = parsed.autoSortCompleted;
       if (typeof parsed.privacyBlur === 'boolean') state.privacyBlur = parsed.privacyBlur;
@@ -1934,12 +1966,122 @@ function syncDynamicIslandHiddenState(forceComposerFullscreen = null) {
   syncDynamicIslandSatellite();
 }
 
-/* ==================== همگام‌سازی جزیره ماهواره‌ای زنده (Dual Live Dynamic Island) ==================== */
-function syncDynamicIslandSatellite() {
-  const stage = document.querySelector('.island-stage');
+/* ==================== تنظیمات و موتور جیوه‌ای داینامیک آیلند (Teardrop / Pop / Slide + Ring + Content Blur + Morph Haptics) ==================== */
+function getIslandStageEl() {
+  return document.getElementById('island-stage') || document.querySelector('.island-stage');
+}
+
+function getMotionScaleFactor() {
+  const raw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--motion-scale'));
+  return Number.isFinite(raw) && raw > 0 ? raw : 1;
+}
+
+function applyDynamicIslandPreferences() {
+  const stage = getIslandStageEl();
+  if (!stage) return;
+  const sepMode = ['teardrop', 'pop', 'slide'].includes(state.islandSeparation)
+    ? state.islandSeparation
+    : 'teardrop';
+  stage.dataset.islandSeparation = sepMode;
+  stage.dataset.islandProgressRing = state.islandProgressRing !== false ? 'true' : 'false';
+  stage.dataset.islandContentBlur = state.islandContentBlur !== false ? 'true' : 'false';
+
+  if (sepMode !== 'teardrop') {
+    if (islandTeardropTimer) {
+      clearTimeout(islandTeardropTimer);
+      islandTeardropTimer = null;
+    }
+    stage.classList.remove('is-teardrop-morphing');
+  }
+}
+
+function setIslandSeparationMode(mode) {
+  if (!['teardrop', 'pop', 'slide'].includes(mode)) return;
+  state.islandSeparation = mode;
+  applyDynamicIslandPreferences();
+  saveState();
+}
+
+function setIslandProgressRingEnabled(enabled) {
+  state.islandProgressRing = Boolean(enabled);
+  applyDynamicIslandPreferences();
+  syncDynamicIslandSatellite();
+  saveState();
+}
+
+function setIslandContentBlurEnabled(enabled) {
+  state.islandContentBlur = Boolean(enabled);
+  applyDynamicIslandPreferences();
+  saveState();
+}
+
+function setIslandMorphHapticsEnabled(enabled) {
+  state.islandMorphHaptics = Boolean(enabled);
+  saveState();
+}
+
+function triggerIslandMorphHaptic(pattern = 8) {
+  if (!hasInitializedApp || state.islandMorphHaptics === false) return;
+  triggerHaptic(pattern);
+}
+
+function triggerIslandTeardropBridge(baseDurationMs = 540) {
+  const stage = getIslandStageEl();
+  if (!stage) return;
+  if (
+    state.islandSeparation !== 'teardrop' ||
+    state.activeGpuTier === 'performance' ||
+    document.body.classList.contains('island-legacy-box') ||
+    stage.classList.contains('is-sheet-hidden') ||
+    stage.classList.contains('is-island-expanded')
+  ) {
+    stage.classList.remove('is-teardrop-morphing');
+    return;
+  }
+
+  if (islandTeardropTimer) {
+    clearTimeout(islandTeardropTimer);
+    islandTeardropTimer = null;
+  }
+
+  stage.classList.add('is-teardrop-morphing');
+  const scaledDuration = Math.max(260, Math.round(baseDurationMs * getMotionScaleFactor()));
+  islandTeardropTimer = setTimeout(() => {
+    islandTeardropTimer = null;
+    stage.classList.remove('is-teardrop-morphing');
+  }, scaledDuration);
+}
+
+function triggerIslandContentBlurPulse(layerEl) {
+  if (
+    !layerEl ||
+    !hasInitializedApp ||
+    state.islandContentBlur === false ||
+    state.activeGpuTier === 'performance'
+  ) {
+    return;
+  }
+  if (islandContentMorphTimer) {
+    clearTimeout(islandContentMorphTimer);
+    islandContentMorphTimer = null;
+  }
+  layerEl.classList.remove('is-content-morphing');
+  void layerEl.offsetWidth;
+  layerEl.classList.add('is-content-morphing');
+  const scaledMs = Math.max(180, Math.round(280 * getMotionScaleFactor()));
+  islandContentMorphTimer = setTimeout(() => {
+    islandContentMorphTimer = null;
+    layerEl.classList.remove('is-content-morphing');
+  }, scaledMs);
+}
+
+/* ==================== همگام‌سازی جزیره ماهواره‌ای دایره‌ای و حلقه پیشرفت SVG ==================== */
+function syncDynamicIslandSatellite(dailyProgressRatio = null) {
+  const stage = getIslandStageEl();
   const satellite = document.getElementById('island-satellite');
   const satClock = document.getElementById('island-satellite-clock');
   const satWave = document.getElementById('island-satellite-wave');
+  const satRingFill = document.getElementById('island-satellite-ring-fill');
   if (!stage || !satellite) return;
 
   const hasLiveActivity = Boolean(state.focusRunning || state.ambientMode !== 'off');
@@ -1954,6 +2096,7 @@ function syncDynamicIslandSatellite() {
     0,
     Math.min(totalSec, Number.isFinite(state.focusSeconds) ? state.focusSeconds : totalSec)
   );
+  const focusElapsedRatio = Math.max(0, Math.min(1, 1 - remSec / totalSec));
   const clockText = `${String(Math.floor(remSec / 60)).padStart(2, '0')}:${String(remSec % 60).padStart(2, '0')}`;
 
   if (satClock) {
@@ -1971,11 +2114,46 @@ function syncDynamicIslandSatellite() {
     satWave.classList.toggle('opacity-45', !state.focusRunning && state.ambientMode !== 'off');
   }
 
+  if (satRingFill) {
+    const ringCircumference = 125.66;
+    let ringRatio = 0;
+    if (state.focusRunning) {
+      ringRatio = Math.max(0.04, focusElapsedRatio);
+    } else if (state.ambientMode !== 'off') {
+      let dayRatio = dailyProgressRatio;
+      if (typeof dayRatio !== 'number' || !Number.isFinite(dayRatio)) {
+        const todayTasks = getTasksForDayView('today');
+        const todayDone = todayTasks.filter((t) => t.completed).length;
+        dayRatio = todayTasks.length > 0 ? todayDone / todayTasks.length : 0;
+      }
+      ringRatio = Math.max(0.14, Math.min(1, dayRatio));
+    }
+    const dashOffset = ringCircumference * (1 - Math.max(0, Math.min(1, ringRatio)));
+    satRingFill.style.strokeDashoffset = dashOffset.toFixed(2);
+  }
+
   const showSatellite = hasLiveActivity && !isExpanded && !isHiddenForSheet;
+  const satelliteToggled = showSatellite !== islandLastSatelliteVisible;
+
+  stage.classList.toggle('is-island-expanded', isExpanded);
+  stage.classList.toggle('is-sheet-hidden', isHiddenForSheet);
+
+  if (satelliteToggled && hasInitializedApp && !isExpanded && !isHiddenForSheet) {
+    triggerIslandTeardropBridge(showSatellite ? 560 : 520);
+    triggerIslandMorphHaptic(showSatellite ? [6, 26, 9] : 7);
+  } else if (isExpanded || isHiddenForSheet) {
+    if (islandTeardropTimer) {
+      clearTimeout(islandTeardropTimer);
+      islandTeardropTimer = null;
+    }
+    stage.classList.remove('is-teardrop-morphing');
+  }
+
+  islandLastSatelliteVisible = showSatellite;
+
   stage.classList.toggle('has-satellite', hasLiveActivity);
   stage.classList.toggle('is-satellite-visible', showSatellite);
   stage.classList.toggle('is-toast-split', showSatellite && isToast);
-  stage.classList.toggle('is-sheet-hidden', isHiddenForSheet);
   satellite.setAttribute('aria-hidden', showSatellite ? 'false' : 'true');
   satellite.tabIndex = showSatellite ? 0 : -1;
 }
@@ -2054,7 +2232,10 @@ function executeIslandToastAction() {
 }
 
 function applyIslandVisualState(mode) {
+  const prevMode = islandLastVisualMode;
   state.islandMode = mode;
+  islandLastVisualMode = mode;
+
   const shell = document.getElementById('dynamic-island');
   const idleLayer = document.getElementById('island-idle-layer');
   const toastLayer = document.getElementById('island-toast-layer');
@@ -2085,6 +2266,16 @@ function applyIslandVisualState(mode) {
     toastLayer.inert = !isToast;
     expandedLayer.inert = !isExpanded;
   } catch (e) {}
+
+  if (mode !== prevMode && hasInitializedApp) {
+    if (isExpanded) {
+      triggerIslandMorphHaptic(10);
+    } else if (prevMode === 'expanded') {
+      triggerIslandMorphHaptic(7);
+    } else if (isToast) {
+      triggerIslandMorphHaptic(6);
+    }
+  }
 
   syncDynamicIslandSatellite();
   syncDynamicIslandExpandedHeight();
@@ -2224,7 +2415,12 @@ function triggerIslandToast(icon, text, options = {}) {
     return;
   }
 
+  const wasAlreadyToast = state.islandMode === 'toast';
   applyIslandVisualState('toast');
+  if (wasAlreadyToast) {
+    triggerIslandContentBlurPulse(document.getElementById('island-toast-layer'));
+    triggerIslandMorphHaptic(5);
+  }
   if (shell) {
     shell.classList.remove('is-popping');
     void shell.offsetWidth;
@@ -2274,7 +2470,7 @@ function updateDynamicIslandSmartState(completedCount, totalCount, pct) {
     expandedDot.classList.toggle('island-dot-live', state.focusRunning);
   }
 
-  syncDynamicIslandSatellite();
+  syncDynamicIslandSatellite(pct / 100);
 
   if (idleLabel) {
     if (focusedTask) {
@@ -6623,6 +6819,10 @@ function openSyncModal() {
         accentTheme: state.accentTheme,
         colorMode: state.colorMode,
         cardRadius: state.cardRadius,
+        islandSeparation: state.islandSeparation,
+        islandProgressRing: state.islandProgressRing,
+        islandContentBlur: state.islandContentBlur,
+        islandMorphHaptics: state.islandMorphHaptics,
         lastHabitResetDay: state.lastHabitResetDay,
         profile: {
           name: state.profile.name,
@@ -7926,6 +8126,7 @@ function initApp() {
   initAdaptiveRenderEngine();
   initGyroscopeSpecularEngine();
   applyThemePreferences();
+  applyDynamicIslandPreferences();
   setupTaskListDelegation();
   renderFolderFilterChips();
   renderTasks({ cascade: true });
@@ -8181,7 +8382,6 @@ function initApp() {
         if (state.islandMode === 'idle') {
           setIslandMode('expanded');
           playTactileSound('pop');
-          triggerHaptic(8);
         } else if (state.islandMode === 'toast' && !e.target.closest('#island-undo-btn')) {
           // باگ ۱۱: اجرای آپدیت صرفاً زمانی که اعلان فعلی واقعاً اعلان بروزرسانی باشد
           if (state.pendingUpdateWorker && state.activeIslandToast?.isUpdateToast) {
@@ -8386,11 +8586,9 @@ function initApp() {
         if ((state.islandMode === 'idle' || state.islandMode === 'toast') && islandPullDy > 38) {
           setIslandMode('expanded', { skipMorph: true });
           playTactileSound('pop');
-          triggerHaptic(10);
         } else if (state.islandMode === 'expanded' && islandPullDy < -34) {
           setIslandMode('idle', { skipMorph: true });
           playTactileSound('pop');
-          triggerHaptic(8);
         }
       }
 
@@ -8418,6 +8616,8 @@ function initApp() {
   document.getElementById('island-next-task-btn')?.addEventListener('click', (e) => {
     e.stopPropagation();
     advanceSmartFocusTask(true);
+    triggerIslandContentBlurPulse(document.getElementById('island-expanded-layer'));
+    triggerIslandMorphHaptic(6);
     saveState();
     renderTasks();
     updateFocusUI();
@@ -8464,7 +8664,6 @@ function initApp() {
     e.stopPropagation();
     setIslandMode('expanded');
     playTactileSound('pop');
-    triggerHaptic(8);
   });
 
   document.getElementById('island-undo-btn')?.addEventListener('click', (e) => {
@@ -9397,6 +9596,12 @@ function initApp() {
     if (typeof imported.cardRadius === 'number' && Number.isFinite(imported.cardRadius)) {
       state.cardRadius = Math.max(12, Math.min(28, Math.round(imported.cardRadius)));
     }
+    if (['teardrop', 'pop', 'slide'].includes(imported.islandSeparation)) {
+      state.islandSeparation = imported.islandSeparation;
+    }
+    if (typeof imported.islandProgressRing === 'boolean') state.islandProgressRing = imported.islandProgressRing;
+    if (typeof imported.islandContentBlur === 'boolean') state.islandContentBlur = imported.islandContentBlur;
+    if (typeof imported.islandMorphHaptics === 'boolean') state.islandMorphHaptics = imported.islandMorphHaptics;
     if (typeof imported.autoSortCompleted === 'boolean') state.autoSortCompleted = imported.autoSortCompleted;
     if (typeof imported.privacyBlur === 'boolean') state.privacyBlur = imported.privacyBlur;
     if (typeof imported.soundEnabled === 'boolean') state.soundEnabled = imported.soundEnabled;
@@ -9433,6 +9638,7 @@ function initApp() {
     }
 
     applyThemePreferences();
+    applyDynamicIslandPreferences();
     renderFolderFilterChips();
     renderTasks({ cascade: true });
     renderQuickNotes();
@@ -9870,6 +10076,8 @@ function initApp() {
       openTaskComposer();
     }
   });
+
+  hasInitializedApp = true;
 }
 
 if (document.readyState === 'loading') {
