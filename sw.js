@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'daily-flow-offline-v100';
+const CACHE_NAME = 'daily-flow-offline-v101';
 
 /**
  * فایل‌های حیاتی هسته برنامه:
