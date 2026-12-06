@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '2.9.5';
+const APP_VERSION = '2.7.7';
 let audioCtx = null;
 let memoryFallbackStorage = null;
 let suppressNextCardClick = false;
@@ -1997,8 +1997,12 @@ function stopIslandTeardropAnimation() {
   const stage = getIslandStageEl();
   const shell = document.getElementById('dynamic-island');
   const satellite = document.getElementById('island-satellite');
+  const idleLayer = document.getElementById('island-idle-layer');
+  const toastLayer = document.getElementById('island-toast-layer');
   if (stage) {
     stage.classList.remove('is-teardrop-morphing', 'is-teardrop-js-driven', 'is-teardrop-pending');
+    stage.style.removeProperty('--td-svg-opacity');
+    stage.style.removeProperty('--td-shell-opacity');
   }
   if (shell && !shell.classList.contains('is-island-pulling')) {
     shell.style.transform = '';
@@ -2007,6 +2011,8 @@ function stopIslandTeardropAnimation() {
     satellite.style.transform = '';
     satellite.style.opacity = '';
   }
+  if (idleLayer) idleLayer.style.width = '';
+  if (toastLayer) toastLayer.style.width = '';
   clearIslandTeardropPaths();
 }
 
@@ -2150,7 +2156,7 @@ function buildVectorMergedTeardrop(mainLeft, mainRight, cy, rMain, satCx, satRx,
 function computeIslandTeardropMetrics(isToastMode) {
   const stage = getIslandStageEl();
   const shell = document.getElementById('dynamic-island');
-  const vw = Math.max(320, (stage && stage.clientWidth) || window.innerWidth || 390);
+  const vw = Math.max(320, window.innerWidth || (stage && stage.clientWidth) || 390);
   const shellWidth = (shell && shell.offsetWidth) || Math.min(vw * 0.92, 344);
   const satW = 44;
   const satGap = 12;
@@ -2198,11 +2204,13 @@ function computeIslandTeardropMetrics(isToastMode) {
   };
 }
 
-/* موتور برداری خالص Teardrop (خروج واقعی از دل آیلند -> گردن کشسان -> قطع با نوک قطره -> تحویل بدون پله) */
+/* موتور برداری خالص Teardrop (خروج واقعی از دل آیلند -> گردن کشسان -> قطع -> Crossfade نرم بدون پرش بوردر) */
 function playIslandTeardropAnimation(isSeparating, startDelayMs = 0) {
   const stage = getIslandStageEl();
   const shell = document.getElementById('dynamic-island');
   const satellite = document.getElementById('island-satellite');
+  const idleLayer = document.getElementById('island-idle-layer');
+  const toastLayer = document.getElementById('island-toast-layer');
   const mergedPath = document.getElementById('island-teardrop-merged');
   const mainPath = document.getElementById('island-teardrop-main');
   const satPath = document.getElementById('island-teardrop-sat');
@@ -2242,9 +2250,10 @@ function playIslandTeardropAnimation(isSeparating, startDelayMs = 0) {
     const isToastMode = state.islandMode === 'toast';
     const m = computeIslandTeardropMetrics(isToastMode);
     const scale = getMotionScaleFactor();
-    const durationMs = Math.max(280, Math.round((isSeparating ? 580 : 520) * scale));
-    const uSnapSep = 0.52;
-    const uFuseMerge = 0.34;
+    const durationMs = Math.max(300, Math.round((isSeparating ? 620 : 560) * scale));
+    const uSnapSep = 0.48;
+    const uSettleSep = 0.85;
+    const uFuseMerge = 0.30;
     let startTs = null;
     let pinchHapticFired = false;
 
@@ -2265,24 +2274,24 @@ function playIslandTeardropAnimation(isSeparating, startDelayMs = 0) {
           /* فاز ۱: تورم و خروج واقعی از مرکز قوس چپ آیلند (d: 0 -> snapCenterDist) با باریک شدن گردن */
           const p = u / uSnapSep;
           d = m.snapCenterDist * (p * p * (3 - 2 * p));
-          pinch = smoothstep(0.26, 1.0, p);
+          pinch = smoothstep(0.24, 1.0, p);
           const stretch = Math.sin(p * Math.PI * 0.5) * 2.5;
           rx = m.satRadius + stretch;
           ry = m.satRadius - stretch * 0.55;
           isConnected = true;
         } else {
-          /* فاز ۲: قطع ناگهانی گردن و جمع شدن نوک قطره + بازگشت فنری به فاصله دقیق نهایی */
-          const p = (u - uSnapSep) / (1 - uSnapSep);
-          const kick = Math.sin(p * Math.PI) * 3.0 * Math.exp(-3.4 * p);
+          /* فاز ۲: قطع ناگهانی گردن و جمع شدن نوک قطره + آرام‌گیری کامل تا u = 0.85 */
+          const p = clamp01((u - uSnapSep) / (uSettleSep - uSnapSep));
+          const kick = Math.sin(p * Math.PI) * 2.8 * Math.exp(-3.2 * p);
           const base = m.snapCenterDist + (m.finalCenterDist - m.snapCenterDist) * (1 - Math.pow(1 - p, 2.5));
           d = base + kick;
-          tailSat = 3.2 * Math.exp(-5.4 * p) * Math.cos(p * Math.PI * 2.0);
-          tailMain = 2.2 * Math.exp(-5.8 * p) * Math.cos(p * Math.PI * 1.9);
-          const osc = 2.5 * Math.exp(-4.4 * p) * Math.cos(p * Math.PI * 2.2);
+          tailSat = 3.2 * Math.exp(-5.0 * p) * Math.cos(p * Math.PI * 2.0);
+          tailMain = 2.2 * Math.exp(-5.4 * p) * Math.cos(p * Math.PI * 1.9);
+          const osc = 2.4 * Math.exp(-4.0 * p) * Math.cos(p * Math.PI * 2.2);
           rx = m.satRadius + osc;
           ry = m.satRadius - osc * 0.65;
 
-          const endBlend = smoothstep(0.84, 1.0, p);
+          const endBlend = smoothstep(0.80, 1.0, p);
           d = d * (1 - endBlend) + m.finalCenterDist * endBlend;
           rx = rx * (1 - endBlend) + m.satRadius * endBlend;
           ry = ry * (1 - endBlend) + m.satRadius * endBlend;
@@ -2296,23 +2305,23 @@ function playIslandTeardropAnimation(isSeparating, startDelayMs = 0) {
           }
         }
 
-        mainT = smoothstep(0.06, 0.78, u);
-        satOpacity = smoothstep(0.24, 0.52, u);
+        mainT = smoothstep(0.05, 0.74, u);
+        satOpacity = smoothstep(0.22, 0.48, u);
       } else {
         if (u < uFuseMerge) {
           /* بازگشت فاز ۱: کشش مغناطیسی دایره به سمت آیلند و ایجاد قله اتصال */
           const p = u / uFuseMerge;
           const easeIn = p * p;
           d = m.finalCenterDist - (m.finalCenterDist - m.snapCenterDist) * easeIn;
-          tailSat = 3.0 * Math.sin(p * Math.PI * 0.5);
-          tailMain = 2.0 * Math.sin(p * Math.PI * 0.5);
+          tailSat = 2.8 * Math.sin(p * Math.PI * 0.5);
+          tailMain = 1.9 * Math.sin(p * Math.PI * 0.5);
           const stretch = Math.sin(p * Math.PI * 0.5) * 2.2;
           rx = m.satRadius + stretch;
           ry = m.satRadius - stretch * 0.55;
           isConnected = false;
         } else {
-          /* بازگشت فاز ۲: اتصال پل و ذوب شدن کامل قطره درون قوس چپ آیلند */
-          const p = clamp01((u - uFuseMerge) / (0.86 - uFuseMerge));
+          /* بازگشت فاز ۲: اتصال پل و ذوب شدن کامل قطره درون قوس چپ آیلند تا u = 0.80 */
+          const p = clamp01((u - uFuseMerge) / (0.80 - uFuseMerge));
           const s = p * p * (3 - 2 * p);
           d = m.snapCenterDist * (1 - s);
           pinch = 1 - smoothstep(0.0, 0.76, p);
@@ -2327,12 +2336,12 @@ function playIslandTeardropAnimation(isSeparating, startDelayMs = 0) {
           }
         }
 
-        mainT = 1 - smoothstep(0.18, 0.96, u);
-        if (u > 0.52 && u < 0.98) {
-          const bulgeP = clamp01((u - 0.52) / 0.46);
-          mainBulge = Math.sin(bulgeP * Math.PI) * 4.5;
+        mainT = 1 - smoothstep(0.14, 0.82, u);
+        if (u > 0.44 && u < 0.82) {
+          const bulgeP = clamp01((u - 0.44) / 0.38);
+          mainBulge = Math.sin(bulgeP * Math.PI) * 4.2;
         }
-        satOpacity = 1 - smoothstep(0.36, 0.64, u);
+        satOpacity = 1 - smoothstep(0.32, 0.58, u);
       }
 
       const mainW = m.singleW + (m.splitW - m.singleW) * mainT + mainBulge;
@@ -2373,13 +2382,25 @@ function playIslandTeardropAnimation(isSeparating, startDelayMs = 0) {
         );
       }
 
-      /* همگام‌سازی ۱:۱ محتوای متنی، ساعت و حلقه پیشرفت روی مختصات برداری */
+      /* همگام‌سازی ۱:۱ موقعیت و عرض لایه متن، ساعت و حلقه پیشرفت با بدنه برداری */
       shell.style.transform = `translate3d(${mainShiftX.toFixed(2)}px, 0, 0) scale3d(1, 1, 1)`;
+      if (isToastMode && toastLayer) {
+        toastLayer.style.width = `${mainW.toFixed(2)}px`;
+      } else if (!isToastMode && idleLayer) {
+        idleLayer.style.width = `${mainW.toFixed(2)}px`;
+      }
       satellite.style.transform = `translate3d(calc(-50% + ${satOffsetFromCenter.toFixed(2)}px), ${m.satY}px, 0) scale3d(${satScaleX.toFixed(4)}, ${satScaleY.toFixed(4)}, 1)`;
       satellite.style.opacity = satOpacity.toFixed(3);
+
+      /* Crossfade نرم در ۱۶٪ پایانی (u: 0.84 -> 1.0) پس از ثبات کامل شکل برای تحویل بی‌درز بدون پرش بوردر */
+      const crossfade = smoothstep(0.84, 1.0, u);
+      stage.style.setProperty('--td-svg-opacity', (1 - crossfade).toFixed(3));
+      stage.style.setProperty('--td-shell-opacity', crossfade.toFixed(3));
     };
 
     stage.classList.remove('is-teardrop-pending');
+    stage.style.setProperty('--td-svg-opacity', '1');
+    stage.style.setProperty('--td-shell-opacity', '0');
     stage.classList.add('is-teardrop-morphing', 'is-teardrop-js-driven');
 
     /* رندر هم‌زمان فریم صفر قبل از نقاشی بعدی مرورگر برای حذف کامل فلش لحظه‌ای */
@@ -2403,11 +2424,15 @@ function playIslandTeardropAnimation(isSeparating, startDelayMs = 0) {
         islandTeardropRaf = requestAnimationFrame(renderPhysicsStep);
       } else {
         islandTeardropRaf = null;
-        /* تحویل آنی و هم‌ابعاد ۱:۱ به لایه شیشه مایع CSS بدون هیچ پله یا جهش */
+        /* پاک‌سازی نهایی فقط پس از محو ۱۰۰٪ SVG و ظاهر شدن ۱۰۰٪ شیشه مایع CSS */
         stage.classList.remove('is-teardrop-morphing', 'is-teardrop-js-driven', 'is-teardrop-pending');
+        stage.style.removeProperty('--td-svg-opacity');
+        stage.style.removeProperty('--td-shell-opacity');
         shell.style.transform = '';
         satellite.style.transform = '';
         satellite.style.opacity = '';
+        if (idleLayer) idleLayer.style.width = '';
+        if (toastLayer) toastLayer.style.width = '';
         clearIslandTeardropPaths();
       }
     };
@@ -2416,7 +2441,7 @@ function playIslandTeardropAnimation(isSeparating, startDelayMs = 0) {
   };
 
   if (startDelayMs > 0) {
-    /* مخفی نگه داشتن کپسول دوم تا پایان جمع شدن آیلند باز و شروع خروج قطره‌ای */
+    /* قفل آیلند در مرکز و مخفی نگه داشتن کپسول دوم تا پایان جمع شدن آیلند باز */
     stage.classList.add('is-teardrop-pending');
     islandTeardropTimer = setTimeout(launchPhysicsLoop, startDelayMs);
   } else {
@@ -2730,9 +2755,8 @@ function syncDynamicIslandExpandedHeight() {
 
   const measured = Math.max(168, Math.ceil(expandedLayer.scrollHeight || expandedLayer.offsetHeight || 168));
   const shellWidth = shell.offsetWidth || Math.min(window.innerWidth * 0.92, 344);
-  const hasLiveActivity = Boolean(state.focusRunning || state.ambientMode !== 'off');
-  // باگ ۱۸: محدودسازی ایمن عرض کپسول در صفحه‌نمایش‌های بسیار کوچک برای جلوگیری از مقدار منفی inset
-  const targetIdleWidth = Math.min(shellWidth, hasLiveActivity ? 252 : 226);
+  // باگ ۱۸: محدودسازی ایمن عرض کپسول تک‌تایی در صفحه‌نمایش‌های بسیار کوچک برای هم‌ترازی دقیق Teardrop
+  const targetIdleWidth = Math.min(shellWidth, 226);
 
   const closedInsetX = Math.max(0, Math.round((shellWidth - targetIdleWidth) / 2));
   const closedInsetB = Math.max(0, measured - 44);
