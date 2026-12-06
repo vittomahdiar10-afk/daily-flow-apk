@@ -110,12 +110,10 @@
     inset 0 -1px 2px rgba(0, 0, 0, 0.28),
     0 12px 28px -6px rgba(0, 0, 0, 0.68);
 
-  /* شیشه مایع داینامیک آیلند و کپسول ماهواره‌ای */
-  --island-bg: linear-gradient(180deg, rgba(32, 32, 36, 0.72) 0%, rgba(18, 18, 20, 0.80) 100%);
+  /* شیشه مایع داینامیک آیلند و کپسول ماهواره‌ای (هم‌رنگ ۱۰۰٪ با لایه برداری Teardrop بدون تغییر رنگ) */
+  --island-bg: linear-gradient(180deg, rgba(28, 28, 32, 0.92) 0%, rgba(20, 20, 23, 0.94) 100%);
   --island-border: rgba(255, 255, 255, 0.20);
   --island-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.40),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.06),
     0 12px 32px -6px rgba(0, 0, 0, 0.72);
   --island-shadow-expanded:
     inset 0 1px 1.5px rgba(255, 255, 255, 0.44),
@@ -123,10 +121,10 @@
     0 24px 52px -10px rgba(0, 0, 0, 0.82);
   --island-text: #FFFFFF;
   --island-subtext: #8E8E93;
-  --island-td-fill-top: #202024;
-  --island-td-fill-top-alpha: 0.78;
-  --island-td-fill-bottom: #121214;
-  --island-td-fill-bottom-alpha: 0.84;
+  --island-td-fill-top: #1c1c20;
+  --island-td-fill-top-alpha: 0.92;
+  --island-td-fill-bottom: #141417;
+  --island-td-fill-bottom-alpha: 0.94;
 }
 
 /* ==================== توکن‌های Telegram iOS & Liquid Glass — لایت مود (Clean Neutral Light) ==================== */
@@ -177,13 +175,11 @@ body.theme-light {
     0 8px 22px -6px rgba(15, 23, 42, 0.14),
     0 0 0 0.5px rgba(0, 0, 0, 0.05);
 
-  /* داینامیک آیلند در حالت روشن */
-  --island-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(248, 248, 252, 0.72) 100%);
+  /* داینامیک آیلند در حالت روشن (هم‌رنگ ۱۰۰٪ با لایه برداری Teardrop بدون تغییر رنگ) */
+  --island-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(248, 248, 252, 0.90) 100%);
   --island-border: rgba(255, 255, 255, 0.90);
   --island-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.95),
-    0 8px 24px -6px rgba(15, 23, 42, 0.12),
-    0 0 0 0.5px rgba(0, 0, 0, 0.05);
+    0 8px 24px -6px rgba(15, 23, 42, 0.12);
   --island-shadow-expanded:
     inset 0 1px 1.5px rgba(255, 255, 255, 0.98),
     0 20px 44px -10px rgba(15, 23, 42, 0.16),
@@ -191,9 +187,9 @@ body.theme-light {
   --island-text: #000000;
   --island-subtext: #8E8E93;
   --island-td-fill-top: #ffffff;
-  --island-td-fill-top-alpha: 0.86;
+  --island-td-fill-top-alpha: 0.94;
   --island-td-fill-bottom: #f8f8fc;
-  --island-td-fill-bottom-alpha: 0.78;
+  --island-td-fill-bottom-alpha: 0.90;
 }
 
 /* ==================== سطوح بهینه‌سازی GPU برای نرخ فریم‌های مختلف ==================== */
@@ -1478,8 +1474,9 @@ body.theme-light .focus-min-chip.bg-\[\#7fd5d8\] {
   shape-rendering: geometricPrecision;
 }
 
+/* ثابت ماندن لایه برداری زیرین روی opacity: 1 در طول Crossfade برای حذف افت شفافیت میانی */
 .island-stage[data-island-separation="teardrop"].is-teardrop-morphing:not(.is-sheet-hidden):not(.is-island-expanded) .island-metaball-stage {
-  opacity: var(--td-svg-opacity, 1);
+  opacity: 1;
   transition: none;
 }
 
@@ -1605,7 +1602,7 @@ body.island-legacy-box .island-metaball-stage {
     box-shadow 0.16s ease;
 }
 
-/* لایه شیشه مایع مستقل کپسول دوم برای Crossfade نرم بدون اثرگذاری روی ساعت و حلقه پیشرفت */
+/* لایه شیشه مایع یکدست کپسول دوم (بدون بوردر و بدون هاله سفید اضافه برای هم‌رنگی مطلق با Teardrop) */
 .island-satellite-shell::before {
   content: "";
   position: absolute;
@@ -1613,34 +1610,21 @@ body.island-legacy-box .island-metaball-stage {
   z-index: 0;
   border-radius: inherit;
   background: var(--island-bg);
-  border: 1px solid var(--island-border);
+  border: none;
   backdrop-filter: var(--lg-blur);
   -webkit-backdrop-filter: var(--lg-blur);
-  box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.40),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.06);
+  box-shadow: none;
   pointer-events: none;
   opacity: 1;
-  transition: border-color 0.24s ease;
 }
 
 body.theme-light .island-satellite-shell {
-  box-shadow:
-    0 8px 24px -6px rgba(15, 23, 42, 0.12),
-    0 0 0 0.5px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.12);
 }
 
 body.theme-light .island-satellite-shell::before {
-  border-color: var(--island-border);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.95);
-}
-
-.island-stage[data-island-progress-ring="true"] .island-satellite-shell::before {
-  border-color: transparent;
-}
-
-body.theme-light .island-stage[data-island-progress-ring="true"] .island-satellite-shell::before {
-  border-color: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .island-satellite-sheen {
@@ -1651,9 +1635,7 @@ body.theme-light .island-stage[data-island-progress-ring="true"] .island-satelli
   z-index: 1;
   height: 16px;
   pointer-events: none;
-  background: radial-gradient(76% 100% at 50% 0%, rgba(255, 255, 255, 0.34) 0%, transparent 100%);
-  opacity: 1;
-  transition: opacity calc(0.14s * var(--motion-scale)) ease;
+  opacity: 0;
 }
 
 /* حلقه پیشرفت SVG پیرامون کپسول دایره‌ای دوم */
@@ -1817,31 +1799,29 @@ body.theme-light .island-sat-ring-track {
     transform calc(0.3s * var(--motion-scale)) var(--island-close-curve) !important;
 }
 
-/* لبه بازتاب نور شیشه‌ای داینامیک آیلند (Specular Refraction Rim) */
+/* لبه بازتاب نور شیشه‌ای فقط در حالت باز (حذف کامل نشت نور و بوردر در حالت کپسول برای هم‌رنگی مطلق در انیمیشن) */
 .island-gpu-rim {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background:
-    radial-gradient(148px circle at var(--island-specular-x, 50%) 0%, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.16) 44%, transparent 76%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, var(--island-border) 28%, rgba(255, 255, 255, 0.10) 100%);
+  background: transparent;
   clip-path: inset(0px var(--island-inset-x) var(--island-inset-b) var(--island-inset-x) round var(--island-radius));
-  opacity: 1;
-  transition: background 0.24s ease;
+  opacity: 0;
+  transition: opacity 0.2s ease, background 0.24s ease;
 }
 
-body.theme-light .island-gpu-rim {
+.obsidian-shell.is-expanded .island-gpu-rim {
+  opacity: 1;
+  background:
+    radial-gradient(176px circle at var(--island-specular-x, 50%) 0%, rgba(255, 255, 255, 0.52) 0%, rgba(var(--mint-accent-rgb), 0.26) 48%, transparent 82%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(var(--mint-accent-rgb), 0.22) 38%, var(--island-border) 100%);
+}
+
+body.theme-light .obsidian-shell.is-expanded .island-gpu-rim {
+  opacity: 1;
   background:
     radial-gradient(148px circle at var(--island-specular-x, 50%) 0%, rgba(255, 255, 255, 1) 0%, transparent 74%),
     linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, var(--island-border) 42%, rgba(0, 0, 0, 0.08) 100%);
-}
-
-.obsidian-shell.is-expanded .island-gpu-rim,
-.obsidian-shell.is-toast .island-gpu-rim,
-.obsidian-shell.is-island-rim-glow .island-gpu-rim {
-  background:
-    radial-gradient(176px circle at var(--island-specular-x, 50%) 0%, rgba(255, 255, 255, 0.68) 0%, rgba(var(--mint-accent-rgb), 0.34) 48%, transparent 82%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.48) 0%, rgba(var(--mint-accent-rgb), 0.28) 38%, var(--island-border) 100%);
 }
 
 .island-gpu-core {
@@ -1851,8 +1831,16 @@ body.theme-light .island-gpu-rim {
   background: var(--island-bg);
   backdrop-filter: var(--lg-blur);
   -webkit-backdrop-filter: var(--lg-blur);
+  box-shadow: none;
+  clip-path: inset(0px var(--island-inset-x) var(--island-inset-b) var(--island-inset-x) round var(--island-radius));
+  overflow: hidden;
+  opacity: 1;
+  transition: background 0.24s ease;
+}
+
+.obsidian-shell.is-expanded .island-gpu-core {
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.45),
+    inset 0 1px 1px rgba(255, 255, 255, 0.40),
     inset 0 -1px 1px rgba(255, 255, 255, 0.08);
   clip-path: inset(
     1px
@@ -1861,12 +1849,9 @@ body.theme-light .island-gpu-rim {
     calc(var(--island-inset-x) + 1px)
     round calc(var(--island-radius) - 1px)
   );
-  overflow: hidden;
-  opacity: 1;
-  transition: background 0.24s ease;
 }
 
-body.theme-light .island-gpu-core {
+body.theme-light .obsidian-shell.is-expanded .island-gpu-core {
   box-shadow:
     inset 0 1px 1.5px rgba(255, 255, 255, 0.96),
     inset 0 -1px 1px rgba(0, 0, 0, 0.04);
@@ -1879,14 +1864,13 @@ body.theme-light .island-gpu-core {
   right: 0;
   height: 18px;
   pointer-events: none;
-  background: radial-gradient(68% 100% at var(--island-specular-x, 50%) 0%, rgba(255, 255, 255, 0.26) 0%, transparent 100%);
-  opacity: 0.78;
+  background: radial-gradient(68% 100% at var(--island-specular-x, 50%) 0%, rgba(255, 255, 255, 0.22) 0%, transparent 100%);
+  opacity: 0;
   transition: opacity 0.24s ease;
 }
 
-.obsidian-shell.is-expanded .island-specular-sheen,
-.obsidian-shell.is-island-rim-glow .island-specular-sheen {
-  opacity: 1;
+.obsidian-shell.is-expanded .island-specular-sheen {
+  opacity: 0.9;
 }
 
 @keyframes islandLabelSlideNext {
@@ -1942,9 +1926,7 @@ body.theme-light .island-gpu-core {
   touch-action: none;
 }
 
-.obsidian-shell:not(.is-expanded):not(.is-island-pulling):hover .island-gpu-rim {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(var(--mint-accent-rgb), 0.36) 100%);
-}
+
 
 .obsidian-shell.is-expanded.is-island-pressing {
   transform: translate3d(0, 0, 0) scale3d(0.988, 0.988, 1) !important;
@@ -1974,9 +1956,7 @@ body.theme-light .island-gpu-core {
   --island-inset-x: var(--island-live-inset-x);
 }
 
-.obsidian-shell.is-live .island-gpu-rim {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(var(--mint-accent-rgb), 0.38) 100%);
-}
+
 
 .obsidian-shell.is-toast {
   --island-inset-x: 4px;
@@ -2063,7 +2043,7 @@ body.island-legacy-box .obsidian-shell {
   height: 44px;
   border-radius: 22px;
   background: var(--island-bg);
-  border: 1px solid var(--island-border);
+  border: none;
   backdrop-filter: var(--lg-blur);
   -webkit-backdrop-filter: var(--lg-blur);
   box-shadow: var(--island-shadow);
