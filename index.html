@@ -1157,6 +1157,22 @@
               </div>
               <span id="tg-val-appearance-summary" class="text-xs font-semibold text-[#7fd5d8] shrink-0">شب • نعنایی ‹</span>
             </button>
+
+            <button id="tg-row-island" type="button" class="tg-settings-row">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="tg-icon-circle bg-[#8b5cf6]">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                    <rect x="8.5" y="8" width="13" height="8" rx="4" />
+                    <circle cx="4.5" cy="12" r="2.5" />
+                  </svg>
+                </span>
+                <div class="min-w-0">
+                  <div class="text-sm font-semibold text-white">تنظیمات داینامیک آیلند</div>
+                  <div class="text-[11px] text-[#93a3a5] truncate">سبک جداسازی، حلقه پیشرفت، بلور و بازخورد لمسی</div>
+                </div>
+              </div>
+              <span id="tg-val-island-summary" class="text-xs font-semibold text-[#7fd5d8] shrink-0">قطره‌ای ‹</span>
+            </button>
           </div>
         </div>
 
@@ -1422,7 +1438,7 @@
         <div class="liquid-surface-fast rounded-2xl p-4 flex flex-col gap-3">
           <span class="text-[11px] font-bold text-[#7fd5d8]">پیش‌نمایش زنده رابط کاربری</span>
           <div class="rounded-2xl p-3 bg-black/15 border border-white/10 flex flex-col gap-2.5">
-            <div class="mx-auto w-44 h-8 rounded-full px-3 flex items-center justify-between" style="background: var(--island-bg); border: 1px solid var(--island-border);">
+            <div class="appearance-island-preview mx-auto w-44 h-8 rounded-full px-3 flex items-center justify-between" style="background: var(--island-bg);">
               <span class="flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full bg-[#7fd5d8]"></span>
                 <span class="island-primary-text text-[10px] font-bold">داینامیک آیلند</span>
@@ -1503,6 +1519,166 @@
             value="16"
             class="w-full accent-[#7fd5d8] cursor-pointer"
           />
+        </div>
+      </div>
+
+      <!-- ==================== زیرصفحه اختصاصی شخصی‌سازی و تست زنده داینامیک آیلند ==================== -->
+      <div id="tg-island-subpage" class="hidden flex-col gap-4">
+        <div class="flex items-center justify-between">
+          <button
+            id="tg-island-back-btn"
+            type="button"
+            class="spring-btn flex items-center gap-1.5 px-3 py-2 rounded-full liquid-surface-fast text-xs font-bold text-white cursor-pointer"
+          >
+            <span>→</span>
+            <span>بازگشت</span>
+          </button>
+          <h2 class="text-sm font-extrabold text-white">تنظیمات داینامیک آیلند</h2>
+          <span class="w-16"></span>
+        </div>
+
+        <div class="liquid-surface-fast rounded-2xl p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold text-white">تست زنده داینامیک آیلند</div>
+              <p class="text-[11px] text-[#93a3a5] mt-0.5 leading-relaxed">
+                یک چرخه واقعی جدا شدن و بازگشت را همین الان بالای صفحه ببین
+              </p>
+            </div>
+            <button
+              id="tg-island-demo-btn"
+              type="button"
+              class="spring-btn px-3.5 py-2 rounded-full bg-[#7fd5d8] text-[#0b1617] text-xs font-extrabold shrink-0 cursor-pointer"
+            >
+              ▶ تست زنده
+            </button>
+          </div>
+          <p
+            id="tg-island-demo-notice"
+            class="hidden text-[11px] leading-relaxed rounded-xl px-3 py-2 bg-amber-500/15 border border-amber-400/25 text-amber-300"
+          >
+            حالت رندر «فوق‌سریع» فعال است؛ برای دیدن افکت قطره‌ای و بلور محتوا، موتور گرافیکی را از بخش ظاهر روی خودکار یا حداکثر گرافیک بگذار.
+          </p>
+        </div>
+
+        <div class="liquid-surface-fast rounded-2xl p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-[#7fd5d8]">سبک جداسازی کپسول دوم</span>
+            <span class="text-[10px] text-[#93a3a5]">تایمر و صدای محیطی</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="سبک جداسازی داینامیک آیلند">
+            <button
+              type="button"
+              data-island-sep="teardrop"
+              aria-checked="true"
+              role="radio"
+              class="island-sep-card-btn is-selected spring-btn rounded-2xl p-2.5 border border-white/10 flex flex-col items-center gap-2 cursor-pointer"
+            >
+              <span class="island-sep-preview-box w-full h-11 rounded-xl flex items-center justify-center">
+                <svg class="w-14 h-7 overflow-visible" viewBox="0 0 64 28" fill="none" aria-hidden="true">
+                  <path d="M22 7H50C53.866 7 57 10.134 57 14C57 17.866 53.866 21 50 21H22C19.2 21 17.6 17.8 14.5 17.8C11.4 17.8 10.5 20.5 7.5 20.5C4.462 20.5 2 17.59 2 14C2 10.41 4.462 7.5 7.5 7.5C10.5 7.5 11.4 10.2 14.5 10.2C17.6 10.2 19.2 7 22 7Z" fill="currentColor" fill-opacity="0.92" />
+                  <circle cx="8" cy="14" r="2.2" fill="var(--mint-accent)" />
+                </svg>
+              </span>
+              <span class="flex flex-col items-center leading-tight">
+                <span class="text-xs font-extrabold text-white">قطره‌ای</span>
+                <span class="ltr font-mono text-[9.5px] text-[#93a3a5] mt-0.5">Teardrop</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              data-island-sep="pop"
+              aria-checked="false"
+              role="radio"
+              class="island-sep-card-btn spring-btn rounded-2xl p-2.5 border border-white/10 flex flex-col items-center gap-2 cursor-pointer"
+            >
+              <span class="island-sep-preview-box w-full h-11 rounded-xl flex items-center justify-center">
+                <svg class="w-14 h-7 overflow-visible" viewBox="0 0 64 28" fill="none" aria-hidden="true">
+                  <rect x="24" y="7" width="34" height="14" rx="7" fill="currentColor" fill-opacity="0.92" />
+                  <circle cx="11" cy="14" r="6.5" fill="currentColor" fill-opacity="0.92" />
+                  <circle cx="11" cy="14" r="9.5" stroke="var(--mint-accent)" stroke-width="1.3" stroke-dasharray="2.5 2.5" stroke-opacity="0.75" />
+                </svg>
+              </span>
+              <span class="flex flex-col items-center leading-tight">
+                <span class="text-xs font-extrabold text-white">جهشی</span>
+                <span class="ltr font-mono text-[9.5px] text-[#93a3a5] mt-0.5">Pop</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              data-island-sep="slide"
+              aria-checked="false"
+              role="radio"
+              class="island-sep-card-btn spring-btn rounded-2xl p-2.5 border border-white/10 flex flex-col items-center gap-2 cursor-pointer"
+            >
+              <span class="island-sep-preview-box w-full h-11 rounded-xl flex items-center justify-center">
+                <svg class="w-14 h-7 overflow-visible" viewBox="0 0 64 28" fill="none" aria-hidden="true">
+                  <rect x="24" y="7" width="34" height="14" rx="7" fill="currentColor" fill-opacity="0.92" />
+                  <circle cx="10" cy="14" r="6.5" fill="currentColor" fill-opacity="0.92" />
+                  <path d="M21 14H18.5M21 14L19.5 12.2M21 14L19.5 15.8" stroke="var(--mint-accent)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+              <span class="flex flex-col items-center leading-tight">
+                <span class="text-xs font-extrabold text-white">لغزشی</span>
+                <span class="ltr font-mono text-[9.5px] text-[#93a3a5] mt-0.5">Slide</span>
+              </span>
+            </button>
+          </div>
+
+          <p id="tg-island-sep-desc" class="text-[11px] text-[#93a3a5] leading-relaxed">
+            قطره دوم با کشش سطحی از دل آیلند بیرون کشیده شده و هنگام توقف دوباره در آن ذوب می‌شود.
+          </p>
+        </div>
+
+        <div class="liquid-surface-fast rounded-2xl overflow-hidden divide-y divide-white/[0.07]">
+          <button id="tg-row-island-ring" type="button" class="tg-settings-row">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="tg-icon-circle bg-[#10b981]">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="8.5" stroke-opacity="0.35" />
+                  <path stroke-linecap="round" d="M12 3.5a8.5 8.5 0 018.5 8.5" />
+                </svg>
+              </span>
+              <div class="min-w-0">
+                <div class="text-sm font-semibold text-white">حلقه پیشرفت پیرامون دایره</div>
+                <div class="text-[11px] text-[#93a3a5] truncate">نمایش حلقه پیشرفت زنده دور کپسول تایمر و صدا</div>
+              </div>
+            </div>
+            <span id="tg-switch-island-ring" class="tg-switch is-on"><span class="tg-switch-knob block"></span></span>
+          </button>
+
+          <button id="tg-row-island-blur" type="button" class="tg-settings-row">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="tg-icon-circle bg-[#3b82f6]">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+                </svg>
+              </span>
+              <div class="min-w-0">
+                <div class="text-sm font-semibold text-white">بلور نرم محتوا حین تغییر شکل</div>
+                <div class="text-[11px] text-[#93a3a5] truncate">محو و واضح شدن لطیف متن هنگام تغییر وضعیت آیلند</div>
+              </div>
+            </div>
+            <span id="tg-switch-island-blur" class="tg-switch is-on"><span class="tg-switch-knob block"></span></span>
+          </button>
+
+          <button id="tg-row-island-haptics" type="button" class="tg-settings-row">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="tg-icon-circle bg-[#f97316]">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 6h3m-5.25 3h7.5A1.5 1.5 0 0117.25 10.5v7.5a1.5 1.5 0 01-1.5 1.5h-7.5a1.5 1.5 0 01-1.5-1.5v-7.5A1.5 1.5 0 018.25 9zM4.5 10.5v3m15-3v3M2.25 11.25v1.5m19.5-1.5v1.5" />
+                </svg>
+              </span>
+              <div class="min-w-0">
+                <div class="text-sm font-semibold text-white">لرزش لمسی تغییر شکل</div>
+                <div class="text-[11px] text-[#93a3a5] truncate">ویبره ظریف هنگام جدا شدن، قطع و باز شدن آیلند</div>
+              </div>
+            </div>
+            <span id="tg-switch-island-haptics" class="tg-switch is-on"><span class="tg-switch-knob block"></span></span>
+          </button>
         </div>
       </div>
     </div>

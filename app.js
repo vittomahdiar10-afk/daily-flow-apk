@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '3.0.2';
+const APP_VERSION = '2.7.7';
 let audioCtx = null;
 let memoryFallbackStorage = null;
 let suppressNextCardClick = false;
@@ -26,6 +26,10 @@ let islandContentMorphTimer = null;
 let islandLastSatelliteVisible = false;
 let islandLastVisualMode = 'idle';
 let islandCollapsedFromExpandedAt = 0;
+let islandDemoActive = false;
+let islandDemoForceHide = false;
+let islandDemoTimer = null;
+let islandDemoFinishTimer = null;
 
 /* ==================== کانال‌ها و شناسه‌های موتور نوتیفیکیشن بومی ==================== */
 const NOTIFICATION_CHANNELS = {
@@ -806,6 +810,10 @@ function updateGpuSettingsLabels() {
         ? 'شیدینگ شیشه‌ای بهینه برای ۹۰ و ۶۰ هرتز'
         : 'رندر شیشه‌ای کامل برای ۱۲۰ و ۱۴۴ هرتز';
     subEl.textContent = tierLabel;
+  }
+  const demoNotice = document.getElementById('tg-island-demo-notice');
+  if (demoNotice) {
+    demoNotice.classList.toggle('hidden', state.activeGpuTier !== 'performance');
   }
 }
 
@@ -1945,6 +1953,12 @@ function clearIslandAnimationClasses(shell) {
   shell.classList.remove('is-popping');
 }
 
+function isIslandSettingsSubpageOpen() {
+  if (state.activeTab !== 'settings') return false;
+  const sub = document.getElementById('tg-island-subpage');
+  return Boolean(sub && !sub.classList.contains('hidden'));
+}
+
 function syncDynamicIslandHiddenState(forceComposerFullscreen = null) {
   const islandEl = document.getElementById('dynamic-island');
   if (!islandEl) return;
@@ -1957,7 +1971,7 @@ function syncDynamicIslandHiddenState(forceComposerFullscreen = null) {
             typeof composerShutterController.isFullscreenMode === 'function' &&
             composerShutterController.isFullscreenMode()
         );
-  const hiddenBySettings = state.activeTab === 'settings';
+  const hiddenBySettings = state.activeTab === 'settings' && !isIslandSettingsSubpageOpen();
   const shouldHide = hiddenByComposer || hiddenBySettings;
   if (shouldHide && state.islandMode === 'expanded') {
     setIslandMode('idle', { skipMorph: true });
@@ -2016,6 +2030,59 @@ function stopIslandTeardropAnimation() {
   clearIslandTeardropPaths();
 }
 
+function updateDynamicIslandSettingsUI(animateSwitches = false) {
+  const sepMode = ['teardrop', 'pop', 'slide'].includes(state.islandSeparation)
+    ? state.islandSeparation
+    : 'teardrop';
+  const sepLabels = {
+    teardrop: 'قطره‌ای',
+    pop: 'جهشی',
+    slide: 'لغزشی',
+  };
+  const sepDescriptions = {
+    teardrop: 'قطره دوم با کشش سطحی از دل آیلند بیرون کشیده شده و هنگام توقف دوباره در آن ذوب می‌شود.',
+    pop: 'کپسول دوم با جهش فنری درجا در جایگاه نهایی ظاهر و محو می‌شود.',
+    slide: 'کپسول دوم به‌آرامی و بدون جهش از پشت لبه آیلند به بیرون می‌لغزد.',
+  };
+
+  const summaryEl = document.getElementById('tg-val-island-summary');
+  if (summaryEl) {
+    summaryEl.textContent = `${sepLabels[sepMode] || 'قطره‌ای'} ‹`;
+  }
+
+  const descEl = document.getElementById('tg-island-sep-desc');
+  if (descEl) {
+    descEl.textContent = sepDescriptions[sepMode] || sepDescriptions.teardrop;
+  }
+
+  document.querySelectorAll('.island-sep-card-btn').forEach((btn) => {
+    const active = btn.dataset.islandSep === sepMode;
+    btn.classList.toggle('is-selected', active);
+    btn.setAttribute('aria-checked', active ? 'true' : 'false');
+  });
+
+  setTgSwitchState(
+    document.getElementById('tg-switch-island-ring'),
+    state.islandProgressRing !== false,
+    animateSwitches
+  );
+  setTgSwitchState(
+    document.getElementById('tg-switch-island-blur'),
+    state.islandContentBlur !== false,
+    animateSwitches
+  );
+  setTgSwitchState(
+    document.getElementById('tg-switch-island-haptics'),
+    state.islandMorphHaptics !== false,
+    animateSwitches
+  );
+
+  const demoNotice = document.getElementById('tg-island-demo-notice');
+  if (demoNotice) {
+    demoNotice.classList.toggle('hidden', state.activeGpuTier !== 'performance');
+  }
+}
+
 function applyDynamicIslandPreferences() {
   const stage = getIslandStageEl();
   if (!stage) return;
@@ -2029,6 +2096,7 @@ function applyDynamicIslandPreferences() {
   if (sepMode !== 'teardrop') {
     stopIslandTeardropAnimation();
   }
+  updateDynamicIslandSettingsUI(false);
 }
 
 function setIslandSeparationMode(mode) {
@@ -2041,6 +2109,7 @@ function setIslandSeparationMode(mode) {
 function setIslandProgressRingEnabled(enabled) {
   state.islandProgressRing = Boolean(enabled);
   applyDynamicIslandPreferences();
+  updateDynamicIslandSettingsUI(true);
   syncDynamicIslandSatellite();
   saveState();
 }
@@ -2048,12 +2117,123 @@ function setIslandProgressRingEnabled(enabled) {
 function setIslandContentBlurEnabled(enabled) {
   state.islandContentBlur = Boolean(enabled);
   applyDynamicIslandPreferences();
+  updateDynamicIslandSettingsUI(true);
   saveState();
 }
 
 function setIslandMorphHapticsEnabled(enabled) {
   state.islandMorphHaptics = Boolean(enabled);
+  updateDynamicIslandSettingsUI(true);
   saveState();
+}
+
+function stopDynamicIslandLiveDemo(silent = false) {
+  if (islandDemoTimer) {
+    clearTimeout(islandDemoTimer);
+    islandDemoTimer = null;
+  }
+  if (islandDemoFinishTimer) {
+    clearTimeout(islandDemoFinishTimer);
+    islandDemoFinishTimer = null;
+  }
+  const wasActive = islandDemoActive || islandDemoForceHide;
+  islandDemoActive = false;
+  islandDemoForceHide = false;
+
+  const demoBtn = document.getElementById('tg-island-demo-btn');
+  if (demoBtn) {
+    demoBtn.classList.remove('is-demo-running');
+    demoBtn.textContent = '▶ تست زنده';
+  }
+
+  if (wasActive && !silent) {
+    syncDynamicIslandSatellite();
+  }
+}
+
+function runDynamicIslandLiveDemo() {
+  stopDynamicIslandLiveDemo(true);
+
+  if (state.islandMode === 'expanded') {
+    setIslandMode('idle', { skipMorph: true });
+  }
+
+  const demoBtn = document.getElementById('tg-island-demo-btn');
+  if (demoBtn) {
+    demoBtn.classList.add('is-demo-running');
+    demoBtn.textContent = '● در حال نمایش...';
+  }
+
+  const scale = getMotionScaleFactor();
+  const hasRealLive = Boolean(state.focusRunning || state.ambientMode !== 'off');
+
+  if (hasRealLive) {
+    /* در صورت فعال بودن تایمر یا صدا، بدون دست زدن به وضعیت واقعی یک چرخه ادغام و جداسازی نمایش داده می‌شود */
+    islandDemoForceHide = true;
+    syncDynamicIslandSatellite();
+
+    islandDemoTimer = setTimeout(() => {
+      islandDemoTimer = null;
+      islandDemoForceHide = false;
+      syncDynamicIslandSatellite();
+
+      islandDemoFinishTimer = setTimeout(() => {
+        islandDemoFinishTimer = null;
+        if (demoBtn) {
+          demoBtn.classList.remove('is-demo-running');
+          demoBtn.textContent = '▶ تست زنده';
+        }
+      }, Math.round(700 * scale));
+    }, Math.round(820 * scale));
+  } else {
+    islandDemoActive = true;
+    syncDynamicIslandSatellite();
+
+    islandDemoTimer = setTimeout(() => {
+      islandDemoTimer = null;
+      islandDemoActive = false;
+      syncDynamicIslandSatellite();
+
+      islandDemoFinishTimer = setTimeout(() => {
+        islandDemoFinishTimer = null;
+        if (demoBtn) {
+          demoBtn.classList.remove('is-demo-running');
+          demoBtn.textContent = '▶ تست زنده';
+        }
+      }, Math.round(680 * scale));
+    }, Math.round(1350 * scale));
+  }
+}
+
+function openIslandSettingsSubpage() {
+  document.getElementById('tg-settings-main')?.classList.add('hidden');
+  document.getElementById('tg-appearance-subpage')?.classList.add('hidden');
+  document.getElementById('tg-appearance-subpage')?.classList.remove('flex');
+  const sub = document.getElementById('tg-island-subpage');
+  sub?.classList.remove('hidden');
+  sub?.classList.add('flex');
+  updateDynamicIslandSettingsUI(false);
+  syncDynamicIslandHiddenState();
+  syncDynamicIslandExpandedHeight();
+  if (typeof syncBackLayerCallback === 'function') {
+    syncBackLayerCallback();
+  }
+  playTactileSound('pop');
+}
+
+function closeIslandSettingsSubpage(silent = false) {
+  stopDynamicIslandLiveDemo(true);
+  const sub = document.getElementById('tg-island-subpage');
+  sub?.classList.add('hidden');
+  sub?.classList.remove('flex');
+  document.getElementById('tg-settings-main')?.classList.remove('hidden');
+  syncDynamicIslandHiddenState();
+  if (typeof syncBackLayerCallback === 'function') {
+    syncBackLayerCallback();
+  }
+  if (!silent) {
+    playTactileSound('pop');
+  }
 }
 
 function triggerIslandMorphHaptic(pattern = 8) {
@@ -2479,7 +2659,9 @@ function syncDynamicIslandSatellite(dailyProgressRatio = null) {
   const satRingFill = document.getElementById('island-satellite-ring-fill');
   if (!stage || !satellite) return;
 
-  const hasLiveActivity = Boolean(state.focusRunning || state.ambientMode !== 'off');
+  const hasLiveActivity = islandDemoForceHide
+    ? false
+    : Boolean(state.focusRunning || state.ambientMode !== 'off' || islandDemoActive);
   const isExpanded = state.islandMode === 'expanded';
   const isToast = state.islandMode === 'toast';
   const isHiddenForSheet = Boolean(shell?.classList.contains('is-hidden-for-sheet'));
@@ -2504,7 +2686,7 @@ function syncDynamicIslandSatellite(dailyProgressRatio = null) {
   }
 
   if (satWave) {
-    satWave.classList.toggle('opacity-45', !state.focusRunning && state.ambientMode !== 'off');
+    satWave.classList.toggle('opacity-45', !state.focusRunning && !islandDemoActive && state.ambientMode !== 'off');
   }
 
   if (satRingFill) {
@@ -2512,6 +2694,8 @@ function syncDynamicIslandSatellite(dailyProgressRatio = null) {
     let ringRatio = 0;
     if (state.focusRunning) {
       ringRatio = Math.max(0.04, focusElapsedRatio);
+    } else if (islandDemoActive) {
+      ringRatio = 0.68;
     } else if (state.ambientMode !== 'off') {
       let dayRatio = dailyProgressRatio;
       if (typeof dayRatio !== 'number' || !Number.isFinite(dayRatio)) {
@@ -2648,7 +2832,9 @@ function applyIslandVisualState(mode) {
   const isIdle = mode === 'idle';
   const isToast = mode === 'toast';
   const isExpanded = mode === 'expanded';
-  const hasLiveActivity = Boolean(state.focusRunning || state.ambientMode !== 'off');
+  const hasLiveActivity = islandDemoForceHide
+    ? false
+    : Boolean(state.focusRunning || state.ambientMode !== 'off' || islandDemoActive);
 
   shell.classList.toggle('is-toast', isToast);
   shell.classList.toggle('is-expanded', isExpanded);
@@ -2858,7 +3044,7 @@ function updateDynamicIslandSmartState(completedCount, totalCount, pct) {
   const remSec = Math.max(0, Math.min(totalSec, Number.isFinite(state.focusSeconds) ? state.focusSeconds : totalSec));
   const focusElapsedRatio = Math.max(0, Math.min(1, 1 - remSec / totalSec));
 
-  const isLive = Boolean(state.focusRunning || state.ambientMode !== 'off');
+  const isLive = islandDemoForceHide ? false : Boolean(state.focusRunning || state.ambientMode !== 'off' || islandDemoActive);
   const idleLayerEl = document.getElementById('island-idle-layer');
   if (shell) {
     shell.classList.toggle('is-live', state.islandMode === 'idle' && isLive);
@@ -5467,6 +5653,7 @@ function renderSecondaryTabViews() {
 
   updateNotificationSettingsUI();
   updateGpuSettingsLabels();
+  updateDynamicIslandSettingsUI(false);
   updateAppVersionSettingsUI();
 
   if (storageVal) {
@@ -5545,6 +5732,11 @@ function handleSmartTabReTap(tabName) {
       return;
     }
   } else if (tabName === 'settings') {
+    const islandSub = document.getElementById('tg-island-subpage');
+    if (islandSub && !islandSub.classList.contains('hidden')) {
+      closeIslandSettingsSubpage();
+      return;
+    }
     const sub = document.getElementById('tg-appearance-subpage');
     if (sub && !sub.classList.contains('hidden')) {
       sub.classList.add('hidden');
@@ -5631,9 +5823,12 @@ function switchTab(tabName, options = {}) {
     });
   }
 
+  stopDynamicIslandLiveDemo(true);
   if (tabName === 'settings') {
     document.getElementById('tg-appearance-subpage')?.classList.add('hidden');
     document.getElementById('tg-appearance-subpage')?.classList.remove('flex');
+    document.getElementById('tg-island-subpage')?.classList.add('hidden');
+    document.getElementById('tg-island-subpage')?.classList.remove('flex');
     document.getElementById('tg-settings-main')?.classList.remove('hidden');
   }
 
@@ -7962,6 +8157,8 @@ function setupAndroidBackButtonHandler() {
     if (state.islandMode === 'expanded') return true;
     const appearanceSubpage = document.getElementById('tg-appearance-subpage');
     if (appearanceSubpage && !appearanceSubpage.classList.contains('hidden')) return true;
+    const islandSubpage = document.getElementById('tg-island-subpage');
+    if (islandSubpage && !islandSubpage.classList.contains('hidden')) return true;
     if (state.inspectedTaskId) return true;
     if (state.activeTab !== 'tasks') return true;
     return false;
@@ -8014,6 +8211,12 @@ function setupAndroidBackButtonHandler() {
     if (state.islandMode === 'expanded') {
       setIslandMode('idle');
       playTactileSound('pop');
+      return true;
+    }
+
+    const islandSubpage = document.getElementById('tg-island-subpage');
+    if (islandSubpage && !islandSubpage.classList.contains('hidden')) {
+      closeIslandSettingsSubpage();
       return true;
     }
 
@@ -9718,6 +9921,50 @@ function initApp() {
     document.getElementById('tg-settings-main')?.classList.remove('hidden');
     if (typeof syncBackLayerCallback === 'function') {
       syncBackLayerCallback();
+    }
+    playTactileSound('pop');
+  });
+
+  /* ==================== رویدادهای زیرصفحه شخصی‌سازی و تست زنده داینامیک آیلند ==================== */
+  document.getElementById('tg-row-island')?.addEventListener('click', openIslandSettingsSubpage);
+  document.getElementById('tg-island-back-btn')?.addEventListener('click', () => {
+    closeIslandSettingsSubpage();
+  });
+
+  document.getElementById('tg-island-demo-btn')?.addEventListener('click', () => {
+    playTactileSound('pop');
+    runDynamicIslandLiveDemo();
+  });
+
+  document.querySelectorAll('.island-sep-card-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const mode = btn.dataset.islandSep;
+      if (!['teardrop', 'pop', 'slide'].includes(mode)) return;
+      setIslandSeparationMode(mode);
+      playTactileSound('pop');
+      runDynamicIslandLiveDemo();
+    });
+  });
+
+  document.getElementById('tg-row-island-ring')?.addEventListener('click', () => {
+    setIslandProgressRingEnabled(state.islandProgressRing === false);
+    playTactileSound('pop');
+  });
+
+  document.getElementById('tg-row-island-blur')?.addEventListener('click', () => {
+    const nextEnabled = state.islandContentBlur === false;
+    setIslandContentBlurEnabled(nextEnabled);
+    if (nextEnabled) {
+      triggerIslandContentBlurPulse(document.getElementById('island-idle-layer'));
+    }
+    playTactileSound('pop');
+  });
+
+  document.getElementById('tg-row-island-haptics')?.addEventListener('click', () => {
+    const nextEnabled = state.islandMorphHaptics === false;
+    setIslandMorphHapticsEnabled(nextEnabled);
+    if (nextEnabled) {
+      triggerIslandMorphHaptic([6, 24, 9]);
     }
     playTactileSound('pop');
   });

@@ -2770,6 +2770,87 @@ body.theme-light #composer-shutter-sheet .divide-y > .tg-settings-row + .tg-sett
   animation: tgKnobMorphOff calc(0.36s * var(--motion-scale)) var(--spring-curve);
 }
 
+/* ==================== زیرصفحه اختصاصی تنظیمات و تست زنده داینامیک آیلند ==================== */
+#tg-island-subpage {
+  padding-top: 3.65rem;
+}
+
+@media (min-width: 1024px) {
+  #tg-island-subpage {
+    padding-top: 4.35rem;
+  }
+}
+
+.appearance-island-preview {
+  border: none;
+  box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.55);
+}
+
+body.theme-light .appearance-island-preview {
+  box-shadow: 0 4px 12px -3px rgba(15, 23, 42, 0.12);
+}
+
+.island-sep-card-btn {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.08);
+  transition:
+    transform calc(0.28s * var(--motion-scale)) var(--spring-curve),
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.island-sep-card-btn.is-selected {
+  background: rgba(var(--mint-accent-rgb), 0.14);
+  border-color: var(--mint-accent);
+  box-shadow: 0 0 0 1px rgba(var(--mint-accent-rgb), 0.24);
+}
+
+.island-sep-preview-box {
+  background: rgba(255, 255, 255, 0.08);
+  color: #0b0b0e;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.island-sep-card-btn.is-selected .island-sep-preview-box {
+  background: rgba(var(--mint-accent-rgb), 0.18);
+  color: #09090c;
+}
+
+.island-sep-preview-box svg {
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.35));
+}
+
+body.theme-light .island-sep-card-btn {
+  background: rgba(118, 118, 128, 0.06) !important;
+  border-color: rgba(0, 0, 0, 0.06) !important;
+}
+
+body.theme-light .island-sep-card-btn.is-selected {
+  background: rgba(var(--mint-accent-rgb), 0.12) !important;
+  border-color: var(--mint-accent) !important;
+  box-shadow: 0 0 0 1px rgba(var(--mint-accent-rgb), 0.20);
+}
+
+body.theme-light .island-sep-preview-box {
+  background: rgba(118, 118, 128, 0.12);
+  color: #ffffff;
+}
+
+body.theme-light .island-sep-card-btn.is-selected .island-sep-preview-box {
+  background: rgba(var(--mint-accent-rgb), 0.16);
+  color: #ffffff;
+}
+
+body.theme-light .island-sep-preview-box svg {
+  filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.14));
+}
+
+#tg-island-demo-btn.is-demo-running {
+  opacity: 0.72;
+  pointer-events: none;
+}
+
 /* ==================== پنجره‌های بازشو، شیت‌ها و شیت کرکره‌ای کار جدید (Refractive Liquid Glass) ==================== */
 [id$="-modal"] {
   height: var(--app-viewport-height);
