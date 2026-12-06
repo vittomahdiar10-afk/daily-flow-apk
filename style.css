@@ -27,8 +27,8 @@
   --mint-accent-rgb: 127, 213, 216;
   --mint-contrast-text: #0b1617;
   --card-radius: 16px;
-  --glass-blur: 24px;
-  --island-blur: 24px;
+  --glass-blur: 12px;
+  --island-blur: 12px;
   --motion-scale: 1;
 
   /* منحنی‌های فیزیک فنری iOS 27 (Spring Physics) */
@@ -79,10 +79,10 @@
   --text-muted: #8E8E93;
   --scrim-bg: rgba(0, 0, 0, 0.88);
 
-  /* لایه شیشه مایع بازتاب‌دار (Refractive Liquid Glass) */
-  --lg-blur: blur(24px) saturate(180%);
-  --lg-surface-bg: linear-gradient(180deg, rgba(44, 44, 48, 0.62) 0%, rgba(24, 24, 28, 0.56) 100%);
-  --lg-modal-bg: linear-gradient(180deg, rgba(34, 34, 38, 0.80) 0%, rgba(20, 20, 24, 0.88) 100%);
+  /* لایه شیشه مایع هدفمند و بهینه (Targeted Liquid Glass — 12px بهینه برای ۱۲۰ فریم) */
+  --lg-blur: blur(12px) saturate(165%);
+  --lg-surface-bg: linear-gradient(180deg, rgba(44, 44, 48, 0.72) 0%, rgba(24, 24, 28, 0.68) 100%);
+  --lg-modal-bg: linear-gradient(180deg, rgba(32, 32, 36, 0.94) 0%, rgba(20, 20, 24, 0.97) 100%);
   --lg-border: rgba(255, 255, 255, 0.16);
   --lg-specular-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.36),
@@ -143,10 +143,10 @@ body.theme-light {
   --text-muted: #8E8E93;
   --scrim-bg: rgba(242, 242, 247, 0.88);
 
-  /* شیشه مایع کریستالی در حالت روشن */
-  --lg-blur: blur(24px) saturate(185%);
-  --lg-surface-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(248, 248, 252, 0.66) 100%);
-  --lg-modal-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(242, 242, 247, 0.92) 100%);
+  /* شیشه مایع کریستالی و بهینه در حالت روشن */
+  --lg-blur: blur(12px) saturate(170%);
+  --lg-surface-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(248, 248, 252, 0.76) 100%);
+  --lg-modal-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(242, 242, 247, 0.98) 100%);
   --lg-border: rgba(255, 255, 255, 0.82);
   --lg-specular-shadow:
     inset 0 1px 1px rgba(255, 255, 255, 0.95),
@@ -190,9 +190,9 @@ body.theme-light {
 
 /* ==================== سطوح بهینه‌سازی GPU برای نرخ فریم‌های مختلف ==================== */
 body.gpu-tier-balanced {
-  --glass-blur: 16px;
-  --island-blur: 16px;
-  --lg-blur: blur(16px) saturate(160%);
+  --glass-blur: 8px;
+  --island-blur: 8px;
+  --lg-blur: blur(8px) saturate(145%);
 }
 
 body.gpu-tier-performance {
@@ -465,7 +465,7 @@ body:not(.theme-light) .text-\[\#93a3a5\] {
   transition: none !important;
 }
 
-/* قطره شیشه‌ای بازتاب‌دار برای فیلتر فعال، انتخاب‌گر تایمر و انتخاب‌گر روز در فرم */
+/* کپسول فعال سبک بدون backdrop-filter برای حذف GPU Readback در فیلترها و شیت‌های متحرک */
 .liquid-seg-blob {
   display: block;
   width: 100%;
@@ -473,11 +473,9 @@ body:not(.theme-light) .text-\[\#93a3a5\] {
   border-radius: 999px;
   background: var(--lg-droplet-bg);
   border: 1px solid var(--lg-droplet-border);
-  backdrop-filter: var(--lg-blur);
-  -webkit-backdrop-filter: var(--lg-blur);
   box-shadow: var(--lg-droplet-shadow);
   transform-origin: center;
-  will-change: transform, filter;
+  will-change: transform;
   --stretch-x: 1.18;
   --squash-y: 0.91;
 }
@@ -488,8 +486,7 @@ body:not(.theme-light) .text-\[\#93a3a5\] {
 
 .liquid-seg-blob.is-scrubbing-blob {
   transform: scale3d(1.07, 0.93, 1);
-  filter: brightness(1.06);
-  transition: transform 0.14s ease, filter 0.14s ease;
+  transition: transform 0.14s ease;
 }
 
 .liquid-seg-btn {
@@ -547,11 +544,9 @@ body:not(.theme-light) .text-\[\#93a3a5\] {
   border-radius: 999px;
   background: var(--lg-droplet-bg);
   border: 1px solid var(--lg-droplet-border);
-  backdrop-filter: var(--lg-blur);
-  -webkit-backdrop-filter: var(--lg-blur);
   box-shadow: var(--lg-droplet-shadow);
   transform-origin: center;
-  will-change: transform, filter;
+  will-change: transform;
   --stretch-x: 1.16;
   --squash-y: 0.92;
 }
@@ -562,8 +557,7 @@ body:not(.theme-light) .text-\[\#93a3a5\] {
 
 .day-nav-indicator-blob.is-scrubbing-blob {
   transform: scale3d(1.06, 0.94, 1);
-  filter: brightness(1.06);
-  transition: transform 0.14s ease, filter 0.14s ease;
+  transition: transform 0.14s ease;
 }
 
 .day-tab-btn {
@@ -1464,7 +1458,6 @@ body.theme-light .focus-min-chip.bg-\[\#7fd5d8\] {
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   opacity: 1;
-  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.56));
   transform: translate3d(var(--island-shift-x, 0px), 0, 0) scale3d(1, 1, 1);
   transform-origin: top center;
   transition:
@@ -1472,24 +1465,7 @@ body.theme-light .focus-min-chip.bg-\[\#7fd5d8\] {
     --island-inset-b calc(0.36s * var(--motion-scale)) var(--island-close-curve),
     --island-radius calc(0.36s * var(--motion-scale)) var(--island-close-curve),
     transform calc(0.38s * var(--motion-scale)) var(--island-open-curve),
-    opacity calc(0.22s * var(--motion-scale)) ease,
-    filter calc(0.32s * var(--motion-scale)) ease;
-}
-
-body.theme-light .obsidian-shell {
-  filter: drop-shadow(0 10px 22px rgba(15, 23, 42, 0.12));
-}
-
-.obsidian-shell.is-expanded {
-  filter: drop-shadow(0 22px 42px rgba(0, 0, 0, 0.72));
-}
-
-body.theme-light .obsidian-shell.is-expanded {
-  filter: drop-shadow(0 20px 38px rgba(15, 23, 42, 0.16));
-}
-
-body.gpu-tier-performance .obsidian-shell {
-  filter: none;
+    opacity calc(0.22s * var(--motion-scale)) ease;
 }
 
 /* کپسول ماهواره‌ای زنده دوم با شیشه مایع بازتاب‌دار */
@@ -1938,11 +1914,9 @@ body.theme-light #island-quick-complete-btn {
   height: auto;
   z-index: 12;
   border-radius: 18px;
-  background: var(--island-bg);
+  background: var(--bg-elevated);
   border: 1px solid var(--island-border);
-  backdrop-filter: var(--lg-blur);
-  -webkit-backdrop-filter: var(--lg-blur);
-  box-shadow: var(--island-shadow);
+  box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.45);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2045,13 +2019,14 @@ body.theme-light #island-quick-complete-btn {
   flex: 1;
   height: 56px;
   border-radius: 999px;
-  background: rgba(28, 28, 30, 0.78);
-  border: 0.5px solid rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(24px) saturate(185%);
-  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  background: rgba(26, 26, 30, 0.78);
+  border: 0.5px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: var(--lg-blur);
+  -webkit-backdrop-filter: var(--lg-blur);
   box-shadow:
-    0 10px 28px -6px rgba(0, 0, 0, 0.62),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    0 10px 26px -8px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -0.5px 0 rgba(255, 255, 255, 0.06);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   padding: 4px;
@@ -2061,12 +2036,12 @@ body.theme-light #island-quick-complete-btn {
 }
 
 body.theme-light .tg-nav-pill {
-  background: rgba(255, 255, 255, 0.80);
-  border: 0.5px solid rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(24px) saturate(195%);
-  -webkit-backdrop-filter: blur(24px) saturate(195%);
+  background: rgba(255, 255, 255, 0.82);
+  border: 0.5px solid rgba(255, 255, 255, 0.95);
+  backdrop-filter: var(--lg-blur);
+  -webkit-backdrop-filter: var(--lg-blur);
   box-shadow:
-    0 8px 24px -6px rgba(15, 23, 42, 0.10),
+    0 8px 22px -6px rgba(15, 23, 42, 0.10),
     0 0 0 0.5px rgba(0, 0, 0, 0.05),
     inset 0 1px 0 rgba(255, 255, 255, 1);
 }
@@ -2316,23 +2291,19 @@ body.theme-light .avatar-surface {
   box-shadow: none;
 }
 
-/* هدر شیشه‌ای هم‌تراز بالای صفحه تنظیمات به سبک تلگرام */
+/* هدر هم‌تراز و سبک بالای صفحه تنظیمات بدون بلور اسکرولی */
 #tg-settings-main > div:first-child #tg-top-sync-btn {
   width: 40px;
   height: 40px;
-  background: var(--lg-surface-bg);
+  background: var(--bg-elevated);
   border: 0.5px solid var(--lg-border);
-  backdrop-filter: var(--lg-blur);
-  -webkit-backdrop-filter: var(--lg-blur);
 }
 
 #tg-settings-main > div:first-child > div {
   height: 40px;
   padding: 0 6px;
-  background: var(--lg-surface-bg);
+  background: var(--bg-elevated);
   border: 0.5px solid var(--lg-border);
-  backdrop-filter: var(--lg-blur);
-  -webkit-backdrop-filter: var(--lg-blur);
 }
 
 /* تیترهای بخش‌ها در تنظیمات: خاکستری خنثی و مینیمال تلگرام */
@@ -2506,9 +2477,16 @@ body.theme-light [id$="-modal"] {
 [id$="-modal"]:not(#task-composer-modal) > .liquid-glass {
   background: var(--lg-modal-bg) !important;
   border: 1px solid var(--lg-border) !important;
-  backdrop-filter: var(--lg-blur) !important;
-  -webkit-backdrop-filter: var(--lg-blur) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   box-shadow: var(--lg-specular-shadow) !important;
+}
+
+@media (min-width: 640px) {
+  [id$="-modal"]:not(#task-composer-modal) > .liquid-glass {
+    backdrop-filter: var(--lg-blur) !important;
+    -webkit-backdrop-filter: var(--lg-blur) !important;
+  }
 }
 
 @keyframes modalBackdropIn {

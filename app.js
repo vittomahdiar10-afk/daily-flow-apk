@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '2.9.0';
+const APP_VERSION = '2.7.7';
 let audioCtx = null;
 let memoryFallbackStorage = null;
 let suppressNextCardClick = false;
@@ -841,69 +841,100 @@ function initAdaptiveRenderEngine() {
   });
 }
 
-/* ==================== موتور بازتاب نور شیشه‌ای با سنسور ژیروسکوپ ==================== */
+/* ==================== موتور بازتاب نور شیشه‌ای با سنسور ژیروسکوپ (بهینه‌شده برای ۱۲۰ هرتز بدون بازرندر اضافه) ==================== */
 function initGyroscopeSpecularEngine() {
-  const backdropEl = document.querySelector('.ambient-backdrop');
   const islandEl = document.getElementById('dynamic-island');
+  if (!islandEl) return;
+
   let targetX = 50;
-  let targetY = 12;
   let currentX = 50;
-  let currentY = 12;
-  let baseBeta = null;
+  let lastPaintedX = 50;
   let baseGamma = null;
   let rafId = null;
+  let lastPaintTs = 0;
+  let interactionPauseUntil = 0;
 
-  const renderSpecularStep = () => {
+  const SPECULAR_FRAME_INTERVAL_MS = 32; // حداکثر ~۳۰ فریم در ثانیه برای نور لبه‌ای آیلند (کاهش ۷۵٪ بازرندر)
+  const TILT_DEADZONE_DEG = 1.6;
+  const TARGET_CHANGE_EPS = 1.4;
+  const PAINT_STEP_EPS = 1.0;
+
+  const cancelPendingFrame = () => {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  };
+
+  const isGyroPaused = (now = performance.now()) => {
+    if (document.hidden) return true;
+    if (state.activeGpuTier === 'performance') return true;
+    if (now < interactionPauseUntil) return true;
+    if (state.islandMode !== 'idle') return true;
+    if (
+      islandEl.classList.contains('is-island-pulling') ||
+      islandEl.classList.contains('is-hidden-for-sheet')
+    ) {
+      return true;
+    }
+    if (typeof isAnyModalOpen === 'function' && isAnyModalOpen()) return true;
+    return false;
+  };
+
+  const pauseForInteraction = (ms = 260) => {
+    interactionPauseUntil = Math.max(interactionPauseUntil, performance.now() + ms);
+    cancelPendingFrame();
+  };
+
+  const renderSpecularStep = (now) => {
     rafId = null;
-    if (document.hidden || state.activeGpuTier === 'performance') return;
+    if (isGyroPaused(now)) return;
+
+    if (now - lastPaintTs < SPECULAR_FRAME_INTERVAL_MS) {
+      rafId = requestAnimationFrame(renderSpecularStep);
+      return;
+    }
 
     const dx = targetX - currentX;
-    const dy = targetY - currentY;
-    if (Math.abs(dx) < 0.08 && Math.abs(dy) < 0.08) {
+    if (Math.abs(dx) < 0.35) {
       currentX = targetX;
-      currentY = targetY;
     } else {
-      currentX += dx * 0.14;
-      currentY += dy * 0.14;
+      currentX += dx * 0.22;
       rafId = requestAnimationFrame(renderSpecularStep);
     }
 
-    if (backdropEl) {
-      const shiftX = ((currentX - 50) / 38) * 14;
-      const shiftY = ((currentY - 24) / 32) * 12;
-      backdropEl.style.setProperty('--gyro-shift-x', `${shiftX.toFixed(1)}px`);
-      backdropEl.style.setProperty('--gyro-shift-y', `${shiftY.toFixed(1)}px`);
-    }
-
-    if (islandEl && !islandEl.classList.contains('is-island-pulling')) {
-      const islandSpecular = 50 + (currentX - 50) * 0.55;
-      islandEl.style.setProperty('--island-specular-x', `${islandSpecular.toFixed(1)}%`);
+    const islandSpecular = 50 + (currentX - 50) * 0.55;
+    if (Math.abs(islandSpecular - lastPaintedX) >= PAINT_STEP_EPS) {
+      lastPaintedX = islandSpecular;
+      lastPaintTs = now;
+      islandEl.style.setProperty('--island-specular-x', `${Math.round(islandSpecular)}%`);
     }
   };
 
   const scheduleSpecularUpdate = () => {
-    if (!rafId && !document.hidden && state.activeGpuTier !== 'performance') {
-      rafId = requestAnimationFrame(renderSpecularStep);
-    }
+    if (rafId || isGyroPaused()) return;
+    rafId = requestAnimationFrame(renderSpecularStep);
   };
 
   const handleOrientation = (e) => {
-    if (document.hidden || state.activeGpuTier === 'performance') return;
-    if (typeof e.gamma !== 'number' || typeof e.beta !== 'number') return;
+    if (isGyroPaused()) return;
+    if (typeof e.gamma !== 'number' || !Number.isFinite(e.gamma)) return;
 
-    if (baseGamma === null || baseBeta === null) {
+    if (baseGamma === null) {
       baseGamma = e.gamma;
-      baseBeta = e.beta;
-    } else {
-      baseGamma = baseGamma * 0.985 + e.gamma * 0.015;
-      baseBeta = baseBeta * 0.985 + e.beta * 0.015;
+      return;
     }
 
-    const deltaGamma = Math.max(-28, Math.min(28, e.gamma - baseGamma));
-    const deltaBeta = Math.max(-25, Math.min(25, e.beta - baseBeta));
+    const rawDelta = e.gamma - baseGamma;
+    // نادیده گرفتن لرزش‌های ریز دست (Deadzone) برای جلوگیری از بیدار ماندن حلقه rAF
+    if (Math.abs(rawDelta) < TILT_DEADZONE_DEG) return;
 
-    targetX = 50 + (deltaGamma / 28) * 38;
-    targetY = 24 + (deltaBeta / 25) * 32;
+    baseGamma = baseGamma * 0.99 + e.gamma * 0.01;
+    const clampedDelta = Math.max(-28, Math.min(28, e.gamma - baseGamma));
+    const nextTargetX = 50 + (clampedDelta / 28) * 38;
+
+    if (Math.abs(nextTargetX - targetX) < TARGET_CHANGE_EPS) return;
+    targetX = nextTargetX;
     scheduleSpecularUpdate();
   };
 
@@ -912,15 +943,22 @@ function initGyroscopeSpecularEngine() {
   window.addEventListener(
     'pointermove',
     (e) => {
-      if (e.pointerType !== 'mouse' || document.hidden || state.activeGpuTier === 'performance') return;
+      if (e.pointerType !== 'mouse' || isGyroPaused()) return;
       const vw = Math.max(1, window.innerWidth);
-      const vh = Math.max(1, window.innerHeight);
-      targetX = 20 + (e.clientX / vw) * 60;
-      targetY = 8 + (e.clientY / vh) * 48;
+      const nextTargetX = 20 + (e.clientX / vw) * 60;
+      if (Math.abs(nextTargetX - targetX) < TARGET_CHANGE_EPS) return;
+      targetX = nextTargetX;
       scheduleSpecularUpdate();
     },
     { passive: true }
   );
+
+  // توقف خودکار محاسبات نور حین اسکرول و لمس صفحه تا ۱۰۰٪ توان GPU صرف نرمی حرکت شود
+  window.addEventListener('scroll', () => pauseForInteraction(240), { passive: true });
+  document.addEventListener('touchstart', () => pauseForInteraction(320), { passive: true });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) cancelPendingFrame();
+  });
 
   if (
     typeof DeviceOrientationEvent !== 'undefined' &&
