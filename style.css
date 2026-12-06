@@ -123,7 +123,8 @@
     0 24px 52px -10px rgba(0, 0, 0, 0.82);
   --island-text: #FFFFFF;
   --island-subtext: #8E8E93;
-  --island-goo-fill: #1c1c21;
+  --island-goo-fill: rgba(25, 25, 29, 0.92);
+  --island-goo-stroke: rgba(255, 255, 255, 0.24);
 }
 
 /* ==================== توکن‌های Telegram iOS & Liquid Glass — لایت مود (Clean Neutral Light) ==================== */
@@ -187,7 +188,8 @@ body.theme-light {
     0 0 0 0.5px rgba(0, 0, 0, 0.06);
   --island-text: #000000;
   --island-subtext: #8E8E93;
-  --island-goo-fill: #ffffff;
+  --island-goo-fill: rgba(252, 252, 255, 0.94);
+  --island-goo-stroke: rgba(15, 23, 42, 0.11);
 }
 
 /* ==================== سطوح بهینه‌سازی GPU برای نرخ فریم‌های مختلف ==================== */
@@ -1419,7 +1421,7 @@ body.theme-light .focus-min-chip.bg-\[\#7fd5d8\] {
   transition-delay: 0.11s;
 }
 
-/* ==================== داینامیک آیلند دوتایی جیوه‌ای (Real SVG Teardrop / Pop / Slide + Progress Ring + Content Blur) ==================== */
+/* ==================== داینامیک آیلند دوتایی برداری (Pure Vector Bézier Teardrop / Pop / Slide + Progress Ring + Content Blur) ==================== */
 .island-stage {
   position: fixed;
   top: calc(12px + env(safe-area-inset-top, 0px));
@@ -1436,7 +1438,7 @@ body.theme-light .focus-min-chip.bg-\[\#7fd5d8\] {
   --split-toast-w: min(clamp(228px, 68vw, 276px), calc(94vw - var(--sat-width) - var(--sat-gap)));
 }
 
-/* لایه یکپارچه SVG متابال جیوه‌ای (هم‌تراز دقیق با مرکز عمودی 22px و افقی 50% آیلند) */
+/* لایه برداری خالص Teardrop (بدون فیلتر بلور SVG — ۱۲۰ فریم واقعی و هم‌تراز ۱:۱ با شیشه مایع) */
 .island-metaball-stage {
   position: absolute;
   top: -20px;
@@ -1449,31 +1451,28 @@ body.theme-light .focus-min-chip.bg-\[\#7fd5d8\] {
   overflow: visible;
   transform: translate3d(-50%, 0, 0);
   will-change: opacity;
-  transition: opacity calc(0.14s * var(--motion-scale)) ease;
+  transition: opacity 0.06s ease;
 }
 
-.island-goo-shape {
+.island-teardrop-path {
   fill: var(--island-goo-fill);
-}
-
-.island-goo-rim-flood {
-  flood-color: #ffffff;
-  flood-opacity: 0.36;
-}
-
-body.theme-light .island-goo-rim-flood {
-  flood-color: #0f172a;
-  flood-opacity: 0.14;
+  stroke: var(--island-goo-stroke);
+  stroke-width: 1px;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  shape-rendering: geometricPrecision;
 }
 
 .island-stage[data-island-separation="teardrop"].is-teardrop-morphing:not(.is-sheet-hidden):not(.is-island-expanded) .island-metaball-stage {
   opacity: 1;
-  transition: opacity 0.03s linear;
+  transition: none;
 }
 
 .island-stage:has(.obsidian-shell.is-expanded) .island-metaball-stage,
 .island-stage.is-sheet-hidden .island-metaball-stage {
   opacity: 0 !important;
+  transition: none;
 }
 
 .island-stage:not([data-island-separation="teardrop"]) .island-metaball-stage,
@@ -1482,11 +1481,18 @@ body.island-legacy-box .island-metaball-stage {
   display: none !important;
 }
 
-/* مخفی‌سازی موقت قاب تیز دو کپسول در حین شکل‌گیری پل SVG (بدون لمس متن‌ها، تایمر و حلقه پیشرفت) */
+/* جلوگیری از هرگونه فلش لحظه‌ای کپسول دوم پیش از شروع فریم اول حرکت قطره‌ای */
+.island-stage.is-teardrop-pending .island-satellite-shell {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: none !important;
+}
+
+/* مخفی‌سازی آنی و بدون پله قاب‌های تیز دو کپسول هنگام رسم پل برداری (متن‌ها و حلقه پیشرفت کاملاً تیز می‌مانند) */
 .island-stage[data-island-separation="teardrop"].is-teardrop-morphing:not(.is-sheet-hidden):not(.is-island-expanded) .obsidian-shell:not(.is-expanded) .island-gpu-rim,
 .island-stage[data-island-separation="teardrop"].is-teardrop-morphing:not(.is-sheet-hidden):not(.is-island-expanded) .obsidian-shell:not(.is-expanded) .island-gpu-core {
   opacity: 0;
-  transition: opacity 0.04s linear;
+  transition: none !important;
 }
 
 .island-stage[data-island-separation="teardrop"].is-teardrop-morphing:not(.is-sheet-hidden):not(.is-island-expanded) .island-satellite-shell {
@@ -1499,11 +1505,14 @@ body.island-legacy-box .island-metaball-stage {
 
 .island-stage[data-island-separation="teardrop"].is-teardrop-morphing:not(.is-sheet-hidden):not(.is-island-expanded) .island-satellite-sheen {
   opacity: 0;
+  transition: none !important;
 }
 
-/* تحویل کامل کنترل حرکت به موتور فیزیک rAF در طول انیمیشن Teardrop برای حذف هرگونه تداخل با CSS transition */
+/* تحویل کامل کنترل حرکت به موتور برداری rAF در طول انیمیشن Teardrop برای حذف تداخل و پرش پایان حرکت */
 .island-stage.is-teardrop-js-driven .obsidian-shell:not(.is-expanded),
-.island-stage.is-teardrop-js-driven .island-satellite-shell {
+.island-stage.is-teardrop-js-driven .island-satellite-shell,
+.island-stage.is-teardrop-js-driven #island-idle-layer,
+.island-stage.is-teardrop-js-driven #island-toast-layer {
   transition: none !important;
 }
 
@@ -1563,7 +1572,7 @@ body.island-legacy-box .island-metaball-stage {
   cursor: pointer;
   pointer-events: none;
   opacity: 0;
-  --sat-x: calc(-50% - (var(--split-idle-w) - var(--sat-width)) / 2 + 12px);
+  --sat-x: calc(-50% - (var(--split-idle-w) - var(--sat-width)) / 2);
   --sat-y: 0px;
   will-change: transform, opacity;
   backface-visibility: hidden;
@@ -1678,16 +1687,15 @@ body.theme-light .island-sat-ring-track {
 
 /* ==================== ۳ سبک جداسازی کپسول دوم (Teardrop • Pop • Slide) ==================== */
 
-/* ۱) Teardrop — بیرون کشیده شدن کشسان و قطره‌ای از دل آیلند اصلی (با هدایت فیزیک SVG rAF) */
+/* ۱) Teardrop — شروع کاملاً مدفون در قوس چپ آیلند اصلی (با هدایت برداری خالص rAF) */
 .island-stage[data-island-separation="teardrop"] .island-satellite-shell {
-  --sat-x: calc(-50% - (var(--split-idle-w) - var(--sat-width)) / 2 + 14px);
+  --sat-x: calc(-50% - (var(--split-idle-w) - var(--sat-width)) / 2);
   --sat-y: 0px;
-  transform: translate3d(var(--sat-x), var(--sat-y), 0) scale3d(0.76, 0.84, 1);
+  transform: translate3d(var(--sat-x), var(--sat-y), 0) scale3d(0.64, 0.64, 1);
   transition:
-    transform calc(0.54s * var(--motion-scale)) cubic-bezier(0.22, 1.18, 0.36, 1),
-    opacity calc(0.16s * var(--motion-scale)) ease 0.03s,
-    border-color 0.24s ease,
-    background-color calc(0.14s * var(--motion-scale)) ease;
+    transform calc(0.48s * var(--motion-scale)) cubic-bezier(0.22, 1.16, 0.36, 1),
+    opacity calc(0.16s * var(--motion-scale)) ease,
+    border-color 0.24s ease;
 }
 
 .island-stage[data-island-separation="teardrop"].has-satellite.is-satellite-visible .island-satellite-shell {
@@ -1770,9 +1778,7 @@ body.theme-light .island-sat-ring-track {
     linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, var(--island-border) 28%, rgba(255, 255, 255, 0.10) 100%);
   clip-path: inset(0px var(--island-inset-x) var(--island-inset-b) var(--island-inset-x) round var(--island-radius));
   opacity: 1;
-  transition:
-    background 0.24s ease,
-    opacity calc(0.14s * var(--motion-scale)) ease;
+  transition: background 0.24s ease;
 }
 
 body.theme-light .island-gpu-rim {
@@ -1808,9 +1814,7 @@ body.theme-light .island-gpu-rim {
   );
   overflow: hidden;
   opacity: 1;
-  transition:
-    background 0.24s ease,
-    opacity calc(0.14s * var(--motion-scale)) ease;
+  transition: background 0.24s ease;
 }
 
 body.theme-light .island-gpu-core {

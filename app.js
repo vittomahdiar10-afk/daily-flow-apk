@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '2.9.3';
+const APP_VERSION = '2.7.7';
 let audioCtx = null;
 let memoryFallbackStorage = null;
 let suppressNextCardClick = false;
@@ -1976,6 +1976,15 @@ function getMotionScaleFactor() {
   return Number.isFinite(raw) && raw > 0 ? raw : 1;
 }
 
+function clearIslandTeardropPaths() {
+  const mergedPath = document.getElementById('island-teardrop-merged');
+  const mainPath = document.getElementById('island-teardrop-main');
+  const satPath = document.getElementById('island-teardrop-sat');
+  if (mergedPath) mergedPath.setAttribute('d', '');
+  if (mainPath) mainPath.setAttribute('d', '');
+  if (satPath) satPath.setAttribute('d', '');
+}
+
 function stopIslandTeardropAnimation() {
   if (islandTeardropTimer) {
     clearTimeout(islandTeardropTimer);
@@ -1989,7 +1998,7 @@ function stopIslandTeardropAnimation() {
   const shell = document.getElementById('dynamic-island');
   const satellite = document.getElementById('island-satellite');
   if (stage) {
-    stage.classList.remove('is-teardrop-morphing', 'is-teardrop-js-driven');
+    stage.classList.remove('is-teardrop-morphing', 'is-teardrop-js-driven', 'is-teardrop-pending');
   }
   if (shell && !shell.classList.contains('is-island-pulling')) {
     shell.style.transform = '';
@@ -1998,6 +2007,7 @@ function stopIslandTeardropAnimation() {
     satellite.style.transform = '';
     satellite.style.opacity = '';
   }
+  clearIslandTeardropPaths();
 }
 
 function applyDynamicIslandPreferences() {
@@ -2045,9 +2055,103 @@ function triggerIslandMorphHaptic(pattern = 8) {
   triggerHaptic(pattern);
 }
 
-/* محاسبه ابعاد دقیق پیکسلی آیلند اصلی و کپسول دوم مطابق CSS برای هم‌ترازی بی‌نقص SVG */
+/* ==================== هندسه برداری خالص Teardrop (بدون فیلتر بلور — ۱۲۰ فریم واقعی) ==================== */
+function buildVectorPillWithLeftTip(left, right, cy, r, tip) {
+  const c1x = left + r;
+  const c2x = right - r;
+  const top = cy - r;
+  const bot = cy + r;
+  if (Math.abs(tip) < 0.05) {
+    return (
+      `M ${c1x.toFixed(2)} ${top.toFixed(2)} ` +
+      `L ${c2x.toFixed(2)} ${top.toFixed(2)} ` +
+      `A ${r.toFixed(2)} ${r.toFixed(2)} 0 0 1 ${c2x.toFixed(2)} ${bot.toFixed(2)} ` +
+      `L ${c1x.toFixed(2)} ${bot.toFixed(2)} ` +
+      `A ${r.toFixed(2)} ${r.toFixed(2)} 0 0 1 ${c1x.toFixed(2)} ${top.toFixed(2)} Z`
+    );
+  }
+  const k = 0.5523;
+  const tipX = left - tip;
+  const tipKy = r * Math.max(0.28, k - tip * 0.036);
+  const capKx = r * k;
+  return (
+    `M ${c1x.toFixed(2)} ${top.toFixed(2)} ` +
+    `L ${c2x.toFixed(2)} ${top.toFixed(2)} ` +
+    `A ${r.toFixed(2)} ${r.toFixed(2)} 0 0 1 ${c2x.toFixed(2)} ${bot.toFixed(2)} ` +
+    `L ${c1x.toFixed(2)} ${bot.toFixed(2)} ` +
+    `C ${(c1x - capKx).toFixed(2)} ${bot.toFixed(2)} ${tipX.toFixed(2)} ${(cy + tipKy).toFixed(2)} ${tipX.toFixed(2)} ${cy.toFixed(2)} ` +
+    `C ${tipX.toFixed(2)} ${(cy - tipKy).toFixed(2)} ${(c1x - capKx).toFixed(2)} ${top.toFixed(2)} ${c1x.toFixed(2)} ${top.toFixed(2)} Z`
+  );
+}
+
+function buildVectorDropletWithRightTail(cx, cy, rx, ry, tail) {
+  const top = cy - ry;
+  const bot = cy + ry;
+  if (Math.abs(tail) < 0.05) {
+    return (
+      `M ${cx.toFixed(2)} ${top.toFixed(2)} ` +
+      `A ${rx.toFixed(2)} ${ry.toFixed(2)} 0 0 1 ${cx.toFixed(2)} ${bot.toFixed(2)} ` +
+      `A ${rx.toFixed(2)} ${ry.toFixed(2)} 0 0 1 ${cx.toFixed(2)} ${top.toFixed(2)} Z`
+    );
+  }
+  const k = 0.5523;
+  const apexX = cx + rx + tail;
+  const tailKy = ry * Math.max(0.22, k - tail * 0.044);
+  const capKx = rx * k;
+  return (
+    `M ${cx.toFixed(2)} ${top.toFixed(2)} ` +
+    `C ${(cx + capKx).toFixed(2)} ${top.toFixed(2)} ${apexX.toFixed(2)} ${(cy - tailKy).toFixed(2)} ${apexX.toFixed(2)} ${cy.toFixed(2)} ` +
+    `C ${apexX.toFixed(2)} ${(cy + tailKy).toFixed(2)} ${(cx + capKx).toFixed(2)} ${bot.toFixed(2)} ${cx.toFixed(2)} ${bot.toFixed(2)} ` +
+    `A ${rx.toFixed(2)} ${ry.toFixed(2)} 0 0 1 ${cx.toFixed(2)} ${top.toFixed(2)} Z`
+  );
+}
+
+function buildVectorMergedTeardrop(mainLeft, mainRight, cy, rMain, satCx, satRx, satRy, pinch) {
+  const c1x = mainLeft + rMain;
+  const c2x = mainRight - rMain;
+  const d = c1x - satCx;
+  const topM = cy - rMain;
+  const botM = cy + rMain;
+
+  if (d <= 0.6) {
+    return (
+      `M ${c1x.toFixed(2)} ${topM.toFixed(2)} ` +
+      `L ${c2x.toFixed(2)} ${topM.toFixed(2)} ` +
+      `A ${rMain.toFixed(2)} ${rMain.toFixed(2)} 0 0 1 ${c2x.toFixed(2)} ${botM.toFixed(2)} ` +
+      `L ${c1x.toFixed(2)} ${botM.toFixed(2)} ` +
+      `A ${rMain.toFixed(2)} ${rMain.toFixed(2)} 0 0 1 ${c1x.toFixed(2)} ${topM.toFixed(2)} Z`
+    );
+  }
+
+  const topS = cy - satRy;
+  const botS = cy + satRy;
+  const midX = satCx + d * 0.48;
+  const minR = Math.min(rMain, satRy);
+  const waistY = Math.max(1.8, Math.min(minR, minR * (1 - 0.89 * Math.pow(pinch, 1.35))));
+  const spanL = Math.max(0.4, midX - satCx);
+  const spanR = Math.max(0.4, c1x - midX);
+  const hl = spanL * 0.56;
+  const hr = spanR * 0.56;
+
+  return (
+    `M ${c1x.toFixed(2)} ${topM.toFixed(2)} ` +
+    `L ${c2x.toFixed(2)} ${topM.toFixed(2)} ` +
+    `A ${rMain.toFixed(2)} ${rMain.toFixed(2)} 0 0 1 ${c2x.toFixed(2)} ${botM.toFixed(2)} ` +
+    `L ${c1x.toFixed(2)} ${botM.toFixed(2)} ` +
+    `C ${(c1x - hr).toFixed(2)} ${botM.toFixed(2)} ${(midX + hr).toFixed(2)} ${(cy + waistY).toFixed(2)} ${midX.toFixed(2)} ${(cy + waistY).toFixed(2)} ` +
+    `C ${(midX - hl).toFixed(2)} ${(cy + waistY).toFixed(2)} ${(satCx + hl).toFixed(2)} ${botS.toFixed(2)} ${satCx.toFixed(2)} ${botS.toFixed(2)} ` +
+    `A ${satRx.toFixed(2)} ${satRy.toFixed(2)} 0 0 1 ${satCx.toFixed(2)} ${topS.toFixed(2)} ` +
+    `C ${(satCx + hl).toFixed(2)} ${topS.toFixed(2)} ${(midX - hl).toFixed(2)} ${(cy - waistY).toFixed(2)} ${midX.toFixed(2)} ${(cy - waistY).toFixed(2)} ` +
+    `C ${(midX + hr).toFixed(2)} ${(cy - waistY).toFixed(2)} ${(c1x - hr).toFixed(2)} ${topM.toFixed(2)} ${c1x.toFixed(2)} ${topM.toFixed(2)} Z`
+  );
+}
+
+/* اندازه‌گیری دقیق پیکسلی از DOM واقعی برای حذف کامل هرگونه پرش یا پله در لحظه پایان حرکت */
 function computeIslandTeardropMetrics(isToastMode) {
-  const vw = Math.max(320, window.innerWidth || 390);
+  const stage = getIslandStageEl();
+  const shell = document.getElementById('dynamic-island');
+  const vw = Math.max(320, (stage && stage.clientWidth) || window.innerWidth || 390);
+  const shellWidth = (shell && shell.offsetWidth) || Math.min(vw * 0.92, 344);
   const satW = 44;
   const satGap = 12;
   const satRadius = satW / 2;
@@ -2055,19 +2159,26 @@ function computeIslandTeardropMetrics(isToastMode) {
   const svgTopY = 20;
 
   const pillH = isToastMode ? 48 : 44;
-  const pillRx = pillH / 2;
+  const pillRadius = pillH / 2;
   const satY = isToastMode ? 2 : 0;
-  const satCy = svgTopY + satY + satRadius;
+  const cy = svgTopY + pillRadius;
 
+  /* عرض دقیق حالت تک‌تایی مطابق clip-path واقعی CSS */
+  const idleTargetW = Math.min(shellWidth, 226);
+  const idleInsetX = Math.max(0, Math.round((shellWidth - idleTargetW) / 2));
   const singleW = isToastMode
-    ? Math.min(vw * 0.9, 336)
-    : Math.min(vw * 0.84, 226);
+    ? Math.max(120, shellWidth - 8)
+    : Math.max(120, shellWidth - idleInsetX * 2);
 
-  const splitW = isToastMode
+  /* عرض دقیق حالت دوتایی مطابق --split-idle-w / --split-toast-w */
+  const rawSplitW = isToastMode
     ? Math.min(Math.max(228, Math.min(vw * 0.68, 276)), vw * 0.94 - satW - satGap)
     : Math.min(Math.max(178, Math.min(vw * 0.54, 218)), vw * 0.94 - satW - satGap);
+  const splitW = Math.min(shellWidth, rawSplitW);
 
   const shiftXSplit = (satW + satGap) / 2;
+  const finalCenterDist = pillRadius + satRadius + satGap;
+  const snapCenterDist = pillRadius + satRadius + 8.0;
 
   return {
     satW,
@@ -2076,23 +2187,26 @@ function computeIslandTeardropMetrics(isToastMode) {
     svgCenterX,
     svgTopY,
     pillH,
-    pillRx,
+    pillRadius,
     satY,
-    satCy,
+    cy,
     singleW,
     splitW,
     shiftXSplit,
+    finalCenterDist,
+    snapCenterDist,
   };
 }
 
-/* موتور فیزیک واقعی Teardrop (کشش سطحی -> باریک شدن گردن و قطع ناگهانی -> لرزش ژله‌ای) */
+/* موتور برداری خالص Teardrop (خروج واقعی از دل آیلند -> گردن کشسان -> قطع با نوک قطره -> تحویل بدون پله) */
 function playIslandTeardropAnimation(isSeparating, startDelayMs = 0) {
   const stage = getIslandStageEl();
   const shell = document.getElementById('dynamic-island');
   const satellite = document.getElementById('island-satellite');
-  const gooMain = document.getElementById('island-goo-main');
-  const gooSat = document.getElementById('island-goo-satellite');
-  if (!stage || !shell || !satellite || !gooMain || !gooSat) return;
+  const mergedPath = document.getElementById('island-teardrop-merged');
+  const mainPath = document.getElementById('island-teardrop-main');
+  const satPath = document.getElementById('island-teardrop-sat');
+  if (!stage || !shell || !satellite || !mergedPath || !mainPath || !satPath) return;
 
   if (
     state.islandSeparation !== 'teardrop' ||
@@ -2128,11 +2242,148 @@ function playIslandTeardropAnimation(isSeparating, startDelayMs = 0) {
     const isToastMode = state.islandMode === 'toast';
     const m = computeIslandTeardropMetrics(isToastMode);
     const scale = getMotionScaleFactor();
-    const durationMs = Math.max(300, Math.round((isSeparating ? 620 : 540) * scale));
+    const durationMs = Math.max(280, Math.round((isSeparating ? 580 : 520) * scale));
+    const uSnapSep = 0.52;
+    const uFuseMerge = 0.34;
     let startTs = null;
     let pinchHapticFired = false;
 
+    const paintFrame = (u) => {
+      let d = 0;
+      let rx = m.satRadius;
+      let ry = m.satRadius;
+      let pinch = 0;
+      let isConnected = true;
+      let tailSat = 0;
+      let tailMain = 0;
+      let mainT = 0;
+      let mainBulge = 0;
+      let satOpacity = 0;
+
+      if (isSeparating) {
+        if (u <= uSnapSep) {
+          /* فاز ۱: تورم و خروج واقعی از مرکز قوس چپ آیلند (d: 0 -> snapCenterDist) با باریک شدن گردن */
+          const p = u / uSnapSep;
+          d = m.snapCenterDist * (p * p * (3 - 2 * p));
+          pinch = smoothstep(0.26, 1.0, p);
+          const stretch = Math.sin(p * Math.PI * 0.5) * 2.5;
+          rx = m.satRadius + stretch;
+          ry = m.satRadius - stretch * 0.55;
+          isConnected = true;
+        } else {
+          /* فاز ۲: قطع ناگهانی گردن و جمع شدن نوک قطره + بازگشت فنری به فاصله دقیق نهایی */
+          const p = (u - uSnapSep) / (1 - uSnapSep);
+          const kick = Math.sin(p * Math.PI) * 3.0 * Math.exp(-3.4 * p);
+          const base = m.snapCenterDist + (m.finalCenterDist - m.snapCenterDist) * (1 - Math.pow(1 - p, 2.5));
+          d = base + kick;
+          tailSat = 3.2 * Math.exp(-5.4 * p) * Math.cos(p * Math.PI * 2.0);
+          tailMain = 2.2 * Math.exp(-5.8 * p) * Math.cos(p * Math.PI * 1.9);
+          const osc = 2.5 * Math.exp(-4.4 * p) * Math.cos(p * Math.PI * 2.2);
+          rx = m.satRadius + osc;
+          ry = m.satRadius - osc * 0.65;
+
+          const endBlend = smoothstep(0.84, 1.0, p);
+          d = d * (1 - endBlend) + m.finalCenterDist * endBlend;
+          rx = rx * (1 - endBlend) + m.satRadius * endBlend;
+          ry = ry * (1 - endBlend) + m.satRadius * endBlend;
+          tailSat *= 1 - endBlend;
+          tailMain *= 1 - endBlend;
+          isConnected = false;
+
+          if (!pinchHapticFired) {
+            pinchHapticFired = true;
+            triggerIslandMorphHaptic(9);
+          }
+        }
+
+        mainT = smoothstep(0.06, 0.78, u);
+        satOpacity = smoothstep(0.24, 0.52, u);
+      } else {
+        if (u < uFuseMerge) {
+          /* بازگشت فاز ۱: کشش مغناطیسی دایره به سمت آیلند و ایجاد قله اتصال */
+          const p = u / uFuseMerge;
+          const easeIn = p * p;
+          d = m.finalCenterDist - (m.finalCenterDist - m.snapCenterDist) * easeIn;
+          tailSat = 3.0 * Math.sin(p * Math.PI * 0.5);
+          tailMain = 2.0 * Math.sin(p * Math.PI * 0.5);
+          const stretch = Math.sin(p * Math.PI * 0.5) * 2.2;
+          rx = m.satRadius + stretch;
+          ry = m.satRadius - stretch * 0.55;
+          isConnected = false;
+        } else {
+          /* بازگشت فاز ۲: اتصال پل و ذوب شدن کامل قطره درون قوس چپ آیلند */
+          const p = clamp01((u - uFuseMerge) / (0.86 - uFuseMerge));
+          const s = p * p * (3 - 2 * p);
+          d = m.snapCenterDist * (1 - s);
+          pinch = 1 - smoothstep(0.0, 0.76, p);
+          const stretch = Math.cos(p * Math.PI * 0.5) * 2.2;
+          rx = m.satRadius + stretch;
+          ry = m.satRadius - stretch * 0.55;
+          isConnected = true;
+
+          if (!pinchHapticFired) {
+            pinchHapticFired = true;
+            triggerIslandMorphHaptic(7);
+          }
+        }
+
+        mainT = 1 - smoothstep(0.18, 0.96, u);
+        if (u > 0.52 && u < 0.98) {
+          const bulgeP = clamp01((u - 0.52) / 0.46);
+          mainBulge = Math.sin(bulgeP * Math.PI) * 4.5;
+        }
+        satOpacity = 1 - smoothstep(0.36, 0.64, u);
+      }
+
+      const mainW = m.singleW + (m.splitW - m.singleW) * mainT + mainBulge;
+      const mainShiftX = m.shiftXSplit * mainT;
+      const mainCx = m.svgCenterX + mainShiftX;
+      const mainLeft = mainCx - mainW / 2;
+      const mainRight = mainCx + mainW / 2;
+      const c1x = mainLeft + m.pillRadius;
+      const satCx = c1x - d;
+      const satOffsetFromCenter = satCx - m.svgCenterX;
+      const satScaleX = rx / m.satRadius;
+      const satScaleY = ry / m.satRadius;
+
+      /* جبران دقیق 0.5px برای ضخامت خط 1px جهت هم‌اندازی مطلق با کپسول‌های CSS */
+      const inset = 0.5;
+      const rMainIn = m.pillRadius - inset;
+      const satRxIn = Math.max(4, rx - inset);
+      const satRyIn = Math.max(4, ry - inset);
+      const mainLeftIn = mainLeft + inset;
+      const mainRightIn = mainRight - inset;
+
+      if (isConnected) {
+        mergedPath.setAttribute(
+          'd',
+          buildVectorMergedTeardrop(mainLeftIn, mainRightIn, m.cy, rMainIn, satCx, satRxIn, satRyIn, pinch)
+        );
+        if (mainPath.getAttribute('d')) mainPath.setAttribute('d', '');
+        if (satPath.getAttribute('d')) satPath.setAttribute('d', '');
+      } else {
+        if (mergedPath.getAttribute('d')) mergedPath.setAttribute('d', '');
+        mainPath.setAttribute(
+          'd',
+          buildVectorPillWithLeftTip(mainLeftIn, mainRightIn, m.cy, rMainIn, tailMain)
+        );
+        satPath.setAttribute(
+          'd',
+          buildVectorDropletWithRightTail(satCx, m.cy, satRxIn, satRyIn, tailSat)
+        );
+      }
+
+      /* همگام‌سازی ۱:۱ محتوای متنی، ساعت و حلقه پیشرفت روی مختصات برداری */
+      shell.style.transform = `translate3d(${mainShiftX.toFixed(2)}px, 0, 0) scale3d(1, 1, 1)`;
+      satellite.style.transform = `translate3d(calc(-50% + ${satOffsetFromCenter.toFixed(2)}px), ${m.satY}px, 0) scale3d(${satScaleX.toFixed(4)}, ${satScaleY.toFixed(4)}, 1)`;
+      satellite.style.opacity = satOpacity.toFixed(3);
+    };
+
+    stage.classList.remove('is-teardrop-pending');
     stage.classList.add('is-teardrop-morphing', 'is-teardrop-js-driven');
+
+    /* رندر هم‌زمان فریم صفر قبل از نقاشی بعدی مرورگر برای حذف کامل فلش لحظه‌ای */
+    paintFrame(0);
 
     const renderPhysicsStep = (now) => {
       if (
@@ -2146,125 +2397,18 @@ function playIslandTeardropAnimation(isSeparating, startDelayMs = 0) {
 
       if (startTs === null) startTs = now;
       const u = clamp01((now - startTs) / durationMs);
-
-      let gap = 0;
-      let rx = m.satRadius;
-      let ry = m.satRadius;
-      let mainT = 0;
-      let mainBulge = 0;
-      let satOpacity = 1;
-
-      if (isSeparating) {
-        /* فاز ۱ (0..0.44): خروج کُند با کشش سطحی و کشیدگی افقی قطره */
-        if (u < 0.44) {
-          const p = u / 0.44;
-          const eased = 1 - Math.pow(1 - p, 1.65);
-          gap = -22 + 30.8 * eased;
-        } else if (u < 0.62) {
-          /* فاز ۲ (0.44..0.62): باریک شدن گردن و قطع ناگهانی با پرش کوتاه */
-          const p = (u - 0.44) / 0.18;
-          const s = p * p * (3 - 2 * p);
-          gap = 8.8 + 5.6 * s;
-        } else {
-          /* فاز ۳ (0.62..1.00): بازگشت فنری نرم به فاصله نهایی 12px */
-          const p = (u - 0.62) / 0.38;
-          const decay = Math.exp(-4.8 * p) * Math.cos(Math.PI * 1.15 * p);
-          gap = m.satGap + 2.4 * decay;
-        }
-
-        if (u < 0.46) {
-          const p = u / 0.46;
-          const stretch = Math.sin(p * Math.PI * 0.5) * 5.0;
-          rx = m.satRadius + stretch;
-          ry = m.satRadius - stretch * 0.6;
-        } else {
-          const p = (u - 0.46) / 0.54;
-          const osc = 5.0 * Math.exp(-3.2 * p) * Math.cos(p * Math.PI * 2.55);
-          rx = m.satRadius + osc;
-          ry = m.satRadius - osc * 0.68;
-        }
-
-        if (!pinchHapticFired && u >= 0.48) {
-          pinchHapticFired = true;
-          triggerIslandMorphHaptic(9);
-        }
-
-        const endBlend = smoothstep(0.9, 1.0, u);
-        gap = gap * (1 - endBlend) + m.satGap * endBlend;
-        rx = rx * (1 - endBlend) + m.satRadius * endBlend;
-        ry = ry * (1 - endBlend) + m.satRadius * endBlend;
-        mainT = smoothstep(0.0, 0.72, u);
-        satOpacity = smoothstep(0.08, 0.36, u);
-      } else {
-        /* بازگشت و ذوب شدن قطره در بدنه اصلی */
-        if (u < 0.32) {
-          const p = u / 0.32;
-          gap = m.satGap - 5.5 * (p * p);
-          const stretch = Math.sin(p * Math.PI * 0.5) * 4.2;
-          rx = m.satRadius + stretch;
-          ry = m.satRadius - stretch * 0.58;
-        } else if (u < 0.74) {
-          const p = (u - 0.32) / 0.42;
-          const s = p * p * (3 - 2 * p);
-          gap = 6.5 - 28.5 * s;
-          const stretch = Math.cos(p * Math.PI * 0.5) * 4.2;
-          rx = m.satRadius + stretch;
-          ry = m.satRadius - stretch * 0.58;
-        } else {
-          gap = -22;
-          rx = m.satRadius;
-          ry = m.satRadius;
-        }
-
-        if (!pinchHapticFired && u >= 0.34) {
-          pinchHapticFired = true;
-          triggerIslandMorphHaptic(7);
-        }
-
-        mainT = 1 - smoothstep(0.18, 0.94, u);
-        if (u > 0.5 && u < 0.98) {
-          const bulgeP = clamp01((u - 0.5) / 0.48);
-          mainBulge = Math.sin(bulgeP * Math.PI) * 6.0;
-        }
-        satOpacity = 1 - smoothstep(0.42, 0.7, u);
-      }
-
-      const mainW = m.singleW + (m.splitW - m.singleW) * mainT + mainBulge;
-      const mainShiftX = m.shiftXSplit * mainT;
-      const mainCx = m.svgCenterX + mainShiftX;
-      const mainLeft = mainCx - mainW / 2;
-      const satCx = mainLeft - gap - m.satRadius;
-      const satOffsetFromCenter = satCx - m.svgCenterX;
-      const satScaleX = rx / m.satRadius;
-      const satScaleY = ry / m.satRadius;
-
-      /* به‌روزرسانی هم‌زمان شکل‌های داخل SVG متابال */
-      gooMain.setAttribute('x', mainLeft.toFixed(2));
-      gooMain.setAttribute('y', String(m.svgTopY));
-      gooMain.setAttribute('width', mainW.toFixed(2));
-      gooMain.setAttribute('height', String(m.pillH));
-      gooMain.setAttribute('rx', String(m.pillRx));
-      gooMain.setAttribute('ry', String(m.pillRx));
-
-      gooSat.setAttribute('cx', satCx.toFixed(2));
-      gooSat.setAttribute('cy', String(m.satCy));
-      gooSat.setAttribute('rx', rx.toFixed(2));
-      gooSat.setAttribute('ry', ry.toFixed(2));
-
-      /* قفل کردن ۱:۱ لایه متن، تایمر و حلقه پیشرفت روی مختصات و کشسانی قطره SVG */
-      shell.style.transform = `translate3d(${mainShiftX.toFixed(2)}px, 0, 0) scale3d(1, 1, 1)`;
-      satellite.style.transform = `translate3d(calc(-50% + ${satOffsetFromCenter.toFixed(2)}px), ${m.satY}px, 0) scale3d(${satScaleX.toFixed(4)}, ${satScaleY.toFixed(4)}, 1)`;
-      satellite.style.opacity = satOpacity.toFixed(3);
+      paintFrame(u);
 
       if (u < 1) {
         islandTeardropRaf = requestAnimationFrame(renderPhysicsStep);
       } else {
         islandTeardropRaf = null;
-        /* تحویل بی‌درز به لایه شیشه مایع CSS پس از پایان حرکت */
-        stage.classList.remove('is-teardrop-morphing', 'is-teardrop-js-driven');
+        /* تحویل آنی و هم‌ابعاد ۱:۱ به لایه شیشه مایع CSS بدون هیچ پله یا جهش */
+        stage.classList.remove('is-teardrop-morphing', 'is-teardrop-js-driven', 'is-teardrop-pending');
         shell.style.transform = '';
         satellite.style.transform = '';
         satellite.style.opacity = '';
+        clearIslandTeardropPaths();
       }
     };
 
@@ -2272,10 +2416,8 @@ function playIslandTeardropAnimation(isSeparating, startDelayMs = 0) {
   };
 
   if (startDelayMs > 0) {
-    /* در هنگام بسته شدن آیلند باز، صبر کوتاه برای جمع شدن کپسول و سپس خروج قطره */
-    if (isSeparating) {
-      satellite.style.opacity = '0';
-    }
+    /* مخفی نگه داشتن کپسول دوم تا پایان جمع شدن آیلند باز و شروع خروج قطره‌ای */
+    stage.classList.add('is-teardrop-pending');
     islandTeardropTimer = setTimeout(launchPhysicsLoop, startDelayMs);
   } else {
     launchPhysicsLoop();
@@ -2308,6 +2450,8 @@ function triggerIslandContentBlurPulse(layerEl) {
 /* ==================== همگام‌سازی جزیره ماهواره‌ای دایره‌ای و حلقه پیشرفت SVG ==================== */
 function syncDynamicIslandSatellite(dailyProgressRatio = null) {
   const stage = getIslandStageEl();
+  const shell = document.getElementById('dynamic-island');
+  const idleLayer = document.getElementById('island-idle-layer');
   const satellite = document.getElementById('island-satellite');
   const satClock = document.getElementById('island-satellite-clock');
   const satWave = document.getElementById('island-satellite-wave');
@@ -2317,9 +2461,7 @@ function syncDynamicIslandSatellite(dailyProgressRatio = null) {
   const hasLiveActivity = Boolean(state.focusRunning || state.ambientMode !== 'off');
   const isExpanded = state.islandMode === 'expanded';
   const isToast = state.islandMode === 'toast';
-  const isHiddenForSheet = Boolean(
-    document.getElementById('dynamic-island')?.classList.contains('is-hidden-for-sheet')
-  );
+  const isHiddenForSheet = Boolean(shell?.classList.contains('is-hidden-for-sheet'));
 
   const totalSec = Math.max(1, (state.focusDurationMinutes || 25) * 60);
   const remSec = Math.max(
@@ -2365,9 +2507,16 @@ function syncDynamicIslandSatellite(dailyProgressRatio = null) {
   const showSatellite = hasLiveActivity && !isExpanded && !isHiddenForSheet;
   const satelliteToggled = showSatellite !== islandLastSatelliteVisible;
 
+  /* همگام‌سازی فوری کلاس is-live برای جلوگیری از اختلاف عرض بین حالت صدای محیطی و تایمر */
+  if (shell) {
+    shell.classList.toggle('is-live', state.islandMode === 'idle' && hasLiveActivity);
+  }
+  if (idleLayer) {
+    idleLayer.classList.toggle('is-wide-idle', hasLiveActivity);
+  }
+
   stage.classList.toggle('is-island-expanded', isExpanded);
   stage.classList.toggle('is-sheet-hidden', isHiddenForSheet);
-
   stage.classList.toggle('has-satellite', hasLiveActivity);
   stage.classList.toggle('is-satellite-visible', showSatellite);
   stage.classList.toggle('is-toast-split', showSatellite && isToast);
