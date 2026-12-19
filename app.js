@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '2.8.0';
+const APP_VERSION = '2.7.7';
 let audioCtx = null;
 let memoryFallbackStorage = null;
 let suppressNextCardClick = false;
@@ -131,36 +131,36 @@ const ALIVE_WORLD_ORDER = ['graphite', 'glacier', 'aurora', 'porcelain'];
 const ALIVE_WORLDS = {
   graphite: {
     id: 'graphite',
-    label: 'گرافیت نیمه‌شب',
+    label: 'گرافیت نرم',
     shortLabel: 'گرافیت',
-    english: 'Midnight Graphite',
+    english: 'Soft Graphite',
     isLight: false,
-    bgHex: '#0D1017',
+    bgHex: '#111215',
     defaultAccent: 'mint',
     icon: 'moon',
-    desc: 'گرافیت مخملی iOS 27 با کنتراست و عمق بالا روی IPS و OLED',
+    desc: 'گرافیت خنثی iOS و HyperOS با تفکیک نوری شفاف کارت‌ها روی IPS و OLED',
   },
   glacier: {
     id: 'glacier',
-    label: 'مه یخی HyperOS',
-    shortLabel: 'مه یخی',
-    english: 'HyperOS Glacier',
+    label: 'دودی سرد',
+    shortLabel: 'دودی سرد',
+    english: 'Cool Slate',
     isLight: false,
-    bgHex: '#071520',
+    bgHex: '#101318',
     defaultAccent: 'ocean',
     icon: 'gem',
-    desc: 'اتمسفر یخی-اقیانوسی زنده با شکست نور فیروزه‌ای',
+    desc: 'تیره سرد دودی فوق‌العاده کم‌اشباع و آرام در کلاس پرچمدار',
   },
   aurora: {
     id: 'aurora',
-    label: 'ابریشم شفق',
-    shortLabel: 'شفق',
-    english: 'Aurora Silk',
+    label: 'زغالی گرم',
+    shortLabel: 'زغالی گرم',
+    english: 'Warm Charcoal',
     isLight: false,
-    bgHex: '#110C1D',
-    defaultAccent: 'violet',
+    bgHex: '#141312',
+    defaultAccent: 'amber',
     icon: 'orbit',
-    desc: 'عمق نیلی-یاسی آرام با تنفس نوری لطیف',
+    desc: 'زغالی مخملی گرم و راحت برای چشم روی پنل IPS',
   },
   porcelain: {
     id: 'porcelain',
@@ -168,10 +168,10 @@ const ALIVE_WORLDS = {
     shortLabel: 'سرامیک روز',
     english: 'Porcelain Glass',
     isLight: true,
-    bgHex: '#EAEFF6',
+    bgHex: '#EEF2F7',
     defaultAccent: 'mint',
     icon: 'sun',
-    desc: 'حالت روز کریستالی iOS 27 بدون خیرگی و با شفافیت واقعی',
+    desc: 'حالت روز کریستالی iOS بدون خیرگی و با شفافیت ملایم',
   },
 };
 
@@ -857,9 +857,6 @@ function applyMotionProfilePreferences() {
   state.motionProfile = profile;
   document.documentElement.dataset.motionProfile = profile;
   syncFlowMotionRuntime();
-  if (typeof syncOpticalLensCalibration === 'function') {
-    syncOpticalLensCalibration();
-  }
   updateMotionProfileSettingsUI();
 }
 
@@ -971,9 +968,6 @@ function applyAdaptiveRenderCalibration(forcedTier = null) {
   }
 
   syncFlowMotionRuntime();
-  if (typeof syncOpticalLensCalibration === 'function') {
-    syncOpticalLensCalibration();
-  }
   updateGpuSettingsLabels();
 }
 
@@ -1881,47 +1875,6 @@ function getNextAliveWorldMeta(worldId = state.aliveWorld) {
   return ALIVE_WORLDS[nextId] || ALIVE_WORLDS.graphite;
 }
 
-/* کالیبراسیون هوشمند شدت شکست نور عدسی‌های SVG بر اساس توان GPU، پروفایل حرکتی و دنیای رنگی */
-function syncOpticalLensCalibration() {
-  const pillDisp = document.getElementById('df-lens-pill-disp');
-  const loupeDisp = document.getElementById('df-lens-loupe-disp');
-  const surfaceDisp = document.getElementById('df-lens-surface-disp');
-  if (!pillDisp && !loupeDisp && !surfaceDisp) return;
-
-  const tier = state.activeGpuTier || 'ultra';
-  const profile = state.motionProfile || 'hyper';
-  const isLight = getAliveWorldMeta().isLight;
-
-  let pillScale = 16;
-  let loupeScale = 22;
-  let surfaceScale = 12;
-
-  if (tier === 'performance') {
-    pillScale = 0;
-    loupeScale = 0;
-    surfaceScale = 0;
-  } else if (tier === 'balanced') {
-    pillScale = 11;
-    loupeScale = 16;
-    surfaceScale = 8;
-  } else if (profile === 'calm') {
-    pillScale = 12;
-    loupeScale = 17;
-    surfaceScale = 9;
-  }
-
-  /* تقویت بسیار ظریف عدسی در دنیای روشن سرامیکی برای شفافیت محسوس‌تر لبه‌ها */
-  if (tier !== 'performance' && isLight) {
-    pillScale += 2;
-    loupeScale += 2;
-    surfaceScale += 1;
-  }
-
-  if (pillDisp) pillDisp.setAttribute('scale', String(pillScale));
-  if (loupeDisp) loupeDisp.setAttribute('scale', String(loupeScale));
-  if (surfaceDisp) surfaceDisp.setAttribute('scale', String(surfaceScale));
-}
-
 function setAliveWorld(worldId, options = {}) {
   const world = ALIVE_WORLDS[worldId];
   if (!world) return;
@@ -2024,8 +1977,6 @@ function applyThemePreferences() {
     btn.classList.toggle('is-selected', active);
     btn.setAttribute('aria-checked', active ? 'true' : 'false');
   });
-
-  syncOpticalLensCalibration();
 }
 /* ==================== موتور صدا، ویبره و صدای محیطی ==================== */
 function ensureAudioContext() {
