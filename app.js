@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '3.0.4';
+const APP_VERSION = '2.7.7';
 let audioCtx = null;
 let memoryFallbackStorage = null;
 let suppressNextCardClick = false;
@@ -61,24 +61,28 @@ const NOTE_TAGS = {
     key: 'general',
     label: 'عمومی',
     emoji: '📝',
+    icon: 'doc-text',
     badgeClass: 'bg-white/10 text-slate-300 border-white/15',
   },
   idea: {
     key: 'idea',
     label: 'ایده',
     emoji: '💡',
+    icon: 'lightbulb',
     badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-400/30',
   },
   quote: {
     key: 'quote',
     label: 'نقل‌قول / گفته مهم',
     emoji: '💬',
+    icon: 'quote',
     badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-400/30',
   },
   later: {
     key: 'later',
     label: 'مراجعه بعدی',
     emoji: '🔖',
+    icon: 'bookmark',
     badgeClass: 'bg-violet-500/15 text-violet-300 border-violet-400/30',
   },
 };
@@ -127,27 +131,87 @@ const RADAR_AXES = {
     key: 'mind',
     label: 'ذهن',
     emoji: '🧠',
+    icon: 'brain',
     tip: 'مطالعه، یادگیری، مدیتیشن، نوشتن و تمرین‌های تمرکز ذهن',
   },
   efficiency: {
     key: 'efficiency',
     label: 'کارایی',
     emoji: '🚀',
+    icon: 'bolt',
     tip: 'پروژه‌های کاری، برنامه‌ریزی، تحویل به‌موقع و خروجی‌های کلیدی',
   },
   discipline: {
     key: 'discipline',
     label: 'انضباط',
     emoji: '🛡️',
+    icon: 'shield',
     tip: 'عادت‌های روزانه تکراری، نظم شخصی، پایبندی و تداوم استریک',
   },
   body: {
     key: 'body',
     label: 'جسم',
     emoji: '💪',
+    icon: 'pulse',
     tip: 'ورزش، تغذیه سالم، نوشیدن آب، خواب منظم و تحرک بدنی',
   },
 };
+
+/* ==================== موتور یکپارچه آیکون‌های برداری پویا (SF Symbols / Telegram Minimal SVG) ==================== */
+const EXTRA_SF_SVG_PATHS = {
+  moon: '<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" />',
+  plus: '<path d="M12 5v14M5 12h14" />',
+  pause: '<rect x="6.5" y="5" width="3.5" height="14" rx="1.2" /><rect x="14" y="5" width="3.5" height="14" rx="1.2" />',
+  chart: '<path d="M4.5 19.5V12m5 7.5V7.5m5 12v-5.5m5 5.5V4.5" />',
+  settings: '<circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />',
+  edit: '<path d="M16.5 4.5 19.5 7.5 8 19H5v-3L16.5 4.5Z" />',
+  bell: '<path d="M18 8.5a6 6 0 1 0-12 0c0 6-2.5 7.5-2.5 7.5h17S18 14.5 18 8.5Z" /><path d="M10.3 19.5a1.9 1.9 0 0 0 3.4 0" />',
+  'bell-off': '<path d="M18 8.5a6 6 0 0 0-9.3-5M6.3 7.2A6 6 0 0 0 6 8.5c0 6-2.5 7.5-2.5 7.5h12.8" /><path d="M10.3 19.5a1.9 1.9 0 0 0 3.4 0M3.5 3.5l17 17" />',
+  warning: '<path d="M12 4.2 3.4 19h17.2L12 4.2Z" /><path d="M12 9.8v4.2M12 16.8h.01" />',
+  undo: '<path d="M9 7 4.5 11.5 9 16" /><path d="M5 11.5h9.2a4.8 4.8 0 0 1 0 9.6H12" />',
+  refresh: '<path d="M20 7.5A8.2 8.2 0 0 0 5.6 6.2M4 16.5a8.2 8.2 0 0 0 14.4 1.3" /><path d="M16.5 7.5H20V4M7.5 16.5H4V20" />',
+  mobile: '<rect x="6.5" y="3" width="11" height="18" rx="2.2" /><path d="M11 17.5h2" />',
+  scale: '<path d="M12 4.5v15M7 19.5h10M5 8.5h14M6.5 8.5 4 14h5l-2.5-5.5ZM17.5 8.5 15 14h5l-2.5-5.5Z" />',
+};
+
+const TOAST_ICON_SF_MAP = {
+  '✨': { name: 'sparkles', cls: 'text-[#7fd5d8]' },
+  '🎉': { name: 'sparkles', cls: 'text-emerald-300' },
+  '✅': { name: 'check-circle', cls: 'text-emerald-300' },
+  '⚠️': { name: 'warning', cls: 'text-amber-300' },
+  '🗑️': { name: 'trash', cls: 'text-rose-300' },
+  '🧹': { name: 'trash', cls: 'text-rose-300' },
+  '↩️': { name: 'undo', cls: 'text-[#7fd5d8]' },
+  '🔄': { name: 'refresh', cls: 'text-[#7fd5d8]' },
+  '⏰': { name: 'alarm', cls: 'text-sky-300' },
+  '🎯': { name: 'target', cls: 'text-[#7fd5d8]' },
+  '☀️': { name: 'sun', cls: 'text-amber-300' },
+  '🌅': { name: 'sunrise', cls: 'text-amber-300' },
+  '📓': { name: 'notebook', cls: 'text-[#7fd5d8]' },
+  '📋': { name: 'copy', cls: 'text-[#7fd5d8]' },
+  '💾': { name: 'save', cls: 'text-[#7fd5d8]' },
+  '🔔': { name: 'bell', cls: 'text-[#7fd5d8]' },
+  '🔕': { name: 'bell-off', cls: 'text-[#93a3a5]' },
+  '📲': { name: 'mobile', cls: 'text-[#7fd5d8]' },
+  '📁': { name: 'folder', cls: 'text-[#7fd5d8]' },
+};
+
+function renderSfIconHtml(name, sizeClass = 'w-3.5 h-3.5', extraClass = '') {
+  const cls = `sf-icon ${sizeClass} shrink-0 pointer-events-none${extraClass ? ` ${extraClass}` : ''}`;
+  if (EXTRA_SF_SVG_PATHS[name]) {
+    return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${EXTRA_SF_SVG_PATHS[name]}</svg>`;
+  }
+  return `<svg class="${cls}" aria-hidden="true"><use href="#sf-${escapeHtml(name)}" /></svg>`;
+}
+
+function renderToastIconHtml(rawIcon, sizeClass = 'w-4 h-4') {
+  const key = String(rawIcon || '✨').trim();
+  const mapped = TOAST_ICON_SF_MAP[key];
+  if (mapped) {
+    return renderSfIconHtml(mapped.name, sizeClass, mapped.cls);
+  }
+  return renderSfIconHtml('sparkles', sizeClass, 'text-[#7fd5d8]');
+}
 
 const state = {
   tasks: [],
@@ -185,6 +249,7 @@ const state = {
   dailyReminderEnabled: false,
   dailyReminderTime: '21:00',
   gpuQualityMode: 'auto',
+  motionProfile: 'hyper',
   detectedHz: 120,
   activeGpuTier: 'ultra',
   autoSortCompleted: false,
@@ -691,8 +756,72 @@ function setTgSwitchState(switchEl, isOn, animate = false) {
   }
 }
 
+function hasFlowMotion() {
+  return Boolean(window.FlowMotion && typeof window.FlowMotion.animate === 'function');
+}
+
+function syncFlowMotionRuntime() {
+  if (!hasFlowMotion()) return;
+  const rawScale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--motion-scale'));
+  const scale = Number.isFinite(rawScale) && rawScale > 0 ? rawScale : 1;
+  window.FlowMotion.configure({
+    profile: state.motionProfile || 'hyper',
+    gpuTier: state.activeGpuTier || 'ultra',
+    motionScale: scale,
+  });
+}
+
+function updateMotionProfileSettingsUI() {
+  const profile = ['hyper', 'balanced', 'calm'].includes(state.motionProfile)
+    ? state.motionProfile
+    : 'hyper';
+  const labels = {
+    hyper: 'پویا',
+    balanced: 'متعادل',
+    calm: 'آرام',
+  };
+  const descriptions = {
+    hyper: 'انیمیشن‌های فنری کامل، ورود پله‌ای کارت‌ها و ذرات جشن روی ۱۲۰ فریم.',
+    balanced: 'حرکت‌های چابک و متعادل با فنر کنترل‌شده و مصرف بهینه باتری.',
+    calm: 'انتقال‌های کوتاه، آرام و مینیمال بدون ذرات اضافه برای تمرکز عمیق.',
+  };
+
+  const valEl = document.getElementById('tg-val-motion-profile');
+  if (valEl) valEl.textContent = labels[profile] || 'پویا';
+
+  const descEl = document.getElementById('tg-motion-profile-desc');
+  if (descEl) descEl.textContent = descriptions[profile] || descriptions.hyper;
+
+  document.querySelectorAll('.motion-profile-card-btn').forEach((btn) => {
+    const active = btn.dataset.motionProfile === profile;
+    btn.classList.toggle('is-selected', active);
+    btn.setAttribute('aria-checked', active ? 'true' : 'false');
+  });
+}
+
+function applyMotionProfilePreferences() {
+  const profile = ['hyper', 'balanced', 'calm'].includes(state.motionProfile)
+    ? state.motionProfile
+    : 'hyper';
+  state.motionProfile = profile;
+  document.documentElement.dataset.motionProfile = profile;
+  syncFlowMotionRuntime();
+  updateMotionProfileSettingsUI();
+}
+
+function setMotionProfile(profile) {
+  if (!['hyper', 'balanced', 'calm'].includes(profile)) return;
+  state.motionProfile = profile;
+  applyMotionProfilePreferences();
+  saveState();
+}
+
 function triggerFabLiquidPop(btnEl) {
   if (!btnEl) return;
+  if (hasFlowMotion()) {
+    window.FlowMotion.fabPop(btnEl);
+    return;
+  }
   btnEl.classList.remove('is-liquid-popping');
   void btnEl.offsetWidth;
   btnEl.classList.add('is-liquid-popping');
@@ -787,6 +916,7 @@ function applyAdaptiveRenderCalibration(forcedTier = null) {
     }
   }
 
+  syncFlowMotionRuntime();
   updateGpuSettingsLabels();
 }
 
@@ -1042,12 +1172,12 @@ function getDayViewFromKey(dayKey) {
 
 function getDayViewMeta(dayView) {
   if (dayView === 'yesterday') {
-    return { key: 'yesterday', label: 'دیروز', badge: '⏪ دیروز', dayKey: getOffsetDayKey(-1) };
+    return { key: 'yesterday', label: 'دیروز', icon: 'clock-rewind', badge: 'دیروز', dayKey: getOffsetDayKey(-1) };
   }
   if (dayView === 'tomorrow') {
-    return { key: 'tomorrow', label: 'فردا', badge: '🌅 فردا', dayKey: getOffsetDayKey(1) };
+    return { key: 'tomorrow', label: 'فردا', icon: 'sunrise', badge: 'فردا', dayKey: getOffsetDayKey(1) };
   }
-  return { key: 'today', label: 'امروز', badge: '☀️ امروز', dayKey: getTodayKey() };
+  return { key: 'today', label: 'امروز', icon: 'sun', badge: 'امروز', dayKey: getTodayKey() };
 }
 
 function getCalendarDaysDiff(fromKey, toKey) {
@@ -1352,6 +1482,7 @@ function saveState() {
     dailyReminderEnabled: state.dailyReminderEnabled,
     dailyReminderTime: state.dailyReminderTime,
     gpuQualityMode: state.gpuQualityMode,
+    motionProfile: state.motionProfile,
     islandSeparation: state.islandSeparation,
     islandProgressRing: state.islandProgressRing,
     islandContentBlur: state.islandContentBlur,
@@ -1473,6 +1604,9 @@ function loadState() {
       }
       if (['auto', 'ultra', 'balanced', 'performance'].includes(parsed.gpuQualityMode)) {
         state.gpuQualityMode = parsed.gpuQualityMode;
+      }
+      if (['hyper', 'balanced', 'calm'].includes(parsed.motionProfile)) {
+        state.motionProfile = parsed.motionProfile;
       }
       if (['teardrop', 'pop', 'slide'].includes(parsed.islandSeparation)) {
         state.islandSeparation = parsed.islandSeparation;
@@ -1704,7 +1838,7 @@ function applyThemePreferences() {
 
   const railThemeBtn = document.getElementById('rail-theme-btn');
   if (railThemeBtn) {
-    railThemeBtn.textContent = isLight ? '☀️' : '🌙';
+    railThemeBtn.innerHTML = renderSfIconHtml(isLight ? 'sun' : 'moon', 'w-4 h-4', isLight ? 'text-amber-500' : 'text-slate-200');
   }
 
   const radiusVal = document.getElementById('card-radius-val');
@@ -1800,6 +1934,24 @@ function triggerHaptic(ms = 10) {
   } catch (e) {}
 }
 
+function syncIslandAmbientButtonUI() {
+  const cycleBtn = document.getElementById('island-ambient-cycle-btn');
+  if (!cycleBtn) return;
+  const ambientMeta = {
+    off: { icon: 'speaker-slash', label: '' },
+    rain: { icon: 'cloud-rain', label: 'باران' },
+    brown: { icon: 'waves', label: 'عمیق' },
+    nature: { icon: 'leaf', label: 'طبیعت' },
+  };
+  const info = ambientMeta[state.ambientMode] || ambientMeta.off;
+  cycleBtn.classList.add('gap-1');
+  cycleBtn.innerHTML = info.label
+    ? `${renderSfIconHtml(info.icon, 'w-3.5 h-3.5')}<span>${info.label}</span>`
+    : renderSfIconHtml(info.icon, 'w-3.5 h-3.5');
+  cycleBtn.classList.toggle('text-[#7fd5d8]', state.ambientMode !== 'off');
+  cycleBtn.classList.toggle('border-[#7fd5d8]/40', state.ambientMode !== 'off');
+}
+
 function setAmbientMode(mode) {
   state.ambientMode = mode || 'off';
   if (activeAmbientCleanup) {
@@ -1813,18 +1965,7 @@ function setAmbientMode(mode) {
     chip.classList.toggle('is-active', chip.dataset.ambient === state.ambientMode);
   });
 
-  const cycleBtn = document.getElementById('island-ambient-cycle-btn');
-  if (cycleBtn) {
-    const ambientLabels = {
-      off: '🔇',
-      rain: '🌧️ باران',
-      brown: '🌊 عمیق',
-      nature: '🍃 طبیعت',
-    };
-    cycleBtn.textContent = ambientLabels[state.ambientMode] || '🔇';
-    cycleBtn.classList.toggle('text-[#7fd5d8]', state.ambientMode !== 'off');
-    cycleBtn.classList.toggle('border-[#7fd5d8]/40', state.ambientMode !== 'off');
-  }
+  syncIslandAmbientButtonUI();
 
   syncDynamicIslandSatellite();
 
@@ -1888,6 +2029,10 @@ function setAmbientMode(mode) {
 }
 
 function spawnCelebrationSparkles() {
+  if (hasFlowMotion()) {
+    window.FlowMotion.sparkleBurst();
+    return;
+  }
   const colors = ['#7fd5d8', '#34d399', '#fbbf24', '#60a5fa', '#c084fc'];
   const cx = window.innerWidth / 2;
   const cy = 140;
@@ -2205,6 +2350,41 @@ function runDynamicIslandLiveDemo() {
   }
 }
 
+function openAppearanceSettingsSubpage() {
+  document.getElementById('tg-settings-main')?.classList.add('hidden');
+  document.getElementById('tg-island-subpage')?.classList.add('hidden');
+  document.getElementById('tg-island-subpage')?.classList.remove('flex');
+  const sub = document.getElementById('tg-appearance-subpage');
+  sub?.classList.remove('hidden');
+  sub?.classList.add('flex');
+  updateGpuSettingsLabels();
+  updateMotionProfileSettingsUI();
+  if (sub && hasFlowMotion()) {
+    window.FlowMotion.subpageEnter(sub, false);
+  }
+  if (typeof syncBackLayerCallback === 'function') {
+    syncBackLayerCallback();
+  }
+  playTactileSound('pop');
+}
+
+function closeAppearanceSettingsSubpage(silent = false) {
+  const sub = document.getElementById('tg-appearance-subpage');
+  sub?.classList.add('hidden');
+  sub?.classList.remove('flex');
+  const mainEl = document.getElementById('tg-settings-main');
+  mainEl?.classList.remove('hidden');
+  if (mainEl && hasFlowMotion()) {
+    window.FlowMotion.subpageEnter(mainEl, true);
+  }
+  if (typeof syncBackLayerCallback === 'function') {
+    syncBackLayerCallback();
+  }
+  if (!silent) {
+    playTactileSound('pop');
+  }
+}
+
 function openIslandSettingsSubpage() {
   document.getElementById('tg-settings-main')?.classList.add('hidden');
   document.getElementById('tg-appearance-subpage')?.classList.add('hidden');
@@ -2215,6 +2395,9 @@ function openIslandSettingsSubpage() {
   updateDynamicIslandSettingsUI(false);
   syncDynamicIslandHiddenState();
   syncDynamicIslandExpandedHeight();
+  if (sub && hasFlowMotion()) {
+    window.FlowMotion.subpageEnter(sub, false);
+  }
   if (typeof syncBackLayerCallback === 'function') {
     syncBackLayerCallback();
   }
@@ -2226,8 +2409,12 @@ function closeIslandSettingsSubpage(silent = false) {
   const sub = document.getElementById('tg-island-subpage');
   sub?.classList.add('hidden');
   sub?.classList.remove('flex');
-  document.getElementById('tg-settings-main')?.classList.remove('hidden');
+  const mainEl = document.getElementById('tg-settings-main');
+  mainEl?.classList.remove('hidden');
   syncDynamicIslandHiddenState();
+  if (mainEl && hasFlowMotion()) {
+    window.FlowMotion.subpageEnter(mainEl, true);
+  }
   if (typeof syncBackLayerCallback === 'function') {
     syncBackLayerCallback();
   }
@@ -2755,14 +2942,20 @@ function renderToastPayloadIntoDom(toastData) {
   const expTextEl = document.getElementById('island-expanded-toast-text');
   const expActionBtn = document.getElementById('island-expanded-undo-btn');
 
-  if (iconEl) iconEl.textContent = toastData.icon || '✨';
+  if (iconEl) {
+    iconEl.classList.add('inline-flex', 'items-center', 'justify-center');
+    iconEl.innerHTML = renderToastIconHtml(toastData.icon, 'w-4 h-4');
+  }
   if (textEl) textEl.textContent = toastData.text || '';
   if (actionBtn) {
     actionBtn.textContent = toastData.actionLabel || 'بازگردانی';
     actionBtn.classList.toggle('hidden', !toastData.hasAction);
   }
 
-  if (expIconEl) expIconEl.textContent = toastData.icon || '✨';
+  if (expIconEl) {
+    expIconEl.classList.add('inline-flex', 'items-center', 'justify-center');
+    expIconEl.innerHTML = renderToastIconHtml(toastData.icon, 'w-4 h-4');
+  }
   if (expTextEl) expTextEl.textContent = toastData.text || '';
   if (expActionBtn) {
     expActionBtn.textContent = toastData.actionLabel || 'بازگردانی';
@@ -3066,7 +3259,7 @@ function updateDynamicIslandSmartState(completedCount, totalCount, pct) {
     if (focusedTask) {
       idleLabel.textContent = focusedTask.title;
     } else if (totalCount > 0 && completedCount === totalCount) {
-      idleLabel.textContent = 'همه کارها انجام شد 🎉';
+      idleLabel.textContent = 'همه کارها انجام شد';
     } else {
       idleLabel.textContent = 'آماده تمرکز';
     }
@@ -3075,7 +3268,7 @@ function updateDynamicIslandSmartState(completedCount, totalCount, pct) {
   if (idleSubbadge) {
     const subs = focusedTask && Array.isArray(focusedTask.subtasks) ? focusedTask.subtasks : [];
     if (state.pendingUpdateWorker && !state.isApplyingUpdate) {
-      idleSubbadge.textContent = '✨ آپدیت';
+      idleSubbadge.innerHTML = `<span class="inline-flex items-center gap-0.5">${renderSfIconHtml('sparkles', 'w-2.5 h-2.5', 'text-[#7fd5d8]')}<span>آپدیت</span></span>`;
       idleSubbadge.classList.remove('hidden');
     } else if (!state.focusRunning && subs.length > 0) {
       const doneSubs = subs.filter((s) => s.completed).length;
@@ -3104,7 +3297,7 @@ function updateDynamicIslandSmartState(completedCount, totalCount, pct) {
     if (state.focusRunning) {
       smartBadge.textContent = 'در حال تمرکز عمیق';
     } else if (focusedTask?.urgent) {
-      smartBadge.textContent = 'اولویت فوری 🔥';
+      smartBadge.innerHTML = `<span class="inline-flex items-center gap-1">${renderSfIconHtml('flame', 'w-3 h-3', 'sf-accent-amber')}<span>اولویت فوری</span></span>`;
     } else if (focusedTask) {
       smartBadge.textContent = getFolderDisplay(focusedTask.category);
     } else {
@@ -3138,11 +3331,12 @@ function updateDynamicIslandSmartState(completedCount, totalCount, pct) {
     const hasActiveFocused = Boolean(focusedTask && !focusedTask.completed);
     quickCompleteBtn.disabled = !hasActiveFocused;
     quickCompleteBtn.classList.toggle('opacity-45', !hasActiveFocused);
+    quickCompleteBtn.classList.add('inline-flex', 'items-center', 'justify-center', 'gap-1');
     const hasPendingSub =
       hasActiveFocused &&
       Array.isArray(focusedTask.subtasks) &&
       focusedTask.subtasks.some((s) => !s.completed);
-    quickCompleteBtn.textContent = hasPendingSub ? '✓ مرحله' : '✓ تکمیل';
+    quickCompleteBtn.innerHTML = `${renderSfIconHtml('check', 'w-3 h-3')}<span>${hasPendingSub ? 'مرحله' : 'تکمیل'}</span>`;
   }
 
   syncDynamicIslandExpandedHeight();
@@ -3405,10 +3599,15 @@ function updateHeaderAndProgress() {
     dateEl.textContent = `${dayMeta.label} • ${formatJalaliForDayView(state.selectedDayView)}`;
   }
   if (streakEl) {
-    const nextStreakText = `🔥 ${toPersianDigits(state.streak.count || 1)} روز`;
-    if (streakEl.textContent.trim() !== nextStreakText) {
-      streakEl.textContent = nextStreakText;
-      animateMetricPop(streakEl);
+    const nextStreakKey = String(state.streak.count || 1);
+    const prevStreakKey = streakEl.dataset.streakRendered;
+    streakEl.classList.add('inline-flex', 'items-center', 'gap-1');
+    if (prevStreakKey !== nextStreakKey) {
+      streakEl.dataset.streakRendered = nextStreakKey;
+      streakEl.innerHTML = `${renderSfIconHtml('flame', 'w-3.5 h-3.5')}<span>${toPersianDigits(nextStreakKey)} روز</span>`;
+      if (prevStreakKey !== undefined) {
+        animateMetricPop(streakEl);
+      }
     }
   }
 
@@ -3521,8 +3720,12 @@ function setSelectedDayView(dayView, options = {}) {
       channelEl.style.transform = '';
       channelEl.style.opacity = '';
       if (key === targetDay && !fromScrub && !fromPager && stepDelta !== 0) {
-        void channelEl.offsetWidth;
-        channelEl.classList.add(stepDelta > 0 ? 'is-day-entering-from-left' : 'is-day-entering-from-right');
+        if (hasFlowMotion()) {
+          window.FlowMotion.tabEnter(channelEl, stepDelta);
+        } else {
+          void channelEl.offsetWidth;
+          channelEl.classList.add(stepDelta > 0 ? 'is-day-entering-from-left' : 'is-day-entering-from-right');
+        }
       }
     }
   });
@@ -3851,21 +4054,22 @@ function renderFolderFilterChips() {
   const container = document.getElementById('folder-filter-chips-container');
   if (!container) return;
 
-  const folders = [{ name: 'all', emoji: '📂', label: 'همه پوشه‌ها' }, ...getAllFolders().map((f) => ({ name: f.name, emoji: f.emoji, label: f.name }))];
+  const folders = [{ name: 'all', icon: 'folder', label: 'همه پوشه‌ها' }, ...getAllFolders().map((f) => ({ name: f.name, emoji: f.emoji, label: f.name }))];
   container.innerHTML = folders
     .map((f) => {
       const active = state.folderFilter === f.name;
+      const leading = f.icon ? renderSfIconHtml(f.icon, 'w-3.5 h-3.5') : `<span>${escapeHtml(f.emoji)}</span>`;
       return `
         <button
           type="button"
           data-folder-filter="${escapeHtml(f.name)}"
-          class="spring-btn whitespace-nowrap text-[11px] px-2.5 py-1 rounded-full border cursor-pointer ${
+          class="spring-btn inline-flex items-center gap-1 whitespace-nowrap text-[11px] px-2.5 py-1 rounded-full border cursor-pointer ${
             active
               ? 'bg-[#7fd5d8]/20 border-[#7fd5d8]/45 text-[#7fd5d8] font-bold'
               : 'bg-white/[0.05] border-white/10 text-[#93a3a5]'
           }"
         >
-          ${escapeHtml(f.emoji)} ${escapeHtml(f.label)}
+          ${leading}<span>${escapeHtml(f.label)}</span>
         </button>
       `;
     })
@@ -3932,9 +4136,9 @@ function buildTaskCardHtml(task, dayView, staggerIndex = -1) {
           data-action="move-today"
           data-task-id="${escapeHtml(task.id)}"
           title="انتقال به امروز"
-          class="spring-btn text-[10px] font-bold px-2 py-1 rounded-full bg-[#7fd5d8]/15 text-[#7fd5d8] border border-[#7fd5d8]/30 cursor-pointer"
+          class="spring-btn inline-flex items-center gap-1 text-[10px] font-bold px-2 py-1 rounded-full bg-[#7fd5d8]/15 text-[#7fd5d8] border border-[#7fd5d8]/30 cursor-pointer"
         >
-          ☀️ امروز
+          ${renderSfIconHtml('sun', 'w-3 h-3')}<span>امروز</span>
         </button>`
       : '';
 
@@ -3942,8 +4146,8 @@ function buildTaskCardHtml(task, dayView, staggerIndex = -1) {
   return `
     <div class="task-swipe-slot ${cascadeClass}" ${cascadeStyle} data-slot-task-id="${escapeHtml(task.id)}">
       <div class="task-swipe-backdrop" dir="ltr" aria-hidden="true">
-        <span dir="rtl" class="text-xs font-extrabold text-[#7fd5d8]">✓ انجام شد</span>
-        <span dir="rtl" class="text-xs font-extrabold text-rose-300">🗑️ حذف</span>
+        <span dir="rtl" class="inline-flex items-center gap-1 text-xs font-extrabold text-[#7fd5d8]">${renderSfIconHtml('check', 'w-3.5 h-3.5')}<span>انجام شد</span></span>
+        <span dir="rtl" class="inline-flex items-center gap-1 text-xs font-extrabold text-rose-300">${renderSfIconHtml('trash', 'w-3.5 h-3.5')}<span>حذف</span></span>
       </div>
       <article
         draggable="true"
@@ -3990,31 +4194,31 @@ function buildTaskCardHtml(task, dayView, staggerIndex = -1) {
                 </span>
                 ${
                   task.urgent
-                    ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30">🔥 فوری</span>'
+                    ? `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30">${renderSfIconHtml('flame', 'w-3 h-3')}<span>فوری</span></span>`
                     : ''
                 }
                 ${
                   task.isHabit
-                    ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-400/30">🔁 عادت</span>'
+                    ? `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-400/30">${renderSfIconHtml('repeat', 'w-3 h-3')}<span>عادت</span></span>`
                     : ''
                 }
                 ${
                   reminderTime
-                    ? `<span class="ltr font-mono text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30 ${
+                    ? `<span class="ltr font-mono inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30 ${
                         task.completed ? 'opacity-55 line-through' : ''
-                      }">⏰ ${escapeHtml(reminderTime)}</span>`
+                      }">${renderSfIconHtml('alarm', 'w-3 h-3')}<span>${escapeHtml(reminderTime)}</span></span>`
                     : ''
                 }
                 ${
                   subs.length > 0
-                    ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/[0.07] text-[#93a3a5]">
-                        ☑️ ${toPersianDigits(doneSubs)}/${toPersianDigits(subs.length)}
+                    ? `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/[0.07] text-[#93a3a5]">
+                        ${renderSfIconHtml('check-circle', 'w-3 h-3')}<span>${toPersianDigits(doneSubs)}/${toPersianDigits(subs.length)}</span>
                       </span>`
                     : ''
                 }
                 ${
                   isFocused
-                    ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#7fd5d8]/20 text-[#7fd5d8]">🎯 در حال تمرکز</span>'
+                    ? `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#7fd5d8]/20 text-[#7fd5d8]">${renderSfIconHtml('target', 'w-3 h-3')}<span>در حال تمرکز</span></span>`
                     : ''
                 }
               </div>
@@ -4116,7 +4320,7 @@ function renderTasks(options = {}) {
       const dayLabel = getDayViewMeta(viewKey).label;
       channelEl.innerHTML = `
         <div class="liquid-surface-fast rounded-3xl p-6 text-center flex flex-col items-center gap-2.5">
-          <span class="text-2xl">🌿</span>
+          <span class="ui-badge-icon w-11 h-11 rounded-2xl bg-[#7fd5d8]/15 text-[#7fd5d8] inline-flex items-center justify-center">${renderSfIconHtml('leaf', 'w-5 h-5')}</span>
           <p class="text-xs font-bold text-white">هیچ کاری در لیست «${dayLabel}» یافت نشد</p>
           <p class="text-[11px] text-[#93a3a5]">با دکمه + پایین صفحه یک کار جدید برای ${dayLabel} اضافه کن.</p>
           <button
@@ -4130,15 +4334,19 @@ function renderTasks(options = {}) {
         </div>
       `;
     } else {
+      const useCssCascade = useCascade && !hasFlowMotion();
       channelEl.innerHTML = list
-        .map((task, idx) => buildTaskCardHtml(task, viewKey, useCascade ? idx : -1))
+        .map((task, idx) => buildTaskCardHtml(task, viewKey, useCssCascade ? idx : -1))
         .join('');
     }
   });
 
-  if (firstRects.size > 0) {
-    const activeChannel = document.getElementById(`day-channel-${state.selectedDayView}`);
-    if (activeChannel) {
+  const activeChannel = document.getElementById(`day-channel-${state.selectedDayView}`);
+  if (firstRects.size > 0 && activeChannel) {
+    if (hasFlowMotion()) {
+      const slots = activeChannel.querySelectorAll('.task-swipe-slot[data-slot-task-id]');
+      window.FlowMotion.flipList(slots, firstRects);
+    } else {
       const movedSlots = [];
       activeChannel.querySelectorAll('.task-swipe-slot[data-slot-task-id]').forEach((slot) => {
         const prevTop = firstRects.get(slot.dataset.slotTaskId);
@@ -4166,6 +4374,10 @@ function renderTasks(options = {}) {
         });
       }
     }
+  } else if (useCascade && activeChannel && hasFlowMotion()) {
+    window.FlowMotion.cascadeList(activeChannel, {
+      selector: '.task-swipe-slot[data-slot-task-id]',
+    });
   }
 
   const currentViewTasks = getTasksForDayView(state.selectedDayView);
@@ -4579,6 +4791,9 @@ function applyChoreographedCardCompletionVisual(taskId, dayView, isCompleted) {
     card.classList.remove('is-task-completing');
     void card.offsetWidth;
     card.classList.add('is-task-completing');
+    if (hasFlowMotion()) {
+      window.FlowMotion.checkBurst(checkBtn, card);
+    }
   }
 }
 
@@ -4810,7 +5025,7 @@ function renderQuickNotes() {
   if (footerBtn) footerBtn.classList.toggle('hidden', sorted.length <= 3);
 
   if (sorted.length === 0) {
-    listEl.innerHTML = `<p class="text-[11px] text-[#7d8e90] text-center py-2">یادداشتی ثبت نشده است؛ ایده یا نکته مهمی داری بنویس ✨</p>`;
+    listEl.innerHTML = `<p class="text-[11px] text-[#7d8e90] text-center py-2">یادداشتی ثبت نشده است؛ ایده یا نکته مهمی داری بنویس</p>`;
     return;
   }
 
@@ -4827,8 +5042,8 @@ function renderQuickNotes() {
         >
           <div class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5">
-              ${note.pinned ? '<span class="text-[10px]">📌</span>' : ''}
-              <span class="text-[10px] shrink-0">${tagMeta.emoji}</span>
+              ${note.pinned ? renderSfIconHtml('pin', 'w-3 h-3', 'text-[#7fd5d8]') : ''}
+              <span class="text-[#93a3a5] inline-flex items-center shrink-0">${renderSfIconHtml(tagMeta.icon || 'doc-text', 'w-3 h-3')}</span>
               <span dir="auto" class="text-xs font-bold text-white truncate ${privacyClass}">${escapeHtml(displayTitle)}</span>
             </div>
             ${
@@ -4878,7 +5093,7 @@ function renderNotebookModalList() {
   if (entries.length === 0) {
     listEl.innerHTML = `
       <div class="rounded-3xl bg-white/[0.03] border border-white/[0.07] p-8 text-center flex flex-col items-center gap-2 my-auto">
-        <span class="text-3xl">📓</span>
+        <span class="ui-badge-icon w-12 h-12 rounded-2xl bg-[#7fd5d8]/15 text-[#7fd5d8] inline-flex items-center justify-center">${renderSfIconHtml('notebook', 'w-6 h-6')}</span>
         <p class="text-xs font-bold text-white">یادداشتی در این بخش پیدا نشد</p>
         <p class="text-[11px] text-[#93a3a5]">روی دکمه «+ یادداشت جدید» بزن تا ایده یا متن جدیدی ثبت کنی.</p>
       </div>
@@ -4898,12 +5113,12 @@ function renderNotebookModalList() {
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${tagMeta.badgeClass}">
-                  ${tagMeta.emoji} ${tagMeta.label}
+                <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border ${tagMeta.badgeClass}">
+                  ${renderSfIconHtml(tagMeta.icon || 'doc-text', 'w-3 h-3')}<span>${tagMeta.label}</span>
                 </span>
                 ${
                   note.pinned
-                    ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#7fd5d8]/20 text-[#7fd5d8]">📌 سنجاق‌شده</span>'
+                    ? `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#7fd5d8]/20 text-[#7fd5d8]">${renderSfIconHtml('pin', 'w-3 h-3')}<span>سنجاق‌شده</span></span>`
                     : ''
                 }
                 <span class="text-[10px] text-[#93a3a5]">${formatJalaliDateTime(note.updatedAt || note.createdAt)}</span>
@@ -4924,7 +5139,7 @@ function renderNotebookModalList() {
                   note.pinned ? 'bg-[#7fd5d8] text-[#0b1617]' : 'bg-white/10 text-slate-300'
                 } cursor-pointer"
               >
-                <span class="text-xs pointer-events-none">📌</span>
+                ${renderSfIconHtml('pin', 'w-3.5 h-3.5')}
               </button>
               <button
                 type="button"
@@ -4932,7 +5147,7 @@ function renderNotebookModalList() {
                 title="کپی متن"
                 class="spring-btn icon-circle-btn w-7 h-7 rounded-full bg-white/10 text-slate-300 cursor-pointer"
               >
-                <span class="text-xs pointer-events-none">📋</span>
+                ${renderSfIconHtml('copy', 'w-3.5 h-3.5')}
               </button>
               <button
                 type="button"
@@ -4940,7 +5155,7 @@ function renderNotebookModalList() {
                 title="حذف یادداشت"
                 class="spring-btn icon-circle-btn w-7 h-7 rounded-full bg-rose-500/15 text-rose-300 cursor-pointer"
               >
-                <span class="text-xs pointer-events-none">🗑️</span>
+                ${renderSfIconHtml('trash', 'w-3.5 h-3.5')}
               </button>
             </div>
           </div>
@@ -5484,13 +5699,14 @@ function renderSmartRadarChart() {
 
   const badgeEl = document.getElementById('radar-dominant-badge');
   if (badgeEl) {
+    badgeEl.classList.add('inline-flex', 'items-center', 'gap-1');
     if (todayCount === 0) {
-      badgeEl.textContent = '✨ آماده تحلیل';
+      badgeEl.innerHTML = `${renderSfIconHtml('sparkles', 'w-3 h-3')}<span>آماده تحلیل</span>`;
     } else if (spread <= 14) {
-      badgeEl.textContent = '⚖️ رشد متعادل';
+      badgeEl.innerHTML = `${renderSfIconHtml('scale', 'w-3 h-3')}<span>رشد متعادل</span>`;
     } else {
       const topInfo = RADAR_AXES[topAxisKey];
-      badgeEl.textContent = `${topInfo.emoji} تمرکز بر ${topInfo.label}`;
+      badgeEl.innerHTML = `${renderSfIconHtml(topInfo.icon, 'w-3 h-3')}<span>تمرکز بر ${topInfo.label}</span>`;
     }
   }
 
@@ -5503,7 +5719,8 @@ function renderSmartRadarChart() {
     const axis = RADAR_AXES[state.selectedRadarAxis];
     const list = matchedByAxis[axis.key] || [];
     if (titleEl) {
-      titleEl.textContent = `${axis.emoji} بُعد ${axis.label} (${toPersianDigits(scores[axis.key])}٪)`;
+      titleEl.classList.add('inline-flex', 'items-center', 'gap-1.5');
+      titleEl.innerHTML = `${renderSfIconHtml(axis.icon, 'w-3.5 h-3.5')}<span>بُعد ${axis.label} (${toPersianDigits(scores[axis.key])}٪)</span>`;
     }
     if (descEl) {
       descEl.textContent =
@@ -5516,12 +5733,12 @@ function renderSmartRadarChart() {
       tasksEl.innerHTML = list
         .map(
           (item) => `
-          <span class="text-[11px] px-2.5 py-1 rounded-full border ${
+          <span class="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full border ${
             item.completed
               ? 'bg-[#7fd5d8]/20 border-[#7fd5d8]/40 text-[#7fd5d8] font-bold'
               : 'bg-white/[0.06] border-white/10 text-slate-300'
           }">
-            ${item.completed ? '✓ ' : '• '}${escapeHtml(item.title)}
+            ${item.completed ? renderSfIconHtml('check', 'w-3 h-3') : '<span>•</span>'}<span>${escapeHtml(item.title)}</span>
           </span>
         `
         )
@@ -5534,7 +5751,7 @@ function renderSmartRadarChart() {
       descEl.textContent =
         todayCount === 0
           ? 'با ثبت و انجام کارها، الگوریتم هوشمند به‌طور خودکار سهم هر کار را در رشد ذهن، کارایی، انضباط و جسم محاسبه می‌کند.'
-          : `بیشترین رشد فعلی شما در بُعد «${topInfo.label} ${topInfo.emoji}» ثبت شده است. روی هر محور نمودار بزن تا کارهای مرتبط با آن را ببینی.`;
+          : `بیشترین رشد فعلی شما در بُعد «${topInfo.label}» ثبت شده است. روی هر محور نمودار بزن تا کارهای مرتبط با آن را ببینی.`;
     }
     if (resetBtn) resetBtn.classList.add('hidden');
     if (tasksEl) {
@@ -5542,8 +5759,8 @@ function renderSmartRadarChart() {
         .map((k) => {
           const ax = RADAR_AXES[k];
           return `
-            <button type="button" data-radar-quick="${k}" class="spring-btn text-[11px] px-2.5 py-1 rounded-full bg-white/[0.06] hover:bg-white/15 border border-white/10 text-slate-200 cursor-pointer">
-              ${ax.emoji} ${ax.label}: <strong class="text-[#7fd5d8]">${toPersianDigits(scores[k])}٪</strong>
+            <button type="button" data-radar-quick="${k}" class="spring-btn inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full bg-white/[0.06] hover:bg-white/15 border border-white/10 text-slate-200 cursor-pointer">
+              ${renderSfIconHtml(ax.icon, 'w-3 h-3', 'text-[#7fd5d8]')}<span>${ax.label}:</span> <strong class="text-[#7fd5d8]">${toPersianDigits(scores[k])}٪</strong>
             </button>
           `;
         })
@@ -5653,6 +5870,7 @@ function renderSecondaryTabViews() {
 
   updateNotificationSettingsUI();
   updateGpuSettingsLabels();
+  updateMotionProfileSettingsUI();
   updateDynamicIslandSettingsUI(false);
   updateAppVersionSettingsUI();
 
@@ -5664,6 +5882,11 @@ function renderSecondaryTabViews() {
 }
 function triggerBlobStretch(blobEl, stepDistance = 1) {
   if (!blobEl) return;
+  if (hasFlowMotion()) {
+    const axis = blobEl.id === 'rail-nav-indicator-blob' ? 'y' : 'x';
+    window.FlowMotion.pillStretch(blobEl, stepDistance, axis);
+    return;
+  }
   const dist = Math.max(1, Math.min(3, Number(stepDistance) || 1));
   const stretchPrimary = dist === 1 ? '1.16' : dist === 2 ? '1.30' : '1.42';
   const squashSecondary = dist === 1 ? '0.92' : dist === 2 ? '0.86' : '0.83';
@@ -5678,6 +5901,10 @@ function triggerBlobStretch(blobEl, stepDistance = 1) {
 
 function animateMetricPop(el) {
   if (!el) return;
+  if (hasFlowMotion()) {
+    window.FlowMotion.metricPop(el);
+    return;
+  }
   el.classList.remove('is-metric-updating');
   void el.offsetWidth;
   el.classList.add('is-metric-updating');
@@ -5739,11 +5966,7 @@ function handleSmartTabReTap(tabName) {
     }
     const sub = document.getElementById('tg-appearance-subpage');
     if (sub && !sub.classList.contains('hidden')) {
-      sub.classList.add('hidden');
-      sub.classList.remove('flex');
-      document.getElementById('tg-settings-main')?.classList.remove('hidden');
-      if (typeof syncBackLayerCallback === 'function') syncBackLayerCallback();
-      playTactileSound('pop');
+      closeAppearanceSettingsSubpage();
       return;
     }
   }
@@ -5779,8 +6002,12 @@ function switchTab(tabName, options = {}) {
     view.classList.toggle('is-tab-hidden', !isTarget);
     view.classList.remove('is-entering-from-left', 'is-entering-from-right');
     if (isTarget) {
-      void view.offsetWidth;
-      view.classList.add(stepDelta > 0 ? 'is-entering-from-left' : 'is-entering-from-right');
+      if (hasFlowMotion()) {
+        window.FlowMotion.tabEnter(view, stepDelta);
+      } else {
+        void view.offsetWidth;
+        view.classList.add(stepDelta > 0 ? 'is-entering-from-left' : 'is-entering-from-right');
+      }
     }
   });
 
@@ -6432,11 +6659,18 @@ function updateMainStageDepth(depthRatio, smoothTransition = true) {
 
 function resetSheetInlineStyles(modalEl) {
   if (!modalEl) return;
+  if (hasFlowMotion()) {
+    window.FlowMotion.stop(modalEl);
+  }
   modalEl.style.opacity = '';
   modalEl.style.transition = '';
+  modalEl.style.animation = '';
   modalEl.classList.remove('is-drag-closing');
   const sheet = modalEl.querySelector('.sheet-animate');
   if (sheet) {
+    if (hasFlowMotion()) {
+      window.FlowMotion.stop(sheet);
+    }
     sheet.style.transform = '';
     sheet.style.transition = '';
     sheet.style.opacity = '';
@@ -6469,6 +6703,13 @@ function openModal(id, sourceEl = null) {
   el.classList.remove('hidden', 'is-closing');
   el.classList.add('flex');
 
+  if (!isMobileComposer && hasFlowMotion()) {
+    const sheet = el.querySelector('.sheet-animate');
+    if (sheet) {
+      window.FlowMotion.modalOpen(el, sheet);
+    }
+  }
+
   if (id !== 'task-composer-modal' && window.innerWidth < 1024) {
     updateMainStageDepth(0.65, true);
   }
@@ -6492,7 +6733,13 @@ function closeModal(id, fromDrag = false) {
     el.classList.add('is-drag-closing');
     closeDelay = 410;
   } else if (!fromDrag) {
-    resetSheetInlineStyles(el);
+    const sheet = el.querySelector('.sheet-animate');
+    if (sheet && hasFlowMotion()) {
+      const res = window.FlowMotion.modalClose(el, sheet);
+      closeDelay = res && typeof res.durationMs === 'number' ? res.durationMs : 280;
+    } else {
+      resetSheetInlineStyles(el);
+    }
   } else {
     el.classList.add('is-drag-closing');
   }
@@ -7418,6 +7665,7 @@ function openSyncModal() {
         accentTheme: state.accentTheme,
         colorMode: state.colorMode,
         cardRadius: state.cardRadius,
+        motionProfile: state.motionProfile,
         islandSeparation: state.islandSeparation,
         islandProgressRing: state.islandProgressRing,
         islandContentBlur: state.islandContentBlur,
@@ -7740,7 +7988,7 @@ function updateComposerSmartBadges() {
   badgesEl.innerHTML = activeAxes
     .map(([axisKey]) => {
       const ax = RADAR_AXES[axisKey];
-      return `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#7fd5d8]/15 text-[#7fd5d8]">${ax.emoji} ${ax.label}</span>`;
+      return `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#7fd5d8]/15 text-[#7fd5d8]">${renderSfIconHtml(ax.icon, 'w-3 h-3')}<span>${ax.label}</span></span>`;
     })
     .join('');
 }
@@ -7840,11 +8088,14 @@ function updateComposerTogglesUI(options = {}) {
 
   if (catVal) catVal.textContent = folderLabel;
   if (fsFolderTag) fsFolderTag.textContent = folderLabel;
-  if (fsDayTag) fsDayTag.textContent = dayMeta.badge;
+  if (fsDayTag) {
+    fsDayTag.classList.add('inline-flex', 'items-center', 'gap-1');
+    fsDayTag.innerHTML = `${renderSfIconHtml(dayMeta.icon, 'w-3 h-3')}<span>${dayMeta.label}</span>`;
+  }
 
   if (daySubtext) {
     if (state.composerHabit) {
-      daySubtext.textContent = 'به عنوان عادت، هر روز تکرار می‌شود 🔁';
+      daySubtext.textContent = 'به عنوان عادت، هر روز تکرار می‌شود';
     } else if (state.composerDay === 'tomorrow') {
       daySubtext.textContent = `فردا (${formatJalaliForDayView('tomorrow')}) در لیست امروز می‌آید`;
     } else if (state.composerDay === 'yesterday') {
@@ -7949,9 +8200,12 @@ function openTaskComposer(defaultDayOverride = null, sourceEl = null) {
     (window.innerWidth >= 1024
       ? document.getElementById('rail-new-task-btn')
       : document.getElementById('fab-quick-add-btn'));
+  if (composerShutterController && window.innerWidth >= 640) {
+    composerShutterController.handleDesktopResize();
+  }
   openModal('task-composer-modal', originBtn);
 
-  if (composerShutterController) {
+  if (composerShutterController && window.innerWidth < 640) {
     composerShutterController.animateOpen();
   }
 
@@ -7977,7 +8231,7 @@ function renderCommandPaletteList(queryText = '') {
   const q = String(queryText || '').trim().toLowerCase();
   const items = [
     {
-      icon: '➕',
+      icon: 'plus',
       title: q ? `ایجاد کار برای امروز: «${queryText.trim()}»` : 'ایجاد کار برای امروز',
       sub: 'ثبت تسک در برنامه امروز',
       action: () => {
@@ -7990,7 +8244,7 @@ function renderCommandPaletteList(queryText = '') {
       },
     },
     {
-      icon: '🌅',
+      icon: 'sunrise',
       title: q ? `برنامه‌ریزی برای فردا: «${queryText.trim()}»` : 'ثبت تسک فردایی',
       sub: 'آماده‌سازی کار برای فردا',
       action: () => {
@@ -8003,7 +8257,7 @@ function renderCommandPaletteList(queryText = '') {
       },
     },
     {
-      icon: '⏪',
+      icon: 'clock-rewind',
       title: 'مشاهده کارهای دیروز (و انتقال به امروز)',
       sub: 'بررسی عملکرد دیروز یا انتقال کارهای ناتمام',
       action: () => {
@@ -8013,7 +8267,7 @@ function renderCommandPaletteList(queryText = '') {
       },
     },
     {
-      icon: '📓',
+      icon: 'notebook',
       title: 'باز کردن دفترچه یادداشت',
       sub: 'مشاهده و جستجو در یادداشت‌ها و ایده‌ها',
       action: () => {
@@ -8022,7 +8276,7 @@ function renderCommandPaletteList(queryText = '') {
       },
     },
     {
-      icon: '✍️',
+      icon: 'edit',
       title: q ? `ثبت در دفترچه: «${queryText.trim()}»` : 'نوشتن یادداشت جدید در دفترچه',
       sub: 'ثبت عنوان و متن چندخطی با تاریخ شمسی',
       action: () => {
@@ -8035,7 +8289,7 @@ function renderCommandPaletteList(queryText = '') {
       },
     },
     {
-      icon: state.focusRunning ? '⏸️' : '⏱️',
+      icon: state.focusRunning ? 'pause' : 'timer',
       title: state.focusRunning ? 'توقف تایمر تمرکز' : 'شروع تایمر تمرکز عمیق',
       sub: 'همگام با داینامیک آیلند',
       action: () => {
@@ -8044,7 +8298,7 @@ function renderCommandPaletteList(queryText = '') {
       },
     },
     {
-      icon: state.colorMode === 'dark' ? '☀️' : '🌙',
+      icon: state.colorMode === 'dark' ? 'sun' : 'moon',
       title: state.colorMode === 'dark' ? 'تغییر به حالت روز (Light Mode)' : 'تغییر به حالت شب (Dark Mode)',
       sub: 'تغییر پوسته شیشه‌ای برنامه',
       action: () => {
@@ -8056,7 +8310,7 @@ function renderCommandPaletteList(queryText = '') {
       },
     },
     {
-      icon: '📊',
+      icon: 'chart',
       title: 'نمایش آمار و نمودار راداری رشد',
       sub: 'تحلیل ذهن، کارایی، انضباط و جسم',
       action: () => {
@@ -8065,7 +8319,7 @@ function renderCommandPaletteList(queryText = '') {
       },
     },
     {
-      icon: '⚙️',
+      icon: 'settings',
       title: 'تنظیمات، اعلان‌ها و پشتیبان‌گیری آفلاین',
       sub: 'مدیریت یادآورها، پوشه‌ها و خروجی JSON',
       action: () => {
@@ -8077,7 +8331,7 @@ function renderCommandPaletteList(queryText = '') {
 
   getTasksForDayView('today').slice(0, 6).forEach((task) => {
     items.push({
-      icon: task.completed ? '✅' : '🎯',
+      icon: task.completed ? 'check-circle' : 'target',
       title: `تمرکز روی: ${task.title}`,
       sub: getFolderDisplay(task.category),
       action: () => {
@@ -8104,7 +8358,7 @@ function renderCommandPaletteList(queryText = '') {
         }"
       >
         <div class="flex items-center gap-2.5 min-w-0">
-          <span class="text-base shrink-0">${item.icon}</span>
+          <span class="ui-badge-icon w-7 h-7 rounded-xl bg-[#7fd5d8]/15 text-[#7fd5d8] inline-flex items-center justify-center shrink-0">${renderSfIconHtml(item.icon, 'w-3.5 h-3.5')}</span>
           <div class="min-w-0">
             <div dir="auto" class="text-xs font-bold text-white truncate">${escapeHtml(item.title)}</div>
             <div class="text-[10px] text-[#93a3a5] truncate">${escapeHtml(item.sub)}</div>
@@ -8222,11 +8476,7 @@ function setupAndroidBackButtonHandler() {
 
     const appearanceSubpage = document.getElementById('tg-appearance-subpage');
     if (appearanceSubpage && !appearanceSubpage.classList.contains('hidden')) {
-      appearanceSubpage.classList.add('hidden');
-      appearanceSubpage.classList.remove('flex');
-      document.getElementById('tg-settings-main')?.classList.remove('hidden');
-      syncBackLayerState();
-      playTactileSound('pop');
+      closeAppearanceSettingsSubpage();
       return true;
     }
 
@@ -8377,7 +8627,10 @@ function setUpdateOverlayProgress({ icon, version, title, status, stepLabel, per
   const pctEl = document.getElementById('update-overlay-percent');
   const fillEl = document.getElementById('update-overlay-progress-fill');
 
-  if (icon && iconEl) iconEl.textContent = icon;
+  if (icon && iconEl) {
+    iconEl.classList.add('inline-flex', 'items-center', 'justify-center');
+    iconEl.innerHTML = renderToastIconHtml(icon, 'w-8 h-8');
+  }
   if (version && versionEl) versionEl.textContent = version;
   if (title && titleEl) titleEl.textContent = title;
   if (status && statusEl) statusEl.textContent = status;
@@ -8733,11 +8986,13 @@ function initApp() {
   initAdaptiveRenderEngine();
   initGyroscopeSpecularEngine();
   applyThemePreferences();
+  applyMotionProfilePreferences();
   applyDynamicIslandPreferences();
   setupTaskListDelegation();
   renderFolderFilterChips();
   renderTasks({ cascade: true });
   renderQuickNotes();
+  syncIslandAmbientButtonUI();
   updateFocusUI();
   updateHeaderAndProgress();
   updateAppVersionSettingsUI();
@@ -9902,27 +10157,22 @@ function initApp() {
   const tgRowProfileBtn = document.getElementById('tg-row-profile');
   tgRowProfileBtn?.addEventListener('click', () => openProfileModal(tgRowProfileBtn));
 
-  document.getElementById('tg-row-appearance')?.addEventListener('click', () => {
-    document.getElementById('tg-settings-main')?.classList.add('hidden');
-    const sub = document.getElementById('tg-appearance-subpage');
-    sub?.classList.remove('hidden');
-    sub?.classList.add('flex');
-    updateGpuSettingsLabels();
-    if (typeof syncBackLayerCallback === 'function') {
-      syncBackLayerCallback();
-    }
-    playTactileSound('pop');
+  document.getElementById('tg-row-appearance')?.addEventListener('click', openAppearanceSettingsSubpage);
+  document.getElementById('tg-appearance-back-btn')?.addEventListener('click', () => {
+    closeAppearanceSettingsSubpage();
   });
 
-  document.getElementById('tg-appearance-back-btn')?.addEventListener('click', () => {
-    const sub = document.getElementById('tg-appearance-subpage');
-    sub?.classList.add('hidden');
-    sub?.classList.remove('flex');
-    document.getElementById('tg-settings-main')?.classList.remove('hidden');
-    if (typeof syncBackLayerCallback === 'function') {
-      syncBackLayerCallback();
-    }
-    playTactileSound('pop');
+  document.querySelectorAll('.motion-profile-card-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const profile = btn.dataset.motionProfile;
+      if (!['hyper', 'balanced', 'calm'].includes(profile)) return;
+      setMotionProfile(profile);
+      if (hasFlowMotion()) {
+        window.FlowMotion.metricPop(btn);
+      }
+      playTactileSound('pop');
+      triggerHaptic(7);
+    });
   });
 
   /* ==================== رویدادهای زیرصفحه شخصی‌سازی و تست زنده داینامیک آیلند ==================== */
@@ -10247,6 +10497,9 @@ function initApp() {
     if (typeof imported.cardRadius === 'number' && Number.isFinite(imported.cardRadius)) {
       state.cardRadius = Math.max(12, Math.min(28, Math.round(imported.cardRadius)));
     }
+    if (['hyper', 'balanced', 'calm'].includes(imported.motionProfile)) {
+      state.motionProfile = imported.motionProfile;
+    }
     if (['teardrop', 'pop', 'slide'].includes(imported.islandSeparation)) {
       state.islandSeparation = imported.islandSeparation;
     }
@@ -10289,6 +10542,7 @@ function initApp() {
     }
 
     applyThemePreferences();
+    applyMotionProfilePreferences();
     applyDynamicIslandPreferences();
     renderFolderFilterChips();
     renderTasks({ cascade: true });
