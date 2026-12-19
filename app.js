@@ -126,6 +126,55 @@ const ACCENT_PALETTES = {
   },
 };
 
+const ALIVE_WORLD_ORDER = ['graphite', 'glacier', 'aurora', 'porcelain'];
+
+const ALIVE_WORLDS = {
+  graphite: {
+    id: 'graphite',
+    label: 'گرافیت نیمه‌شب',
+    shortLabel: 'گرافیت',
+    english: 'Midnight Graphite',
+    isLight: false,
+    bgHex: '#0D1017',
+    defaultAccent: 'mint',
+    icon: 'moon',
+    desc: 'گرافیت مخملی iOS 27 با کنتراست و عمق بالا روی IPS و OLED',
+  },
+  glacier: {
+    id: 'glacier',
+    label: 'مه یخی HyperOS',
+    shortLabel: 'مه یخی',
+    english: 'HyperOS Glacier',
+    isLight: false,
+    bgHex: '#071520',
+    defaultAccent: 'ocean',
+    icon: 'gem',
+    desc: 'اتمسفر یخی-اقیانوسی زنده با شکست نور فیروزه‌ای',
+  },
+  aurora: {
+    id: 'aurora',
+    label: 'ابریشم شفق',
+    shortLabel: 'شفق',
+    english: 'Aurora Silk',
+    isLight: false,
+    bgHex: '#110C1D',
+    defaultAccent: 'violet',
+    icon: 'orbit',
+    desc: 'عمق نیلی-یاسی آرام با تنفس نوری لطیف',
+  },
+  porcelain: {
+    id: 'porcelain',
+    label: 'سرامیک روز',
+    shortLabel: 'سرامیک روز',
+    english: 'Porcelain Glass',
+    isLight: true,
+    bgHex: '#EAEFF6',
+    defaultAccent: 'mint',
+    icon: 'sun',
+    desc: 'حالت روز کریستالی iOS 27 بدون خیرگی و با شفافیت واقعی',
+  },
+};
+
 const RADAR_AXES = {
   mind: {
     key: 'mind',
@@ -257,7 +306,9 @@ const state = {
   dailyGoal: 5,
   accentTheme: 'mint',
   colorMode: 'dark',
-  cardRadius: 16,
+  aliveWorld: 'graphite',
+  lastDarkWorld: 'graphite',
+  cardRadius: 18,
   customFolders: [],
   quickNotes: [],
   notebookFilter: 'all',
@@ -806,6 +857,9 @@ function applyMotionProfilePreferences() {
   state.motionProfile = profile;
   document.documentElement.dataset.motionProfile = profile;
   syncFlowMotionRuntime();
+  if (typeof syncOpticalLensCalibration === 'function') {
+    syncOpticalLensCalibration();
+  }
   updateMotionProfileSettingsUI();
 }
 
@@ -917,6 +971,9 @@ function applyAdaptiveRenderCalibration(forcedTier = null) {
   }
 
   syncFlowMotionRuntime();
+  if (typeof syncOpticalLensCalibration === 'function') {
+    syncOpticalLensCalibration();
+  }
   updateGpuSettingsLabels();
 }
 
@@ -1492,6 +1549,8 @@ function saveState() {
     dailyGoal: state.dailyGoal,
     accentTheme: state.accentTheme,
     colorMode: state.colorMode,
+    aliveWorld: state.aliveWorld,
+    lastDarkWorld: state.lastDarkWorld,
     cardRadius: state.cardRadius,
     customFolders: state.customFolders,
     quickNotes: state.quickNotes,
@@ -1625,6 +1684,18 @@ function loadState() {
       if (typeof parsed.dailyGoal === 'number' && parsed.dailyGoal > 0) state.dailyGoal = parsed.dailyGoal;
       if (ACCENT_PALETTES[parsed.accentTheme]) state.accentTheme = parsed.accentTheme;
       if (parsed.colorMode === 'light' || parsed.colorMode === 'dark') state.colorMode = parsed.colorMode;
+      if (ALIVE_WORLDS[parsed.lastDarkWorld] && !ALIVE_WORLDS[parsed.lastDarkWorld].isLight) {
+        state.lastDarkWorld = parsed.lastDarkWorld;
+      }
+      if (ALIVE_WORLDS[parsed.aliveWorld]) {
+        state.aliveWorld = parsed.aliveWorld;
+        state.colorMode = ALIVE_WORLDS[parsed.aliveWorld].isLight ? 'light' : 'dark';
+        if (!ALIVE_WORLDS[parsed.aliveWorld].isLight) {
+          state.lastDarkWorld = parsed.aliveWorld;
+        }
+      } else {
+        state.aliveWorld = state.colorMode === 'light' ? 'porcelain' : (state.lastDarkWorld || 'graphite');
+      }
       if (typeof parsed.cardRadius === 'number') {
         state.cardRadius = Math.max(12, Math.min(28, parsed.cardRadius));
       }
@@ -1798,9 +1869,101 @@ function getCategoryBadgeStyle(cat) {
   }
 }
 
+function getAliveWorldMeta(worldId = state.aliveWorld) {
+  if (ALIVE_WORLDS[worldId]) return ALIVE_WORLDS[worldId];
+  return state.colorMode === 'light' ? ALIVE_WORLDS.porcelain : ALIVE_WORLDS.graphite;
+}
+
+function getNextAliveWorldMeta(worldId = state.aliveWorld) {
+  const curId = getAliveWorldMeta(worldId).id;
+  const idx = ALIVE_WORLD_ORDER.indexOf(curId);
+  const nextId = ALIVE_WORLD_ORDER[(idx + 1) % ALIVE_WORLD_ORDER.length];
+  return ALIVE_WORLDS[nextId] || ALIVE_WORLDS.graphite;
+}
+
+/* کالیبراسیون هوشمند شدت شکست نور عدسی‌های SVG بر اساس توان GPU، پروفایل حرکتی و دنیای رنگی */
+function syncOpticalLensCalibration() {
+  const pillDisp = document.getElementById('df-lens-pill-disp');
+  const loupeDisp = document.getElementById('df-lens-loupe-disp');
+  const surfaceDisp = document.getElementById('df-lens-surface-disp');
+  if (!pillDisp && !loupeDisp && !surfaceDisp) return;
+
+  const tier = state.activeGpuTier || 'ultra';
+  const profile = state.motionProfile || 'hyper';
+  const isLight = getAliveWorldMeta().isLight;
+
+  let pillScale = 16;
+  let loupeScale = 22;
+  let surfaceScale = 12;
+
+  if (tier === 'performance') {
+    pillScale = 0;
+    loupeScale = 0;
+    surfaceScale = 0;
+  } else if (tier === 'balanced') {
+    pillScale = 11;
+    loupeScale = 16;
+    surfaceScale = 8;
+  } else if (profile === 'calm') {
+    pillScale = 12;
+    loupeScale = 17;
+    surfaceScale = 9;
+  }
+
+  /* تقویت بسیار ظریف عدسی در دنیای روشن سرامیکی برای شفافیت محسوس‌تر لبه‌ها */
+  if (tier !== 'performance' && isLight) {
+    pillScale += 2;
+    loupeScale += 2;
+    surfaceScale += 1;
+  }
+
+  if (pillDisp) pillDisp.setAttribute('scale', String(pillScale));
+  if (loupeDisp) loupeDisp.setAttribute('scale', String(loupeScale));
+  if (surfaceDisp) surfaceDisp.setAttribute('scale', String(surfaceScale));
+}
+
+function setAliveWorld(worldId, options = {}) {
+  const world = ALIVE_WORLDS[worldId];
+  if (!world) return;
+  const syncAccent = Boolean(options.syncAccent);
+  const notify = Boolean(options.notify);
+
+  state.aliveWorld = world.id;
+  state.colorMode = world.isLight ? 'light' : 'dark';
+  if (!world.isLight) {
+    state.lastDarkWorld = world.id;
+  }
+  if (syncAccent && ACCENT_PALETTES[world.defaultAccent]) {
+    state.accentTheme = world.defaultAccent;
+  }
+
+  applyThemePreferences();
+  saveState();
+
+  if (notify && typeof triggerIslandToast === 'function') {
+    triggerIslandToast('✨', `دنیای زنده: ${world.label}`);
+  }
+}
+
+function cycleAliveWorld(notify = true) {
+  const nextWorld = getNextAliveWorldMeta(state.aliveWorld);
+  setAliveWorld(nextWorld.id, { syncAccent: false, notify });
+  playTactileSound('pop');
+  triggerHaptic(7);
+  return nextWorld;
+}
+
 function applyThemePreferences() {
-  const isLight = state.colorMode === 'light';
-  const activeBg = isLight ? '#F2F2F7' : '#000000';
+  const world = getAliveWorldMeta(state.aliveWorld);
+  state.aliveWorld = world.id;
+  const isLight = Boolean(world.isLight);
+  state.colorMode = isLight ? 'light' : 'dark';
+  if (!isLight) {
+    state.lastDarkWorld = world.id;
+  }
+
+  const activeBg = world.bgHex;
+  document.body.dataset.aliveWorld = world.id;
   document.body.classList.toggle('theme-light', isLight);
   document.documentElement.style.backgroundColor = activeBg;
   document.body.style.backgroundColor = activeBg;
@@ -1822,35 +1985,47 @@ function applyThemePreferences() {
   root.style.setProperty('--mint-accent-strong', isLight ? palette.lightStrong : palette.strong);
   root.style.setProperty('--mint-accent-rgb', isLight ? palette.lightRgb : palette.rgb);
   root.style.setProperty('--mint-contrast-text', isLight ? '#ffffff' : '#0b1617');
-  root.style.setProperty('--card-radius', `${state.cardRadius || 16}px`);
+  root.style.setProperty('--card-radius', `${state.cardRadius || 18}px`);
 
   const summaryEl = document.getElementById('tg-val-appearance-summary');
   if (summaryEl) {
-    summaryEl.textContent = `${isLight ? 'روز' : 'شب'} • ${palette.label} ‹`;
+    summaryEl.textContent = `${world.shortLabel} • ${palette.label} ‹`;
   }
 
+  const nextWorld = getNextAliveWorldMeta(world.id);
   const dayNightLabel = document.getElementById('tg-day-night-label');
   if (dayNightLabel) {
-    dayNightLabel.textContent = isLight
-      ? 'تغییر به حالت شب (Dark Mode)'
-      : 'تغییر به حالت روز (Light Mode)';
+    dayNightLabel.textContent = `دنیای زنده: ${world.label} • بعدی: ${nextWorld.shortLabel}`;
   }
 
   const railThemeBtn = document.getElementById('rail-theme-btn');
   if (railThemeBtn) {
-    railThemeBtn.innerHTML = renderSfIconHtml(isLight ? 'sun' : 'moon', 'w-4 h-4', isLight ? 'text-amber-500' : 'text-slate-200');
+    railThemeBtn.title = `تغییر دنیای زنده (فعلی: ${world.label})`;
+    railThemeBtn.innerHTML = renderSfIconHtml(
+      world.icon || (isLight ? 'sun' : 'moon'),
+      'w-4 h-4',
+      isLight ? 'text-amber-500' : 'text-[#7fd5d8]'
+    );
   }
 
   const radiusVal = document.getElementById('card-radius-val');
   const radiusSlider = document.getElementById('card-radius-slider');
-  if (radiusVal) radiusVal.textContent = `${state.cardRadius || 16}px`;
-  if (radiusSlider) radiusSlider.value = String(state.cardRadius || 16);
+  if (radiusVal) radiusVal.textContent = `${state.cardRadius || 18}px`;
+  if (radiusSlider) radiusSlider.value = String(state.cardRadius || 18);
 
   document.querySelectorAll('.accent-card-btn').forEach((btn) => {
     const active = btn.dataset.accent === state.accentTheme;
     btn.style.borderColor = active ? 'var(--mint-accent)' : '';
     btn.style.backgroundColor = active ? 'rgba(var(--mint-accent-rgb), 0.14)' : '';
   });
+
+  document.querySelectorAll('[data-alive-world-btn]').forEach((btn) => {
+    const active = btn.dataset.aliveWorldBtn === world.id;
+    btn.classList.toggle('is-selected', active);
+    btn.setAttribute('aria-checked', active ? 'true' : 'false');
+  });
+
+  syncOpticalLensCalibration();
 }
 /* ==================== موتور صدا، ویبره و صدای محیطی ==================== */
 function ensureAudioContext() {
@@ -7664,6 +7839,8 @@ function openSyncModal() {
         dailyReminderTime: state.dailyReminderTime,
         accentTheme: state.accentTheme,
         colorMode: state.colorMode,
+        aliveWorld: state.aliveWorld,
+        lastDarkWorld: state.lastDarkWorld,
         cardRadius: state.cardRadius,
         motionProfile: state.motionProfile,
         islandSeparation: state.islandSeparation,
@@ -8298,17 +8475,27 @@ function renderCommandPaletteList(queryText = '') {
       },
     },
     {
-      icon: state.colorMode === 'dark' ? 'sun' : 'moon',
-      title: state.colorMode === 'dark' ? 'تغییر به حالت روز (Light Mode)' : 'تغییر به حالت شب (Dark Mode)',
-      sub: 'تغییر پوسته شیشه‌ای برنامه',
+      icon: getNextAliveWorldMeta().icon || 'sparkles',
+      title: `تغییر دنیای زنده به «${getNextAliveWorldMeta().label}»`,
+      sub: `فعلی: ${getAliveWorldMeta().label} • چرخش بین ۴ دنیای Alive`,
       action: () => {
         closeModal('command-palette-modal');
-        state.colorMode = state.colorMode === 'dark' ? 'light' : 'dark';
-        applyThemePreferences();
-        saveState();
-        playTactileSound('pop');
+        cycleAliveWorld(true);
       },
     },
+    ...ALIVE_WORLD_ORDER.filter((wId) => wId !== state.aliveWorld).map((wId) => {
+      const w = ALIVE_WORLDS[wId];
+      return {
+        icon: w.icon,
+        title: `دنیای زنده: ${w.label} (${w.english})`,
+        sub: w.desc,
+        action: () => {
+          closeModal('command-palette-modal');
+          setAliveWorld(w.id, { syncAccent: false, notify: true });
+          playTactileSound('pop');
+        },
+      };
+    }),
     {
       icon: 'chart',
       title: 'نمایش آمار و نمودار راداری رشد',
@@ -9630,10 +9817,7 @@ function initApp() {
   headerAvatarBtn?.addEventListener('click', () => openProfileModal(headerAvatarBtn));
   document.getElementById('rail-cmd-btn')?.addEventListener('click', openCommandPalette);
   document.getElementById('rail-theme-btn')?.addEventListener('click', () => {
-    state.colorMode = state.colorMode === 'dark' ? 'light' : 'dark';
-    applyThemePreferences();
-    saveState();
-    playTactileSound('pop');
+    cycleAliveWorld(true);
   });
 
   document.getElementById('privacy-quick-btn')?.addEventListener('click', () => {
@@ -10131,14 +10315,11 @@ function initApp() {
   document.getElementById('tg-top-export-btn')?.addEventListener('click', exportBackupJsonFile);
   document.getElementById('download-json-modal-btn')?.addEventListener('click', exportBackupJsonFile);
 
-  const toggleColorMode = () => {
-    state.colorMode = state.colorMode === 'dark' ? 'light' : 'dark';
-    applyThemePreferences();
-    saveState();
-    playTactileSound('pop');
+  const handleAliveWorldCycle = () => {
+    cycleAliveWorld(true);
   };
-  document.getElementById('tg-top-mode-btn')?.addEventListener('click', toggleColorMode);
-  document.getElementById('tg-switch-day-night-btn')?.addEventListener('click', toggleColorMode);
+  document.getElementById('tg-top-mode-btn')?.addEventListener('click', handleAliveWorldCycle);
+  document.getElementById('tg-switch-day-night-btn')?.addEventListener('click', handleAliveWorldCycle);
 
   document.getElementById('tg-row-gpu-mode')?.addEventListener('click', () => {
     const modes = ['auto', 'ultra', 'balanced', 'performance'];
@@ -10494,6 +10675,18 @@ function initApp() {
     }
     if (ACCENT_PALETTES[imported.accentTheme]) state.accentTheme = imported.accentTheme;
     if (imported.colorMode === 'light' || imported.colorMode === 'dark') state.colorMode = imported.colorMode;
+    if (ALIVE_WORLDS[imported.lastDarkWorld] && !ALIVE_WORLDS[imported.lastDarkWorld].isLight) {
+      state.lastDarkWorld = imported.lastDarkWorld;
+    }
+    if (ALIVE_WORLDS[imported.aliveWorld]) {
+      state.aliveWorld = imported.aliveWorld;
+      state.colorMode = ALIVE_WORLDS[imported.aliveWorld].isLight ? 'light' : 'dark';
+      if (!ALIVE_WORLDS[imported.aliveWorld].isLight) {
+        state.lastDarkWorld = imported.aliveWorld;
+      }
+    } else if (imported.colorMode === 'light' || imported.colorMode === 'dark') {
+      state.aliveWorld = imported.colorMode === 'light' ? 'porcelain' : (state.lastDarkWorld || 'graphite');
+    }
     if (typeof imported.cardRadius === 'number' && Number.isFinite(imported.cardRadius)) {
       state.cardRadius = Math.max(12, Math.min(28, Math.round(imported.cardRadius)));
     }
