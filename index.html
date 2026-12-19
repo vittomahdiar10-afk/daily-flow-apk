@@ -1652,6 +1652,67 @@
           </button>
         </div>
 
+        <div class="liquid-surface-fast rounded-2xl p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-[#7fd5d8]">سبک حرکت و انیمیشن (Motion Profile)</span>
+            <span id="tg-val-motion-profile" class="text-[11px] font-bold text-[#7fd5d8]">پویا</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="پروفایل حرکتی برنامه">
+            <button
+              type="button"
+              data-motion-profile="hyper"
+              aria-checked="true"
+              role="radio"
+              class="motion-profile-card-btn island-sep-card-btn is-selected spring-btn rounded-2xl p-2.5 border border-white/10 flex flex-col items-center gap-2 cursor-pointer"
+            >
+              <span class="ui-badge-icon w-9 h-9 rounded-xl bg-[#7fd5d8]/15 text-[#7fd5d8] inline-flex items-center justify-center">
+                <svg class="sf-icon w-4 h-4 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-bolt" /></svg>
+              </span>
+              <span class="flex flex-col items-center leading-tight">
+                <span class="text-xs font-extrabold text-white">پویا</span>
+                <span class="ltr font-mono text-[9.5px] text-[#93a3a5] mt-0.5">Hyper</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              data-motion-profile="balanced"
+              aria-checked="false"
+              role="radio"
+              class="motion-profile-card-btn island-sep-card-btn spring-btn rounded-2xl p-2.5 border border-white/10 flex flex-col items-center gap-2 cursor-pointer"
+            >
+              <span class="ui-badge-icon w-9 h-9 rounded-xl bg-[#7fd5d8]/15 text-[#7fd5d8] inline-flex items-center justify-center">
+                <svg class="sf-icon w-4 h-4 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-sparkles" /></svg>
+              </span>
+              <span class="flex flex-col items-center leading-tight">
+                <span class="text-xs font-extrabold text-white">متعادل</span>
+                <span class="ltr font-mono text-[9.5px] text-[#93a3a5] mt-0.5">Balanced</span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              data-motion-profile="calm"
+              aria-checked="false"
+              role="radio"
+              class="motion-profile-card-btn island-sep-card-btn spring-btn rounded-2xl p-2.5 border border-white/10 flex flex-col items-center gap-2 cursor-pointer"
+            >
+              <span class="ui-badge-icon w-9 h-9 rounded-xl bg-[#7fd5d8]/15 text-[#7fd5d8] inline-flex items-center justify-center">
+                <svg class="sf-icon w-4 h-4 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-leaf" /></svg>
+              </span>
+              <span class="flex flex-col items-center leading-tight">
+                <span class="text-xs font-extrabold text-white">آرام</span>
+                <span class="ltr font-mono text-[9.5px] text-[#93a3a5] mt-0.5">Calm</span>
+              </span>
+            </button>
+          </div>
+
+          <p id="tg-motion-profile-desc" class="text-[11px] text-[#93a3a5] leading-relaxed">
+            انیمیشن‌های فنری کامل، ورود پله‌ای کارت‌ها و ذرات جشن روی ۱۲۰ فریم.
+          </p>
+        </div>
+
         <div class="liquid-surface-fast rounded-2xl p-4 flex flex-col gap-2.5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-[#7fd5d8]">انحنای گوشه کارت‌ها (Card Corners)</span>
@@ -2678,6 +2739,8 @@
     })();
   </script>
 
+  <script src="./lib/vendor/motion.min.js"></script>
+  <script src="./lib/flow-motion.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
