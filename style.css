@@ -17,8 +17,10 @@
   initial-value: 22px;
 }
 
-/* ==================== توکن‌های Telegram iOS & Liquid Glass — دارک مود (OLED Minimal) ==================== */
-:root {
+/* ==================== توکن‌های ۴ دنیای زنده Alive و لیکویید گلس واقعی (HyperOS 4 × iOS 27) ==================== */
+/* دنیای ۱ (پیش‌فرض): Midnight Graphite — گرافیت مخملی عمیق با کنتراست عالی روی پنل IPS و OLED */
+:root,
+body[data-alive-world="graphite"] {
   color-scheme: dark;
   --app-viewport-height: 100lvh;
   --keyboard-offset: 0px;
@@ -26,8 +28,8 @@
   --mint-accent-strong: #4ebec2;
   --mint-accent-rgb: 127, 213, 216;
   --mint-contrast-text: #0b1617;
-  --card-radius: 16px;
-  --glass-blur: 12px;
+  --card-radius: 18px;
+  --glass-blur: 14px;
   --island-blur: 12px;
   --motion-scale: 1;
 
@@ -63,47 +65,73 @@
     0.90 43%, 0.968 55%, 0.992 68%, 0.999 83%, 1
   );
 
-  /* لایه پس‌زمینه و کارت‌های یکدست تلگرام (Pure OLED Black + #1C1C1E Grouped Cards) */
-  --bg-primary: #000000;
-  --bg-elevated: #1C1C1E;
-  --bg-input: #1C1C1E;
-  --bg-chip: #1C1C1E;
-  --glass-bg: #1C1C1E;
-  --glass-card-bg: #1C1C1E;
-  --glass-modal-surface: rgba(28, 28, 30, 0.86);
-  --glass-border: rgba(255, 255, 255, 0.07);
-  --specular-edge: rgba(255, 255, 255, 0.09);
-  --liquid-refraction-border: rgba(255, 255, 255, 0.09);
-  --card-surface-shadow: none;
-  --text-main: #FFFFFF;
-  --text-muted: #8E8E93;
-  --scrim-bg: rgba(0, 0, 0, 0.88);
+  /* متریال عمق‌دار فضایی Midnight Graphite (بهینه برای IPS و OLED) */
+  --bg-primary: #0D1017;
+  --bg-elevated: rgba(25, 31, 44, 0.82);
+  --bg-input: rgba(20, 25, 37, 0.86);
+  --bg-chip: rgba(31, 39, 55, 0.68);
+  --glass-bg: linear-gradient(180deg, rgba(30, 37, 52, 0.74) 0%, rgba(20, 25, 37, 0.80) 100%);
+  --glass-card-bg: linear-gradient(180deg, rgba(31, 39, 55, 0.76) 0%, rgba(21, 27, 40, 0.84) 100%);
+  --glass-modal-surface: rgba(24, 30, 44, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.095);
+  --specular-edge: rgba(255, 255, 255, 0.18);
+  --liquid-refraction-border: rgba(255, 255, 255, 0.14);
+  --card-fresnel-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.28),
+    0 10px 26px -12px rgba(0, 0, 0, 0.48);
+  --card-surface-shadow: var(--card-fresnel-shadow);
+  --text-main: #F8FAFC;
+  --text-muted: #94A3B8;
+  --scrim-bg: rgba(13, 16, 23, 0.84);
 
-  /* لایه شیشه مایع هدفمند و بهینه (Targeted Liquid Glass — 12px بهینه برای ۱۲۰ فریم) */
-  --lg-blur: blur(12px) saturate(165%);
-  --lg-surface-bg: linear-gradient(180deg, rgba(44, 44, 48, 0.72) 0%, rgba(24, 24, 28, 0.68) 100%);
-  --lg-modal-bg: linear-gradient(180deg, rgba(32, 32, 36, 0.94) 0%, rgba(20, 20, 24, 0.97) 100%);
-  --lg-border: rgba(255, 255, 255, 0.16);
+  /* لایه نورپردازی زنده بوم اتمسفریک (Alive Orbs — Midnight Graphite) */
+  --alive-orb-1: radial-gradient(circle at 50% 50%, rgba(var(--mint-accent-rgb), 0.25) 0%, rgba(56, 189, 248, 0.11) 42%, transparent 72%);
+  --alive-orb-2: radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.22) 0%, rgba(139, 92, 246, 0.09) 46%, transparent 74%);
+  --alive-orb-3: radial-gradient(circle at 50% 50%, rgba(var(--mint-accent-rgb), 0.15) 0%, rgba(56, 189, 248, 0.06) 45%, transparent 72%);
+  --alive-horizon: linear-gradient(180deg, rgba(var(--mint-accent-rgb), 0.11) 0%, rgba(13, 16, 23, 0) 38%, rgba(99, 102, 241, 0.07) 100%);
+
+  /* موتور لیکویید گلس واقعی (True Optical Liquid Glass + Fresnel Prismatic Rim) */
+  --lg-blur: blur(14px) saturate(185%) brightness(1.05);
+  --lg-optical-pill: var(--lg-blur);
+  --lg-optical-surface: var(--lg-blur);
+  --lg-optical-loupe: blur(8px) saturate(210%) brightness(1.12);
+  --lg-surface-bg: linear-gradient(165deg, rgba(46, 56, 78, 0.56) 0%, rgba(22, 28, 42, 0.62) 55%, rgba(17, 22, 34, 0.72) 100%);
+  --lg-dock-bg: linear-gradient(180deg, rgba(38, 46, 66, 0.54) 0%, rgba(21, 26, 39, 0.66) 100%);
+  --lg-modal-bg: linear-gradient(180deg, rgba(30, 37, 52, 0.88) 0%, rgba(17, 22, 33, 0.94) 100%);
+  --lg-border: rgba(255, 255, 255, 0.18);
+  --lg-fresnel-rim-grad: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.56) 0%,
+    rgba(var(--mint-accent-rgb), 0.34) 24%,
+    rgba(255, 255, 255, 0.08) 52%,
+    rgba(167, 139, 250, 0.24) 78%,
+    rgba(255, 255, 255, 0.36) 100%
+  );
   --lg-specular-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.36),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.06),
-    0 16px 38px -10px rgba(0, 0, 0, 0.72);
+    inset 0 1px 1.2px rgba(255, 255, 255, 0.38),
+    inset 0 -1px 1.2px rgba(var(--mint-accent-rgb), 0.12),
+    0 18px 42px -10px rgba(0, 0, 0, 0.68);
+  --lg-dock-shadow:
+    0 14px 34px -8px rgba(0, 0, 0, 0.62),
+    inset 0 1px 1px rgba(255, 255, 255, 0.34),
+    inset 0 -1px 1px rgba(var(--mint-accent-rgb), 0.14);
   --lg-droplet-bg: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.20) 0%,
-    rgba(var(--mint-accent-rgb), 0.16) 58%,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(var(--mint-accent-rgb), 0.18) 58%,
     rgba(255, 255, 255, 0.08) 100%
   );
-  --lg-droplet-border: rgba(255, 255, 255, 0.28);
+  --lg-droplet-border: rgba(255, 255, 255, 0.30);
   --lg-droplet-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.40),
+    inset 0 1px 1px rgba(255, 255, 255, 0.42),
     0 4px 14px -4px rgba(0, 0, 0, 0.45);
   --lg-droplet-text: #FFFFFF;
   --lg-fab-bg: radial-gradient(
     125% 125% at 30% 18%,
     rgba(255, 255, 255, 0.34) 0%,
     rgba(var(--mint-accent-rgb), 0.34) 54%,
-    rgba(28, 28, 32, 0.55) 100%
+    rgba(28, 34, 48, 0.55) 100%
   );
   --lg-fab-shadow:
     inset 0 1px 1.5px rgba(255, 255, 255, 0.52),
@@ -111,49 +139,167 @@
     0 12px 28px -6px rgba(0, 0, 0, 0.68);
 
   /* شیشه مایع داینامیک آیلند و کپسول ماهواره‌ای (هم‌رنگ ۱۰۰٪ با لایه برداری Teardrop بدون تغییر رنگ) */
-  --island-bg: linear-gradient(180deg, rgba(28, 28, 32, 0.92) 0%, rgba(20, 20, 23, 0.94) 100%);
-  --island-border: rgba(255, 255, 255, 0.20);
+  --island-bg: linear-gradient(180deg, rgba(26, 32, 46, 0.84) 0%, rgba(17, 22, 33, 0.88) 100%);
+  --island-border: rgba(255, 255, 255, 0.24);
   --island-shadow:
-    0 12px 32px -6px rgba(0, 0, 0, 0.72);
+    0 14px 34px -6px rgba(0, 0, 0, 0.66);
   --island-shadow-expanded:
-    inset 0 1px 1.5px rgba(255, 255, 255, 0.44),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.08),
-    0 24px 52px -10px rgba(0, 0, 0, 0.82);
+    inset 0 1px 1.5px rgba(255, 255, 255, 0.48),
+    inset 0 -1px 1.2px rgba(var(--mint-accent-rgb), 0.16),
+    0 26px 56px -10px rgba(0, 0, 0, 0.78);
   --island-text: #FFFFFF;
-  --island-subtext: #8E8E93;
-  --island-td-fill-top: #1c1c20;
-  --island-td-fill-top-alpha: 0.92;
-  --island-td-fill-bottom: #141417;
-  --island-td-fill-bottom-alpha: 0.94;
+  --island-subtext: #94A3B8;
+  --island-td-fill-top: #1a202e;
+  --island-td-fill-top-alpha: 0.84;
+  --island-td-fill-bottom: #111621;
+  --island-td-fill-bottom-alpha: 0.88;
 }
 
-/* ==================== توکن‌های Telegram iOS & Liquid Glass — لایت مود (Clean Neutral Light) ==================== */
-body.theme-light {
-  color-scheme: light;
-  --bg-primary: #F2F2F7;
-  --bg-elevated: #FFFFFF;
-  --bg-input: #FFFFFF;
-  --bg-chip: rgba(118, 118, 128, 0.11);
-  --glass-bg: #FFFFFF;
-  --glass-card-bg: #FFFFFF;
-  --glass-modal-surface: rgba(250, 250, 252, 0.90);
-  --glass-border: rgba(0, 0, 0, 0.045);
-  --specular-edge: rgba(255, 255, 255, 0.95);
-  --liquid-refraction-border: rgba(0, 0, 0, 0.045);
-  --card-surface-shadow: none;
-  --text-main: #000000;
-  --text-muted: #8E8E93;
-  --scrim-bg: rgba(242, 242, 247, 0.88);
+/* دنیای ۲: HyperOS Glacier — مه یخی زنده اقیانوسی-فیروزه‌ای */
+body[data-alive-world="glacier"] {
+  color-scheme: dark;
+  --bg-primary: #071520;
+  --bg-elevated: rgba(14, 34, 49, 0.82);
+  --bg-input: rgba(11, 28, 42, 0.86);
+  --bg-chip: rgba(19, 47, 67, 0.68);
+  --glass-bg: linear-gradient(180deg, rgba(18, 45, 64, 0.72) 0%, rgba(10, 29, 44, 0.80) 100%);
+  --glass-card-bg: linear-gradient(180deg, rgba(20, 49, 70, 0.74) 0%, rgba(11, 31, 47, 0.84) 100%);
+  --glass-modal-surface: rgba(12, 33, 49, 0.88);
+  --glass-border: rgba(148, 226, 245, 0.14);
+  --specular-edge: rgba(186, 238, 252, 0.24);
+  --liquid-refraction-border: rgba(148, 226, 245, 0.18);
+  --card-fresnel-shadow:
+    inset 0 1px 0 rgba(186, 238, 252, 0.18),
+    inset 0 -1px 0 rgba(0, 12, 24, 0.34),
+    0 10px 26px -12px rgba(2, 16, 28, 0.56);
+  --text-main: #F0F9FF;
+  --text-muted: #93B7CC;
+  --scrim-bg: rgba(7, 21, 32, 0.84);
 
-  /* شیشه مایع کریستالی و بهینه در حالت روشن */
-  --lg-blur: blur(12px) saturate(170%);
-  --lg-surface-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(248, 248, 252, 0.76) 100%);
-  --lg-modal-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(242, 242, 247, 0.98) 100%);
-  --lg-border: rgba(255, 255, 255, 0.82);
+  --alive-orb-1: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.32) 0%, rgba(34, 211, 238, 0.14) 44%, transparent 72%);
+  --alive-orb-2: radial-gradient(circle at 50% 50%, rgba(45, 212, 191, 0.26) 0%, rgba(14, 165, 233, 0.11) 46%, transparent 74%);
+  --alive-orb-3: radial-gradient(circle at 50% 50%, rgba(125, 211, 252, 0.18) 0%, transparent 72%);
+  --alive-horizon: linear-gradient(180deg, rgba(56, 189, 248, 0.15) 0%, rgba(7, 21, 32, 0) 40%, rgba(45, 212, 191, 0.09) 100%);
+
+  --lg-surface-bg: linear-gradient(165deg, rgba(24, 64, 90, 0.54) 0%, rgba(12, 34, 52, 0.62) 55%, rgba(8, 25, 39, 0.74) 100%);
+  --lg-dock-bg: linear-gradient(180deg, rgba(20, 56, 80, 0.52) 0%, rgba(10, 31, 47, 0.66) 100%);
+  --lg-modal-bg: linear-gradient(180deg, rgba(16, 42, 60, 0.88) 0%, rgba(8, 24, 37, 0.94) 100%);
+  --lg-border: rgba(165, 232, 248, 0.24);
+  --lg-fresnel-rim-grad: linear-gradient(
+    135deg,
+    rgba(224, 247, 255, 0.62) 0%,
+    rgba(56, 189, 248, 0.40) 26%,
+    rgba(255, 255, 255, 0.08) 54%,
+    rgba(45, 212, 191, 0.30) 80%,
+    rgba(224, 247, 255, 0.38) 100%
+  );
+  --island-bg: linear-gradient(180deg, rgba(15, 41, 59, 0.84) 0%, rgba(9, 26, 39, 0.88) 100%);
+  --island-border: rgba(165, 232, 248, 0.28);
+  --island-subtext: #93B7CC;
+  --island-td-fill-top: #0f293b;
+  --island-td-fill-top-alpha: 0.84;
+  --island-td-fill-bottom: #091a27;
+  --island-td-fill-bottom-alpha: 0.88;
+}
+
+/* دنیای ۳: Aurora Silk — ابریشم شفق نیلی-یاسی آرام */
+body[data-alive-world="aurora"] {
+  color-scheme: dark;
+  --bg-primary: #110C1D;
+  --bg-elevated: rgba(32, 23, 54, 0.82);
+  --bg-input: rgba(25, 18, 44, 0.86);
+  --bg-chip: rgba(44, 31, 72, 0.68);
+  --glass-bg: linear-gradient(180deg, rgba(40, 28, 66, 0.72) 0%, rgba(23, 16, 41, 0.80) 100%);
+  --glass-card-bg: linear-gradient(180deg, rgba(43, 31, 71, 0.74) 0%, rgba(26, 18, 46, 0.84) 100%);
+  --glass-modal-surface: rgba(29, 20, 49, 0.88);
+  --glass-border: rgba(216, 180, 254, 0.14);
+  --specular-edge: rgba(233, 213, 255, 0.24);
+  --liquid-refraction-border: rgba(216, 180, 254, 0.18);
+  --card-fresnel-shadow:
+    inset 0 1px 0 rgba(233, 213, 255, 0.18),
+    inset 0 -1px 0 rgba(10, 4, 22, 0.34),
+    0 10px 26px -12px rgba(8, 3, 20, 0.56);
+  --text-main: #FAF5FF;
+  --text-muted: #B6A5CC;
+  --scrim-bg: rgba(17, 12, 29, 0.84);
+
+  --alive-orb-1: radial-gradient(circle at 50% 50%, rgba(168, 85, 247, 0.30) 0%, rgba(192, 132, 252, 0.14) 44%, transparent 72%);
+  --alive-orb-2: radial-gradient(circle at 50% 50%, rgba(244, 114, 182, 0.22) 0%, rgba(99, 102, 241, 0.12) 48%, transparent 74%);
+  --alive-orb-3: radial-gradient(circle at 50% 50%, rgba(56, 189, 248, 0.16) 0%, transparent 72%);
+  --alive-horizon: linear-gradient(180deg, rgba(168, 85, 247, 0.15) 0%, rgba(17, 12, 29, 0) 40%, rgba(244, 114, 182, 0.09) 100%);
+
+  --lg-surface-bg: linear-gradient(165deg, rgba(56, 40, 92, 0.54) 0%, rgba(29, 20, 50, 0.62) 55%, rgba(21, 15, 37, 0.74) 100%);
+  --lg-dock-bg: linear-gradient(180deg, rgba(48, 34, 80, 0.52) 0%, rgba(25, 18, 44, 0.66) 100%);
+  --lg-modal-bg: linear-gradient(180deg, rgba(36, 25, 60, 0.88) 0%, rgba(20, 14, 35, 0.94) 100%);
+  --lg-border: rgba(224, 194, 255, 0.24);
+  --lg-fresnel-rim-grad: linear-gradient(
+    135deg,
+    rgba(250, 240, 255, 0.60) 0%,
+    rgba(192, 132, 252, 0.40) 26%,
+    rgba(255, 255, 255, 0.08) 54%,
+    rgba(244, 114, 182, 0.30) 80%,
+    rgba(233, 213, 255, 0.38) 100%
+  );
+  --island-bg: linear-gradient(180deg, rgba(34, 24, 56, 0.84) 0%, rgba(22, 16, 38, 0.88) 100%);
+  --island-border: rgba(224, 194, 255, 0.28);
+  --island-subtext: #B6A5CC;
+  --island-td-fill-top: #221838;
+  --island-td-fill-top-alpha: 0.84;
+  --island-td-fill-bottom: #161026;
+  --island-td-fill-bottom-alpha: 0.88;
+}
+
+/* دنیای ۴: Porcelain Glass — سرامیک روز شفاف iOS 27 (نرم، بدون خیرگی و با عمق شیشه‌ای) */
+body.theme-light,
+body[data-alive-world="porcelain"] {
+  color-scheme: light;
+  --bg-primary: #EAEFF6;
+  --bg-elevated: rgba(255, 255, 255, 0.86);
+  --bg-input: rgba(255, 255, 255, 0.88);
+  --bg-chip: rgba(255, 255, 255, 0.66);
+  --glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(247, 250, 255, 0.72) 100%);
+  --glass-card-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(248, 251, 255, 0.78) 100%);
+  --glass-modal-surface: rgba(252, 253, 255, 0.90);
+  --glass-border: rgba(255, 255, 255, 0.90);
+  --specular-edge: rgba(255, 255, 255, 0.98);
+  --liquid-refraction-border: rgba(15, 23, 42, 0.06);
+  --card-fresnel-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 8px 22px -10px rgba(15, 23, 42, 0.11),
+    0 0 0 0.5px rgba(15, 23, 42, 0.05);
+  --card-surface-shadow: var(--card-fresnel-shadow);
+  --text-main: #0F172A;
+  --text-muted: #64748B;
+  --scrim-bg: rgba(234, 239, 246, 0.84);
+
+  /* نورپردازی اتمسفریک لطیف روز برای شفافیت واقعی شیشه در Porcelain Glass */
+  --alive-orb-1: radial-gradient(circle at 50% 50%, rgba(var(--mint-accent-rgb), 0.22) 0%, rgba(56, 189, 248, 0.12) 45%, transparent 72%);
+  --alive-orb-2: radial-gradient(circle at 50% 50%, rgba(129, 140, 248, 0.18) 0%, rgba(196, 181, 253, 0.10) 48%, transparent 74%);
+  --alive-orb-3: radial-gradient(circle at 50% 50%, rgba(251, 191, 36, 0.12) 0%, transparent 70%);
+  --alive-horizon: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(234, 239, 246, 0) 44%, rgba(var(--mint-accent-rgb), 0.08) 100%);
+
+  /* شیشه مایع کریستالی در حالت روشن */
+  --lg-blur: blur(14px) saturate(190%) brightness(1.03);
+  --lg-surface-bg: linear-gradient(165deg, rgba(255, 255, 255, 0.78) 0%, rgba(244, 248, 255, 0.68) 100%);
+  --lg-dock-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(243, 247, 254, 0.66) 100%);
+  --lg-modal-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(238, 243, 250, 0.96) 100%);
+  --lg-border: rgba(255, 255, 255, 0.92);
+  --lg-fresnel-rim-grad: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 1) 0%,
+    rgba(var(--mint-accent-rgb), 0.34) 28%,
+    rgba(255, 255, 255, 0.42) 56%,
+    rgba(129, 140, 248, 0.26) 82%,
+    rgba(255, 255, 255, 0.92) 100%
+  );
   --lg-specular-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.95),
-    0 10px 28px -8px rgba(15, 23, 42, 0.12),
-    0 0 0 0.5px rgba(0, 0, 0, 0.05);
+    inset 0 1px 1.2px rgba(255, 255, 255, 0.98),
+    0 12px 30px -8px rgba(15, 23, 42, 0.12),
+    0 0 0 0.5px rgba(15, 23, 42, 0.05);
+  --lg-dock-shadow:
+    0 10px 26px -6px rgba(15, 23, 42, 0.13),
+    0 0 0 0.5px rgba(15, 23, 42, 0.06),
+    inset 0 1px 1px rgba(255, 255, 255, 1);
   --lg-droplet-bg: linear-gradient(
     180deg,
     rgba(255, 255, 255, 0.96) 0%,
@@ -163,7 +309,7 @@ body.theme-light {
   --lg-droplet-shadow:
     0 2px 8px -2px rgba(0, 0, 0, 0.08),
     0 1px 2px rgba(0, 0, 0, 0.04);
-  --lg-droplet-text: #000000;
+  --lg-droplet-text: #0F172A;
   --lg-fab-bg: radial-gradient(
     125% 125% at 30% 18%,
     rgba(255, 255, 255, 0.95) 0%,
@@ -176,45 +322,62 @@ body.theme-light {
     0 0 0 0.5px rgba(0, 0, 0, 0.05);
 
   /* داینامیک آیلند در حالت روشن (هم‌رنگ ۱۰۰٪ با لایه برداری Teardrop بدون تغییر رنگ) */
-  --island-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(248, 248, 252, 0.90) 100%);
-  --island-border: rgba(255, 255, 255, 0.90);
+  --island-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(244, 248, 255, 0.78) 100%);
+  --island-border: rgba(255, 255, 255, 0.94);
   --island-shadow:
-    0 8px 24px -6px rgba(15, 23, 42, 0.12);
+    0 10px 26px -6px rgba(15, 23, 42, 0.13);
   --island-shadow-expanded:
     inset 0 1px 1.5px rgba(255, 255, 255, 0.98),
-    0 20px 44px -10px rgba(15, 23, 42, 0.16),
-    0 0 0 0.5px rgba(0, 0, 0, 0.06);
-  --island-text: #000000;
-  --island-subtext: #8E8E93;
+    0 22px 46px -10px rgba(15, 23, 42, 0.17),
+    0 0 0 0.5px rgba(15, 23, 42, 0.06);
+  --island-text: #0F172A;
+  --island-subtext: #64748B;
   --island-td-fill-top: #ffffff;
-  --island-td-fill-top-alpha: 0.94;
-  --island-td-fill-bottom: #f8f8fc;
-  --island-td-fill-bottom-alpha: 0.90;
+  --island-td-fill-top-alpha: 0.84;
+  --island-td-fill-bottom: #f4f8ff;
+  --island-td-fill-bottom-alpha: 0.80;
+}
+
+/* فعال‌سازی شکست نور عدسی SVG روی مرورگرهای پشتیبان (Chrome / Android WebView) با پشتیبان خودکار برای Safari */
+@supports (backdrop-filter: url(#df-liquid-lens-pill) blur(10px)) {
+  :root,
+  body[data-alive-world] {
+    --lg-optical-pill: url(#df-liquid-lens-pill) blur(10px) saturate(195%) brightness(1.07);
+    --lg-optical-surface: url(#df-liquid-lens-surface) blur(14px) saturate(185%) brightness(1.05);
+    --lg-optical-loupe: url(#df-liquid-lens-loupe) blur(6px) saturate(220%) brightness(1.14);
+  }
 }
 
 /* ==================== سطوح بهینه‌سازی GPU برای نرخ فریم‌های مختلف ==================== */
 body.gpu-tier-balanced {
-  --glass-blur: 8px;
-  --island-blur: 8px;
-  --lg-blur: blur(8px) saturate(145%);
+  --glass-blur: 9px;
+  --island-blur: 9px;
+  --lg-blur: blur(9px) saturate(155%);
+  --lg-optical-surface: blur(10px) saturate(160%);
 }
 
 body.gpu-tier-performance {
   --glass-blur: 0px;
   --island-blur: 0px;
   --lg-blur: none;
-  --lg-surface-bg: linear-gradient(180deg, rgba(28, 28, 30, 0.98) 0%, rgba(22, 22, 24, 0.99) 100%);
-  --lg-modal-bg: linear-gradient(180deg, rgba(28, 28, 30, 0.98) 0%, rgba(20, 20, 22, 0.99) 100%);
-  --island-bg: linear-gradient(180deg, rgba(28, 28, 30, 0.98) 0%, rgba(20, 20, 22, 0.99) 100%);
+  --lg-optical-pill: none;
+  --lg-optical-surface: none;
+  --lg-optical-loupe: none;
+  --lg-surface-bg: linear-gradient(180deg, rgba(26, 32, 46, 0.98) 0%, rgba(18, 23, 34, 0.99) 100%);
+  --lg-dock-bg: rgba(24, 30, 44, 0.97);
+  --lg-modal-bg: linear-gradient(180deg, rgba(26, 32, 46, 0.98) 0%, rgba(16, 21, 31, 0.99) 100%);
+  --island-bg: linear-gradient(180deg, rgba(24, 30, 44, 0.98) 0%, rgba(16, 21, 31, 0.99) 100%);
 }
 
-body.theme-light.gpu-tier-performance {
-  --lg-surface-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 248, 250, 0.99) 100%);
-  --lg-modal-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(242, 242, 247, 0.99) 100%);
-  --island-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 248, 250, 0.99) 100%);
+body.theme-light.gpu-tier-performance,
+body[data-alive-world="porcelain"].gpu-tier-performance {
+  --lg-surface-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(246, 249, 253, 0.99) 100%);
+  --lg-dock-bg: rgba(255, 255, 255, 0.97);
+  --lg-modal-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(238, 243, 250, 0.99) 100%);
+  --island-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(246, 249, 253, 0.99) 100%);
 }
 
-/* ==================== استایل‌های پایه و پس‌زمینه OLED / لایت مود ==================== */
+/* ==================== استایل‌های پایه و همگام‌سازی پس‌زمینه ۴ دنیای Alive ==================== */
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
@@ -224,14 +387,23 @@ html {
   width: 100%;
   min-height: 100%;
   min-height: 100lvh;
-  background-color: #000000 !important;
+  background-color: #0D1017 !important;
   overflow-x: clip;
   scroll-behavior: smooth;
   overscroll-behavior-y: none;
 }
 
-html:has(body.theme-light) {
-  background-color: #F2F2F7 !important;
+html:has(body[data-alive-world="glacier"]) {
+  background-color: #071520 !important;
+}
+
+html:has(body[data-alive-world="aurora"]) {
+  background-color: #110C1D !important;
+}
+
+html:has(body.theme-light),
+html:has(body[data-alive-world="porcelain"]) {
+  background-color: #EAEFF6 !important;
 }
 
 body {
@@ -352,17 +524,113 @@ body.gpu-tier-performance .app-safe-main.is-stage-settled-back {
   scrollbar-width: none;
 }
 
-/* پس‌زمینه خنثی و یکدست تلگرام بدون هاله سبزاضافی */
-.ambient-backdrop {
+/* ==================== بوم اتمسفریک زنده ۴ دنیای Alive (۱۲۰ هرتز خالص بدون بلور سنگین GPU) ==================== */
+.ambient-backdrop,
+.df-alive-canvas {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  background: transparent;
+  overflow: hidden;
+  contain: strict;
+  background: var(--bg-primary);
+  transition: background-color 0.36s ease;
 }
 
-body.theme-light .ambient-backdrop {
-  background: transparent;
+.alive-horizon-sheen {
+  position: absolute;
+  inset: 0;
+  background: var(--alive-horizon);
+  pointer-events: none;
+}
+
+.alive-orb {
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+  will-change: transform;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.alive-orb-primary {
+  top: -120px;
+  right: -70px;
+  width: min(88vw, 460px);
+  height: min(88vw, 460px);
+  background: var(--alive-orb-1);
+  animation: aliveOrbDriftPrimary 24s ease-in-out infinite alternate;
+}
+
+.alive-orb-secondary {
+  bottom: -110px;
+  left: -80px;
+  width: min(92vw, 500px);
+  height: min(92vw, 500px);
+  background: var(--alive-orb-2);
+  animation: aliveOrbDriftSecondary 29s ease-in-out infinite alternate;
+}
+
+.alive-orb-accent {
+  top: 34%;
+  left: 50%;
+  width: min(76vw, 400px);
+  height: min(76vw, 400px);
+  margin-left: calc(min(76vw, 400px) * -0.5);
+  background: var(--alive-orb-3);
+  opacity: 0.85;
+  animation: aliveOrbDriftAccent 34s ease-in-out infinite alternate;
+}
+
+@keyframes aliveOrbDriftPrimary {
+  0% {
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+  50% {
+    transform: translate3d(-24px, 18px, 0) scale3d(1.06, 0.96, 1);
+  }
+  100% {
+    transform: translate3d(14px, 30px, 0) scale3d(0.97, 1.05, 1);
+  }
+}
+
+@keyframes aliveOrbDriftSecondary {
+  0% {
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+  50% {
+    transform: translate3d(26px, -22px, 0) scale3d(1.05, 1.04, 1);
+  }
+  100% {
+    transform: translate3d(-12px, -32px, 0) scale3d(0.96, 1.03, 1);
+  }
+}
+
+@keyframes aliveOrbDriftAccent {
+  0% {
+    transform: translate3d(-16px, 0, 0) scale3d(1, 1, 1);
+  }
+  100% {
+    transform: translate3d(18px, -24px, 0) scale3d(1.08, 0.94, 1);
+  }
+}
+
+body.gpu-tier-performance .alive-orb,
+html[data-motion-profile="calm"] .alive-orb {
+  animation: none !important;
+  will-change: auto;
+}
+
+body.gpu-tier-performance .alive-orb-accent {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alive-orb {
+    animation: none !important;
+    will-change: auto;
+  }
 }
 
 .status-bar-scrim {
@@ -370,10 +638,10 @@ body.theme-light .ambient-backdrop {
   top: 0;
   left: 0;
   right: 0;
-  height: calc(16px + env(safe-area-inset-top, 0px));
+  height: calc(18px + env(safe-area-inset-top, 0px));
   z-index: 44;
   pointer-events: none;
-  background: linear-gradient(to bottom, var(--scrim-bg) 40%, transparent 100%);
+  background: linear-gradient(to bottom, var(--scrim-bg) 34%, transparent 100%);
 }
 
 .nav-bar-scrim {
@@ -381,30 +649,31 @@ body.theme-light .ambient-backdrop {
   bottom: 0;
   left: 0;
   right: 0;
-  height: calc(14px + env(safe-area-inset-bottom, 0px));
+  height: calc(16px + env(safe-area-inset-bottom, 0px));
   z-index: 38;
   pointer-events: none;
-  background: linear-gradient(to top, var(--scrim-bg) 45%, transparent 100%);
+  background: linear-gradient(to top, var(--scrim-bg) 38%, transparent 100%);
 }
 
-/* ==================== سطوح مینیمال تلگرام و پایه شیشه مایع ==================== */
+/* ==================== متریال شیشه مایع عدسی‌دار و کارت‌های فضایی HyperOS 4 × iOS 27 ==================== */
 .liquid-glass {
+  position: relative;
   background: var(--lg-modal-bg);
   border: 1px solid var(--lg-border);
   box-shadow: var(--lg-specular-shadow);
-  backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-optical-surface);
   -webkit-backdrop-filter: var(--lg-blur);
   border-radius: var(--card-radius);
   contain: layout style;
   transition: background-color 0.24s ease, border-color 0.24s ease;
 }
 
-/* کارت‌های تخت و تمیز تلگرام بدون سایه سنگین */
+/* کارت‌های عمق‌دار فضایی با لبه نوری فرنل و رندر سبک ۱۲۰ فریم */
 .liquid-surface-fast {
   position: relative;
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
-  box-shadow: none;
+  box-shadow: var(--card-fresnel-shadow);
   border-radius: var(--card-radius);
   contain: layout style;
   transform: translate3d(0, 0, 0);
@@ -412,7 +681,8 @@ body.theme-light .ambient-backdrop {
   -webkit-backface-visibility: hidden;
   transition:
     background-color 0.24s ease,
-    border-color 0.24s var(--hyperos-hover-curve);
+    border-color 0.24s var(--hyperos-hover-curve),
+    box-shadow 0.24s ease;
 }
 
 /* یکسان‌سازی پس‌زمینه ورودی‌ها و چیپ‌های دارک مود با خاکستری تیره iOS/Telegram (#1C1C1E) */
@@ -690,12 +960,12 @@ body.theme-light .day-tab-btn.is-active .day-tab-badge {
   animation: dayChannelSlideFromRight calc(0.34s * var(--motion-scale)) var(--ios-decelerate) both;
 }
 
-/* ==================== کارت‌های کارها و دفترچه یادداشت (Telegram Flat Minimal) ==================== */
+/* ==================== کارت‌های فضایی کارها و دفترچه یادداشت (HyperOS 4 × iOS 27 Spatial Depth) ==================== */
 .liquid-card {
   position: relative;
   background: var(--glass-card-bg);
   border: 1px solid var(--glass-border);
-  box-shadow: none;
+  box-shadow: var(--card-fresnel-shadow);
   border-radius: var(--card-radius);
   contain: layout style;
   transform: translate3d(0, 0, 0);
@@ -1603,7 +1873,7 @@ body.island-legacy-box .island-metaball-stage {
     box-shadow 0.16s ease;
 }
 
-/* لایه شیشه مایع یکدست کپسول دوم (بدون بوردر و بدون هاله سفید اضافه برای هم‌رنگی مطلق با Teardrop) */
+/* لایه شیشه مایع عدسی‌دار کپسول دوم (بدون بوردر اضافه برای هم‌رنگی مطلق با Teardrop) */
 .island-satellite-shell::before {
   content: "";
   position: absolute;
@@ -1612,7 +1882,7 @@ body.island-legacy-box .island-metaball-stage {
   border-radius: inherit;
   background: var(--island-bg);
   border: none;
-  backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-optical-pill);
   -webkit-backdrop-filter: var(--lg-blur);
   box-shadow: none;
   pointer-events: none;
@@ -1814,15 +2084,16 @@ body.theme-light .island-sat-ring-track {
 .obsidian-shell.is-expanded .island-gpu-rim {
   opacity: 1;
   background:
-    radial-gradient(176px circle at var(--island-specular-x, 50%) 0%, rgba(255, 255, 255, 0.52) 0%, rgba(var(--mint-accent-rgb), 0.26) 48%, transparent 82%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(var(--mint-accent-rgb), 0.22) 38%, var(--island-border) 100%);
+    radial-gradient(190px circle at var(--island-specular-x, 50%) 0%, rgba(255, 255, 255, 0.68) 0%, rgba(var(--mint-accent-rgb), 0.34) 44%, transparent 80%),
+    var(--lg-fresnel-rim-grad);
 }
 
-body.theme-light .obsidian-shell.is-expanded .island-gpu-rim {
+body.theme-light .obsidian-shell.is-expanded .island-gpu-rim,
+body[data-alive-world="porcelain"] .obsidian-shell.is-expanded .island-gpu-rim {
   opacity: 1;
   background:
-    radial-gradient(148px circle at var(--island-specular-x, 50%) 0%, rgba(255, 255, 255, 1) 0%, transparent 74%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, var(--island-border) 42%, rgba(0, 0, 0, 0.08) 100%);
+    radial-gradient(164px circle at var(--island-specular-x, 50%) 0%, rgba(255, 255, 255, 1) 0%, rgba(var(--mint-accent-rgb), 0.28) 46%, transparent 76%),
+    var(--lg-fresnel-rim-grad);
 }
 
 .island-gpu-core {
@@ -1830,7 +2101,7 @@ body.theme-light .obsidian-shell.is-expanded .island-gpu-rim {
   inset: 0;
   pointer-events: none;
   background: var(--island-bg);
-  backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-optical-pill);
   -webkit-backdrop-filter: var(--lg-blur);
   box-shadow: none;
   clip-path: inset(0px var(--island-inset-x) var(--island-inset-b) var(--island-inset-x) round var(--island-radius));
@@ -1840,9 +2111,11 @@ body.theme-light .obsidian-shell.is-expanded .island-gpu-rim {
 }
 
 .obsidian-shell.is-expanded .island-gpu-core {
+  backdrop-filter: var(--lg-optical-surface);
+  -webkit-backdrop-filter: var(--lg-blur);
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.40),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.08);
+    inset 0 1px 1.2px rgba(255, 255, 255, 0.44),
+    inset 0 -1px 1.2px rgba(var(--mint-accent-rgb), 0.14);
   clip-path: inset(
     1px
     calc(var(--island-inset-x) + 1px)
@@ -2331,41 +2604,69 @@ body.gpu-tier-performance .island-layer.is-content-morphing,
   flex: 1;
   height: 56px;
   border-radius: 999px;
-  background: rgba(26, 26, 30, 0.78);
-  border: 0.5px solid rgba(255, 255, 255, 0.16);
-  backdrop-filter: var(--lg-blur);
+  background: var(--lg-dock-bg);
+  border: 0.5px solid var(--lg-border);
+  backdrop-filter: var(--lg-optical-pill);
   -webkit-backdrop-filter: var(--lg-blur);
-  box-shadow:
-    0 10px 26px -8px rgba(0, 0, 0, 0.58),
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    inset 0 -0.5px 0 rgba(255, 255, 255, 0.06);
+  box-shadow: var(--lg-dock-shadow);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   padding: 4px;
   position: relative;
+  overflow: hidden;
   contain: layout style paint;
   touch-action: pan-y;
 }
 
-body.theme-light .tg-nav-pill {
-  background: rgba(255, 255, 255, 0.82);
-  border: 0.5px solid rgba(255, 255, 255, 0.95);
-  backdrop-filter: var(--lg-blur);
-  -webkit-backdrop-filter: var(--lg-blur);
-  box-shadow:
-    0 8px 22px -6px rgba(15, 23, 42, 0.10),
-    0 0 0 0.5px rgba(0, 0, 0, 0.05),
-    inset 0 1px 0 rgba(255, 255, 255, 1);
+/* لبه نوری فرنل و انعکاس منشوری روی نوار شناور پایین (iOS 27 Optical Fresnel Caustics) */
+.tg-nav-pill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--lg-fresnel-rim-grad);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.88;
+}
+
+/* درخشش طاقی بالای شیشه (Specular Top Arc) */
+.tg-nav-pill::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 12%;
+  right: 12%;
+  height: 18px;
+  border-radius: 999px;
+  background: radial-gradient(70% 100% at 50% 0%, rgba(255, 255, 255, 0.24) 0%, transparent 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+body.theme-light .tg-nav-pill::after,
+body[data-alive-world="porcelain"] .tg-nav-pill::after {
+  background: radial-gradient(70% 100% at 50% 0%, rgba(255, 255, 255, 0.85) 0%, transparent 100%);
 }
 
 body.gpu-tier-performance .tg-nav-pill {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  background: rgba(28, 28, 30, 0.96);
+  background: var(--lg-dock-bg);
 }
 
-body.theme-light.gpu-tier-performance .tg-nav-pill {
-  background: rgba(255, 255, 255, 0.96);
+body.gpu-tier-performance .tg-nav-pill::before,
+body.gpu-tier-performance .tg-nav-pill::after {
+  display: none;
 }
 
 .tg-nav-indicator {
@@ -2973,7 +3274,7 @@ body.theme-light [id$="-modal"] {
 
 @media (min-width: 640px) {
   [id$="-modal"]:not(#task-composer-modal) > .liquid-glass {
-    backdrop-filter: var(--lg-blur) !important;
+    backdrop-filter: var(--lg-optical-surface) !important;
     -webkit-backdrop-filter: var(--lg-blur) !important;
   }
 }
@@ -3058,17 +3359,30 @@ body.theme-light [id$="-modal"] {
   animation: sheetSlideDownMobile calc(0.32s * var(--motion-scale)) cubic-bezier(0.32, 0.72, 0, 1) forwards;
 }
 
-/* شیت کرکره‌ای دوحالته بخش «کار جدید» (Telegram × iOS Pure Silk Slide-Up — تک‌لایه خالص GPU) */
+/* شیت کرکره‌ای دوحالته بخش «کار جدید» هماهنگ با ۴ دنیای Alive (تک‌لایه خالص GPU روی موبایل) */
 #task-composer-modal {
   padding: 0 !important;
-  --composer-sheet-bg: rgba(22, 22, 25, 0.96);
-  --composer-sheet-solid: #141416;
-  --composer-card-bg: #1C1C1E;
+  --composer-sheet-bg: rgba(18, 23, 34, 0.92);
+  --composer-sheet-solid: #121722;
+  --composer-card-bg: #1B2231;
 }
 
-body.theme-light #task-composer-modal {
-  --composer-sheet-bg: rgba(242, 242, 247, 0.97);
-  --composer-sheet-solid: #F2F2F7;
+body[data-alive-world="glacier"] #task-composer-modal {
+  --composer-sheet-bg: rgba(10, 29, 43, 0.92);
+  --composer-sheet-solid: #0A1D2B;
+  --composer-card-bg: #122D40;
+}
+
+body[data-alive-world="aurora"] #task-composer-modal {
+  --composer-sheet-bg: rgba(22, 16, 38, 0.92);
+  --composer-sheet-solid: #161026;
+  --composer-card-bg: #23193B;
+}
+
+body.theme-light #task-composer-modal,
+body[data-alive-world="porcelain"] #task-composer-modal {
+  --composer-sheet-bg: rgba(238, 243, 250, 0.94);
+  --composer-sheet-solid: #EEF3FA;
   --composer-card-bg: #FFFFFF;
 }
 
@@ -3369,7 +3683,7 @@ body.theme-light .composer-submit-pill:disabled {
     background: var(--lg-surface-bg);
     border: 1px solid var(--lg-border);
     box-shadow: var(--lg-specular-shadow);
-    backdrop-filter: var(--lg-blur);
+    backdrop-filter: var(--lg-optical-surface);
     -webkit-backdrop-filter: var(--lg-blur);
     display: flex;
     flex-direction: column;
@@ -3377,6 +3691,26 @@ body.theme-light .composer-submit-pill:disabled {
     justify-content: space-between;
     padding: 12px 8px;
     gap: 10px;
+    overflow: hidden;
+  }
+
+  .desktop-glass-rail::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--lg-fresnel-rim-grad);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+    opacity: 0.85;
   }
 
   .rail-nav-indicator {
