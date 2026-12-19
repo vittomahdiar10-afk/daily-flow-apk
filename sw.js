@@ -1,8 +1,8 @@
 'use strict';
 
 /* ==================== Daily Flow Service Worker (Atomic Offline Cache v2.7.7) ==================== */
-const APP_VERSION = '2.8.4';
-const CACHE_NAME = 'daily-flow-core-v2.8.4-r12';
+const APP_VERSION = '2.8.5';
+const CACHE_NAME = 'daily-flow-core-v2.8.5-r12';
 const RUNTIME_CACHE_NAME = 'daily-flow-runtime-v2';
 
 const CORE_ASSETS = [
