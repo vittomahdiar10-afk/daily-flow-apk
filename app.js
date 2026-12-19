@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '2.8.3';
+const APP_VERSION = '2.7.7';
 let audioCtx = null;
 let memoryFallbackStorage = null;
 let suppressNextCardClick = false;
@@ -3715,6 +3715,196 @@ function setFocusedTask(taskId) {
   triggerIslandToast('🎯', `تمرکز روی: ${found.title}`);
 }
 
+/* ==================== داشبورد بنتو ۳ حلقه HyperOS 4 و هدر هوشمند جمع‌شونده ==================== */
+let syncHomeHeaderCollapseState = null;
+
+function initHomeCollapsingHeader() {
+  const headerEl = document.getElementById('tasks-collapsing-header');
+  if (!headerEl) return;
+
+  let isCollapsed = false;
+  let scrollRafPending = false;
+  const COLLAPSE_THRESHOLD_Y = 56;
+  const EXPAND_THRESHOLD_Y = 26;
+
+  const evaluateCollapse = () => {
+    scrollRafPending = false;
+    if (state.activeTab !== 'tasks') {
+      if (isCollapsed) {
+        isCollapsed = false;
+        headerEl.classList.remove('is-collapsed');
+      }
+      return;
+    }
+
+    const y = window.scrollY || window.pageYOffset || 0;
+    if (!isCollapsed && y >= COLLAPSE_THRESHOLD_Y) {
+      isCollapsed = true;
+      headerEl.classList.add('is-collapsed');
+    } else if (isCollapsed && y <= EXPAND_THRESHOLD_Y) {
+      isCollapsed = false;
+      headerEl.classList.remove('is-collapsed');
+    }
+  };
+
+  syncHomeHeaderCollapseState = evaluateCollapse;
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (state.activeTab !== 'tasks') return;
+      if (!scrollRafPending) {
+        scrollRafPending = true;
+        requestAnimationFrame(evaluateCollapse);
+      }
+    },
+    { passive: true }
+  );
+
+  headerEl.addEventListener('click', (e) => {
+    if (!isCollapsed) return;
+    if (e.target.closest('button')) return;
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    playTactileSound('pop');
+  });
+
+  evaluateCollapse();
+}
+
+function updateHomeBentoDashboard(activeViewTasks, doneCount, totalCount, pct) {
+  const compactPctEl = document.getElementById('header-compact-pct');
+  if (compactPctEl) {
+    compactPctEl.textContent = `${pct}%`;
+  }
+
+  /* ۱) حلقه بیرونی: کارها (Tasks) */
+  const tasksRatio = totalCount === 0 ? 0 : Math.max(0, Math.min(1, doneCount / totalCount));
+  const ringTasksEl = document.getElementById('bento-ring-tasks');
+  if (ringTasksEl) {
+    const cTasks = 295.31;
+    ringTasksEl.style.strokeDashoffset = (cTasks * (1 - tasksRatio)).toFixed(2);
+  }
+  const statTasksEl = document.getElementById('bento-stat-tasks');
+  if (statTasksEl) {
+    statTasksEl.textContent = `${toPersianDigits(doneCount)}/${toPersianDigits(totalCount)}`;
+  }
+
+  /* ۲) حلقه میانی: عادت‌ها (Habits) */
+  const habitTasks = activeViewTasks.filter((t) => t.isHabit);
+  const habitDone = habitTasks.filter((t) => t.completed).length;
+  const habitTotal = habitTasks.length;
+  const habitsRatio = habitTotal === 0 ? 0 : Math.max(0, Math.min(1, habitDone / habitTotal));
+  const ringHabitsEl = document.getElementById('bento-ring-habits');
+  if (ringHabitsEl) {
+    const cHabits = 223.05;
+    ringHabitsEl.style.strokeDashoffset = (cHabits * (1 - habitsRatio)).toFixed(2);
+  }
+  const statHabitsEl = document.getElementById('bento-stat-habits');
+  if (statHabitsEl) {
+    statHabitsEl.textContent = `${toPersianDigits(habitDone)}/${toPersianDigits(habitTotal)}`;
+  }
+
+  /* ۳) حلقه درونی: تمرکز (Focus) */
+  const activeDayKey = getDayKeyForView(state.selectedDayView);
+  const isTodayView = activeDayKey === getTodayKey();
+  const recordedFocusMins = Number(state.focusHistory?.[activeDayKey]?.minutes || 0);
+  const totalSessionSec = Math.max(1, (state.focusDurationMinutes || 25) * 60);
+  const remSec = Math.max(
+    0,
+    Math.min(totalSessionSec, Number.isFinite(state.focusSeconds) ? state.focusSeconds : totalSessionSec)
+  );
+  const liveElapsedSec = isTodayView ? Math.max(0, totalSessionSec - remSec) : 0;
+  const liveElapsedMinsExact = liveElapsedSec / 60;
+  const focusTargetMins = Math.max(25, (state.focusDurationMinutes || 25) * 2);
+  const focusRatio = Math.max(
+    0,
+    Math.min(1, (recordedFocusMins + liveElapsedMinsExact) / focusTargetMins)
+  );
+  const displayFocusMins = recordedFocusMins + Math.floor(liveElapsedMinsExact);
+
+  const ringFocusEl = document.getElementById('bento-ring-focus');
+  if (ringFocusEl) {
+    const cFocus = 150.8;
+    ringFocusEl.style.strokeDashoffset = (cFocus * (1 - focusRatio)).toFixed(2);
+  }
+  const statFocusEl = document.getElementById('bento-stat-focus');
+  if (statFocusEl) {
+    statFocusEl.textContent = `${toPersianDigits(displayFocusMins)}د`;
+  }
+
+  /* ۴) کاشی استریک و هدف روزانه */
+  const goalPillEl = document.getElementById('bento-goal-pill');
+  if (goalPillEl) {
+    goalPillEl.textContent = `هدف ${toPersianDigits(state.dailyGoal || 5)}`;
+  }
+
+  /* ۵) کاشی مأموریت الان (Spotlight Mission) */
+  const spotlightTile = document.getElementById('bento-spotlight-tile');
+  const spotlightBadge = document.getElementById('bento-spotlight-badge');
+  const spotlightMeta = document.getElementById('bento-spotlight-meta');
+  const spotlightTitle = document.getElementById('bento-spotlight-title');
+  const spotlightBtn = document.getElementById('bento-spotlight-start-btn');
+  const spotlightPlaySvg = document.getElementById('bento-spotlight-play-svg');
+  const spotlightLabel = document.getElementById('bento-spotlight-start-label');
+
+  const focusedTask = getFocusedTaskForDisplay();
+  const isPausedMidSession = !state.focusRunning && remSec < totalSessionSec && remSec > 0;
+  const clockText = `${String(Math.floor(remSec / 60)).padStart(2, '0')}:${String(remSec % 60).padStart(2, '0')}`;
+
+  if (spotlightTile) {
+    spotlightTile.classList.toggle('is-focus-running', Boolean(state.focusRunning));
+  }
+  if (spotlightBtn) {
+    spotlightBtn.classList.toggle('is-playing', Boolean(state.focusRunning));
+  }
+  if (spotlightPlaySvg) {
+    spotlightPlaySvg.classList.toggle('is-playing', Boolean(state.focusRunning));
+  }
+
+  if (spotlightBadge) {
+    if (state.focusRunning) {
+      spotlightBadge.textContent = 'در حال تمرکز';
+    } else if (isPausedMidSession) {
+      spotlightBadge.textContent = 'توقف موقت';
+    } else if (focusedTask?.urgent && !focusedTask.completed) {
+      spotlightBadge.textContent = 'مأموریت فوری';
+    } else {
+      spotlightBadge.textContent = 'مأموریت الان';
+    }
+  }
+
+  if (spotlightTitle) {
+    spotlightTitle.textContent = focusedTask ? focusedTask.title : 'یک کار برای تمرکز اضافه کن';
+    spotlightTitle.classList.toggle('privacy-blur-text', Boolean(state.privacyBlur && focusedTask));
+  }
+
+  if (spotlightMeta) {
+    if (!focusedTask) {
+      spotlightMeta.textContent = 'با دکمه + اولین کار امروزت را ثبت کن';
+    } else {
+      const subs = Array.isArray(focusedTask.subtasks) ? focusedTask.subtasks : [];
+      const nextSub = subs.find((s) => !s.completed);
+      if (nextSub) {
+        spotlightMeta.textContent = `مرحله بعدی: ${nextSub.title}`;
+      } else if (focusedTask.completed) {
+        spotlightMeta.textContent = 'این کار تکمیل شده است ✓';
+      } else {
+        spotlightMeta.textContent = `${getFolderDisplay(focusedTask.category)} • ${toPersianDigits(state.focusDurationMinutes || 25)} دقیقه`;
+      }
+    }
+  }
+
+  if (spotlightLabel) {
+    if (state.focusRunning) {
+      spotlightLabel.classList.add('ltr', 'font-mono');
+      spotlightLabel.textContent = clockText;
+    } else {
+      spotlightLabel.classList.remove('ltr', 'font-mono');
+      spotlightLabel.textContent = isPausedMidSession ? 'ادامه' : 'شروع';
+    }
+  }
+}
+
 /* ==================== به‌روزرسانی هدر، آیکون‌های برداری زنده و نوار پیشرفت ==================== */
 function updateHeaderAndProgress() {
   const greetingEl = document.getElementById('greeting-title');
@@ -3799,7 +3989,7 @@ function updateHeaderAndProgress() {
   const barEl = document.getElementById('liquid-progress-bar');
 
   if (ratioEl) {
-    ratioEl.textContent = `${toPersianDigits(doneCount)} از ${toPersianDigits(totalCount)} کار تکمیل شده • هدف ${toPersianDigits(state.dailyGoal || 5)}`;
+    ratioEl.textContent = `${toPersianDigits(doneCount)} از ${toPersianDigits(totalCount)} کار انجام شد`;
   }
   if (pctEl) {
     const nextPctText = `${pct}%`;
@@ -3811,6 +4001,8 @@ function updateHeaderAndProgress() {
   if (barEl) {
     barEl.style.transform = `scaleX(${(pct / 100).toFixed(4)})`;
   }
+
+  updateHomeBentoDashboard(activeViewTasks, doneCount, totalCount, pct);
 
   const todayTasks = getTasksForDayView('today');
   const todayDone = todayTasks.filter((t) => t.completed).length;
@@ -6193,6 +6385,10 @@ function switchTab(tabName, options = {}) {
       tabName === 'settings' ? 'calc(1rem + env(safe-area-inset-top, 0px))' : '';
   }
   syncDynamicIslandHiddenState();
+
+  if (typeof syncHomeHeaderCollapseState === 'function') {
+    syncHomeHeaderCollapseState();
+  }
 
   syncDesktopRailUI();
   if (typeof syncBackLayerCallback === 'function') {
@@ -9149,9 +9345,53 @@ function initApp() {
     setTimeout(resyncLayoutMetrics, 220);
   });
 
+  initHomeCollapsingHeader();
   setupFullScreenViewportSync();
   setupAndroidBackButtonHandler();
   registerOfflineServiceWorker();
+
+  /* تعاملات زنده کاشی‌های داشبورد بنتو HyperOS 4 */
+  document.getElementById('bento-rings-tile')?.addEventListener('click', () => {
+    switchTab('stats');
+  });
+
+  document.getElementById('bento-goal-pill')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const goals = [3, 5, 8, 10, 12];
+    state.dailyGoal = goals[(goals.indexOf(state.dailyGoal) + 1) % goals.length];
+    saveState();
+    updateHeaderAndProgress();
+    if (state.activeTab === 'stats' || state.activeTab === 'settings') renderSecondaryTabViews();
+    playTactileSound('pop');
+    triggerHaptic(7);
+    triggerIslandToast('🎯', `هدف روزانه روی ${toPersianDigits(state.dailyGoal)} کار تنظیم شد`);
+  });
+
+  document.getElementById('bento-streak-tile')?.addEventListener('click', () => {
+    switchTab('stats');
+  });
+
+  document.getElementById('bento-spotlight-start-btn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const focusedTask = getFocusedTaskForDisplay();
+    if (!focusedTask && !state.focusRunning) {
+      openTaskComposer(null, e.currentTarget);
+      return;
+    }
+    state.focusRunning ? pauseFocusTimer() : startFocusTimer();
+  });
+
+  document.getElementById('bento-spotlight-tile')?.addEventListener('click', (e) => {
+    if (e.target.closest('#bento-spotlight-start-btn')) return;
+    e.stopPropagation();
+    const focusedTask = getFocusedTaskForDisplay();
+    if (!focusedTask) {
+      openTaskComposer(null, e.currentTarget);
+      return;
+    }
+    setIslandMode('expanded');
+    playTactileSound('pop');
+  });
 
   // باگ ۳: نمایش اعلان تکمیل جلسه تمرکزی که هنگام بسته بودن برنامه به پایان رسیده است
   if (pendingOfflineFocusCompletionMinutes) {

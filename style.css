@@ -61,6 +61,12 @@
     0, 0.010 2.5%, 0.040 5.2%, 0.155 11%, 0.47 21%, 0.75 32%,
     0.90 43%, 0.968 55%, 0.992 68%, 0.999 83%, 1
   );
+
+  /* توکن‌های حلقه‌های سه‌گانه داشبورد بنتو HyperOS 4 (متعادل و غیرجیغ) */
+  --bento-ring-track: rgba(255, 255, 255, 0.075);
+  --bento-ring-tasks: var(--mint-accent);
+  --bento-ring-habits: #818CF8;
+  --bento-ring-focus: #34D399;
 }
 
 /* ==================== پالت‌های بالغ و نزدیک‌به‌خنثی HyperOS 4 × iOS (لوکس و خوانا روی IPS و OLED) ==================== */
@@ -236,6 +242,9 @@ body[data-alive-world="porcelain"] {
   --text-main: #0F172A;
   --text-muted: #64748B;
   --scrim-bg: rgba(238, 242, 247, 0.86);
+  --bento-ring-track: rgba(15, 23, 42, 0.075);
+  --bento-ring-habits: #6366F1;
+  --bento-ring-focus: #059669;
 
   /* نورپردازی اتمسفریک بسیار ملایم روز */
   --alive-orb-1: radial-gradient(circle at 50% 50%, rgba(var(--mint-accent-rgb), 0.14) 0%, transparent 68%);
@@ -649,6 +658,296 @@ body:not(.theme-light) .bg-\[\#161e20\] {
 
 body:not(.theme-light) .text-\[\#93a3a5\] {
   color: var(--text-muted);
+}
+
+/* ==================== هدر هوشمند جمع‌شونده صفحه اصلی (HyperOS 4 × iOS Collapsing Header) ==================== */
+.home-collapsing-header {
+  position: sticky;
+  top: calc(3.95rem + env(safe-area-inset-top, 0px));
+  z-index: 26;
+  padding: 2px 2px 4px;
+  border-radius: var(--card-radius);
+  border: 1px solid transparent;
+  background: transparent;
+  box-shadow: none;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition:
+    padding calc(0.32s * var(--motion-scale)) var(--ios-decelerate),
+    background-color 0.24s ease,
+    border-color 0.24s ease,
+    box-shadow 0.26s ease,
+    border-radius calc(0.32s * var(--motion-scale)) var(--ios-decelerate);
+}
+
+.home-collapsing-header.is-collapsed {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--lg-dock-bg);
+  border-color: var(--lg-border);
+  backdrop-filter: var(--lg-blur);
+  -webkit-backdrop-filter: var(--lg-blur);
+  box-shadow: var(--lg-dock-shadow);
+}
+
+body.gpu-tier-performance .home-collapsing-header.is-collapsed {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: var(--bg-chip);
+}
+
+.home-header-avatar {
+  transition:
+    width calc(0.30s * var(--motion-scale)) var(--ios-decelerate),
+    height calc(0.30s * var(--motion-scale)) var(--ios-decelerate),
+    font-size calc(0.30s * var(--motion-scale)) var(--ios-decelerate),
+    transform 0.28s var(--spring-curve);
+}
+
+.home-collapsing-header.is-collapsed .home-header-avatar {
+  width: 30px;
+  height: 30px;
+  font-size: 14px;
+}
+
+.home-large-title {
+  letter-spacing: -0.015em;
+  transition:
+    font-size calc(0.28s * var(--motion-scale)) var(--ios-decelerate),
+    line-height calc(0.28s * var(--motion-scale)) var(--ios-decelerate);
+}
+
+.home-collapsing-header.is-collapsed .home-large-title {
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.home-header-subtitle {
+  max-height: 20px;
+  opacity: 1;
+  overflow: hidden;
+  transition:
+    max-height calc(0.26s * var(--motion-scale)) var(--ios-decelerate),
+    opacity calc(0.20s * var(--motion-scale)) ease,
+    margin-top calc(0.26s * var(--motion-scale)) var(--ios-decelerate);
+}
+
+.home-collapsing-header.is-collapsed .home-header-subtitle {
+  max-height: 0;
+  opacity: 0;
+  margin-top: 0;
+}
+
+.home-compact-pct {
+  max-width: 0;
+  opacity: 0;
+  padding-left: 0;
+  padding-right: 0;
+  margin-right: -4px;
+  overflow: hidden;
+  pointer-events: none;
+  transform: scale3d(0.84, 0.84, 1);
+  transition:
+    max-width calc(0.30s * var(--motion-scale)) var(--ios-decelerate),
+    opacity calc(0.22s * var(--motion-scale)) ease,
+    padding calc(0.28s * var(--motion-scale)) var(--ios-decelerate),
+    margin calc(0.28s * var(--motion-scale)) var(--ios-decelerate),
+    transform calc(0.30s * var(--motion-scale)) var(--spring-curve);
+}
+
+.home-collapsing-header.is-collapsed .home-compact-pct {
+  max-width: 58px;
+  opacity: 1;
+  padding-left: 8px;
+  padding-right: 8px;
+  margin-right: 0;
+  transform: scale3d(1, 1, 1);
+}
+
+.home-collapsing-header.is-collapsed .home-header-actions > button {
+  width: 32px;
+  height: 32px;
+}
+
+@media (min-width: 1024px) {
+  .home-collapsing-header {
+    top: calc(4.35rem + env(safe-area-inset-top, 0px));
+  }
+
+  .home-collapsing-header.is-collapsed .home-header-actions > button {
+    width: auto;
+    height: 32px;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+}
+
+/* ==================== داشبورد بنتو HyperOS 4 (۳ حلقه هم‌مرکز + استریک و هدف + مأموریت الان) ==================== */
+.bento-hero-grid {
+  contain: layout style;
+}
+
+.bento-tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--card-radius);
+  transition:
+    transform calc(0.28s * var(--motion-scale)) var(--hyperos-hover-curve),
+    border-color 0.22s ease,
+    background 0.24s ease;
+}
+
+@media (hover: hover) {
+  .bento-tile:hover {
+    border-color: rgba(var(--mint-accent-rgb), 0.22);
+  }
+}
+
+/* کاشی ۱: ۳ حلقه هم‌مرکز پیشرفت */
+.bento-ring-track {
+  stroke: var(--bento-ring-track);
+}
+
+.bento-ring-progress {
+  transition: stroke-dashoffset calc(0.68s * var(--motion-scale)) var(--ios-decelerate);
+}
+
+.bento-ring-tasks {
+  stroke: var(--bento-ring-tasks);
+}
+
+.bento-ring-habits {
+  stroke: var(--bento-ring-habits);
+}
+
+.bento-ring-focus {
+  stroke: var(--bento-ring-focus);
+}
+
+body:not(.gpu-tier-performance):not(.theme-light) .bento-ring-tasks {
+  filter: drop-shadow(0 0 4px rgba(var(--mint-accent-rgb), 0.34));
+}
+
+.bento-rings-center-pct {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11.5px;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.bento-dot-tasks {
+  background-color: var(--bento-ring-tasks);
+}
+
+.bento-dot-habits {
+  background-color: var(--bento-ring-habits);
+}
+
+.bento-dot-focus {
+  background-color: var(--bento-ring-focus);
+}
+
+.bento-legend-row {
+  line-height: 1.25;
+}
+
+/* کاشی ۲: استریک و هدف روزانه */
+.bento-streak-tile {
+  cursor: pointer;
+}
+
+.bento-streak-tile:active {
+  transform: scale3d(0.985, 0.985, 1);
+}
+
+.bento-rings-tile {
+  cursor: pointer;
+}
+
+.bento-rings-tile:active {
+  transform: scale3d(0.985, 0.985, 1);
+}
+
+/* کاشی ۳: مأموریت الان (Spotlight Mission) */
+.bento-spotlight-tile {
+  cursor: pointer;
+}
+
+.bento-spotlight-tile:active {
+  transform: scale3d(0.988, 0.988, 1);
+}
+
+.bento-spotlight-tile::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  bottom: 10px;
+  right: 0;
+  width: 3px;
+  border-radius: 999px;
+  background: var(--mint-accent);
+  opacity: 0.72;
+  transition: opacity 0.22s ease;
+}
+
+.bento-spotlight-tile.is-focus-running {
+  border-color: rgba(var(--mint-accent-rgb), 0.28) !important;
+  background: linear-gradient(
+    270deg,
+    rgba(var(--mint-accent-rgb), 0.08) 0%,
+    var(--glass-bg) 48%
+  );
+}
+
+.bento-spotlight-tile.is-focus-running::before {
+  opacity: 1;
+}
+
+.bento-spotlight-btn {
+  min-height: 32px;
+  min-width: 72px;
+  box-shadow: 0 4px 12px -4px rgba(var(--mint-accent-rgb), 0.36);
+}
+
+.bento-spotlight-btn.is-playing {
+  background: rgba(var(--mint-accent-rgb), 0.16) !important;
+  color: var(--mint-accent) !important;
+  border: 1px solid rgba(var(--mint-accent-rgb), 0.32);
+  box-shadow: none;
+}
+
+/* تنظیمات ظریف موبایل‌های با عرض کمتر از ۳۸۵ پیکسل برای جلوگیری از فشردگی کاشی‌های بنتو */
+@media (max-width: 385px) {
+  .bento-rings-tile {
+    padding: 11px;
+    gap: 8px;
+  }
+
+  .bento-rings-stage {
+    width: 78px;
+    height: 78px;
+  }
+
+  .bento-rings-center-pct {
+    font-size: 11px;
+  }
+
+  .bento-rings-legend {
+    gap: 6px;
+  }
+
+  .bento-legend-row span {
+    font-size: 10.5px;
+  }
+
+  .bento-streak-tile {
+    padding: 11px;
+  }
 }
 
 /* ==================== کنترل‌های سگمنتد یکدست و مینیمال (HyperOS 4 × iOS Clean Segmented Pills) ==================== */
@@ -1698,9 +1997,11 @@ body.theme-light .focus-min-chip.bg-\[\#7fd5d8\] {
   shape-rendering: geometricPrecision;
 }
 
-/* تغییر شکل برداری آیکون پخش / توقف در داینامیک آیلند */
+/* تغییر شکل برداری آیکون پخش / توقف در داینامیک آیلند و کاشی مأموریت الان */
 #island-toggle-morph-svg .morph-play-shape,
-#island-toggle-morph-svg .morph-pause-shape {
+#island-toggle-morph-svg .morph-pause-shape,
+#bento-spotlight-play-svg .morph-play-shape,
+#bento-spotlight-play-svg .morph-pause-shape {
   transform-box: fill-box;
   transform-origin: center;
   transition:
@@ -1708,24 +2009,30 @@ body.theme-light .focus-min-chip.bg-\[\#7fd5d8\] {
     opacity calc(0.2s * var(--motion-scale)) ease;
 }
 
-#island-toggle-morph-svg .morph-play-shape {
+#island-toggle-morph-svg .morph-play-shape,
+#bento-spotlight-play-svg .morph-play-shape {
   opacity: 1;
   transform: scale(1) rotate(0deg);
 }
 
-#island-toggle-morph-svg .morph-pause-shape {
+#island-toggle-morph-svg .morph-pause-shape,
+#bento-spotlight-play-svg .morph-pause-shape {
   opacity: 0;
   transform: scale(0.55) rotate(-90deg);
 }
 
 #island-toggle-morph-svg.is-playing .morph-play-shape,
-#island-toggle-timer-btn.is-playing #island-toggle-morph-svg .morph-play-shape {
+#island-toggle-timer-btn.is-playing #island-toggle-morph-svg .morph-play-shape,
+#bento-spotlight-play-svg.is-playing .morph-play-shape,
+#bento-spotlight-start-btn.is-playing #bento-spotlight-play-svg .morph-play-shape {
   opacity: 0;
   transform: scale(0.55) rotate(90deg);
 }
 
 #island-toggle-morph-svg.is-playing .morph-pause-shape,
-#island-toggle-timer-btn.is-playing #island-toggle-morph-svg .morph-pause-shape {
+#island-toggle-timer-btn.is-playing #island-toggle-morph-svg .morph-pause-shape,
+#bento-spotlight-play-svg.is-playing .morph-pause-shape,
+#bento-spotlight-start-btn.is-playing #bento-spotlight-play-svg .morph-pause-shape {
   opacity: 1;
   transform: scale(1) rotate(0deg);
 }
