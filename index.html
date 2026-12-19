@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="color-scheme" content="dark light" />
-  <meta name="theme-color" id="meta-theme-color" content="#000000" />
+  <meta name="theme-color" id="meta-theme-color" content="#0D1017" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -55,7 +55,81 @@
   </noscript>
   <link rel="stylesheet" href="./style.css" />
 </head>
-<body>
+<body data-alive-world="graphite">
+  <!-- ==================== موتور عدسی شکست نور واقعی Liquid Glass (iOS 27 × HyperOS 4 Optical Refraction) ==================== -->
+  <svg
+    id="df-liquid-optics-defs"
+    width="0"
+    height="0"
+    aria-hidden="true"
+    focusable="false"
+    style="position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none;"
+  >
+    <defs>
+      <!-- عدسی شکست نور کپسولی برای نوبار شناور پایین و داینامیک آیلند -->
+      <filter id="df-liquid-lens-pill" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feImage
+          href="data:image/png;base64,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"
+          x="0"
+          y="0"
+          width="100%"
+          height="100%"
+          preserveAspectRatio="none"
+          result="pillLensMap"
+        />
+        <feDisplacementMap
+          id="df-lens-pill-disp"
+          in="SourceGraphic"
+          in2="pillLensMap"
+          scale="16"
+          xChannelSelector="R"
+          yChannelSelector="G"
+        />
+      </filter>
+
+      <!-- عدسی قطره ذره‌بینی iOS 27 Glass Loupe با بزرگ‌نمایی لطیف مرکزی و انحنای لبه‌ای -->
+      <filter id="df-liquid-lens-loupe" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feImage
+          href="data:image/png;base64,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"
+          x="0"
+          y="0"
+          width="100%"
+          height="100%"
+          preserveAspectRatio="none"
+          result="loupeLensMap"
+        />
+        <feDisplacementMap
+          id="df-lens-loupe-disp"
+          in="SourceGraphic"
+          in2="loupeLensMap"
+          scale="22"
+          xChannelSelector="R"
+          yChannelSelector="G"
+        />
+      </filter>
+
+      <!-- عدسی نرم سطوح شناور و شیت‌های شیشه‌ای (Squircle Optical Rim) -->
+      <filter id="df-liquid-lens-surface" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feImage
+          href="data:image/png;base64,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"
+          x="0"
+          y="0"
+          width="100%"
+          height="100%"
+          preserveAspectRatio="none"
+          result="surfaceLensMap"
+        />
+        <feDisplacementMap
+          id="df-lens-surface-disp"
+          in="SourceGraphic"
+          in2="surfaceLensMap"
+          scale="12"
+          xChannelSelector="R"
+          yChannelSelector="G"
+        />
+      </filter>
+    </defs>
+  </svg>
   <!-- ==================== ست آیکون برداری یکدست (SF Symbols / Telegram Minimal SVG Sprite) ==================== -->
   <svg
     id="df-sf-icon-sprite"
@@ -198,7 +272,13 @@
       </symbol>
     </defs>
   </svg>
-  <div class="ambient-backdrop" aria-hidden="true"></div>
+  <!-- ==================== بوم اتمسفریک زنده ۴ دنیای Alive (HyperOS 4 × iOS 27 Depth Canvas) ==================== -->
+  <div id="df-alive-canvas" class="ambient-backdrop df-alive-canvas" aria-hidden="true">
+    <div class="alive-orb alive-orb-primary"></div>
+    <div class="alive-orb alive-orb-secondary"></div>
+    <div class="alive-orb alive-orb-accent"></div>
+    <div class="alive-horizon-sheen"></div>
+  </div>
   <div class="status-bar-scrim" aria-hidden="true"></div>
   <div class="nav-bar-scrim" aria-hidden="true"></div>
 
