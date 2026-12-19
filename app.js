@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '2.8.1';
+const APP_VERSION = '2.7.7';
 let audioCtx = null;
 let memoryFallbackStorage = null;
 let suppressNextCardClick = false;
@@ -125,8 +125,6 @@ const ACCENT_PALETTES = {
     lightRgb: '217, 119, 6',
   },
 };
-
-const ALIVE_WORLD_ORDER = ['graphite', 'glacier', 'aurora', 'porcelain'];
 
 const ALIVE_WORLDS = {
   graphite: {
@@ -1868,13 +1866,6 @@ function getAliveWorldMeta(worldId = state.aliveWorld) {
   return state.colorMode === 'light' ? ALIVE_WORLDS.porcelain : ALIVE_WORLDS.graphite;
 }
 
-function getNextAliveWorldMeta(worldId = state.aliveWorld) {
-  const curId = getAliveWorldMeta(worldId).id;
-  const idx = ALIVE_WORLD_ORDER.indexOf(curId);
-  const nextId = ALIVE_WORLD_ORDER[(idx + 1) % ALIVE_WORLD_ORDER.length];
-  return ALIVE_WORLDS[nextId] || ALIVE_WORLDS.graphite;
-}
-
 function setAliveWorld(worldId, options = {}) {
   const world = ALIVE_WORLDS[worldId];
   if (!world) return;
@@ -1894,16 +1885,16 @@ function setAliveWorld(worldId, options = {}) {
   saveState();
 
   if (notify && typeof triggerIslandToast === 'function') {
-    triggerIslandToast('✨', `دنیای زنده: ${world.label}`);
+    triggerIslandToast('✨', `تم پس‌زمینه: ${world.label}`);
   }
 }
 
-function cycleAliveWorld(notify = true) {
-  const nextWorld = getNextAliveWorldMeta(state.aliveWorld);
-  setAliveWorld(nextWorld.id, { syncAccent: false, notify });
+function toggleColorMode() {
+  const nextIsLight = state.colorMode !== 'light';
+  const targetWorldId = nextIsLight ? 'porcelain' : 'graphite';
+  setAliveWorld(targetWorldId, { syncAccent: false, notify: false });
   playTactileSound('pop');
   triggerHaptic(7);
-  return nextWorld;
 }
 
 function applyThemePreferences() {
@@ -1942,22 +1933,33 @@ function applyThemePreferences() {
 
   const summaryEl = document.getElementById('tg-val-appearance-summary');
   if (summaryEl) {
-    summaryEl.textContent = `${world.shortLabel} • ${palette.label} ‹`;
+    summaryEl.textContent = `${isLight ? 'روز' : 'شب'} • ${palette.label} ‹`;
   }
 
-  const nextWorld = getNextAliveWorldMeta(world.id);
   const dayNightLabel = document.getElementById('tg-day-night-label');
   if (dayNightLabel) {
-    dayNightLabel.textContent = `دنیای زنده: ${world.label} • بعدی: ${nextWorld.shortLabel}`;
+    dayNightLabel.textContent = isLight
+      ? 'تغییر به حالت شب (Dark Mode)'
+      : 'تغییر به حالت روز (Light Mode)';
+  }
+
+  const topModeBtn = document.getElementById('tg-top-mode-btn');
+  if (topModeBtn) {
+    topModeBtn.title = isLight ? 'تغییر به حالت شب' : 'تغییر به حالت روز';
+    topModeBtn.innerHTML = renderSfIconHtml(
+      isLight ? 'sun' : 'moon',
+      'w-4 h-4',
+      isLight ? 'text-amber-500' : 'text-white'
+    );
   }
 
   const railThemeBtn = document.getElementById('rail-theme-btn');
   if (railThemeBtn) {
-    railThemeBtn.title = `تغییر دنیای زنده (فعلی: ${world.label})`;
+    railThemeBtn.title = isLight ? 'تغییر به حالت شب' : 'تغییر به حالت روز';
     railThemeBtn.innerHTML = renderSfIconHtml(
-      world.icon || (isLight ? 'sun' : 'moon'),
+      isLight ? 'sun' : 'moon',
       'w-4 h-4',
-      isLight ? 'text-amber-500' : 'text-[#7fd5d8]'
+      isLight ? 'text-amber-500' : 'text-slate-200'
     );
   }
 
@@ -8426,27 +8428,14 @@ function renderCommandPaletteList(queryText = '') {
       },
     },
     {
-      icon: getNextAliveWorldMeta().icon || 'sparkles',
-      title: `تغییر دنیای زنده به «${getNextAliveWorldMeta().label}»`,
-      sub: `فعلی: ${getAliveWorldMeta().label} • چرخش بین ۴ دنیای Alive`,
+      icon: state.colorMode === 'dark' ? 'sun' : 'moon',
+      title: state.colorMode === 'dark' ? 'تغییر به حالت روز (Light Mode)' : 'تغییر به حالت شب (Dark Mode)',
+      sub: 'تغییر حالت تاریک و روشن برنامه',
       action: () => {
         closeModal('command-palette-modal');
-        cycleAliveWorld(true);
+        toggleColorMode();
       },
     },
-    ...ALIVE_WORLD_ORDER.filter((wId) => wId !== state.aliveWorld).map((wId) => {
-      const w = ALIVE_WORLDS[wId];
-      return {
-        icon: w.icon,
-        title: `دنیای زنده: ${w.label} (${w.english})`,
-        sub: w.desc,
-        action: () => {
-          closeModal('command-palette-modal');
-          setAliveWorld(w.id, { syncAccent: false, notify: true });
-          playTactileSound('pop');
-        },
-      };
-    }),
     {
       icon: 'chart',
       title: 'نمایش آمار و نمودار راداری رشد',
@@ -9768,7 +9757,7 @@ function initApp() {
   headerAvatarBtn?.addEventListener('click', () => openProfileModal(headerAvatarBtn));
   document.getElementById('rail-cmd-btn')?.addEventListener('click', openCommandPalette);
   document.getElementById('rail-theme-btn')?.addEventListener('click', () => {
-    cycleAliveWorld(true);
+    toggleColorMode();
   });
 
   document.getElementById('privacy-quick-btn')?.addEventListener('click', () => {
@@ -10266,11 +10255,8 @@ function initApp() {
   document.getElementById('tg-top-export-btn')?.addEventListener('click', exportBackupJsonFile);
   document.getElementById('download-json-modal-btn')?.addEventListener('click', exportBackupJsonFile);
 
-  const handleAliveWorldCycle = () => {
-    cycleAliveWorld(true);
-  };
-  document.getElementById('tg-top-mode-btn')?.addEventListener('click', handleAliveWorldCycle);
-  document.getElementById('tg-switch-day-night-btn')?.addEventListener('click', handleAliveWorldCycle);
+  document.getElementById('tg-top-mode-btn')?.addEventListener('click', toggleColorMode);
+  document.getElementById('tg-switch-day-night-btn')?.addEventListener('click', toggleColorMode);
 
   document.getElementById('tg-row-gpu-mode')?.addEventListener('click', () => {
     const modes = ['auto', 'ultra', 'balanced', 'performance'];
