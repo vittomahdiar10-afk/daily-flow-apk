@@ -3254,20 +3254,25 @@ body.island-legacy-box .island-metaball-stage {
   width: min(84vw, 226px);
 }
 
-/* هم‌پوشانی نرم (Crossfade) بین لایه برداری و قاب شیشه‌ای بدون لمس متن‌ها و حلقه پیشرفت */
+/* تحویل اتمی یک‌فریمی بین لایه برداری SVG و قاب CSS (حذف کامل سایه دوبل و سایه‌افتادن روی متن و نقطه سبز) */
+.island-stage[data-island-separation="teardrop"].is-teardrop-morphing:not(.is-sheet-hidden):not(.is-island-expanded) .obsidian-shell:not(.is-expanded) {
+  filter: none !important;
+}
+
 .island-stage[data-island-separation="teardrop"].is-teardrop-morphing:not(.is-sheet-hidden):not(.is-island-expanded) .obsidian-shell:not(.is-expanded) .island-gpu-rim,
 .island-stage[data-island-separation="teardrop"].is-teardrop-morphing:not(.is-sheet-hidden):not(.is-island-expanded) .obsidian-shell:not(.is-expanded) .island-gpu-core {
-  opacity: var(--td-shell-opacity, 0);
+  opacity: 0 !important;
   transition: none !important;
 }
 
 .island-stage[data-island-separation="teardrop"].is-teardrop-morphing:not(.is-sheet-hidden):not(.is-island-expanded) .island-satellite-shell {
-  box-shadow: none;
+  box-shadow: none !important;
+  filter: none !important;
 }
 
 .island-stage[data-island-separation="teardrop"].is-teardrop-morphing:not(.is-sheet-hidden):not(.is-island-expanded) .island-satellite-shell::before,
 .island-stage[data-island-separation="teardrop"].is-teardrop-morphing:not(.is-sheet-hidden):not(.is-island-expanded) .island-satellite-sheen {
-  opacity: var(--td-shell-opacity, 0);
+  opacity: 0 !important;
   transition: none !important;
 }
 
@@ -3328,7 +3333,8 @@ body.island-legacy-box .island-metaball-stage {
   border-radius: 999px;
   background: transparent;
   border: none;
-  box-shadow: 0 12px 32px -6px rgba(0, 0, 0, 0.72);
+  box-shadow: none;
+  filter: var(--island-drop-shadow);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -3344,11 +3350,10 @@ body.island-legacy-box .island-metaball-stage {
   transform: translate3d(var(--sat-x), var(--sat-y), 0) scale3d(0.72, 0.84, 1);
   transition:
     transform calc(0.48s * var(--motion-scale)) cubic-bezier(0.22, 1.16, 0.36, 1),
-    opacity calc(0.20s * var(--motion-scale)) ease,
-    box-shadow 0.16s ease;
+    opacity calc(0.20s * var(--motion-scale)) ease;
 }
 
-/* لایه شیشه مات یکدست کپسول دوم (هم‌رنگ مطلق با Teardrop و بلور بومی ۱۲۰ فریم) */
+/* لایه بدنه یکدست کپسول دوم بدون backdrop-filter برای هم‌رنگی مطلق و بدون چشمک با لایه SVG */
 .island-satellite-shell::before {
   content: "";
   position: absolute;
@@ -3357,15 +3362,13 @@ body.island-legacy-box .island-metaball-stage {
   border-radius: inherit;
   background: var(--island-bg);
   border: none;
-  backdrop-filter: var(--lg-blur);
-  -webkit-backdrop-filter: var(--lg-blur);
   box-shadow: none;
   pointer-events: none;
   opacity: 1;
 }
 
 body.theme-light .island-satellite-shell {
-  box-shadow: 0 8px 24px -6px rgba(15, 23, 42, 0.12);
+  box-shadow: none;
 }
 
 body.theme-light .island-satellite-shell::before {
@@ -3576,8 +3579,6 @@ body[data-alive-world="porcelain"] .obsidian-shell.is-expanded .island-gpu-rim {
   inset: 0;
   pointer-events: none;
   background: var(--island-bg);
-  backdrop-filter: var(--lg-blur);
-  -webkit-backdrop-filter: var(--lg-blur);
   box-shadow: none;
   clip-path: inset(0px var(--island-inset-x) var(--island-inset-b) var(--island-inset-x) round var(--island-radius));
   overflow: hidden;
@@ -3918,13 +3919,13 @@ body.theme-light #island-quick-complete-btn {
 
 .island-stage[data-island-content-blur="true"]:not(.is-satellite-visible) .island-satellite-content {
   opacity: 0;
-  filter: blur(4px);
-  transform: scale3d(0.84, 0.84, 1);
+  filter: none;
+  transform: scale3d(0.88, 0.88, 1);
 }
 
 .island-stage[data-island-content-blur="true"].is-satellite-visible .island-satellite-content {
   opacity: 1;
-  filter: blur(0px);
+  filter: none;
   transform: scale3d(1, 1, 1);
 }
 
@@ -4003,8 +4004,8 @@ body.gpu-tier-performance .island-layer.is-content-morphing,
     opacity: 1;
   }
   50% {
-    transform: scale(1.24);
-    opacity: 0.72;
+    transform: scale(1.1);
+    opacity: 0.9;
   }
 }
 
