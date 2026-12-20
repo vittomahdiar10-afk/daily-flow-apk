@@ -1332,21 +1332,15 @@
     </div>
 
     <div id="tab-view-settings" class="tab-view hidden is-tab-hidden max-w-2xl mx-auto">
-      <div id="tg-settings-main" class="flex flex-col gap-4">
-        <div class="flex items-center justify-between">
-          <button
-            id="tg-top-sync-btn"
-            type="button"
-            title="انتقال سریع بین دستگاه‌ها"
-            class="spring-btn w-10 h-10 rounded-full liquid-surface-fast flex items-center justify-center text-white cursor-pointer"
-          >
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 013.75 9.375v-4.5zM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5zM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0113.5 9.375v-4.5z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 6.75h.75v.75h-.75v-.75zM6.75 16.5h.75v.75h-.75v-.75zM16.5 6.75h.75v.75h-.75v-.75zM13.5 13.5h.75v.75h-.75v-.75zM13.5 19.5h.75v.75h-.75v-.75zM19.5 13.5h.75v.75h-.75v-.75zM19.5 19.5h.75v.75h-.75v-.75zM16.5 16.5h.75v.75h-.75v-.75z" />
-            </svg>
-          </button>
+      <div id="tg-settings-main" class="settings-v3-stack flex flex-col gap-4">
+        <!-- ==================== هدر فضایی تنظیمات (HyperOS 4 × iOS 27 Large Title + نوار ابزار سریع) ==================== -->
+        <div class="settings-hero-topbar flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <h1 class="text-xl sm:text-[22px] font-black text-white leading-tight truncate">تنظیمات</h1>
+            <p class="text-[11px] text-[#93a3a5] mt-0.5 truncate">شخصی‌سازی، اعلان‌ها و مدیریت آفلاین</p>
+          </div>
 
-          <div class="flex items-center gap-1.5 rounded-full liquid-surface-fast px-2 py-1">
+          <div class="settings-top-actions flex items-center gap-1.5 rounded-full liquid-surface-fast px-1.5 py-1 shrink-0">
             <button
               id="tg-top-mode-btn"
               type="button"
@@ -1355,6 +1349,17 @@
             >
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+              </svg>
+            </button>
+            <button
+              id="tg-top-sync-btn"
+              type="button"
+              title="انتقال سریع بین دستگاه‌ها"
+              class="spring-btn w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-white cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 013.75 9.375v-4.5zM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5zM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0113.5 9.375v-4.5z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 6.75h.75v.75h-.75v-.75zM6.75 16.5h.75v.75h-.75v-.75zM16.5 6.75h.75v.75h-.75v-.75zM13.5 13.5h.75v.75h-.75v-.75zM13.5 19.5h.75v.75h-.75v-.75zM19.5 13.5h.75v.75h-.75v-.75zM19.5 19.5h.75v.75h-.75v-.75zM16.5 16.5h.75v.75h-.75v-.75z" />
               </svg>
             </button>
             <button
@@ -1374,89 +1379,149 @@
               class="spring-btn w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-white cursor-pointer"
             >
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 12.75a.75.75 0 110-1.5.75.75 0 010 1.5zM12 18.75a.75.75 0 110-1.5.75.75 0 010 1.5z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
               </svg>
             </button>
           </div>
         </div>
 
-        <div class="flex flex-col items-center text-center pt-1 pb-2">
-          <button
-            id="tg-profile-avatar-btn"
-            type="button"
-            class="spring-btn relative group cursor-pointer"
-            aria-label="تغییر آواتار و پروفایل"
-          >
-            <div class="avatar-surface w-[84px] h-[84px] rounded-full flex items-center justify-center text-4xl overflow-hidden">
-              <span id="tg-profile-avatar-display" class="w-full h-full flex items-center justify-center">🧑‍💻</span>
+        <!-- ==================== کارت پروفایل شیشه‌ای بزرگ (HyperOS 4 Spatial Profile Card) ==================== -->
+        <section id="settings-profile-hero-card" class="settings-profile-card liquid-surface-fast p-4 flex flex-col gap-3.5" aria-label="کارت پروفایل کاربر">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3.5 min-w-0 flex-1">
+              <button
+                id="tg-profile-avatar-btn"
+                type="button"
+                class="spring-btn relative group shrink-0 cursor-pointer"
+                aria-label="تغییر آواتار و پروفایل"
+              >
+                <div class="settings-profile-avatar-ring avatar-surface w-[68px] h-[68px] rounded-full flex items-center justify-center text-3xl overflow-hidden">
+                  <span id="tg-profile-avatar-display" class="w-full h-full flex items-center justify-center">🧑‍💻</span>
+                </div>
+                <span style="border-color: var(--glass-bg);" class="w-[24px] h-[24px] rounded-full bg-[#7fd5d8] text-[#0b1617] border-2 flex items-center justify-center absolute -bottom-0.5 -left-0.5 shadow-sm">
+                  <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.1">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
+                  </svg>
+                </span>
+              </button>
+
+              <div class="min-w-0 flex-1 text-right">
+                <h2 id="tg-profile-name-display" class="text-base sm:text-lg font-black text-white truncate leading-snug">دوست من</h2>
+                <p id="tg-profile-bio-display" class="text-xs text-[#93a3a5] mt-0.5 truncate">تمرکز عمیق و پیشرفت روزانه</p>
+              </div>
             </div>
-            <span style="border-color: var(--bg-primary);" class="w-[26px] h-[26px] rounded-full bg-[#7fd5d8] text-[#0b1617] border-2 flex items-center justify-center absolute bottom-0 left-0">
-              <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
-              </svg>
-            </span>
+
+            <button
+              id="tg-row-profile"
+              type="button"
+              class="settings-profile-edit-btn spring-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-white/[0.07] hover:bg-white/15 border border-white/10 text-[11px] font-bold text-white shrink-0 cursor-pointer"
+            >
+              <span>ویرایش</span>
+              <span class="text-xs text-[#93a3a5]" aria-hidden="true">‹</span>
+            </button>
+          </div>
+
+          <div class="settings-profile-metrics grid grid-cols-3 gap-2 pt-2.5 border-t border-white/[0.07]">
+            <div class="settings-mini-metric rounded-xl px-2.5 py-2 flex flex-col items-center justify-center text-center gap-0.5">
+              <span class="text-[10px] font-semibold text-[#93a3a5]">استریک</span>
+              <span id="settings-profile-streak" class="inline-flex items-center gap-1 text-xs font-extrabold text-amber-300 tabular-nums">۱ روز</span>
+            </div>
+            <div class="settings-mini-metric rounded-xl px-2.5 py-2 flex flex-col items-center justify-center text-center gap-0.5">
+              <span class="text-[10px] font-semibold text-[#93a3a5]">انجام امروز</span>
+              <span id="settings-profile-tasks-count" class="text-xs font-extrabold text-[#7fd5d8] tabular-nums">۰/۰</span>
+            </div>
+            <div class="settings-mini-metric rounded-xl px-2.5 py-2 flex flex-col items-center justify-center text-center gap-0.5">
+              <span class="text-[10px] font-semibold text-[#93a3a5]">تمرکز امروز</span>
+              <span id="settings-profile-focus-mins" class="text-xs font-extrabold text-white tabular-nums">۰ دقیقه</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== کاشی‌های بنتو دوگانه شخصی‌سازی (HyperOS 4 Studio Tiles) ==================== -->
+        <section class="settings-studio-bento grid grid-cols-2 gap-2.5" aria-label="شخصی‌سازی ظاهری و داینامیک آیلند">
+          <button id="tg-row-appearance" type="button" class="settings-bento-tile liquid-surface-fast p-3.5 text-right flex flex-col justify-between gap-3 cursor-pointer">
+            <div class="flex items-center justify-between gap-2 w-full">
+              <span class="tg-icon-circle bg-[#f59e0b]">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4.098 19.902a3.75 3.75 0 005.304 0l6.401-6.402M6.75 21A3.75 3.75 0 013 17.25V4.125C3 3.504 3.504 3 4.125 3h5.25c.621 0 1.125.504 1.125 1.125v4.072M6.75 21a3.75 3.75 0 003.75-3.75V8.197M6.75 21h13.125c.621 0 1.125-.504 1.125-1.125v-5.25c0-.621-.504-1.125-1.125-1.125h-4.072M10.5 8.197l2.88-2.88c.438-.439 1.15-.439 1.59 0l3.712 3.713c.44.44.44 1.152 0 1.59l-2.879 2.88M6.75 17.25h.008v.008H6.75v-.008z" />
+                </svg>
+              </span>
+              <span class="settings-tile-swatches inline-flex items-center gap-1" aria-hidden="true">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#7fd5d8]"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-[#60a5fa]"></span>
+                <span class="w-2.5 h-2.5 rounded-full bg-[#fbbf24]"></span>
+              </span>
+            </div>
+            <div class="min-w-0">
+              <div class="text-[13.5px] font-extrabold text-white truncate">ظاهر و تم‌ها</div>
+              <div id="tg-val-appearance-summary" class="text-[11px] font-bold text-[#7fd5d8] mt-0.5 truncate">شب • نعنایی ‹</div>
+            </div>
           </button>
 
-          <h2 id="tg-profile-name-display" class="text-lg font-extrabold text-white mt-3">دوست من</h2>
-          <p id="tg-profile-bio-display" class="text-xs text-[#93a3a5] mt-0.5">تمرکز عمیق و پیشرفت روزانه</p>
-        </div>
+          <button id="tg-row-island" type="button" class="settings-bento-tile liquid-surface-fast p-3.5 text-right flex flex-col justify-between gap-3 cursor-pointer">
+            <div class="flex items-center justify-between gap-2 w-full">
+              <span class="tg-icon-circle bg-[#8b5cf6]">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+                  <rect x="8.5" y="8" width="13" height="8" rx="4" />
+                  <circle cx="4.5" cy="12" r="2.5" />
+                </svg>
+              </span>
+              <span class="settings-island-mini-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/10" aria-hidden="true">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#7fd5d8]"></span>
+                <span class="w-4 h-1.5 rounded-full bg-white/35"></span>
+              </span>
+            </div>
+            <div class="min-w-0">
+              <div class="text-[13.5px] font-extrabold text-white truncate">داینامیک آیلند</div>
+              <div id="tg-val-island-summary" class="text-[11px] font-bold text-[#7fd5d8] mt-0.5 truncate">قطره‌ای ‹</div>
+            </div>
+          </button>
+        </section>
 
-        <div class="flex flex-col gap-1.5">
-          <span class="text-[11px] font-bold text-[#7fd5d8] px-2">حساب و شخصی‌سازی</span>
-          <div class="liquid-surface-fast rounded-2xl overflow-hidden divide-y divide-white/[0.07]">
-            <button id="tg-row-profile" type="button" class="tg-settings-row">
-              <div class="flex items-center gap-3 min-w-0">
-                <span class="tg-icon-circle bg-[#0ea5e9]">
-                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
-                  </svg>
-                </span>
-                <div class="min-w-0">
-                  <div class="text-sm font-semibold text-white">پروفایل و نام نمایشی</div>
-                  <div class="text-[11px] text-[#93a3a5] truncate">تصویر پروفایل، نام و شعار روزانه</div>
-                </div>
-              </div>
-              <span class="text-xs text-[#93a3a5]">‹</span>
-            </button>
+        <!-- ==================== کاشی‌های کنترلی سه‌تایی سریع (هدف روزانه • مدت تمرکز • پوشه پیش‌فرض) ==================== -->
+        <section class="settings-quick-trio grid grid-cols-3 gap-2" aria-label="تنظیمات سریع روزانه">
+          <button id="tg-row-daily-goal" type="button" class="settings-bento-tile settings-quick-chip liquid-surface-fast p-3 text-right flex flex-col justify-between gap-2 cursor-pointer">
+            <span class="tg-icon-circle bg-[#10b981]">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+              </svg>
+            </span>
+            <div class="min-w-0">
+              <div class="text-[10.5px] font-semibold text-[#93a3a5] truncate">هدف روزانه</div>
+              <div id="tg-val-daily-goal" class="text-xs font-extrabold text-white mt-0.5 truncate">۵ کار</div>
+            </div>
+          </button>
 
-            <button id="tg-row-appearance" type="button" class="tg-settings-row">
-              <div class="flex items-center gap-3 min-w-0">
-                <span class="tg-icon-circle bg-[#f59e0b]">
-                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.098 19.902a3.75 3.75 0 005.304 0l6.401-6.402M6.75 21A3.75 3.75 0 013 17.25V4.125C3 3.504 3.504 3 4.125 3h5.25c.621 0 1.125.504 1.125 1.125v4.072M6.75 21a3.75 3.75 0 003.75-3.75V8.197M6.75 21h13.125c.621 0 1.125-.504 1.125-1.125v-5.25c0-.621-.504-1.125-1.125-1.125h-4.072M10.5 8.197l2.88-2.88c.438-.439 1.15-.439 1.59 0l3.712 3.713c.44.44.44 1.152 0 1.59l-2.879 2.88M6.75 17.25h.008v.008H6.75v-.008z" />
-                  </svg>
-                </span>
-                <div class="min-w-0">
-                  <div class="text-sm font-semibold text-white">تنظیمات ظاهر، تم و رندر گرافیکی</div>
-                  <div class="text-[11px] text-[#93a3a5] truncate">حالت روز/شب، رنگ تم و بهینه‌سازی فریم‌ریت</div>
-                </div>
-              </div>
-              <span id="tg-val-appearance-summary" class="text-xs font-semibold text-[#7fd5d8] shrink-0">شب • نعنایی ‹</span>
-            </button>
+          <button id="tg-row-focus-duration" type="button" class="settings-bento-tile settings-quick-chip liquid-surface-fast p-3 text-right flex flex-col justify-between gap-2 cursor-pointer">
+            <span class="tg-icon-circle bg-[#6366f1]">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+            </span>
+            <div class="min-w-0">
+              <div class="text-[10.5px] font-semibold text-[#93a3a5] truncate">تایمر تمرکز</div>
+              <div id="tg-val-focus-duration" class="ltr font-mono text-xs font-extrabold text-white mt-0.5 truncate text-right">25m</div>
+            </div>
+          </button>
 
-            <button id="tg-row-island" type="button" class="tg-settings-row">
-              <div class="flex items-center gap-3 min-w-0">
-                <span class="tg-icon-circle bg-[#8b5cf6]">
-                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
-                    <rect x="8.5" y="8" width="13" height="8" rx="4" />
-                    <circle cx="4.5" cy="12" r="2.5" />
-                  </svg>
-                </span>
-                <div class="min-w-0">
-                  <div class="text-sm font-semibold text-white">تنظیمات داینامیک آیلند</div>
-                  <div class="text-[11px] text-[#93a3a5] truncate">سبک جداسازی، حلقه پیشرفت، بلور و بازخورد لمسی</div>
-                </div>
-              </div>
-              <span id="tg-val-island-summary" class="text-xs font-semibold text-[#7fd5d8] shrink-0">قطره‌ای ‹</span>
-            </button>
-          </div>
-        </div>
+          <button id="tg-row-default-category" type="button" class="settings-bento-tile settings-quick-chip liquid-surface-fast p-3 text-right flex flex-col justify-between gap-2 cursor-pointer">
+            <span class="tg-icon-circle bg-[#3b82f6]">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" />
+              </svg>
+            </span>
+            <div class="min-w-0">
+              <div class="text-[10.5px] font-semibold text-[#93a3a5] truncate">پوشه پیش‌فرض</div>
+              <div id="tg-val-default-category" class="text-xs font-extrabold text-white mt-0.5 truncate">✨ شخصی</div>
+            </div>
+          </button>
+        </section>
 
-        <!-- ==================== بخش اعلان‌ها و یادآورها ==================== -->
-        <div class="flex flex-col gap-1.5">
-          <span class="text-[11px] font-bold text-[#7fd5d8] px-2">اعلان‌ها و یادآورها</span>
-          <div class="liquid-surface-fast rounded-2xl overflow-hidden divide-y divide-white/[0.07]">
+        <!-- ==================== گروه ۱: اعلان‌ها و یادآورها ==================== -->
+        <div class="settings-group-block flex flex-col gap-1.5">
+          <span class="settings-group-label text-[11px] font-bold text-[#7fd5d8] px-2">اعلان‌ها و یادآورها</span>
+          <div class="settings-group-card liquid-surface-fast rounded-2xl overflow-hidden divide-y divide-white/[0.07]">
             <button id="tg-row-notif-permission" type="button" class="tg-settings-row">
               <div class="flex items-center gap-3 min-w-0">
                 <span class="tg-icon-circle bg-[#06b6d4]">
@@ -1528,54 +1593,10 @@
           </div>
         </div>
 
-        <div class="flex flex-col gap-1.5">
-          <span class="text-[11px] font-bold text-[#7fd5d8] px-2">تمرکز و رفتار هوشمند</span>
-          <div class="liquid-surface-fast rounded-2xl overflow-hidden divide-y divide-white/[0.07]">
-            <button id="tg-row-daily-goal" type="button" class="tg-settings-row">
-              <div class="flex items-center gap-3 min-w-0">
-                <span class="tg-icon-circle bg-[#10b981]">
-                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
-                  </svg>
-                </span>
-                <div class="min-w-0">
-                  <div class="text-sm font-semibold text-white">هدف تعداد کار روزانه</div>
-                  <div class="text-[11px] text-[#93a3a5] truncate">تعداد کار هدف برای تکمیل نوار پیشرفت</div>
-                </div>
-              </div>
-              <span id="tg-val-daily-goal" class="text-xs font-bold text-[#7fd5d8] shrink-0">۵ کار</span>
-            </button>
-
-            <button id="tg-row-focus-duration" type="button" class="tg-settings-row">
-              <div class="flex items-center gap-3 min-w-0">
-                <span class="tg-icon-circle bg-[#6366f1]">
-                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </span>
-                <div class="min-w-0">
-                  <div class="text-sm font-semibold text-white">مدت پیش‌فرض تایمر تمرکز</div>
-                  <div class="text-[11px] text-[#93a3a5] truncate">زمان پیش‌فرض در داینامیک آیلند و تب تمرکز</div>
-                </div>
-              </div>
-              <span id="tg-val-focus-duration" class="ltr font-mono text-xs font-bold text-[#7fd5d8] shrink-0">25m</span>
-            </button>
-
-            <button id="tg-row-default-category" type="button" class="tg-settings-row">
-              <div class="flex items-center gap-3 min-w-0">
-                <span class="tg-icon-circle bg-[#3b82f6]">
-                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" />
-                  </svg>
-                </span>
-                <div class="min-w-0">
-                  <div class="text-sm font-semibold text-white">پوشه پیش‌فرض تسک جدید</div>
-                  <div class="text-[11px] text-[#93a3a5] truncate">دسته‌بندی اولیه هنگام باز کردن برنامه</div>
-                </div>
-              </div>
-              <span id="tg-val-default-category" class="text-xs font-semibold text-[#7fd5d8] shrink-0">شخصی</span>
-            </button>
-
+        <!-- ==================== گروه ۲: رفتار هوشمند، پوشه‌ها و حریم خصوصی ==================== -->
+        <div class="settings-group-block flex flex-col gap-1.5">
+          <span class="settings-group-label text-[11px] font-bold text-[#7fd5d8] px-2">رفتار هوشمند، پوشه‌ها و صدا</span>
+          <div class="settings-group-card liquid-surface-fast rounded-2xl overflow-hidden divide-y divide-white/[0.07]">
             <button id="tg-row-manage-folders" type="button" class="tg-settings-row">
               <div class="flex items-center gap-3 min-w-0">
                 <span class="tg-icon-circle bg-[#0ea5e9]">
@@ -1584,8 +1605,8 @@
                   </svg>
                 </span>
                 <div class="min-w-0">
-                  <div class="text-sm font-semibold text-white">پوشه‌های سفارشی (Chat Folders)</div>
-                  <div class="text-[11px] text-[#93a3a5] truncate">ساخت دسته‌بندی دلخواه با ایموجی</div>
+                  <div class="text-sm font-semibold text-white">پوشه‌های سفارشی</div>
+                  <div class="text-[11px] text-[#93a3a5] truncate">ساخت و مدیریت دسته‌بندی‌های دلخواه با ایموجی</div>
                 </div>
               </div>
               <span id="tg-val-folders-count" class="text-xs font-semibold text-[#7fd5d8] shrink-0">۴ پوشه ‹</span>
@@ -1605,12 +1626,7 @@
               </div>
               <span id="tg-switch-autosort" class="tg-switch"><span class="tg-switch-knob block"></span></span>
             </button>
-          </div>
-        </div>
 
-        <div class="flex flex-col gap-1.5">
-          <span class="text-[11px] font-bold text-[#7fd5d8] px-2">حریم خصوصی، داده‌ها و صدا</span>
-          <div class="liquid-surface-fast rounded-2xl overflow-hidden divide-y divide-white/[0.07]">
             <button id="tg-row-privacy" type="button" class="tg-settings-row">
               <div class="flex items-center gap-3 min-w-0">
                 <span class="tg-icon-circle bg-[#22c55e]">
@@ -1640,7 +1656,13 @@
               </div>
               <span id="tg-switch-sound" class="tg-switch is-on"><span class="tg-switch-knob block"></span></span>
             </button>
+          </div>
+        </div>
 
+        <!-- ==================== گروه ۳: داده‌ها، پشتیبان و بروزرسانی ==================== -->
+        <div class="settings-group-block flex flex-col gap-1.5">
+          <span class="settings-group-label text-[11px] font-bold text-[#7fd5d8] px-2">حافظه، پشتیبان و نسخه برنامه</span>
+          <div class="settings-group-card liquid-surface-fast rounded-2xl overflow-hidden divide-y divide-white/[0.07]">
             <button id="tg-row-storage" type="button" class="tg-settings-row">
               <div class="flex items-center gap-3 min-w-0">
                 <span class="tg-icon-circle bg-[#6366f1]">
@@ -1670,12 +1692,7 @@
               </div>
               <span class="text-xs text-[#93a3a5]">‹</span>
             </button>
-          </div>
-        </div>
 
-        <div class="flex flex-col gap-1.5">
-          <span class="text-[11px] font-bold text-[#7fd5d8] px-2">نسخه و بروزرسانی برنامه</span>
-          <div class="liquid-surface-fast rounded-2xl overflow-hidden divide-y divide-white/[0.07]">
             <button id="tg-row-app-update" type="button" class="tg-settings-row">
               <div class="flex items-center gap-3 min-w-0">
                 <span class="tg-icon-circle bg-[#0ea5e9]">
@@ -1685,21 +1702,22 @@
                 </span>
                 <div class="min-w-0">
                   <div class="text-sm font-semibold text-white">نسخه برنامه و بررسی بروزرسانی</div>
-                  <div id="tg-app-update-subtext" class="text-[11px] text-[#93a3a5] truncate">نسخه فعلی v2.7.6 • بررسی وضعیت آپدیت</div>
+                  <div id="tg-app-update-subtext" class="text-[11px] text-[#93a3a5] truncate">نسخه فعلی v2.7.7 • بررسی وضعیت آپدیت</div>
                 </div>
               </div>
-              <span id="tg-val-app-update" class="ltr font-mono text-xs font-bold text-[#7fd5d8] shrink-0">v2.7.6 ✓</span>
+              <span id="tg-val-app-update" class="ltr font-mono text-xs font-bold text-[#7fd5d8] shrink-0">v2.7.7 ✓</span>
             </button>
           </div>
         </div>
 
         <p class="text-center text-[11px] text-[#7d8e90] pt-1">
-          Daily Flow Glass Studio • فیزیک فنری iOS و HyperOS
+          Daily Flow Glass Studio • HyperOS 4 × iOS 27
         </p>
       </div>
 
-      <div id="tg-appearance-subpage" class="hidden flex-col gap-4">
-        <div class="flex items-center justify-between">
+      <!-- ==================== زیرصفحه ظاهر، گالری ۴ دنیای زنده و تم‌های رنگی ==================== -->
+      <div id="tg-appearance-subpage" class="settings-subpage-shell hidden flex-col gap-4">
+        <div class="settings-subpage-header flex items-center justify-between gap-2">
           <button
             id="tg-appearance-back-btn"
             type="button"
@@ -1708,7 +1726,7 @@
             <svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-arrow-right" /></svg>
             <span>بازگشت</span>
           </button>
-          <h2 class="text-sm font-extrabold text-white">تنظیمات ظاهر و موتور گرافیکی</h2>
+          <h2 class="text-sm font-extrabold text-white">ظاهر، دنیاهای زنده و گرافیک</h2>
           <span class="w-16"></span>
         </div>
 
@@ -1733,7 +1751,97 @@
           </div>
         </div>
 
+        <!-- ==================== گالری افقی زنده ۴ دنیای پس‌زمینه (Alive Worlds) در کنار ۴ تم رنگی ==================== -->
         <div class="liquid-surface-fast rounded-2xl overflow-hidden divide-y divide-white/[0.07]">
+          <div class="p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-[#7fd5d8]">دنیاهای پس‌زمینه (Alive Worlds)</span>
+              <span id="tg-val-alive-world" class="text-[11px] font-bold text-[#93a3a5]">گرافیت نرم</span>
+            </div>
+
+            <div id="alive-worlds-gallery" class="alive-worlds-gallery flex items-stretch gap-2.5 overflow-x-auto no-scrollbar pb-0.5" role="radiogroup" aria-label="انتخاب دنیای پس‌زمینه">
+              <button
+                type="button"
+                data-alive-world-btn="graphite"
+                role="radio"
+                aria-checked="true"
+                class="alive-world-card is-selected spring-btn shrink-0 w-[124px] rounded-2xl p-2 border border-white/10 flex flex-col gap-2 text-right cursor-pointer"
+              >
+                <span class="alive-world-preview world-preview-graphite w-full h-16 rounded-xl p-2 flex flex-col justify-between overflow-hidden" aria-hidden="true">
+                  <span class="alive-mini-island mx-auto w-11 h-2 rounded-full"></span>
+                  <span class="alive-mini-card w-full h-6 rounded-lg px-1.5 flex items-center justify-between">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#7fd5d8]"></span>
+                    <span class="w-10 h-1.5 rounded-full bg-white/30"></span>
+                  </span>
+                </span>
+                <span class="flex flex-col px-0.5 leading-tight">
+                  <span class="text-[11.5px] font-extrabold text-white truncate">گرافیت نرم</span>
+                  <span class="ltr font-mono text-[9px] text-[#93a3a5] mt-0.5 truncate">Soft Graphite</span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                data-alive-world-btn="glacier"
+                role="radio"
+                aria-checked="false"
+                class="alive-world-card spring-btn shrink-0 w-[124px] rounded-2xl p-2 border border-white/10 flex flex-col gap-2 text-right cursor-pointer"
+              >
+                <span class="alive-world-preview world-preview-glacier w-full h-16 rounded-xl p-2 flex flex-col justify-between overflow-hidden" aria-hidden="true">
+                  <span class="alive-mini-island mx-auto w-11 h-2 rounded-full"></span>
+                  <span class="alive-mini-card w-full h-6 rounded-lg px-1.5 flex items-center justify-between">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#60a5fa]"></span>
+                    <span class="w-10 h-1.5 rounded-full bg-slate-200/35"></span>
+                  </span>
+                </span>
+                <span class="flex flex-col px-0.5 leading-tight">
+                  <span class="text-[11.5px] font-extrabold text-white truncate">دودی سرد</span>
+                  <span class="ltr font-mono text-[9px] text-[#93a3a5] mt-0.5 truncate">Cool Slate</span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                data-alive-world-btn="aurora"
+                role="radio"
+                aria-checked="false"
+                class="alive-world-card spring-btn shrink-0 w-[124px] rounded-2xl p-2 border border-white/10 flex flex-col gap-2 text-right cursor-pointer"
+              >
+                <span class="alive-world-preview world-preview-aurora w-full h-16 rounded-xl p-2 flex flex-col justify-between overflow-hidden" aria-hidden="true">
+                  <span class="alive-mini-island mx-auto w-11 h-2 rounded-full"></span>
+                  <span class="alive-mini-card w-full h-6 rounded-lg px-1.5 flex items-center justify-between">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#fbbf24]"></span>
+                    <span class="w-10 h-1.5 rounded-full bg-amber-100/30"></span>
+                  </span>
+                </span>
+                <span class="flex flex-col px-0.5 leading-tight">
+                  <span class="text-[11.5px] font-extrabold text-white truncate">زغالی گرم</span>
+                  <span class="ltr font-mono text-[9px] text-[#93a3a5] mt-0.5 truncate">Warm Charcoal</span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                data-alive-world-btn="porcelain"
+                role="radio"
+                aria-checked="false"
+                class="alive-world-card spring-btn shrink-0 w-[124px] rounded-2xl p-2 border border-white/10 flex flex-col gap-2 text-right cursor-pointer"
+              >
+                <span class="alive-world-preview world-preview-porcelain w-full h-16 rounded-xl p-2 flex flex-col justify-between overflow-hidden" aria-hidden="true">
+                  <span class="alive-mini-island mx-auto w-11 h-2 rounded-full"></span>
+                  <span class="alive-mini-card w-full h-6 rounded-lg px-1.5 flex items-center justify-between">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#0d9488]"></span>
+                    <span class="w-10 h-1.5 rounded-full bg-slate-400/40"></span>
+                  </span>
+                </span>
+                <span class="flex flex-col px-0.5 leading-tight">
+                  <span class="text-[11.5px] font-extrabold text-white truncate">سرامیک روز</span>
+                  <span class="ltr font-mono text-[9px] text-[#93a3a5] mt-0.5 truncate">Porcelain Glass</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
           <div class="p-4 flex flex-col gap-3">
             <span class="text-xs font-bold text-[#7fd5d8]">تم رنگی (Color Theme)</span>
             <div class="grid grid-cols-4 gap-2">
@@ -1847,22 +1955,22 @@
         <div class="liquid-surface-fast rounded-2xl p-4 flex flex-col gap-2.5">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-[#7fd5d8]">انحنای گوشه کارت‌ها (Card Corners)</span>
-            <span id="card-radius-val" class="ltr font-mono text-xs font-bold text-[#7fd5d8]">16px</span>
+            <span id="card-radius-val" class="ltr font-mono text-xs font-bold text-[#7fd5d8]">18px</span>
           </div>
           <input
             id="card-radius-slider"
             type="range"
             min="12"
             max="28"
-            value="16"
+            value="18"
             class="w-full accent-[#7fd5d8] cursor-pointer"
           />
         </div>
       </div>
 
       <!-- ==================== زیرصفحه اختصاصی شخصی‌سازی و تست زنده داینامیک آیلند ==================== -->
-      <div id="tg-island-subpage" class="hidden flex-col gap-4">
-        <div class="flex items-center justify-between">
+      <div id="tg-island-subpage" class="settings-subpage-shell hidden flex-col gap-4">
+        <div class="settings-subpage-header flex items-center justify-between gap-2">
           <button
             id="tg-island-back-btn"
             type="button"

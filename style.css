@@ -3195,27 +3195,252 @@ body.theme-light .avatar-surface {
   box-shadow: none;
 }
 
-/* هدر هم‌تراز و سبک بالای صفحه تنظیمات بدون بلور اسکرولی */
-#tg-settings-main > div:first-child #tg-top-sync-btn {
-  width: 40px;
-  height: 40px;
-  background: var(--bg-elevated);
-  border: 0.5px solid var(--lg-border);
+/* ==================== تنظیمات فضایی HyperOS 4 × iOS 27 (کارت پروفایل، کاشی‌های بنتو و گالری دنیاهای Alive) ==================== */
+.settings-hero-topbar {
+  padding: 2px 2px 2px;
 }
 
-#tg-settings-main > div:first-child > div {
+.settings-top-actions {
   height: 40px;
-  padding: 0 6px;
-  background: var(--bg-elevated);
-  border: 0.5px solid var(--lg-border);
+  padding: 0 5px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--card-fresnel-shadow);
 }
 
-/* تیترهای بخش‌ها در تنظیمات: خاکستری خنثی و مینیمال تلگرام */
+/* کارت پروفایل شیشه‌ای بزرگ */
+.settings-profile-card {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(240px circle at 100% 0%, rgba(var(--mint-accent-rgb), 0.09) 0%, transparent 66%),
+    var(--glass-bg);
+}
+
+body.theme-light .settings-profile-card {
+  background:
+    radial-gradient(240px circle at 100% 0%, rgba(var(--mint-accent-rgb), 0.08) 0%, transparent 66%),
+    var(--glass-bg);
+}
+
+.settings-profile-avatar-ring {
+  box-shadow: 0 0 0 2px rgba(var(--mint-accent-rgb), 0.24);
+}
+
+.settings-profile-edit-btn {
+  transition:
+    transform calc(0.26s * var(--motion-scale)) var(--spring-curve),
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .settings-profile-edit-btn:hover {
+    border-color: rgba(var(--mint-accent-rgb), 0.34);
+  }
+}
+
+.settings-mini-metric {
+  background: rgba(255, 255, 255, 0.036);
+  border: 1px solid rgba(255, 255, 255, 0.055);
+}
+
+body.theme-light .settings-mini-metric {
+  background: rgba(15, 23, 42, 0.035);
+  border-color: rgba(15, 23, 42, 0.05);
+}
+
+/* کاشی‌های بنتو استودیو و تنظیمات سریع سه‌تایی */
+.settings-bento-tile {
+  position: relative;
+  overflow: hidden;
+  min-height: 106px;
+  transition:
+    transform calc(0.28s * var(--motion-scale)) var(--spring-curve),
+    border-color 0.22s ease,
+    background-color 0.22s ease;
+}
+
+.settings-bento-tile.settings-quick-chip {
+  min-height: 92px;
+}
+
+@media (hover: hover) {
+  .settings-bento-tile:hover {
+    border-color: rgba(var(--mint-accent-rgb), 0.28);
+    transform: translate3d(0, -1px, 0);
+  }
+
+  .settings-bento-tile:hover .tg-icon-circle {
+    transform: scale(1.06);
+  }
+}
+
+.settings-bento-tile:active {
+  transform: scale3d(0.972, 0.972, 1);
+  transition: transform 0.1s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+.settings-tile-swatches > span {
+  box-shadow: 0 0 0 1.5px var(--glass-bg);
+}
+
+body.theme-light .settings-island-mini-badge {
+  background: rgba(15, 23, 42, 0.06) !important;
+  border-color: rgba(15, 23, 42, 0.08) !important;
+}
+
+body.theme-light .settings-island-mini-badge > span:last-child {
+  background-color: rgba(15, 23, 42, 0.24) !important;
+}
+
+/* تیترهای گروه‌ها در تنظیمات */
+.settings-group-label,
 #tg-settings-main > div > span.text-\[\#7fd5d8\],
+body.theme-light .settings-group-label,
 body.theme-light #tg-settings-main > div > span.text-\[\#7fd5d8\] {
   color: var(--text-muted) !important;
   font-size: 12px;
   font-weight: 600;
+}
+
+/* ==================== گالری افقی ۴ دنیای زنده (Alive Worlds Gallery) ==================== */
+.alive-worlds-gallery {
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+}
+
+.alive-world-card {
+  scroll-snap-align: start;
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.08);
+  transition:
+    transform calc(0.28s * var(--motion-scale)) var(--spring-curve),
+    background-color 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.alive-world-card.is-selected {
+  background: rgba(var(--mint-accent-rgb), 0.13);
+  border-color: var(--mint-accent) !important;
+  box-shadow:
+    0 0 0 1px rgba(var(--mint-accent-rgb), 0.26),
+    0 8px 18px -10px rgba(var(--mint-accent-rgb), 0.42);
+}
+
+body.theme-light .alive-world-card {
+  background: rgba(15, 23, 42, 0.03) !important;
+  border-color: rgba(15, 23, 42, 0.07) !important;
+}
+
+body.theme-light .alive-world-card.is-selected {
+  background: rgba(var(--mint-accent-rgb), 0.11) !important;
+  border-color: var(--mint-accent) !important;
+  box-shadow:
+    0 0 0 1px rgba(var(--mint-accent-rgb), 0.22),
+    0 8px 18px -10px rgba(var(--mint-accent-rgb), 0.30);
+}
+
+.alive-world-preview {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.world-preview-graphite {
+  background:
+    radial-gradient(60px circle at 85% 0%, rgba(255, 255, 255, 0.09) 0%, transparent 70%),
+    #111215;
+}
+
+.world-preview-graphite .alive-mini-island {
+  background: #23262E;
+}
+
+.world-preview-graphite .alive-mini-card {
+  background: #1D1F25;
+  border: 0.5px solid rgba(255, 255, 255, 0.08);
+}
+
+.world-preview-glacier {
+  background:
+    radial-gradient(64px circle at 85% 0%, rgba(148, 179, 214, 0.16) 0%, transparent 72%),
+    #101318;
+}
+
+.world-preview-glacier .alive-mini-island {
+  background: #1F2633;
+}
+
+.world-preview-glacier .alive-mini-card {
+  background: #1B212A;
+  border: 0.5px solid rgba(226, 236, 250, 0.10);
+}
+
+.world-preview-aurora {
+  background:
+    radial-gradient(64px circle at 85% 0%, rgba(214, 196, 174, 0.15) 0%, transparent 72%),
+    #141312;
+}
+
+.world-preview-aurora .alive-mini-island {
+  background: #282522;
+}
+
+.world-preview-aurora .alive-mini-card {
+  background: #211F1D;
+  border: 0.5px solid rgba(255, 245, 235, 0.10);
+}
+
+.world-preview-porcelain {
+  background:
+    radial-gradient(64px circle at 85% 0%, rgba(13, 148, 136, 0.14) 0%, transparent 72%),
+    #EEF2F7;
+  border-color: rgba(15, 23, 42, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.world-preview-porcelain .alive-mini-island {
+  background: #FFFFFF;
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.14);
+}
+
+.world-preview-porcelain .alive-mini-card {
+  background: #FFFFFF;
+  border: 0.5px solid rgba(15, 23, 42, 0.08);
+}
+
+/* حفظ کنتراست پیش‌نمایش کارت‌های تیره حتی زمانی که حالت روشن فعال است */
+body.theme-light .world-preview-graphite .alive-mini-card > span:last-child,
+body.theme-light .world-preview-glacier .alive-mini-card > span:last-child,
+body.theme-light .world-preview-aurora .alive-mini-card > span:last-child {
+  background-color: rgba(255, 255, 255, 0.30) !important;
+}
+
+.settings-subpage-shell {
+  min-width: 0;
+}
+
+.settings-subpage-header {
+  min-height: 36px;
+}
+
+@media (max-width: 385px) {
+  .settings-bento-tile {
+    padding: 12px;
+    min-height: 98px;
+  }
+
+  .settings-bento-tile.settings-quick-chip {
+    padding: 10px;
+    min-height: 86px;
+  }
+
+  .alive-world-card {
+    width: 114px;
+  }
 }
 
 .tg-settings-row {

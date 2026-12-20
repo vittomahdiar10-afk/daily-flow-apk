@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '2.8.6';
+const APP_VERSION = '2.7.7';
 let audioCtx = null;
 let memoryFallbackStorage = null;
 let suppressNextCardClick = false;
@@ -1891,7 +1891,11 @@ function setAliveWorld(worldId, options = {}) {
 
 function toggleColorMode() {
   const nextIsLight = state.colorMode !== 'light';
-  const targetWorldId = nextIsLight ? 'porcelain' : 'graphite';
+  const fallbackDark =
+    ALIVE_WORLDS[state.lastDarkWorld] && !ALIVE_WORLDS[state.lastDarkWorld].isLight
+      ? state.lastDarkWorld
+      : 'graphite';
+  const targetWorldId = nextIsLight ? 'porcelain' : fallbackDark;
   setAliveWorld(targetWorldId, { syncAccent: false, notify: false });
   playTactileSound('pop');
   triggerHaptic(7);
@@ -1933,7 +1937,12 @@ function applyThemePreferences() {
 
   const summaryEl = document.getElementById('tg-val-appearance-summary');
   if (summaryEl) {
-    summaryEl.textContent = `${isLight ? 'روز' : 'شب'} • ${palette.label} ‹`;
+    summaryEl.textContent = `${world.shortLabel || (isLight ? 'روز' : 'شب')} • ${palette.label} ‹`;
+  }
+
+  const worldValEl = document.getElementById('tg-val-alive-world');
+  if (worldValEl) {
+    worldValEl.textContent = world.label;
   }
 
   const dayNightLabel = document.getElementById('tg-day-night-label');
@@ -2485,8 +2494,17 @@ function openAppearanceSettingsSubpage() {
   const sub = document.getElementById('tg-appearance-subpage');
   sub?.classList.remove('hidden');
   sub?.classList.add('flex');
+  applyThemePreferences();
   updateGpuSettingsLabels();
   updateMotionProfileSettingsUI();
+  requestAnimationFrame(() => {
+    const selectedWorldCard = document.querySelector('#alive-worlds-gallery .alive-world-card.is-selected');
+    if (selectedWorldCard && typeof selectedWorldCard.scrollIntoView === 'function') {
+      try {
+        selectedWorldCard.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+      } catch (e) {}
+    }
+  });
   if (sub && hasFlowMotion()) {
     window.FlowMotion.subpageEnter(sub, false);
   }
@@ -6112,6 +6130,19 @@ function renderSecondaryTabViews() {
   if (tgName) tgName.textContent = state.profile.name || 'دوست من';
   if (tgBio) tgBio.textContent = state.profile.bio || 'تمرکز عمیق و پیشرفت روزانه';
   renderAvatarInto(document.getElementById('tg-profile-avatar-display'));
+
+  const profStreakEl = document.getElementById('settings-profile-streak');
+  const profTasksEl = document.getElementById('settings-profile-tasks-count');
+  const profFocusEl = document.getElementById('settings-profile-focus-mins');
+  if (profStreakEl) {
+    profStreakEl.innerHTML = `${renderSfIconHtml('flame', 'w-3 h-3')}<span>${toPersianDigits(state.streak.count || 1)} روز</span>`;
+  }
+  if (profTasksEl) {
+    profTasksEl.textContent = `${toPersianDigits(done)}/${toPersianDigits(todayTasks.length)}`;
+  }
+  if (profFocusEl) {
+    profFocusEl.textContent = `${toPersianDigits(todayFocus.minutes || 0)} دقیقه`;
+  }
 
   const goalVal = document.getElementById('tg-val-daily-goal');
   const durVal = document.getElementById('tg-val-focus-duration');
@@ -10512,19 +10543,39 @@ function initApp() {
     playTactileSound('pop');
   });
 
+  document.querySelectorAll('[data-alive-world-btn]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const worldId = btn.dataset.aliveWorldBtn;
+      if (!ALIVE_WORLDS[worldId]) return;
+      setAliveWorld(worldId, { syncAccent: false, notify: false });
+      if (hasFlowMotion()) {
+        window.FlowMotion.metricPop(btn);
+      }
+      try {
+        btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+      } catch (e) {}
+      playTactileSound('pop');
+      triggerHaptic(7);
+    });
+  });
+
   document.querySelectorAll('.accent-card-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       if (ACCENT_PALETTES[btn.dataset.accent]) {
         state.accentTheme = btn.dataset.accent;
         applyThemePreferences();
         saveState();
+        if (hasFlowMotion()) {
+          window.FlowMotion.metricPop(btn);
+        }
         playTactileSound('pop');
+        triggerHaptic(6);
       }
     });
   });
 
   document.getElementById('card-radius-slider')?.addEventListener('input', (e) => {
-    state.cardRadius = Number(e.target.value) || 16;
+    state.cardRadius = Number(e.target.value) || 18;
     applyThemePreferences();
     saveState();
   });
@@ -10535,14 +10586,18 @@ function initApp() {
     saveState();
     updateHeaderAndProgress();
     renderSecondaryTabViews();
+    animateMetricPop(document.getElementById('tg-val-daily-goal'));
     playTactileSound('pop');
+    triggerHaptic(6);
   });
 
   document.getElementById('tg-row-focus-duration')?.addEventListener('click', () => {
     const durations = [15, 25, 45, 60];
     const nextDur = durations[(durations.indexOf(state.focusDurationMinutes) + 1) % durations.length];
     setFocusDuration(nextDur);
+    animateMetricPop(document.getElementById('tg-val-focus-duration'));
     playTactileSound('pop');
+    triggerHaptic(6);
   });
 
   document.getElementById('tg-row-default-category')?.addEventListener('click', () => {
@@ -10551,7 +10606,9 @@ function initApp() {
     state.selectedCategory = folders[(curIdx + 1) % folders.length]?.name || 'شخصی';
     saveState();
     renderSecondaryTabViews();
+    animateMetricPop(document.getElementById('tg-val-default-category'));
     playTactileSound('pop');
+    triggerHaptic(6);
   });
 
   document.getElementById('tg-row-manage-folders')?.addEventListener('click', openFoldersModal);
