@@ -1,8 +1,10 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '3.0.2';
+const APP_VERSION = '3.1.0';
 let audioCtx = null;
+let bottomNavSettleTimer = null;
+let homeMoreMenuCloseTimer = null;
 let memoryFallbackStorage = null;
 let suppressNextCardClick = false;
 let dayPagerCleanupTimer = null;
@@ -168,10 +170,10 @@ const ALIVE_WORLDS = {
     shortLabel: 'سرامیک روز',
     english: 'Porcelain Glass',
     isLight: true,
-    bgHex: '#EEF2F7',
+    bgHex: '#F4F5F7',
     defaultAccent: 'mint',
     icon: 'sun',
-    desc: 'حالت روز کریستالی iOS بدون خیرگی و با شفافیت ملایم',
+    desc: 'حالت روز پرکنتراست با سطوح سرامیکی تمیز و شیشه مایع واقعی',
   },
 };
 
@@ -308,8 +310,8 @@ const state = {
   privacyBlur: false,
   dailyGoal: 5,
   accentTheme: 'mint',
-  colorMode: 'dark',
-  aliveWorld: 'graphite',
+  colorMode: 'light',
+  aliveWorld: 'porcelain',
   lastDarkWorld: 'graphite',
   cardRadius: 18,
   customFolders: [],
@@ -2029,6 +2031,19 @@ function applyThemePreferences() {
     );
   }
 
+  const homeMenuThemeIcon = document.getElementById('home-menu-theme-icon');
+  const homeMenuThemeLabel = document.getElementById('home-menu-theme-label');
+  if (homeMenuThemeIcon) {
+    homeMenuThemeIcon.innerHTML = renderSfIconHtml(
+      isLight ? 'moon' : 'sun',
+      'w-4 h-4',
+      isLight ? '' : 'text-amber-300'
+    );
+  }
+  if (homeMenuThemeLabel) {
+    homeMenuThemeLabel.textContent = isLight ? 'حالت شب' : 'حالت روز';
+  }
+
   const radiusVal = document.getElementById('card-radius-val');
   const radiusSlider = document.getElementById('card-radius-slider');
   if (radiusVal) radiusVal.textContent = `${state.cardRadius || 18}px`;
@@ -3462,11 +3477,110 @@ function syncDynamicIslandExpandedHeight() {
   shell.style.setProperty('--island-toast-inset-b', `${toastInsetB}px`);
 }
 
+/* ==================== کنترلر منوی سه‌نقطه (⋮) مورف‌شونده تلگرامی (Shared-Container Morph) ==================== */
+function isHomeMoreMenuOpen() {
+  const morphShell = document.getElementById('home-more-morph-shell');
+  return Boolean(morphShell && morphShell.dataset.menuOpen === 'true');
+}
+
+function syncHomeMoreMenuHeight() {
+  const morphShell = document.getElementById('home-more-morph-shell');
+  const panel = document.getElementById('home-more-menu-panel');
+  if (!morphShell || !panel) return;
+  const measured = Math.max(180, Math.ceil(panel.scrollHeight || 226));
+  morphShell.style.setProperty('--more-menu-h', `${measured}px`);
+}
+
+function openHomeMoreMenu() {
+  const wrap = document.getElementById('home-more-menu-wrap');
+  const morphShell = document.getElementById('home-more-morph-shell');
+  const triggerBtn = document.getElementById('home-more-trigger-btn');
+  const panel = document.getElementById('home-more-menu-panel');
+  if (!wrap || !morphShell || !panel) return;
+
+  if (homeMoreMenuCloseTimer) {
+    clearTimeout(homeMoreMenuCloseTimer);
+    homeMoreMenuCloseTimer = null;
+  }
+
+  if (state.islandMode === 'expanded') {
+    setIslandMode('idle', { skipMorph: true });
+  }
+
+  syncHomeMoreMenuHeight();
+  wrap.classList.add('is-menu-open');
+  morphShell.dataset.menuOpen = 'true';
+  triggerBtn?.setAttribute('aria-expanded', 'true');
+  panel.setAttribute('aria-hidden', 'false');
+  try {
+    panel.inert = false;
+  } catch (e) {}
+
+  playTactileSound('pop');
+  triggerHaptic(7);
+
+  if (typeof syncBackLayerCallback === 'function') {
+    syncBackLayerCallback();
+  }
+}
+
+function closeHomeMoreMenu(silent = false) {
+  const wrap = document.getElementById('home-more-menu-wrap');
+  const morphShell = document.getElementById('home-more-morph-shell');
+  const triggerBtn = document.getElementById('home-more-trigger-btn');
+  const panel = document.getElementById('home-more-menu-panel');
+  if (!wrap || !morphShell || !panel) return;
+
+  const wasOpen = morphShell.dataset.menuOpen === 'true';
+  morphShell.dataset.menuOpen = 'false';
+  triggerBtn?.setAttribute('aria-expanded', 'false');
+  panel.setAttribute('aria-hidden', 'true');
+  try {
+    panel.inert = true;
+  } catch (e) {}
+
+  if (homeMoreMenuCloseTimer) {
+    clearTimeout(homeMoreMenuCloseTimer);
+    homeMoreMenuCloseTimer = null;
+  }
+
+  if (wasOpen) {
+    homeMoreMenuCloseTimer = setTimeout(() => {
+      homeMoreMenuCloseTimer = null;
+      if (morphShell.dataset.menuOpen !== 'true') {
+        wrap.classList.remove('is-menu-open');
+      }
+    }, 320);
+
+    if (!silent) {
+      playTactileSound('pop');
+      triggerHaptic(5);
+    }
+
+    if (typeof syncBackLayerCallback === 'function') {
+      syncBackLayerCallback();
+    }
+  } else {
+    wrap.classList.remove('is-menu-open');
+  }
+}
+
+function toggleHomeMoreMenu() {
+  if (isHomeMoreMenuOpen()) {
+    closeHomeMoreMenu(false);
+  } else {
+    openHomeMoreMenu();
+  }
+}
+
 function setIslandMode(mode, options = {}) {
   const shell = document.getElementById('dynamic-island');
   if (!shell) return;
 
   if (mode === 'expanded') {
+    if (isHomeMoreMenuOpen()) {
+      closeHomeMoreMenu(true);
+    }
     syncDynamicIslandExpandedHeight();
     if (state.activeIslandToast) {
       renderToastPayloadIntoDom(state.activeIslandToast);
@@ -6991,6 +7105,10 @@ function switchTab(tabName, options = {}) {
     return;
   }
 
+  if (isHomeMoreMenuOpen()) {
+    closeHomeMoreMenu(true);
+  }
+
   state.activeTab = tabName;
   if (tabName !== 'focus' && state.zenMode) {
     setZenMode(false, { silent: true });
@@ -7021,14 +7139,15 @@ function switchTab(tabName, options = {}) {
     }
   });
 
-  const indicator = document.getElementById('tg-nav-indicator');
-  if (indicator) {
-    indicator.style.transform = `translate3d(${-newIdx * 100}%, 0, 0)`;
-  }
+  syncBottomNavIndicator({
+    animateStretch: !fromScrub,
+    stepDistance: Math.abs(stepDelta),
+    fromScrub,
+    instant: false,
+  });
 
   if (!fromScrub) {
     const dist = Math.abs(stepDelta);
-    triggerBlobStretch(document.getElementById('tg-nav-indicator-blob'), dist);
     triggerBlobStretch(document.getElementById('rail-nav-indicator-blob'), dist);
     playTactileSound('nav-step', stepDelta);
     triggerHaptic(8);
@@ -7077,16 +7196,102 @@ function switchTab(tabName, options = {}) {
   }
 }
 
+/* ==================== همگام‌سازی دقیق کپسول سفید بازشونده نوبار پایین (Expanding Active Pill) ==================== */
+function computeExpandingNavTargetRect(barEl, tabIdx) {
+  const totalWidth = barEl ? barEl.clientWidth : 0;
+  if (totalWidth <= 20) return null;
+  const pad = 5;
+  const gap = 2;
+  const count = 4;
+  const activeFlex = 2.15;
+  const totalFlex = activeFlex + (count - 1);
+  const availW = Math.max(40, totalWidth - pad * 2 - gap * (count - 1));
+  const inactiveW = availW / totalFlex;
+  const activeW = inactiveW * activeFlex;
+  const clampedIdx = Math.max(0, Math.min(count - 1, tabIdx));
+  const itemsToLeftInRtl = count - 1 - clampedIdx;
+  const targetX = pad + itemsToLeftInRtl * (inactiveW + gap);
+  return { x: targetX, width: activeW };
+}
+
+function syncBottomNavIndicator(options = {}) {
+  const barEl = document.getElementById('tg-nav-pill') || document.querySelector('.tg-nav-pill');
+  const indicator = document.getElementById('tg-nav-indicator');
+  const blob = document.getElementById('tg-nav-indicator-blob');
+  if (!barEl || !indicator) return;
+
+  const tabOrder = ['tasks', 'focus', 'stats', 'settings'];
+  const activeIdx = Math.max(0, tabOrder.indexOf(state.activeTab));
+  const isExpanding = barEl.dataset.navStyle === 'expanding';
+
+  if (bottomNavSettleTimer) {
+    clearTimeout(bottomNavSettleTimer);
+    bottomNavSettleTimer = null;
+  }
+
+  if (!isExpanding) {
+    indicator.style.transform = `translate3d(${-activeIdx * 100}%, 0, 0)`;
+    if (options.animateStretch && !options.fromScrub && blob) {
+      triggerBlobStretch(blob, options.stepDistance || 1);
+    }
+    return;
+  }
+
+  const activeBtn = barEl.querySelector(`.tg-nav-btn[data-tab="${state.activeTab}"]`);
+  const applyTarget = (x, width, instant) => {
+    if (!Number.isFinite(width) || width <= 0) return;
+    if (instant) {
+      indicator.classList.add('is-scrubbing');
+      indicator.style.width = `${width.toFixed(2)}px`;
+      indicator.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+      barEl.classList.add('is-nav-measured');
+      void indicator.offsetWidth;
+      indicator.classList.remove('is-scrubbing');
+    } else {
+      indicator.style.width = `${width.toFixed(2)}px`;
+      indicator.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+      barEl.classList.add('is-nav-measured');
+    }
+  };
+
+  if (options.instant && activeBtn && activeBtn.offsetWidth > 0) {
+    applyTarget(activeBtn.offsetLeft, activeBtn.offsetWidth, true);
+    return;
+  }
+
+  const targetRect = computeExpandingNavTargetRect(barEl, activeIdx);
+  if (targetRect) {
+    applyTarget(targetRect.x, targetRect.width, Boolean(options.instant));
+  } else if (activeBtn && activeBtn.offsetWidth > 0) {
+    applyTarget(activeBtn.offsetLeft, activeBtn.offsetWidth, Boolean(options.instant));
+  }
+
+  if (options.animateStretch && !options.fromScrub && blob) {
+    triggerBlobStretch(blob, options.stepDistance || 1);
+  }
+
+  /* ترازبندی نهایی پس از پایان انیمیشن flex-grow برای دقت ۱۰۰٪ روی نمایشگرهای خیلی کوچک */
+  bottomNavSettleTimer = setTimeout(() => {
+    bottomNavSettleTimer = null;
+    if (indicator.classList.contains('is-scrubbing')) return;
+    const settledBtn = barEl.querySelector(`.tg-nav-btn[data-tab="${state.activeTab}"]`);
+    if (settledBtn && settledBtn.offsetWidth > 0) {
+      applyTarget(settledBtn.offsetLeft, settledBtn.offsetWidth, false);
+    }
+  }, 430);
+}
+
 /* ==================== اسکرول انگشتی ۶۰ فریم نوبار پایین بدون رندر میانی ==================== */
 function setupBottomNavScrubbing() {
-  const barEl = document.querySelector('.tg-nav-pill');
+  const barEl = document.getElementById('tg-nav-pill') || document.querySelector('.tg-nav-pill');
   const indicator = document.getElementById('tg-nav-indicator');
   const blob = document.getElementById('tg-nav-indicator-blob');
   if (!barEl || !indicator || !blob) return;
 
   const tabOrder = ['tasks', 'focus', 'stats', 'settings'];
   const navButtons = Array.from(barEl.querySelectorAll('.tg-nav-btn'));
-  const edgeInset = 4;
+  const isExpanding = barEl.dataset.navStyle === 'expanding';
+  const edgeInset = isExpanding ? 5 : 4;
 
   let activePointerId = null;
   let isTracking = false;
@@ -7098,8 +7303,12 @@ function setupBottomNavScrubbing() {
   let latestTime = 0;
   let prevFrameX = 0;
   let prevFrameTime = 0;
+  let barLeft = 0;
   let barRight = 0;
+  let barWidth = 1;
   let usableWidth = 1;
+  let scrubPillWidth = 92;
+  let buttonCenters = [];
   let hoveredIdx = 0;
   let rafId = null;
 
@@ -7117,26 +7326,37 @@ function setupBottomNavScrubbing() {
     rafId = null;
     if (!isScrubbing) return;
 
-    const relOffset = barRight - edgeInset - latestX;
-    const rawSlotPos = (relOffset / usableWidth) * tabOrder.length - 0.5;
-
-    const minSlot = 0;
-    const maxSlot = tabOrder.length - 1;
-    let dampedSlot = rawSlotPos;
-    if (rawSlotPos < minSlot) {
-      dampedSlot = minSlot + computeIosRubberBand(rawSlotPos - minSlot, 0.32);
-    } else if (rawSlotPos > maxSlot) {
-      dampedSlot = maxSlot + computeIosRubberBand(rawSlotPos - maxSlot, 0.32);
+    if (isExpanding) {
+      const minX = edgeInset;
+      const maxX = Math.max(minX, barWidth - edgeInset - scrubPillWidth);
+      const rawX = latestX - barLeft - scrubPillWidth / 2;
+      let dampedX = rawX;
+      if (rawX < minX) {
+        dampedX = minX + computeIosRubberBand(rawX - minX, 24);
+      } else if (rawX > maxX) {
+        dampedX = maxX + computeIosRubberBand(rawX - maxX, 24);
+      }
+      indicator.style.transform = `translate3d(${dampedX.toFixed(2)}px, 0, 0)`;
+    } else {
+      const relOffset = barRight - edgeInset - latestX;
+      const rawSlotPos = (relOffset / usableWidth) * tabOrder.length - 0.5;
+      const minSlot = 0;
+      const maxSlot = tabOrder.length - 1;
+      let dampedSlot = rawSlotPos;
+      if (rawSlotPos < minSlot) {
+        dampedSlot = minSlot + computeIosRubberBand(rawSlotPos - minSlot, 0.32);
+      } else if (rawSlotPos > maxSlot) {
+        dampedSlot = maxSlot + computeIosRubberBand(rawSlotPos - maxSlot, 0.32);
+      }
+      const translatePct = -dampedSlot * 100;
+      indicator.style.transform = `translate3d(${translatePct.toFixed(2)}%, 0, 0)`;
     }
-
-    const translatePct = -dampedSlot * 100;
-    indicator.style.transform = `translate3d(${translatePct.toFixed(2)}%, 0, 0)`;
 
     const dt = Math.max(8, latestTime - prevFrameTime);
     const velocityPxPerMs = Math.abs(latestX - prevFrameX) / dt;
     const speedFactor = Math.min(1, velocityPxPerMs / 1.6);
-    const stretchX = 1.05 + speedFactor * 0.13;
-    const squashY = 0.96 - speedFactor * 0.06;
+    const stretchX = 1.04 + speedFactor * 0.11;
+    const squashY = 0.96 - speedFactor * 0.05;
 
     blob.style.setProperty('--scrub-stretch-x', stretchX.toFixed(3));
     blob.style.setProperty('--scrub-squash-y', squashY.toFixed(3));
@@ -7144,8 +7364,21 @@ function setupBottomNavScrubbing() {
     prevFrameX = latestX;
     prevFrameTime = latestTime;
 
-    const clampedRatio = Math.max(0, Math.min(0.9999, relOffset / usableWidth));
-    const nextIdx = Math.floor(clampedRatio * tabOrder.length);
+    let nextIdx = hoveredIdx;
+    if (isExpanding && buttonCenters.length === tabOrder.length) {
+      let minDist = Infinity;
+      for (let i = 0; i < buttonCenters.length; i++) {
+        const dist = Math.abs(latestX - buttonCenters[i]);
+        if (dist < minDist) {
+          minDist = dist;
+          nextIdx = i;
+        }
+      }
+    } else {
+      const relOffset = barRight - edgeInset - latestX;
+      const clampedRatio = Math.max(0, Math.min(0.9999, relOffset / usableWidth));
+      nextIdx = Math.floor(clampedRatio * tabOrder.length);
+    }
 
     if (nextIdx !== hoveredIdx) {
       const stepDir = nextIdx - hoveredIdx;
@@ -7173,8 +7406,16 @@ function setupBottomNavScrubbing() {
     (e) => {
       if (e.button !== 0 && e.pointerType === 'mouse') return;
       const rect = barEl.getBoundingClientRect();
+      barLeft = rect.left;
       barRight = rect.right;
+      barWidth = Math.max(1, rect.width);
       usableWidth = Math.max(1, rect.width - edgeInset * 2);
+      const computedRect = computeExpandingNavTargetRect(barEl, Math.max(0, tabOrder.indexOf(state.activeTab)));
+      scrubPillWidth = indicator.offsetWidth || (computedRect ? computedRect.width : 92);
+      buttonCenters = navButtons.map((btn) => {
+        const r = btn.getBoundingClientRect();
+        return r.left + r.width / 2;
+      });
 
       activePointerId = e.pointerId;
       isTracking = true;
@@ -7264,12 +7505,12 @@ function setupBottomNavScrubbing() {
     blob.style.removeProperty('--scrub-squash-y');
     clearScrubTargetButtons();
 
-    indicator.style.transform = `translate3d(${-hoveredIdx * 100}%, 0, 0)`;
-    triggerBlobStretch(blob, 1);
-
     const targetTab = tabOrder[hoveredIdx];
     if (targetTab && targetTab !== state.activeTab) {
       switchTab(targetTab, { fromScrub: true });
+      triggerBlobStretch(blob, 1);
+    } else {
+      syncBottomNavIndicator({ animateStretch: true, stepDistance: 1, fromScrub: false });
     }
 
     setTimeout(() => {
@@ -7688,6 +7929,9 @@ function resetSheetInlineStyles(modalEl) {
 function openModal(id, sourceEl = null) {
   const el = document.getElementById(id);
   if (!el) return;
+  if (isHomeMoreMenuOpen()) {
+    closeHomeMoreMenu(true);
+  }
   if (modalCloseTimers.has(id)) {
     clearTimeout(modalCloseTimers.get(id));
     modalCloseTimers.delete(id);
@@ -9430,6 +9674,7 @@ function setupAndroidBackButtonHandler() {
     for (let i = 0; i < ALL_MODAL_IDS.length; i++) {
       if (isModalVisible(ALL_MODAL_IDS[i])) return true;
     }
+    if (isHomeMoreMenuOpen()) return true;
     if (state.zenMode) return true;
     if (state.islandMode === 'expanded') return true;
     const appearanceSubpage = document.getElementById('tg-appearance-subpage');
@@ -9483,6 +9728,11 @@ function setupAndroidBackButtonHandler() {
         playTactileSound('pop');
         return true;
       }
+    }
+
+    if (isHomeMoreMenuOpen()) {
+      closeHomeMoreMenu(false);
+      return true;
     }
 
     if (state.islandMode === 'expanded') {
@@ -9568,6 +9818,7 @@ function setupFullScreenViewportSync() {
     }
 
     syncDynamicIslandExpandedHeight();
+    syncBottomNavIndicator({ instant: true });
     syncDynamicPillIndicator({
       barId: 'task-filter-pill-bar',
       indicatorId: 'task-filter-indicator',
@@ -10028,9 +10279,11 @@ function initApp() {
   updateAppVersionSettingsUI();
   finishPostReloadUpdateCurtain();
   syncDynamicIslandExpandedHeight();
+  syncBottomNavIndicator({ instant: true });
 
   const resyncLayoutMetrics = () => {
     syncDynamicIslandExpandedHeight();
+    syncBottomNavIndicator({ instant: true });
     syncDynamicPillIndicator({
       barId: 'task-filter-pill-bar',
       indicatorId: 'task-filter-indicator',
@@ -10804,20 +11057,54 @@ function initApp() {
     toggleColorMode();
   });
 
-  document.getElementById('privacy-quick-btn')?.addEventListener('click', () => {
+  /* تعاملات دکمه و منوی سه‌نقطه (⋮) مورف‌شونده تلگرامی در هدر صفحه اصلی */
+  document.getElementById('home-more-trigger-btn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleHomeMoreMenu();
+  });
+
+  document.getElementById('home-menu-theme-btn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    closeHomeMoreMenu(true);
+    toggleColorMode();
+  });
+
+  document.getElementById('home-menu-notebook-btn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    closeHomeMoreMenu(true);
+    openNotebookModal(e.currentTarget);
+  });
+
+  document.getElementById('home-menu-cmd-btn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    closeHomeMoreMenu(true);
+    openCommandPalette();
+  });
+
+  document.addEventListener('click', (e) => {
+    if (isHomeMoreMenuOpen() && !e.target.closest('#home-more-menu-wrap')) {
+      closeHomeMoreMenu(true);
+    }
+  });
+
+  document.getElementById('privacy-quick-btn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
     state.privacyBlur = !state.privacyBlur;
     saveState();
     renderTasks();
     renderQuickNotes();
     renderNotebookModalList();
     updateHeaderAndProgress();
+    closeHomeMoreMenu(true);
     playTactileSound('pop');
   });
 
-  document.getElementById('sound-toggle-btn')?.addEventListener('click', () => {
+  document.getElementById('sound-toggle-btn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
     state.soundEnabled = !state.soundEnabled;
     saveState();
     updateHeaderAndProgress();
+    closeHomeMoreMenu(true);
     if (state.soundEnabled) playTactileSound('pop');
   });
 
@@ -12201,6 +12488,10 @@ function initApp() {
 
     if (e.key === 'Escape') {
       if (state.isApplyingUpdate) return;
+      if (isHomeMoreMenuOpen()) {
+        closeHomeMoreMenu(false);
+        return;
+      }
       if (state.islandMode === 'expanded') {
         setIslandMode('idle');
       }

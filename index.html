@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="color-scheme" content="dark light" />
-  <meta name="theme-color" id="meta-theme-color" content="#111215" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" id="meta-theme-color" content="#F4F5F7" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Daily Flow" />
   <meta name="application-name" content="Daily Flow" />
   <link rel="manifest" href="./manifest.json" />
@@ -55,7 +55,7 @@
   </noscript>
   <link rel="stylesheet" href="./style.css" />
 </head>
-<body data-alive-world="graphite">
+<body data-alive-world="porcelain" class="theme-light">
   <!-- ==================== ست آیکون برداری یکدست (SF Symbols / Telegram Minimal SVG Sprite) ==================== -->
   <svg
     id="df-sf-icon-sprite"
@@ -236,6 +236,14 @@
         <rect x="6" y="11.5" width="3" height="8" rx="1" />
         <rect x="10.5" y="7" width="3" height="12.5" rx="1" />
         <rect x="15" y="4.5" width="3" height="15" rx="1" />
+      </symbol>
+      <symbol id="sf-more-vert" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+        <circle cx="12" cy="5.5" r="1.75" />
+        <circle cx="12" cy="12" r="1.75" />
+        <circle cx="12" cy="18.5" r="1.75" />
+      </symbol>
+      <symbol id="sf-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" />
       </symbol>
     </defs>
   </svg>
@@ -630,40 +638,105 @@
               </div>
             </div>
 
-            <div class="home-header-actions flex items-center gap-1.5 shrink-0">
-              <button
-                id="privacy-quick-btn"
-                type="button"
-                title="حالت حریم خصوصی (تار کردن متن کارها)"
-                class="spring-btn w-9 h-9 lg:w-auto lg:px-3 rounded-full bg-white/[0.06] hover:bg-white/15 border border-white/[0.08] flex items-center justify-center gap-1.5 text-xs font-bold text-slate-200 cursor-pointer"
-              >
-                <span id="privacy-btn-icon" class="flex items-center justify-center shrink-0">
-                  <svg id="privacy-morph-svg" class="w-3.5 h-3.5 overflow-visible" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
-                    <circle class="morph-eye-pupil" cx="12" cy="12" r="3" />
-                    <line class="morph-eye-slash" x1="4" y1="4" x2="20" y2="20" stroke-linecap="round" />
-                  </svg>
-                </span>
-                <span id="privacy-btn-label" class="hidden lg:inline text-[11px]">حریم خصوصی</span>
-              </button>
+            <div id="home-more-menu-wrap" class="home-header-actions home-more-menu-wrap relative shrink-0">
+              <div id="home-more-morph-shell" class="home-more-morph-shell lg-lens-surface" data-menu-open="false">
+                <button
+                  id="home-more-trigger-btn"
+                  type="button"
+                  aria-haspopup="menu"
+                  aria-expanded="false"
+                  aria-controls="home-more-menu-panel"
+                  title="گزینه‌های سریع"
+                  class="home-more-trigger-btn spring-btn cursor-pointer"
+                >
+                  <svg class="sf-icon w-[18px] h-[18px] pointer-events-none" aria-hidden="true"><use href="#sf-more-vert" /></svg>
+                </button>
 
-              <button
-                id="sound-toggle-btn"
-                type="button"
-                title="تغییر وضعیت جلوه‌های صوتی"
-                class="spring-btn w-9 h-9 lg:w-auto lg:px-3 rounded-full bg-white/[0.06] hover:bg-white/15 border border-white/[0.08] flex items-center justify-center gap-1.5 text-xs font-bold text-slate-200 cursor-pointer"
-              >
-                <span id="sound-btn-icon" class="flex items-center justify-center shrink-0">
-                  <svg id="sound-morph-svg" class="w-3.5 h-3.5 overflow-visible" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
-                    <path class="morph-sound-wave-inner" stroke-linecap="round" stroke-linejoin="round" d="M16.463 8.288a5.25 5.25 0 010 7.424" />
-                    <path class="morph-sound-wave-outer" stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728" />
-                    <line class="morph-sound-mute-x1" x1="16.2" y1="9.2" x2="21.2" y2="14.2" stroke-linecap="round" />
-                    <line class="morph-sound-mute-x2" x1="21.2" y1="9.2" x2="16.2" y2="14.2" stroke-linecap="round" />
-                  </svg>
-                </span>
-                <span id="sound-btn-label" class="hidden lg:inline text-[11px]">صدا فعال</span>
-              </button>
+                <div
+                  id="home-more-menu-panel"
+                  class="home-more-menu-panel"
+                  role="menu"
+                  aria-label="منوی ابزار سریع"
+                  aria-hidden="true"
+                >
+                  <button
+                    id="privacy-quick-btn"
+                    type="button"
+                    role="menuitem"
+                    title="حالت حریم خصوصی (تار کردن متن کارها)"
+                    class="home-more-menu-item spring-btn cursor-pointer"
+                  >
+                    <span id="privacy-btn-icon" class="home-more-item-icon flex items-center justify-center shrink-0">
+                      <svg id="privacy-morph-svg" class="w-4 h-4 overflow-visible" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                        <circle class="morph-eye-pupil" cx="12" cy="12" r="3" />
+                        <line class="morph-eye-slash" x1="4" y1="4" x2="20" y2="20" stroke-linecap="round" />
+                      </svg>
+                    </span>
+                    <span id="privacy-btn-label" class="home-more-item-label">حریم خصوصی</span>
+                  </button>
+
+                  <button
+                    id="sound-toggle-btn"
+                    type="button"
+                    role="menuitem"
+                    title="تغییر وضعیت جلوه‌های صوتی"
+                    class="home-more-menu-item spring-btn cursor-pointer"
+                  >
+                    <span id="sound-btn-icon" class="home-more-item-icon flex items-center justify-center shrink-0">
+                      <svg id="sound-morph-svg" class="w-4 h-4 overflow-visible" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
+                        <path class="morph-sound-wave-inner" stroke-linecap="round" stroke-linejoin="round" d="M16.463 8.288a5.25 5.25 0 010 7.424" />
+                        <path class="morph-sound-wave-outer" stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728" />
+                        <line class="morph-sound-mute-x1" x1="16.2" y1="9.2" x2="21.2" y2="14.2" stroke-linecap="round" />
+                        <line class="morph-sound-mute-x2" x1="21.2" y1="9.2" x2="16.2" y2="14.2" stroke-linecap="round" />
+                      </svg>
+                    </span>
+                    <span id="sound-btn-label" class="home-more-item-label">صدا فعال</span>
+                  </button>
+
+                  <button
+                    id="home-menu-theme-btn"
+                    type="button"
+                    role="menuitem"
+                    title="تغییر حالت شب و روز"
+                    class="home-more-menu-item spring-btn cursor-pointer"
+                  >
+                    <span id="home-menu-theme-icon" class="home-more-item-icon flex items-center justify-center shrink-0">
+                      <svg class="sf-icon w-4 h-4 pointer-events-none" aria-hidden="true"><use href="#sf-moon" /></svg>
+                    </span>
+                    <span id="home-menu-theme-label" class="home-more-item-label">حالت شب</span>
+                  </button>
+
+                  <div class="home-more-menu-divider" aria-hidden="true"></div>
+
+                  <button
+                    id="home-menu-notebook-btn"
+                    type="button"
+                    role="menuitem"
+                    title="باز کردن دفترچه یادداشت"
+                    class="home-more-menu-item spring-btn cursor-pointer"
+                  >
+                    <span class="home-more-item-icon flex items-center justify-center shrink-0">
+                      <svg class="sf-icon w-4 h-4 pointer-events-none" aria-hidden="true"><use href="#sf-notebook" /></svg>
+                    </span>
+                    <span class="home-more-item-label">دفترچه یادداشت</span>
+                  </button>
+
+                  <button
+                    id="home-menu-cmd-btn"
+                    type="button"
+                    role="menuitem"
+                    title="پنجره فرمان سریع (Ctrl + K)"
+                    class="home-more-menu-item spring-btn cursor-pointer"
+                  >
+                    <span class="home-more-item-icon flex items-center justify-center shrink-0">
+                      <svg class="sf-icon w-4 h-4 pointer-events-none" aria-hidden="true"><use href="#sf-command" /></svg>
+                    </span>
+                    <span class="home-more-item-label">فرمان سریع</span>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -1834,7 +1907,7 @@
             </div>
             <div class="min-w-0">
               <div class="text-[13.5px] font-extrabold text-white truncate">ظاهر و تم‌ها</div>
-              <div id="tg-val-appearance-summary" class="text-[11px] font-bold text-[#7fd5d8] mt-0.5 truncate">شب • نعنایی ‹</div>
+              <div id="tg-val-appearance-summary" class="text-[11px] font-bold text-[#7fd5d8] mt-0.5 truncate">سرامیک روز • نعنایی ‹</div>
             </div>
           </button>
 
@@ -2081,10 +2154,10 @@
                 </span>
                 <div class="min-w-0">
                   <div class="text-sm font-semibold text-white">نسخه برنامه و بررسی بروزرسانی</div>
-                  <div id="tg-app-update-subtext" class="text-[11px] text-[#93a3a5] truncate">نسخه فعلی v3.0.0 • بررسی وضعیت آپدیت</div>
+                  <div id="tg-app-update-subtext" class="text-[11px] text-[#93a3a5] truncate">نسخه فعلی v3.1.0 • بررسی وضعیت آپدیت</div>
                 </div>
               </div>
-              <span id="tg-val-app-update" class="ltr font-mono text-xs font-bold text-[#7fd5d8] shrink-0">v3.0.0 ✓</span>
+              <span id="tg-val-app-update" class="ltr font-mono text-xs font-bold text-[#7fd5d8] shrink-0">v3.1.0 ✓</span>
             </button>
           </div>
         </div>
@@ -2135,7 +2208,7 @@
           <div class="p-4 flex flex-col gap-3">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-bold text-[#7fd5d8]">دنیاهای پس‌زمینه (Alive Worlds)</span>
-              <span id="tg-val-alive-world" class="text-[11px] font-bold text-[#93a3a5]">گرافیت نرم</span>
+              <span id="tg-val-alive-world" class="text-[11px] font-bold text-[#93a3a5]">سرامیک روز</span>
             </div>
 
             <div id="alive-worlds-gallery" class="alive-worlds-gallery flex items-stretch gap-2.5 overflow-x-auto no-scrollbar pb-0.5" role="radiogroup" aria-label="انتخاب دنیای پس‌زمینه">
@@ -2143,8 +2216,8 @@
                 type="button"
                 data-alive-world-btn="graphite"
                 role="radio"
-                aria-checked="true"
-                class="alive-world-card is-selected spring-btn shrink-0 w-[124px] rounded-2xl p-2 border border-white/10 flex flex-col gap-2 text-right cursor-pointer"
+                aria-checked="false"
+                class="alive-world-card spring-btn shrink-0 w-[124px] rounded-2xl p-2 border border-white/10 flex flex-col gap-2 text-right cursor-pointer"
               >
                 <span class="alive-world-preview world-preview-graphite w-full h-16 rounded-xl p-2 flex flex-col justify-between overflow-hidden" aria-hidden="true">
                   <span class="alive-mini-island mx-auto w-11 h-2 rounded-full"></span>
@@ -2203,8 +2276,8 @@
                 type="button"
                 data-alive-world-btn="porcelain"
                 role="radio"
-                aria-checked="false"
-                class="alive-world-card spring-btn shrink-0 w-[124px] rounded-2xl p-2 border border-white/10 flex flex-col gap-2 text-right cursor-pointer"
+                aria-checked="true"
+                class="alive-world-card is-selected spring-btn shrink-0 w-[124px] rounded-2xl p-2 border border-white/10 flex flex-col gap-2 text-right cursor-pointer"
               >
                 <span class="alive-world-preview world-preview-porcelain w-full h-16 rounded-xl p-2 flex flex-col justify-between overflow-hidden" aria-hidden="true">
                   <span class="alive-mini-island mx-auto w-11 h-2 rounded-full"></span>
@@ -2250,7 +2323,7 @@
                   <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
                 </svg>
               </span>
-              <span id="tg-day-night-label" class="text-sm font-bold text-[#7fd5d8]">تغییر به حالت روز (Light Mode)</span>
+              <span id="tg-day-night-label" class="text-sm font-bold text-[#7fd5d8]">تغییر به حالت شب (Dark Mode)</span>
             </div>
           </button>
 
@@ -2510,38 +2583,38 @@
   </main>
 
   <nav class="tg-bottom-dock" aria-label="ناوبری اصلی">
-    <div class="tg-nav-pill">
+    <div id="tg-nav-pill" class="tg-nav-pill" data-nav-style="expanding">
       <div id="tg-nav-indicator" class="tg-nav-indicator">
         <span id="tg-nav-indicator-blob" class="tg-nav-indicator-blob"></span>
       </div>
 
-      <button type="button" data-tab="tasks" class="tg-nav-btn is-active">
-        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+      <button type="button" data-tab="tasks" aria-label="برنامه" class="tg-nav-btn is-active">
+        <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
-        <span>برنامه</span>
+        <span class="tg-nav-label">برنامه</span>
       </button>
 
-      <button type="button" data-tab="focus" class="tg-nav-btn">
-        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+      <button type="button" data-tab="focus" aria-label="تمرکز" class="tg-nav-btn">
+        <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
-        <span>تمرکز</span>
+        <span class="tg-nav-label">تمرکز</span>
       </button>
 
-      <button type="button" data-tab="stats" class="tg-nav-btn">
-        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+      <button type="button" data-tab="stats" aria-label="آمار" class="tg-nav-btn">
+        <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
         </svg>
-        <span>آمار</span>
+        <span class="tg-nav-label">آمار</span>
       </button>
 
-      <button type="button" data-tab="settings" class="tg-nav-btn">
-        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
+      <button type="button" data-tab="settings" aria-label="تنظیمات" class="tg-nav-btn">
+        <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
         </svg>
-        <span>تنظیمات</span>
+        <span class="tg-nav-label">تنظیمات</span>
       </button>
     </div>
 
@@ -3311,7 +3384,7 @@
 
       <div class="flex flex-col items-center gap-1">
         <span id="update-overlay-version" class="ltr font-mono text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#7fd5d8]/20 text-[#7fd5d8]">
-          v3.0.0
+          v3.1.0
         </span>
         <h2 id="update-overlay-title" class="text-base font-extrabold text-white mt-1">
           در حال آماده‌سازی بروزرسانی...
