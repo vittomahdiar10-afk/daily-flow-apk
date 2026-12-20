@@ -1,69 +1,68 @@
 'use strict';
 
-/* ==================== Daily Flow Service Worker (Atomic Offline Cache v2.7.7) ==================== */
-const APP_VERSION = '2.9.1';
-const CACHE_NAME = 'daily-flow-core-v2.9.1-r12';
-const RUNTIME_CACHE_NAME = 'daily-flow-runtime-v2';
+/* ==================== Daily Flow Glass Studio — Atomic Offline Service Worker ==================== */
+const SW_VERSION = '3.0.0';
+const CORE_CACHE = `daily-flow-core-v${SW_VERSION}`;
+const RUNTIME_CACHE = `daily-flow-runtime-v${SW_VERSION}`;
 
 const CORE_ASSETS = [
   './',
   './index.html',
   './style.css',
   './app.js',
+  './manifest.json',
+  './icon.svg',
   './lib/vendor/motion.min.js',
   './lib/flow-motion.js',
-  './manifest.json',
 ];
 
 const OPTIONAL_ASSETS = [
-  './icon.svg',
   './icon-192.png',
   './icon-512.png',
 ];
 
-/* پیش‌کش اتمی فایل‌های هسته هنگام نصب نسخه جدید (بدون skipWaiting خودکار برای هماهنگی با پرده بروزرسانی) */
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    (async () => {
-      const cache = await caches.open(CACHE_NAME);
+async function precacheAtomicBundle() {
+  const cache = await caches.open(CORE_CACHE);
 
-      await Promise.all(
-        CORE_ASSETS.map(async (assetUrl) => {
-          const req = new Request(assetUrl, { cache: 'reload' });
-          const res = await fetch(req);
-          if (!res || !res.ok) {
-            throw new Error(`Failed to precache core asset: ${assetUrl} (${res ? res.status : 'network'})`);
-          }
-          await cache.put(assetUrl, res);
-        })
-      );
+  /* دریافت تازه بدون تکیه بر کش HTTP مرورگر تا بسته نسخه جدید کاملاً اتمی و یکدست باشد */
+  const coreJobs = CORE_ASSETS.map(async (assetUrl) => {
+    const req = new Request(assetUrl, { cache: 'reload' });
+    const res = await fetch(req);
+    if (!res || (!res.ok && res.type !== 'opaque')) {
+      throw new Error(`PRECACHE_FAILED:${assetUrl}`);
+    }
+    await cache.put(assetUrl, res.clone());
+  });
+  await Promise.all(coreJobs);
 
-      await Promise.all(
-        OPTIONAL_ASSETS.map(async (assetUrl) => {
-          try {
-            const req = new Request(assetUrl, { cache: 'reload' });
-            const res = await fetch(req);
-            if (res && res.ok) {
-              await cache.put(assetUrl, res);
-            }
-          } catch (e) {}
-        })
-      );
-    })()
+  /* کش اختیاری آیکون‌های PNG بدون شکستن فرآیند نصب در صورت نبودن یکی از آن‌ها */
+  await Promise.allSettled(
+    OPTIONAL_ASSETS.map(async (assetUrl) => {
+      try {
+        const res = await fetch(new Request(assetUrl, { cache: 'reload' }));
+        if (res && res.ok) {
+          await cache.put(assetUrl, res.clone());
+        }
+      } catch (e) {}
+    })
   );
+}
+
+self.addEventListener('install', (event) => {
+  /* عدم اجرای خودکار skipWaiting تا پنجره بروزرسانی اتمی در داینامیک آیلند به‌درستی کنترل شود */
+  event.waitUntil(precacheAtomicBundle());
 });
 
-/* پاک‌سازی کش‌های قدیمی پس از فعال‌سازی نسخه جدید */
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
       const keys = await caches.keys();
       await Promise.all(
         keys.map((key) => {
-          if (key !== CACHE_NAME && key !== RUNTIME_CACHE_NAME) {
+          if (key !== CORE_CACHE && key !== RUNTIME_CACHE) {
             return caches.delete(key);
           }
-          return Promise.resolve();
+          return Promise.resolve(false);
         })
       );
       await self.clients.claim();
@@ -71,21 +70,98 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-/* دریافت فرمان نصب اتمی از app.js (دکمه نصب در داینامیک آیلند یا تنظیمات) */
 self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
+  const data = event && event.data;
+  if (!data || typeof data !== 'object') return;
+
+  if (data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
 });
 
-/* مدیریت درخواست‌ها: Network-Only برای version.json و Cache-First اتمی برای فایل‌های برنامه */
+function isExternalCacheableOrigin(urlObj) {
+  return (
+    urlObj.hostname === 'fonts.googleapis.com' ||
+    urlObj.hostname === 'fonts.gstatic.com' ||
+    urlObj.hostname === 'cdn.tailwindcss.com'
+  );
+}
+
+async function handleVersionMetadataRequest(request) {
+  try {
+    const networkRes = await fetch(request, { cache: 'no-store' });
+    if (networkRes && networkRes.ok) {
+      const runtime = await caches.open(RUNTIME_CACHE);
+      runtime.put('./version.json', networkRes.clone()).catch(() => {});
+      return networkRes;
+    }
+  } catch (e) {}
+
+  const fallback = await caches.match('./version.json');
+  if (fallback) return fallback;
+  return new Response(
+    JSON.stringify({ version: SW_VERSION, title: 'Daily Flow Glass Studio', notes: [] }),
+    { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } }
+  );
+}
+
+async function handleStaleWhileRevalidate(request) {
+  const cache = await caches.open(RUNTIME_CACHE);
+  const cached = await cache.match(request);
+
+  const networkPromise = fetch(request)
+    .then((res) => {
+      if (res && (res.ok || res.type === 'opaque')) {
+        cache.put(request, res.clone()).catch(() => {});
+      }
+      return res;
+    })
+    .catch(() => null);
+
+  if (cached) {
+    return cached;
+  }
+
+  const fresh = await networkPromise;
+  if (fresh) return fresh;
+  return new Response('', { status: 504, statusText: 'Offline' });
+}
+
+async function handleSameOriginRequest(request) {
+  const coreCache = await caches.open(CORE_CACHE);
+  const cachedCore = await coreCache.match(request, { ignoreSearch: true });
+  if (cachedCore) {
+    return cachedCore;
+  }
+
+  const runtimeCache = await caches.open(RUNTIME_CACHE);
+  const cachedRuntime = await runtimeCache.match(request);
+  if (cachedRuntime) {
+    return cachedRuntime;
+  }
+
+  try {
+    const networkRes = await fetch(request);
+    if (networkRes && networkRes.ok) {
+      runtimeCache.put(request, networkRes.clone()).catch(() => {});
+    }
+    return networkRes;
+  } catch (e) {
+    if (request.mode === 'navigate') {
+      const appShell = (await coreCache.match('./index.html')) || (await coreCache.match('./'));
+      if (appShell) return appShell;
+    }
+    return new Response('', { status: 503, statusText: 'Offline' });
+  }
+}
+
 self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (!req || req.method !== 'GET') return;
+  const { request } = event;
+  if (!request || request.method !== 'GET') return;
 
   let url;
   try {
-    url = new URL(req.url);
+    url = new URL(request.url);
   } catch (e) {
     return;
   }
@@ -94,108 +170,31 @@ self.addEventListener('fetch', (event) => {
 
   const isSameOrigin = url.origin === self.location.origin;
 
-  /* فایل‌های بررسی نسخه و خود Service Worker هرگز نباید از کش قدیمی سرو شوند */
-  if (
-    isSameOrigin &&
-    (url.pathname.endsWith('/version.json') ||
-      url.pathname === '/version.json' ||
-      url.pathname.endsWith('/sw.js') ||
-      url.pathname === '/sw.js')
-  ) {
-    event.respondWith(
-      fetch(req, { cache: 'no-store' }).catch(() => new Response('{}', {
-        status: 503,
-        headers: { 'Content-Type': 'application/json; charset=utf-8' },
-      }))
-    );
+  if (isSameOrigin && url.pathname.endsWith('/version.json')) {
+    event.respondWith(handleVersionMetadataRequest(request));
     return;
   }
 
-  /* درخواست‌های ناوبری صفحه اصلی */
-  if (req.mode === 'navigate') {
-    event.respondWith(
-      (async () => {
-        const cache = await caches.open(CACHE_NAME);
-        const cachedPage =
-          (await cache.match('./index.html', { ignoreSearch: true })) ||
-          (await cache.match('./', { ignoreSearch: true }));
-        if (cachedPage) return cachedPage;
-        try {
-          const networkRes = await fetch(req);
-          if (networkRes && networkRes.ok) {
-            cache.put('./index.html', networkRes.clone()).catch(() => {});
-          }
-          return networkRes;
-        } catch (e) {
-          return cachedPage || new Response('Offline', { status: 503 });
-        }
-      })()
-    );
-    return;
-  }
-
-  /* فایل‌های محلی برنامه (index.html, style.css, app.js, lib/vendor/motion.min.js, lib/flow-motion.js و ...) */
   if (isSameOrigin) {
-    event.respondWith(
-      (async () => {
-        const cache = await caches.open(CACHE_NAME);
-        const cached = await cache.match(req, { ignoreSearch: true });
-        if (cached) return cached;
-
-        try {
-          const networkRes = await fetch(req);
-          if (networkRes && networkRes.ok && networkRes.type === 'basic') {
-            cache.put(req, networkRes.clone()).catch(() => {});
-          }
-          return networkRes;
-        } catch (e) {
-          return cached || Response.error();
-        }
-      })()
-    );
+    event.respondWith(handleSameOriginRequest(request));
     return;
   }
 
-  /* منابع خارجی کمکی (فونت Vazirmatn و Tailwind CDN) با استراتژی Stale-While-Revalidate */
-  const isExternalFontOrCdn =
-    url.hostname.includes('fonts.googleapis.com') ||
-    url.hostname.includes('fonts.gstatic.com') ||
-    url.hostname.includes('cdn.tailwindcss.com');
-
-  if (isExternalFontOrCdn) {
-    event.respondWith(
-      (async () => {
-        const runtimeCache = await caches.open(RUNTIME_CACHE_NAME);
-        const cached = await runtimeCache.match(req);
-
-        const networkFetch = fetch(req)
-          .then((res) => {
-            if (res && (res.ok || res.type === 'opaque')) {
-              runtimeCache.put(req, res.clone()).catch(() => {});
-            }
-            return res;
-          })
-          .catch(() => null);
-
-        if (cached) {
-          event.waitUntil(networkFetch);
-          return cached;
-        }
-
-        const fresh = await networkFetch;
-        return fresh || Response.error();
-      })()
-    );
+  if (isExternalCacheableOrigin(url)) {
+    event.respondWith(handleStaleWhileRevalidate(request));
   }
 });
 
-/* باز کردن یا فوکوس روی برنامه هنگام لمس نوتیفیکیشن وب */
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
-      for (let i = 0; i < clientList.length; i++) {
-        const client = clientList[i];
+    (async () => {
+      const allClients = await self.clients.matchAll({
+        type: 'window',
+        includeUncontrolled: true,
+      });
+      for (let i = 0; i < allClients.length; i++) {
+        const client = allClients[i];
         if ('focus' in client) {
           return client.focus();
         }
@@ -204,6 +203,6 @@ self.addEventListener('notificationclick', (event) => {
         return self.clients.openWindow('./');
       }
       return undefined;
-    })
+    })()
   );
 });
