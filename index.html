@@ -196,6 +196,19 @@
       <symbol id="sf-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
         <path d="M5 12h14m0 0-5.2-5.2M19 12l-5.2 5.2" />
       </symbol>
+      <symbol id="sf-list-bullet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 6.5h11M9 12h11M9 17.5h11" />
+        <circle cx="4.8" cy="6.5" r="1.2" fill="currentColor" stroke="none" />
+        <circle cx="4.8" cy="12" r="1.2" fill="currentColor" stroke="none" />
+        <circle cx="4.8" cy="17.5" r="1.2" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="sf-timeline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6.5 4v16" />
+        <circle cx="6.5" cy="7" r="2.1" fill="currentColor" stroke="none" />
+        <circle cx="6.5" cy="16.5" r="2.1" fill="currentColor" stroke="none" />
+        <rect x="11.5" y="4.8" width="9" height="4.4" rx="1.6" />
+        <rect x="11.5" y="14.3" width="7" height="4.4" rx="1.6" />
+      </symbol>
     </defs>
   </svg>
   <!-- ==================== بوم اتمسفریک زنده ۴ دنیای Alive (HyperOS 4 × iOS 27 Depth Canvas) ==================== -->
@@ -781,27 +794,63 @@
           </button>
         </div>
 
-        <div class="relative">
-          <input
-            id="search-tasks-input"
-            type="text"
-            dir="auto"
-            placeholder="جستجو در کارها و پوشه‌ها..."
-            class="w-full liquid-surface-fast rounded-2xl py-2.5 pr-9 pl-9 text-xs text-white placeholder-[#7d8e90] outline-none"
-          />
-          <svg class="w-4 h-4 text-[#93a3a5] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
-          </svg>
-          <button
-            id="clear-search-btn"
-            type="button"
-            aria-label="پاک کردن جستجو"
-            class="hidden spring-btn icon-circle-btn w-6 h-6 rounded-full bg-white/10 text-slate-300 absolute left-2 top-1/2 -translate-y-1/2 cursor-pointer"
-          >
-            <svg width="12" height="12" class="w-3 h-3 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        <div class="tasks-toolbar-row flex items-center gap-2">
+          <div class="relative flex-1 min-w-0">
+            <input
+              id="search-tasks-input"
+              type="text"
+              dir="auto"
+              placeholder="جستجو در کارها و پوشه‌ها..."
+              class="w-full liquid-surface-fast rounded-2xl py-2.5 pr-9 pl-9 text-xs text-white placeholder-[#7d8e90] outline-none"
+            />
+            <svg class="w-4 h-4 text-[#93a3a5] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
             </svg>
-          </button>
+            <button
+              id="clear-search-btn"
+              type="button"
+              aria-label="پاک کردن جستجو"
+              class="hidden spring-btn icon-circle-btn w-6 h-6 rounded-full bg-white/10 text-slate-300 absolute left-2 top-1/2 -translate-y-1/2 cursor-pointer"
+            >
+              <svg width="12" height="12" class="w-3 h-3 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <div
+            id="task-view-mode-bar"
+            data-liquid-scrub-bar
+            class="task-view-mode-bar relative grid grid-cols-2 p-1 rounded-full shrink-0"
+            role="tablist"
+            aria-label="نحوه نمایش کارها"
+          >
+            <div id="task-view-mode-indicator" class="task-view-mode-indicator" style="transform: translate3d(0%, 0, 0);">
+              <span id="task-view-mode-blob" class="liquid-seg-blob"></span>
+            </div>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="true"
+              data-task-view-mode="list"
+              title="نمای لیست کارت‌ها"
+              class="task-view-mode-btn liquid-seg-btn is-active spring-btn inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold text-[#0b1617] cursor-pointer"
+            >
+              <svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-list-bullet" /></svg>
+              <span class="view-mode-label">لیست</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-task-view-mode="timeline"
+              title="نمای خط زمانی روزانه"
+              class="task-view-mode-btn liquid-seg-btn spring-btn inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold text-[#93a3a5] cursor-pointer"
+            >
+              <svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-timeline" /></svg>
+              <span class="view-mode-label">زمانی</span>
+            </button>
+          </div>
         </div>
 
         <div class="flex flex-col lg:flex-row lg:items-center gap-2">
@@ -842,7 +891,7 @@
         </div>
 
         <!-- کانال‌های زنده مجزا برای دیروز، امروز و فردا -->
-        <div id="task-list" class="relative">
+        <div id="task-list" data-view-mode="list" class="relative">
           <div id="day-channel-yesterday" data-day-channel="yesterday" class="day-channel-pane is-channel-hidden"></div>
           <div id="day-channel-today" data-day-channel="today" class="day-channel-pane"></div>
           <div id="day-channel-tomorrow" data-day-channel="tomorrow" class="day-channel-pane is-channel-hidden"></div>

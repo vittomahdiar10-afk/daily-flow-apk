@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '2.8.7';
+const APP_VERSION = '2.7.7';
 let audioCtx = null;
 let memoryFallbackStorage = null;
 let suppressNextCardClick = false;
@@ -30,6 +30,7 @@ let islandDemoActive = false;
 let islandDemoForceHide = false;
 let islandDemoTimer = null;
 let islandDemoFinishTimer = null;
+let lastTimelineNowMinuteKey = '';
 
 /* ==================== کانال‌ها و شناسه‌های موتور نوتیفیکیشن بومی ==================== */
 const NOTIFICATION_CHANNELS = {
@@ -263,6 +264,7 @@ function renderToastIconHtml(rawIcon, sizeClass = 'w-4 h-4') {
 const state = {
   tasks: [],
   selectedDayView: 'today',
+  taskViewMode: 'list',
   filter: 'all',
   folderFilter: 'all',
   searchQuery: '',
@@ -1521,6 +1523,7 @@ function saveState() {
 
   const payload = {
     tasks: state.tasks,
+    taskViewMode: state.taskViewMode,
     selectedCategory: state.selectedCategory,
     focusedTaskId: state.focusedTaskId,
     focusDurationMinutes: state.focusDurationMinutes,
@@ -1599,6 +1602,9 @@ function loadState() {
     try {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed.tasks)) state.tasks = parsed.tasks;
+      if (parsed.taskViewMode === 'list' || parsed.taskViewMode === 'timeline') {
+        state.taskViewMode = parsed.taskViewMode;
+      }
       if (typeof parsed.selectedCategory === 'string') state.selectedCategory = parsed.selectedCategory;
       if (typeof parsed.focusedTaskId === 'string') state.focusedTaskId = parsed.focusedTaskId;
       if (parsed.focusHistory && typeof parsed.focusHistory === 'object') {
@@ -4363,18 +4369,24 @@ function renderFolderFilterChips() {
   });
 }
 
-function buildTaskCardHtml(task, dayView, staggerIndex = -1) {
+function buildTaskCardHtml(task, dayView, staggerIndex = -1, cardOptions = {}) {
   const subs = Array.isArray(task.subtasks) ? task.subtasks : [];
   const doneSubs = subs.filter((s) => s.completed).length;
+  const hasSubprogress = subs.length > 0;
+  const subProgressRatio = hasSubprogress ? Math.max(0, Math.min(1, doneSubs / subs.length)) : 0;
+  const subProgressAllDone = hasSubprogress && doneSubs === subs.length;
   const isFocused = state.focusedTaskId === task.id;
   const isInspected = state.inspectedTaskId === task.id;
   const privacyClass = state.privacyBlur ? 'privacy-blur-text' : '';
   const reminderTime = normalizeReminderTime(task.reminderTime);
+  const showReminderChip = Boolean(reminderTime) && !cardOptions.hideReminderChip;
   const useCascade = staggerIndex >= 0 && staggerIndex < 12;
   const cascadeClass = useCascade ? 'is-cascade-enter' : '';
   const cascadeStyle = useCascade ? `style="--stagger-idx: ${staggerIndex};"` : '';
   const urgentCardClass = task.urgent && !task.completed ? 'is-urgent-card' : '';
   const focusedCardClass = isFocused ? 'is-focused-card border-[#7fd5d8]/45' : '';
+  const completedCardClass = task.completed ? 'is-completed-card' : '';
+  const subprogressCardClass = hasSubprogress ? 'has-subprogress' : '';
 
   const subtasksHtml =
     subs.length > 0
@@ -4431,7 +4443,7 @@ function buildTaskCardHtml(task, dayView, staggerIndex = -1) {
         draggable="true"
         data-task-id="${escapeHtml(task.id)}"
         data-day-view="${escapeHtml(dayView)}"
-        class="task-card liquid-card p-3.5 relative ${isInspected ? 'is-inspected' : ''} ${urgentCardClass} ${focusedCardClass}"
+        class="task-card liquid-card p-3.5 relative ${isInspected ? 'is-inspected' : ''} ${urgentCardClass} ${focusedCardClass} ${completedCardClass} ${subprogressCardClass}"
       >
         <div class="relative z-[1] flex items-start justify-between gap-2.5">
           <div class="flex items-start gap-3 min-w-0 flex-1">
@@ -4481,7 +4493,7 @@ function buildTaskCardHtml(task, dayView, staggerIndex = -1) {
                     : ''
                 }
                 ${
-                  reminderTime
+                  showReminderChip
                     ? `<span class="ltr font-mono inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30 ${
                         task.completed ? 'opacity-55 line-through' : ''
                       }">${renderSfIconHtml('alarm', 'w-3 h-3')}<span>${escapeHtml(reminderTime)}</span></span>`
@@ -4543,9 +4555,226 @@ function buildTaskCardHtml(task, dayView, staggerIndex = -1) {
           </div>
         </div>
         ${subtasksHtml}
+        ${
+          hasSubprogress
+            ? `<div class="task-subprogress-track" aria-hidden="true">
+                <div class="task-subprogress-fill ${subProgressAllDone ? 'is-all-done' : ''}" style="transform: scaleX(${subProgressRatio.toFixed(4)})"></div>
+              </div>`
+            : ''
+        }
       </article>
     </div>
   `;
+}
+
+/* ==================== منطق سوییچر نما و خط زمانی عمودی هوشمند (Phase 4 — Smart Daily Timeline) ==================== */
+function parseTimeToMinutes(timeStr) {
+  const norm = normalizeReminderTime(timeStr);
+  if (!norm) return -1;
+  const [hStr, mStr] = norm.split(':');
+  return (Number(hStr) || 0) * 60 + (Number(mStr) || 0);
+}
+
+function getCurrentClockMeta() {
+  const now = new Date();
+  const hh = now.getHours();
+  const mm = now.getMinutes();
+  const totalMins = hh * 60 + mm;
+  const clockStr = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+  return { totalMins, clockStr, key: `${getTodayKey()}_${clockStr}` };
+}
+
+function buildTimelineNowRowHtml(clockStr) {
+  return `
+    <div class="timeline-now-row" data-timeline-now-row aria-label="زمان فعلی">
+      <span class="timeline-now-badge ltr font-mono">
+        <span class="timeline-now-dot" aria-hidden="true"></span>
+        <span data-timeline-now-time>${escapeHtml(clockStr)}</span>
+      </span>
+      <div class="timeline-now-track">
+        <span class="timeline-now-label">الان</span>
+        <span class="timeline-now-line" aria-hidden="true"></span>
+      </div>
+    </div>
+  `;
+}
+
+function buildTimelineViewHtml(list, viewKey, useCssCascade) {
+  const clockMeta = getCurrentClockMeta();
+  const isToday = viewKey === 'today';
+  const isYesterday = viewKey === 'yesterday';
+
+  const timedEntries = [];
+  const untimedTasks = [];
+
+  list.forEach((task, origIdx) => {
+    const mins = parseTimeToMinutes(task.reminderTime);
+    if (mins >= 0) {
+      timedEntries.push({ task, mins, origIdx });
+    } else {
+      untimedTasks.push(task);
+    }
+  });
+
+  timedEntries.sort((a, b) => (a.mins !== b.mins ? a.mins - b.mins : a.origIdx - b.origIdx));
+
+  const chunks = [];
+  let cascadeCounter = 0;
+
+  if (timedEntries.length > 0) {
+    let nowInserted = false;
+    const rowsHtml = [];
+
+    timedEntries.forEach((entry, idx) => {
+      const { task, mins } = entry;
+      if (isToday && !nowInserted && mins > clockMeta.totalMins) {
+        rowsHtml.push(buildTimelineNowRowHtml(clockMeta.clockStr));
+        nowInserted = true;
+      }
+
+      const isFirst = idx === 0;
+      const isLast = idx === timedEntries.length - 1;
+      const isFocused = state.focusedTaskId === task.id;
+      const isUrgent = Boolean(task.urgent && !task.completed);
+      const isPast = isYesterday || (isToday && mins < clockMeta.totalMins);
+      const rowClasses = [
+        'timeline-row',
+        isFirst ? 'is-first-timed' : '',
+        isLast ? 'is-last-timed' : '',
+        isFocused ? 'is-focused-slot' : '',
+        isUrgent ? 'is-urgent-slot' : '',
+        task.completed ? 'is-completed-slot' : '',
+        isPast ? 'is-past-slot' : '',
+      ]
+        .filter(Boolean)
+        .join(' ');
+
+      const timeLabel = normalizeReminderTime(task.reminderTime);
+      const cardHtml = buildTaskCardHtml(task, viewKey, useCssCascade ? cascadeCounter : -1, {
+        hideReminderChip: true,
+      });
+      cascadeCounter += 1;
+
+      rowsHtml.push(`
+        <div class="${rowClasses}" data-timeline-task-id="${escapeHtml(task.id)}">
+          <div class="timeline-axis" aria-hidden="true">
+            <span class="timeline-time-pill ltr font-mono">${escapeHtml(timeLabel)}</span>
+            <span class="timeline-node"></span>
+          </div>
+          <div class="timeline-card-col">
+            ${cardHtml}
+          </div>
+        </div>
+      `);
+    });
+
+    if (isToday && !nowInserted) {
+      rowsHtml.push(buildTimelineNowRowHtml(clockMeta.clockStr));
+    }
+
+    chunks.push(`<div class="timeline-stream">${rowsHtml.join('')}</div>`);
+  } else {
+    chunks.push(`
+      <div class="timeline-no-timed-banner liquid-surface-fast p-3.5 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="ui-badge-icon w-8 h-8 rounded-xl bg-[#7fd5d8]/15 text-[#7fd5d8] inline-flex items-center justify-center shrink-0">
+            ${renderSfIconHtml('alarm', 'w-4 h-4')}
+          </span>
+          <div class="min-w-0">
+            <p class="text-xs font-extrabold text-white truncate">کاری با ساعت مشخص ثبت نشده</p>
+            <p class="text-[10.5px] text-[#93a3a5] mt-0.5 leading-snug">برای چیدمان روی خط زمانی، هنگام ایجاد یا ویرایش کار «ساعت یادآور» تنظیم کن.</p>
+          </div>
+        </div>
+        ${
+          isToday
+            ? `<span class="timeline-now-badge ltr font-mono shrink-0"><span class="timeline-now-dot" aria-hidden="true"></span><span>${escapeHtml(clockMeta.clockStr)}</span></span>`
+            : ''
+        }
+      </div>
+    `);
+  }
+
+  if (untimedTasks.length > 0) {
+    const untimedCardsHtml = untimedTasks
+      .map((task) => {
+        const htmlStr = buildTaskCardHtml(task, viewKey, useCssCascade ? cascadeCounter : -1);
+        cascadeCounter += 1;
+        return htmlStr;
+      })
+      .join('');
+
+    chunks.push(`
+      <div class="timeline-unscheduled-section">
+        <div class="timeline-section-header">
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#93a3a5] shrink-0">
+            <span>بدون ساعت مشخص</span>
+            <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-white/[0.07] text-[#93a3a5]">${toPersianDigits(untimedTasks.length)}</span>
+          </span>
+          <span class="timeline-section-divider" aria-hidden="true"></span>
+        </div>
+        <div class="timeline-unscheduled-list">${untimedCardsHtml}</div>
+      </div>
+    `);
+  }
+
+  return chunks.join('');
+}
+
+function syncTaskViewModeUI(options = {}) {
+  const fromScrub = Boolean(options.fromScrub);
+  const mode = state.taskViewMode === 'timeline' ? 'timeline' : 'list';
+  state.taskViewMode = mode;
+
+  const taskListEl = document.getElementById('task-list');
+  if (taskListEl) {
+    taskListEl.dataset.viewMode = mode;
+  }
+
+  document.querySelectorAll('.task-view-mode-btn').forEach((btn) => {
+    const active = btn.dataset.taskViewMode === mode;
+    btn.classList.toggle('is-active', active);
+    btn.classList.toggle('text-[#0b1617]', active);
+    btn.classList.toggle('text-[#93a3a5]', !active);
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+
+  const indicator = document.getElementById('task-view-mode-indicator');
+  if (indicator && !fromScrub) {
+    const idx = mode === 'timeline' ? 1 : 0;
+    indicator.style.transform = `translate3d(${-idx * 100}%, 0, 0)`;
+  }
+}
+
+function setTaskViewMode(nextMode, options = {}) {
+  const fromScrub = Boolean(options.fromScrub);
+  const silent = Boolean(options.silent);
+  const resolved = nextMode === 'timeline' ? 'timeline' : 'list';
+  const changed = resolved !== state.taskViewMode;
+  const oldIdx = state.taskViewMode === 'timeline' ? 1 : 0;
+  const newIdx = resolved === 'timeline' ? 1 : 0;
+
+  state.taskViewMode = resolved;
+  syncTaskViewModeUI({ fromScrub });
+
+  if (changed) {
+    saveState();
+    lastTimelineNowMinuteKey = getCurrentClockMeta().key;
+    if (!fromScrub && !silent) {
+      triggerBlobStretch(document.getElementById('task-view-mode-blob'), 1);
+      playTactileSound('nav-step', newIdx - oldIdx);
+      triggerHaptic(7);
+    }
+    renderTasks({ cascade: !fromScrub });
+  }
+}
+
+function syncTimelineLiveNowIfNeeded() {
+  if (state.taskViewMode !== 'timeline' || state.activeTab !== 'tasks') return;
+  const curKey = getCurrentClockMeta().key;
+  if (curKey !== lastTimelineNowMinuteKey) {
+    lastTimelineNowMinuteKey = curKey;
+    renderTasks({ cascade: false });
+  }
 }
 
 function renderTasks(options = {}) {
@@ -4613,9 +4842,14 @@ function renderTasks(options = {}) {
       `;
     } else {
       const useCssCascade = useCascade && !hasFlowMotion();
-      channelEl.innerHTML = list
-        .map((task, idx) => buildTaskCardHtml(task, viewKey, useCssCascade ? idx : -1))
-        .join('');
+      if (state.taskViewMode === 'timeline') {
+        lastTimelineNowMinuteKey = getCurrentClockMeta().key;
+        channelEl.innerHTML = buildTimelineViewHtml(list, viewKey, useCssCascade);
+      } else {
+        channelEl.innerHTML = list
+          .map((task, idx) => buildTaskCardHtml(task, viewKey, useCssCascade ? idx : -1))
+          .join('');
+      }
     }
   });
 
@@ -5063,6 +5297,11 @@ function applyChoreographedCardCompletionVisual(taskId, dayView, isCompleted) {
   if (titleHeading) {
     titleHeading.classList.toggle('text-[#7d8e90]', isCompleted);
     titleHeading.classList.toggle('text-white', !isCompleted);
+  }
+  card.classList.toggle('is-completed-card', isCompleted);
+  const parentTimelineRow = card.closest('.timeline-row');
+  if (parentTimelineRow) {
+    parentTimelineRow.classList.toggle('is-completed-slot', isCompleted);
   }
 
   if (isCompleted) {
@@ -6326,6 +6565,7 @@ function switchTab(tabName, options = {}) {
   }
 
   if (tabName === 'tasks') {
+    syncTaskViewModeUI({ fromScrub: true });
     renderTasks({ cascade: !fromScrub });
     requestAnimationFrame(() => {
       syncDynamicPillIndicator({
@@ -7944,6 +8184,7 @@ function openSyncModal() {
       // باگ ۸: افزودن dailyHistory، clearedCompletedHistory و focusDurationMinutes به کد انتقال
       const exportPayload = {
         tasks: state.tasks,
+        taskViewMode: state.taskViewMode,
         customFolders: state.customFolders,
         quickNotes: state.quickNotes,
         focusHistory: state.focusHistory,
@@ -8547,6 +8788,16 @@ function renderCommandPaletteList(queryText = '') {
         } else {
           openTaskComposer('tomorrow');
         }
+      },
+    },
+    {
+      icon: state.taskViewMode === 'timeline' ? 'list-bullet' : 'timeline',
+      title: state.taskViewMode === 'timeline' ? 'تغییر نمای کارها به لیست' : 'تغییر نمای کارها به خط زمانی',
+      sub: 'جابه‌جایی بین نمای کارت‌ها و محور ساعت روزانه',
+      action: () => {
+        closeModal('command-palette-modal');
+        switchTab('tasks');
+        setTaskViewMode(state.taskViewMode === 'timeline' ? 'list' : 'timeline');
       },
     },
     {
@@ -9279,6 +9530,7 @@ function initApp() {
   applyMotionProfilePreferences();
   applyDynamicIslandPreferences();
   setupTaskListDelegation();
+  syncTaskViewModeUI({ fromScrub: false });
   renderFolderFilterChips();
   renderTasks({ cascade: true });
   renderQuickNotes();
@@ -9402,6 +9654,7 @@ function initApp() {
 
   const wakeUpAtomicTimer = () => {
     checkAndHandleMidnightRollover();
+    syncTimelineLiveNowIfNeeded();
     if (state.focusRunning) {
       syncFocusTimerTick(true);
     }
@@ -9414,7 +9667,10 @@ function initApp() {
     }
     updateNotificationSettingsUI();
   };
-  setInterval(checkAndHandleMidnightRollover, 30000);
+  setInterval(() => {
+    checkAndHandleMidnightRollover();
+    syncTimelineLiveNowIfNeeded();
+  }, 30000);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) wakeUpAtomicTimer();
   });
@@ -9479,6 +9735,27 @@ function initApp() {
         state.composerDay = nextDay;
         updateComposerTogglesUI({ fromScrub, animateSwitches: false });
       }
+    },
+    direction: 'rtl',
+    edgeInset: 4,
+  });
+
+  const taskViewModes = ['list', 'timeline'];
+  document.querySelectorAll('.task-view-mode-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setTaskViewMode(btn.dataset.taskViewMode || 'list');
+    });
+  });
+
+  setupLiquidBarScrubbing({
+    barEl: document.getElementById('task-view-mode-bar'),
+    indicatorId: 'task-view-mode-indicator',
+    blobId: 'task-view-mode-blob',
+    items: taskViewModes,
+    getCurrentIndex: () => taskViewModes.indexOf(state.taskViewMode),
+    onSelectIndex: (idx, fromScrub) => {
+      const targetMode = taskViewModes[idx];
+      if (targetMode) setTaskViewMode(targetMode, { fromScrub });
     },
     direction: 'rtl',
     edgeInset: 4,

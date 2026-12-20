@@ -909,6 +909,7 @@ body:not(.gpu-tier-performance):not(.theme-light) .bento-ring-tasks {
 
 .liquid-seg-indicator.is-scrubbing,
 .liquid-dynamic-indicator.is-scrubbing,
+.task-view-mode-indicator.is-scrubbing,
 .day-nav-indicator.is-scrubbing,
 .tg-nav-indicator.is-scrubbing {
   transition: none !important;
@@ -1360,6 +1361,382 @@ body.theme-light .task-card [data-action="delete-task"]:active {
 .task-card.is-inspected {
   border-color: rgba(var(--mint-accent-rgb), 0.55) !important;
   background: rgba(var(--mint-accent-rgb), 0.06) !important;
+}
+
+/* ==================== سوییچر شیشه‌ای نمای لیست و خط زمانی (Phase 4 — View Mode Switcher) ==================== */
+.tasks-toolbar-row {
+  min-width: 0;
+}
+
+.task-view-mode-bar {
+  height: 38px;
+  background: var(--bg-chip);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--card-fresnel-shadow);
+  touch-action: pan-y;
+}
+
+.task-view-mode-indicator {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: calc((100% - 8px) / 2);
+  height: calc(100% - 8px);
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform;
+  transition: transform calc(0.40s * var(--motion-scale)) var(--spring-curve);
+}
+
+.task-view-mode-btn {
+  min-width: 56px;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.task-view-mode-btn.is-active {
+  color: var(--lg-droplet-text) !important;
+}
+
+.task-view-mode-btn.is-active .sf-icon {
+  color: var(--mint-accent);
+}
+
+@media (max-width: 355px) {
+  .task-view-mode-btn {
+    min-width: 36px;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .task-view-mode-btn .view-mode-label {
+    display: none;
+  }
+}
+
+/* ==================== ارتقای کارت‌های فضایی کارها (کارت تکمیل‌شده + نوار پیشرفت زیرکارها) ==================== */
+.task-card.is-completed-card {
+  opacity: 0.72;
+  transition:
+    opacity 0.24s ease,
+    transform calc(0.32s * var(--motion-scale)) var(--hyperos-hover-curve),
+    border-color 0.24s var(--hyperos-hover-curve),
+    background-color 0.24s ease;
+}
+
+@media (hover: hover) {
+  .task-card.is-completed-card:hover {
+    opacity: 0.94;
+  }
+}
+
+.task-card.is-completed-card [data-action="focus-task"],
+.task-card.is-completed-card [data-action="edit-task"],
+.task-card.is-completed-card [data-action="delete-task"] {
+  opacity: 0.72;
+}
+
+.task-card.has-subprogress {
+  padding-bottom: 1rem;
+}
+
+/* نوار پیشرفت خطی ظریف زیرکارها در لبه پایینی کارت */
+.task-subprogress-track {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 2.5px;
+  border-radius: 999px;
+  background: rgba(142, 142, 147, 0.14);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+
+body.theme-light .task-subprogress-track {
+  background: rgba(15, 23, 42, 0.07);
+}
+
+.task-subprogress-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  transform-origin: right center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, var(--mint-accent-strong), var(--mint-accent));
+  transition: transform calc(0.46s * var(--motion-scale)) var(--ios-decelerate);
+}
+
+.task-subprogress-fill.is-all-done {
+  background: linear-gradient(90deg, #10b981, var(--mint-accent));
+}
+
+/* ==================== نمای خط زمانی عمودی هوشمند (HyperOS 4 × iOS Smart Daily Timeline) ==================== */
+.timeline-stream {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.timeline-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+}
+
+.timeline-axis {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 10px;
+  user-select: none;
+}
+
+/* ریل عمودی پیوسته خط زمانی */
+.timeline-axis::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  bottom: -10px;
+  left: 50%;
+  width: 1.5px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    to bottom,
+    rgba(142, 142, 147, 0.22),
+    rgba(142, 142, 147, 0.14)
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+.timeline-row.is-first-timed .timeline-axis::before {
+  top: 20px;
+}
+
+.timeline-row.is-last-timed .timeline-axis::before {
+  bottom: auto;
+  height: 44px;
+}
+
+.timeline-row.is-first-timed.is-last-timed .timeline-axis::before {
+  display: none;
+}
+
+body.theme-light .timeline-axis::before {
+  background: linear-gradient(
+    to bottom,
+    rgba(15, 23, 42, 0.12),
+    rgba(15, 23, 42, 0.08)
+  );
+}
+
+.timeline-time-pill {
+  position: relative;
+  z-index: 2;
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.1;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: var(--bg-primary);
+  border: 1px solid var(--glass-border);
+  color: var(--text-main);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 7px;
+  transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.timeline-row.is-past-slot .timeline-time-pill {
+  color: var(--text-muted);
+  opacity: 0.78;
+}
+
+.timeline-row.is-focused-slot .timeline-time-pill {
+  border-color: rgba(var(--mint-accent-rgb), 0.42);
+  color: var(--mint-accent);
+  background: rgba(var(--mint-accent-rgb), 0.10);
+}
+
+.timeline-row.is-urgent-slot .timeline-time-pill {
+  border-color: rgba(245, 158, 11, 0.34);
+  color: #eab354;
+}
+
+body.theme-light .timeline-row.is-urgent-slot .timeline-time-pill {
+  color: #b45309;
+}
+
+.timeline-node {
+  position: relative;
+  z-index: 2;
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--bg-primary);
+  border: 2px solid var(--text-muted);
+  flex-shrink: 0;
+  transition:
+    transform calc(0.28s * var(--motion-scale)) var(--spring-curve),
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.timeline-row.is-focused-slot .timeline-node {
+  border-color: var(--mint-accent);
+  background: var(--mint-accent);
+  box-shadow: 0 0 0 4px rgba(var(--mint-accent-rgb), 0.22);
+}
+
+.timeline-row.is-urgent-slot .timeline-node {
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.28);
+}
+
+.timeline-row.is-completed-slot .timeline-node {
+  border-color: var(--mint-accent);
+  background: var(--mint-accent);
+  opacity: 0.65;
+}
+
+.timeline-card-col {
+  min-width: 0;
+}
+
+/* خط زنده «الان» (Live Now Marker) در نمای خط زمانی امروز */
+.timeline-now-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 54px minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  padding: 2px 0;
+}
+
+.timeline-now-badge {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(var(--mint-accent-rgb), 0.16);
+  border: 1px solid rgba(var(--mint-accent-rgb), 0.36);
+  color: var(--mint-accent);
+  font-size: 10px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  justify-self: center;
+}
+
+.timeline-now-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--mint-accent);
+  flex-shrink: 0;
+  animation: timelineNowPulse 2.2s ease-in-out infinite;
+}
+
+@keyframes timelineNowPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.38);
+    opacity: 0.55;
+  }
+}
+
+body.gpu-tier-performance .timeline-now-dot,
+html[data-motion-profile="calm"] .timeline-now-dot {
+  animation: none !important;
+}
+
+.timeline-now-track {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.timeline-now-line {
+  flex: 1;
+  height: 1.5px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to left,
+    rgba(var(--mint-accent-rgb), 0.78) 0%,
+    rgba(var(--mint-accent-rgb), 0.24) 65%,
+    transparent 100%
+  );
+}
+
+.timeline-now-label {
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--mint-accent);
+  white-space: nowrap;
+}
+
+/* بخش تفکیک‌شده «بدون ساعت مشخص» و راهنمای خط زمانی */
+.timeline-unscheduled-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin-top: 0.25rem;
+}
+
+.timeline-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 4px;
+}
+
+.timeline-section-divider {
+  flex: 1;
+  height: 1px;
+  background: var(--glass-border);
+}
+
+.timeline-unscheduled-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.timeline-no-timed-banner {
+  border-style: dashed;
+  border-color: rgba(var(--mint-accent-rgb), 0.26);
+}
+
+@media (max-width: 385px) {
+  .timeline-row,
+  .timeline-now-row {
+    grid-template-columns: 46px minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .timeline-time-pill {
+    font-size: 10px;
+    padding: 2.5px 5px;
+  }
+
+  .timeline-now-badge {
+    font-size: 9.5px;
+    padding: 2.5px 5px;
+  }
 }
 
 /* اسلات سوایپ و ورود نرم کارت‌ها */
