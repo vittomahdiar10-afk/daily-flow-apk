@@ -2841,11 +2841,12 @@ function computeIslandTeardropMetrics(isToastMode) {
     ? Math.max(120, shellWidth - 8)
     : Math.max(120, shellWidth - idleInsetX * 2);
 
-  /* عرض دقیق حالت دوتایی مطابق --split-idle-w / --split-toast-w */
+  /* عرض دقیق حالت دوتایی مطابق --island-split-inset-x / --island-split-toast-inset-x */
   const rawSplitW = isToastMode
     ? Math.min(Math.max(228, Math.min(vw * 0.68, 276)), vw * 0.94 - satW - satGap)
     : Math.min(Math.max(178, Math.min(vw * 0.54, 218)), vw * 0.94 - satW - satGap);
-  const splitW = Math.min(shellWidth, rawSplitW);
+  const splitInsetX = Math.max(0, Math.round((shellWidth - Math.min(shellWidth, rawSplitW)) / 2));
+  const splitW = Math.max(120, shellWidth - splitInsetX * 2);
 
   const shiftXSplit = (satW + satGap) / 2;
   const finalCenterDist = pillRadius + satRadius + satGap;
@@ -3422,21 +3423,41 @@ function closeDesktopInspector() {
 }
 
 function syncDynamicIslandExpandedHeight() {
+  const stage = getIslandStageEl();
   const shell = document.getElementById('dynamic-island');
   const expandedLayer = document.getElementById('island-expanded-layer');
   if (!shell || !expandedLayer) return;
 
+  const vw = Math.max(320, window.innerWidth || (stage && stage.clientWidth) || 390);
   const measured = Math.max(168, Math.ceil(expandedLayer.scrollHeight || expandedLayer.offsetHeight || 168));
-  const shellWidth = shell.offsetWidth || Math.min(window.innerWidth * 0.92, 344);
-  // باگ ۱۸: محدودسازی ایمن عرض کپسول تک‌تایی در صفحه‌نمایش‌های بسیار کوچک برای هم‌ترازی دقیق Teardrop
+  const shellWidth = shell.offsetWidth || Math.min(vw * 0.92, 344);
+  const satW = 44;
+  const satGap = 12;
+
+  // باگ ۱۸ + هم‌ترازی ۱:۱ حالت دوتایی: محاسبه پیکسلی دقیق همه Insetها بدون ترکیب درصد و px در CSS
   const targetIdleWidth = Math.min(shellWidth, 226);
+  const targetLiveWidth = Math.min(shellWidth, 252);
+  const rawSplitIdleW = Math.min(Math.max(178, Math.min(vw * 0.54, 218)), vw * 0.94 - satW - satGap);
+  const rawSplitToastW = Math.min(Math.max(228, Math.min(vw * 0.68, 276)), vw * 0.94 - satW - satGap);
 
   const closedInsetX = Math.max(0, Math.round((shellWidth - targetIdleWidth) / 2));
+  const liveInsetX = Math.max(0, Math.round((shellWidth - targetLiveWidth) / 2));
+  const splitInsetX = Math.max(0, Math.round((shellWidth - Math.min(shellWidth, rawSplitIdleW)) / 2));
+  const splitToastInsetX = Math.max(0, Math.round((shellWidth - Math.min(shellWidth, rawSplitToastW)) / 2));
+  const splitIdlePixelW = Math.max(120, shellWidth - splitInsetX * 2);
+  const splitToastPixelW = Math.max(120, shellWidth - splitToastInsetX * 2);
   const closedInsetB = Math.max(0, measured - 44);
   const toastInsetB = Math.max(0, measured - 48);
 
+  if (stage) {
+    stage.style.setProperty('--split-idle-w', `${splitIdlePixelW}px`);
+    stage.style.setProperty('--split-toast-w', `${splitToastPixelW}px`);
+  }
   shell.style.setProperty('--island-expanded-h', `${measured}px`);
   shell.style.setProperty('--island-closed-inset-x', `${closedInsetX}px`);
+  shell.style.setProperty('--island-live-inset-x', `${liveInsetX}px`);
+  shell.style.setProperty('--island-split-inset-x', `${splitInsetX}px`);
+  shell.style.setProperty('--island-split-toast-inset-x', `${splitToastInsetX}px`);
   shell.style.setProperty('--island-closed-inset-b', `${closedInsetB}px`);
   shell.style.setProperty('--island-toast-inset-b', `${toastInsetB}px`);
 }
@@ -5080,36 +5101,44 @@ function renderTasks(options = {}) {
 
   const activeChannel = document.getElementById(`day-channel-${state.selectedDayView}`);
   if (firstRects.size > 0 && activeChannel) {
+    const slots = activeChannel.querySelectorAll('.task-swipe-slot[data-slot-task-id]');
+    const movedSlots = [];
+    slots.forEach((slot) => {
+      const prevTop = firstRects.get(slot.dataset.slotTaskId);
+      if (typeof prevTop !== 'number') return;
+      const deltaY = prevTop - slot.getBoundingClientRect().top;
+      if (Math.abs(deltaY) >= 2 && Math.abs(deltaY) < 600) {
+        slot.classList.add('is-flip-moving');
+        movedSlots.push({ slot, deltaY });
+      }
+    });
+
     if (hasFlowMotion()) {
-      const slots = activeChannel.querySelectorAll('.task-swipe-slot[data-slot-task-id]');
       window.FlowMotion.flipList(slots, firstRects);
-    } else {
-      const movedSlots = [];
-      activeChannel.querySelectorAll('.task-swipe-slot[data-slot-task-id]').forEach((slot) => {
-        const prevTop = firstRects.get(slot.dataset.slotTaskId);
-        if (typeof prevTop !== 'number') return;
-        const deltaY = prevTop - slot.getBoundingClientRect().top;
-        if (Math.abs(deltaY) >= 2 && Math.abs(deltaY) < 600) {
-          slot.style.transition = 'none';
-          slot.style.transform = `translate3d(0, ${deltaY.toFixed(1)}px, 0)`;
-          movedSlots.push(slot);
-        }
+      if (movedSlots.length > 0) {
+        setTimeout(() => {
+          movedSlots.forEach(({ slot }) => slot.classList.remove('is-flip-moving'));
+        }, 480);
+      }
+    } else if (movedSlots.length > 0) {
+      movedSlots.forEach(({ slot, deltaY }) => {
+        slot.style.transition = 'none';
+        slot.style.transform = `translate3d(0, ${deltaY.toFixed(1)}px, 0)`;
       });
 
-      if (movedSlots.length > 0) {
-        requestAnimationFrame(() => {
-          movedSlots.forEach((slot) => {
-            slot.style.transition = 'transform calc(0.42s * var(--motion-scale)) var(--interruptible-spring)';
-            slot.style.transform = 'translate3d(0, 0, 0)';
-          });
-          setTimeout(() => {
-            movedSlots.forEach((slot) => {
-              slot.style.transition = '';
-              slot.style.transform = '';
-            });
-          }, 450);
+      requestAnimationFrame(() => {
+        movedSlots.forEach(({ slot }) => {
+          slot.style.transition = 'transform calc(0.42s * var(--motion-scale)) var(--interruptible-spring)';
+          slot.style.transform = 'translate3d(0, 0, 0)';
         });
-      }
+        setTimeout(() => {
+          movedSlots.forEach(({ slot }) => {
+            slot.classList.remove('is-flip-moving');
+            slot.style.transition = '';
+            slot.style.transform = '';
+          });
+        }, 450);
+      });
     }
   } else if (useCascade && activeChannel && hasFlowMotion()) {
     window.FlowMotion.cascadeList(activeChannel, {
@@ -5631,7 +5660,16 @@ function toggleSubtask(taskId, subtaskId, silent = false, dayView = state.select
       if (allDone && !task.completed) {
         task.completed = true;
         scheduleTaskReminderNotification(task);
-        if (!silent) spawnCelebrationSparkles();
+        const isEffectiveFocusDay = !task.isHabit || targetDayKey === todayKey;
+        if (state.focusedTaskId === task.id && isEffectiveFocusDay) {
+          advanceSmartFocusTask(false);
+        }
+        if (!silent) {
+          playTactileSound('complete');
+          triggerHaptic(12);
+          spawnCelebrationSparkles();
+          triggerIslandToast('🎉', `آفرین! «${task.title}» انجام شد`);
+        }
       } else if (!allDone && task.completed) {
         task.completed = false;
         scheduleTaskReminderNotification(task);
@@ -5642,13 +5680,14 @@ function toggleSubtask(taskId, subtaskId, silent = false, dayView = state.select
     }
   }
 
+  const justAutoCompleted = !wasCompleted && Boolean(task.completed);
   saveState();
   renderTasks({ flip: state.autoSortCompleted && wasCompleted !== Boolean(task.completed) });
   updateFocusUI();
   syncDailyStreakReminderNotification(true, false);
   if (state.inspectedTaskId === task.id) renderDesktopInspector();
   if (state.activeTab === 'stats') renderSecondaryTabViews();
-  if (!silent) {
+  if (!silent && !justAutoCompleted) {
     playTactileSound('pop');
     triggerHaptic(8);
   }

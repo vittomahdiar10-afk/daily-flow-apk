@@ -601,16 +601,36 @@ body.gpu-tier-performance .alive-orb-accent {
   top: 0;
   left: 0;
   right: 0;
-  height: calc(58px + env(safe-area-inset-top, 0px));
+  height: calc(76px + env(safe-area-inset-top, 0px));
   z-index: 44;
   pointer-events: none;
-  background: linear-gradient(to bottom, var(--bg-primary) 0%, var(--bg-primary) 34%, transparent 100%);
+  background: linear-gradient(
+    to bottom,
+    var(--bg-primary) 0%,
+    var(--bg-primary) 52%,
+    transparent 100%
+  );
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
   transition: height 0.24s ease;
+}
+
+body.gpu-tier-performance .status-bar-scrim {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  mask-image: none;
+  -webkit-mask-image: none;
 }
 
 body:has(.island-stage.is-sheet-hidden) .status-bar-scrim {
   height: calc(18px + env(safe-area-inset-top, 0px));
   background: linear-gradient(to bottom, var(--scrim-bg) 34%, transparent 100%);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  mask-image: none;
+  -webkit-mask-image: none;
 }
 
 .nav-bar-scrim {
@@ -824,6 +844,57 @@ body:not(.gpu-tier-performance):not(.theme-light) .bento-ring-tasks {
   color: var(--mint-accent) !important;
   border: 1px solid rgba(var(--mint-accent-rgb), 0.32);
   box-shadow: none;
+}
+
+/* تنفس بهتر و دید هم‌زمان حداقل ۲ کارت کار در نمای اولیه موبایل */
+@media (max-width: 639px) {
+  .app-safe-main {
+    padding-top: calc(3.8rem + env(safe-area-inset-top, 0px));
+  }
+
+  #tab-view-tasks > div {
+    gap: 0.65rem;
+  }
+
+  .home-collapsing-header {
+    padding: 0 2px 2px;
+  }
+
+  .home-header-avatar {
+    width: 2.45rem;
+    height: 2.45rem;
+  }
+
+  .bento-hero-grid {
+    gap: 0.5rem;
+  }
+
+  .bento-rings-tile,
+  .bento-streak-tile {
+    padding: 0.7rem 0.75rem;
+  }
+
+  .bento-rings-stage {
+    width: 76px;
+    height: 76px;
+  }
+
+  .bento-rings-legend {
+    gap: 0.35rem;
+  }
+
+  .bento-spotlight-tile {
+    padding: 0.55rem 0.75rem;
+  }
+
+  .bento-spotlight-icon {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .day-tab-btn {
+    height: 33px;
+  }
 }
 
 /* تنظیمات ظریف موبایل‌های با عرض کمتر از ۳۸۵ پیکسل برای جلوگیری از فشردگی کاشی‌های بنتو */
@@ -1417,25 +1488,43 @@ body.theme-light .task-card [data-action="delete-task"]:active {
 }
 
 /* ==================== ارتقای کارت‌های فضایی کارها (کارت تکمیل‌شده + نوار پیشرفت زیرکارها) ==================== */
+body.theme-light .task-card {
+  background: #FFFFFF;
+}
+
+.task-swipe-slot.is-flip-moving {
+  z-index: 6;
+}
+
 .task-card.is-completed-card {
-  opacity: 0.72;
+  opacity: 1;
   transition:
-    opacity 0.24s ease,
     transform calc(0.32s * var(--motion-scale)) var(--hyperos-hover-curve),
     border-color 0.24s var(--hyperos-hover-curve),
     background-color 0.24s ease;
 }
 
+.task-card.is-completed-card h3,
+.task-card.is-completed-card p,
+.task-card.is-completed-card .mt-2,
+.task-card.is-completed-card .border-t {
+  opacity: 0.62;
+  transition: opacity 0.22s ease;
+}
+
 @media (hover: hover) {
-  .task-card.is-completed-card:hover {
-    opacity: 0.94;
+  .task-card.is-completed-card:hover h3,
+  .task-card.is-completed-card:hover p,
+  .task-card.is-completed-card:hover .mt-2,
+  .task-card.is-completed-card:hover .border-t {
+    opacity: 0.92;
   }
 }
 
 .task-card.is-completed-card [data-action="focus-task"],
 .task-card.is-completed-card [data-action="edit-task"],
 .task-card.is-completed-card [data-action="delete-task"] {
-  opacity: 0.72;
+  opacity: 0.66;
 }
 
 .task-card.has-subprogress {
@@ -1523,7 +1612,51 @@ body.theme-light .task-subprogress-track {
 
 .timeline-row.is-last-timed .timeline-axis::before {
   bottom: auto;
-  height: 44px;
+  height: 46px;
+}
+
+/* فشرده‌سازی هوشمند کارت‌ها در نمای خط زمانی برای جلوگیری از چندخطی شدن چیپ‌ها */
+.timeline-card-col .task-card {
+  padding: 0.75rem;
+}
+
+.timeline-card-col .task-card.has-subprogress {
+  padding-bottom: 0.9rem;
+}
+
+.timeline-card-col .task-card .mt-2 {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding-bottom: 1px;
+}
+
+.timeline-card-col .task-card .mt-2::-webkit-scrollbar {
+  display: none;
+}
+
+.timeline-card-col .task-card .mt-2 > span {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+@media (max-width: 639px) {
+  .timeline-row,
+  .timeline-now-row {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 8px;
+  }
+
+  .timeline-time-pill {
+    font-size: 10px;
+    padding: 2.5px 5px;
+  }
+
+  .timeline-now-badge {
+    font-size: 9.5px;
+    padding: 2.5px 5px;
+  }
 }
 
 .timeline-row.is-first-timed.is-last-timed .timeline-axis::before {
@@ -3155,8 +3288,10 @@ body.island-legacy-box .island-metaball-stage {
   z-index: 3;
   width: min(92vw, 344px);
   --island-expanded-h: 168px;
-  --island-closed-inset-x: max(18px, calc(50% - 113px));
-  --island-live-inset-x: max(12px, calc(50% - 126px));
+  --island-closed-inset-x: max(18px, calc((min(92vw, 344px) - min(84vw, 226px)) / 2));
+  --island-live-inset-x: max(12px, calc((min(92vw, 344px) - min(88vw, 252px)) / 2));
+  --island-split-inset-x: max(0px, calc((min(92vw, 344px) - var(--split-idle-w)) / 2));
+  --island-split-toast-inset-x: max(0px, calc((min(92vw, 344px) - var(--split-toast-w)) / 2));
   --island-closed-inset-b: 124px;
   --island-toast-inset-b: 120px;
   --island-specular-x: 50%;
@@ -3311,8 +3446,8 @@ body.theme-light .island-sat-ring-track {
   --island-shift-x: calc((var(--sat-width) + var(--sat-gap)) / 2);
 }
 
-.island-stage.has-satellite .obsidian-shell.is-live:not(.is-expanded) {
-  --island-inset-x: max(0px, calc((100% - var(--split-idle-w)) / 2));
+.island-stage.has-satellite .obsidian-shell:not(.is-expanded):not(.is-toast) {
+  --island-inset-x: var(--island-split-inset-x);
 }
 
 .island-stage.has-satellite .obsidian-shell.is-live #island-idle-layer {
@@ -3320,7 +3455,7 @@ body.theme-light .island-sat-ring-track {
 }
 
 .island-stage.has-satellite .obsidian-shell.is-toast:not(.is-expanded) {
-  --island-inset-x: max(0px, calc((100% - var(--split-toast-w)) / 2));
+  --island-inset-x: var(--island-split-toast-inset-x);
 }
 
 .island-stage.has-satellite .obsidian-shell.is-toast #island-toast-layer {
