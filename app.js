@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '3.0.1';
+const APP_VERSION = '3.0.2';
 let audioCtx = null;
 let memoryFallbackStorage = null;
 let suppressNextCardClick = false;
