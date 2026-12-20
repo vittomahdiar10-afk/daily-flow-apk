@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '2.8.5';
+const APP_VERSION = '2.7.7';
 let audioCtx = null;
 let memoryFallbackStorage = null;
 let suppressNextCardClick = false;
@@ -3715,68 +3715,8 @@ function setFocusedTask(taskId) {
   triggerIslandToast('🎯', `تمرکز روی: ${found.title}`);
 }
 
-/* ==================== داشبورد بنتو ۳ حلقه HyperOS 4 و هدر هوشمند جمع‌شونده ==================== */
-let syncHomeHeaderCollapseState = null;
-
-function initHomeCollapsingHeader() {
-  const headerEl = document.getElementById('tasks-collapsing-header');
-  if (!headerEl) return;
-
-  let isCollapsed = false;
-  let scrollRafPending = false;
-  const COLLAPSE_THRESHOLD_Y = 56;
-  const EXPAND_THRESHOLD_Y = 26;
-
-  const evaluateCollapse = () => {
-    scrollRafPending = false;
-    if (state.activeTab !== 'tasks') {
-      if (isCollapsed) {
-        isCollapsed = false;
-        headerEl.classList.remove('is-collapsed');
-      }
-      return;
-    }
-
-    const y = window.scrollY || window.pageYOffset || 0;
-    if (!isCollapsed && y >= COLLAPSE_THRESHOLD_Y) {
-      isCollapsed = true;
-      headerEl.classList.add('is-collapsed');
-    } else if (isCollapsed && y <= EXPAND_THRESHOLD_Y) {
-      isCollapsed = false;
-      headerEl.classList.remove('is-collapsed');
-    }
-  };
-
-  syncHomeHeaderCollapseState = evaluateCollapse;
-
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (state.activeTab !== 'tasks') return;
-      if (!scrollRafPending) {
-        scrollRafPending = true;
-        requestAnimationFrame(evaluateCollapse);
-      }
-    },
-    { passive: true }
-  );
-
-  headerEl.addEventListener('click', (e) => {
-    if (!isCollapsed) return;
-    if (e.target.closest('button')) return;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-    playTactileSound('pop');
-  });
-
-  evaluateCollapse();
-}
-
-function updateHomeBentoDashboard(activeViewTasks, doneCount, totalCount, pct) {
-  const compactPctEl = document.getElementById('header-compact-pct');
-  if (compactPctEl) {
-    compactPctEl.textContent = `${pct}%`;
-  }
-
+/* ==================== داشبورد بنتو ۳ حلقه HyperOS 4 ==================== */
+function updateHomeBentoDashboard(activeViewTasks, doneCount, totalCount) {
   /* ۱) حلقه بیرونی: کارها (Tasks) */
   const tasksRatio = totalCount === 0 ? 0 : Math.max(0, Math.min(1, doneCount / totalCount));
   const ringTasksEl = document.getElementById('bento-ring-tasks');
@@ -4002,7 +3942,7 @@ function updateHeaderAndProgress() {
     barEl.style.transform = `scaleX(${(pct / 100).toFixed(4)})`;
   }
 
-  updateHomeBentoDashboard(activeViewTasks, doneCount, totalCount, pct);
+  updateHomeBentoDashboard(activeViewTasks, doneCount, totalCount);
 
   const todayTasks = getTasksForDayView('today');
   const todayDone = todayTasks.filter((t) => t.completed).length;
@@ -6385,10 +6325,6 @@ function switchTab(tabName, options = {}) {
       tabName === 'settings' ? 'calc(1rem + env(safe-area-inset-top, 0px))' : '';
   }
   syncDynamicIslandHiddenState();
-
-  if (typeof syncHomeHeaderCollapseState === 'function') {
-    syncHomeHeaderCollapseState();
-  }
 
   syncDesktopRailUI();
   if (typeof syncBackLayerCallback === 'function') {
@@ -9345,7 +9281,6 @@ function initApp() {
     setTimeout(resyncLayoutMetrics, 220);
   });
 
-  initHomeCollapsingHeader();
   setupFullScreenViewportSync();
   setupAndroidBackButtonHandler();
   registerOfflineServiceWorker();
