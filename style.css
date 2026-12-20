@@ -911,6 +911,7 @@ body:not(.gpu-tier-performance):not(.theme-light) .bento-ring-tasks {
 .liquid-dynamic-indicator.is-scrubbing,
 .task-view-mode-indicator.is-scrubbing,
 .focus-duration-indicator.is-scrubbing,
+.weekly-chart-mode-indicator.is-scrubbing,
 .day-nav-indicator.is-scrubbing,
 .tg-nav-indicator.is-scrubbing {
   transition: none !important;
@@ -2267,10 +2268,324 @@ body.is-zen-mode .focus-dial-stage {
   }
 }
 
+/* ==================== استودیوی آمار و تحلیل هوشمند (Phase 6 — Analytics Studio) ==================== */
+
+/* کارت امتیاز جریان روزانه (Daily Flow Score Hero) */
+.stats-flow-score-card {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(260px circle at 100% 0%, rgba(var(--mint-accent-rgb), 0.10) 0%, transparent 68%),
+    var(--glass-bg);
+}
+
+body.theme-light .stats-flow-score-card {
+  background:
+    radial-gradient(260px circle at 100% 0%, rgba(var(--mint-accent-rgb), 0.085) 0%, transparent 68%),
+    var(--glass-bg);
+}
+
+.stats-score-track {
+  stroke: var(--bento-ring-track);
+}
+
+.stats-score-ring {
+  transition: stroke-dashoffset calc(0.72s * var(--motion-scale)) var(--ios-decelerate);
+}
+
+body:not(.gpu-tier-performance):not(.theme-light) .stats-score-ring {
+  filter: drop-shadow(0 0 5px rgba(var(--mint-accent-rgb), 0.36));
+}
+
+.stats-score-pill {
+  background: rgba(255, 255, 255, 0.036);
+  border: 1px solid rgba(255, 255, 255, 0.055);
+}
+
+body.theme-light .stats-score-pill {
+  background: rgba(15, 23, 42, 0.032);
+  border-color: rgba(15, 23, 42, 0.05);
+}
+
+/* کاشی‌های شاخص کلیدی روزانه (KPI Bento Tiles) */
+.stats-kpi-tile {
+  transition:
+    transform calc(0.26s * var(--motion-scale)) var(--hyperos-hover-curve),
+    border-color 0.22s ease;
+}
+
+@media (hover: hover) {
+  .stats-kpi-tile:hover {
+    border-color: rgba(var(--mint-accent-rgb), 0.26);
+    transform: translate3d(0, -1px, 0);
+  }
+}
+
+/* نقشه حرارتی ۲۸ روزه تعاملی (Interactive 28-Day Activity Heatmap) */
+.stats-heatmap-detail-bar {
+  background: rgba(255, 255, 255, 0.038);
+  border: 1px solid rgba(255, 255, 255, 0.065);
+}
+
+body.theme-light .stats-heatmap-detail-bar {
+  background: rgba(15, 23, 42, 0.032);
+  border-color: rgba(15, 23, 42, 0.06);
+}
+
+.heatmap-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3.5px;
+  display: inline-block;
+  border: 1px solid transparent;
+}
+
+.stats-heatmap-grid {
+  user-select: none;
+}
+
+.heatmap-cell {
+  position: relative;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    transform calc(0.24s * var(--motion-scale)) var(--spring-curve),
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    background-color 0.2s ease;
+}
+
+.heatmap-cell:active {
+  transform: scale3d(0.92, 0.92, 1);
+}
+
+@media (hover: hover) {
+  .heatmap-cell:hover {
+    border-color: rgba(var(--mint-accent-rgb), 0.45);
+    transform: translate3d(0, -1px, 0);
+  }
+}
+
+.heatmap-cell-num {
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.heatmap-cell-dot {
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* طیف ۵سطحی نقشه حرارتی منطبق با رنگ تاکیدی و هر ۴ دنیای Alive */
+.heatmap-lvl-0 {
+  background: rgba(255, 255, 255, 0.042);
+  border-color: rgba(255, 255, 255, 0.055);
+  color: var(--text-muted);
+}
+
+.heatmap-lvl-1 {
+  background: rgba(var(--mint-accent-rgb), 0.16);
+  border-color: rgba(var(--mint-accent-rgb), 0.22);
+  color: var(--text-main);
+}
+
+.heatmap-lvl-2 {
+  background: rgba(var(--mint-accent-rgb), 0.34);
+  border-color: rgba(var(--mint-accent-rgb), 0.40);
+  color: var(--text-main);
+}
+
+.heatmap-lvl-3 {
+  background: rgba(var(--mint-accent-rgb), 0.58);
+  border-color: rgba(var(--mint-accent-rgb), 0.66);
+  color: var(--mint-contrast-text);
+}
+
+.heatmap-lvl-4 {
+  background: var(--mint-accent);
+  border-color: var(--mint-accent);
+  color: var(--mint-contrast-text);
+}
+
+body.theme-light .heatmap-lvl-0 {
+  background: rgba(15, 23, 42, 0.045);
+  border-color: rgba(15, 23, 42, 0.06);
+  color: #64748B;
+}
+
+body.theme-light .heatmap-lvl-1 {
+  background: rgba(var(--mint-accent-rgb), 0.14);
+  border-color: rgba(var(--mint-accent-rgb), 0.20);
+  color: #0F172A;
+}
+
+body.theme-light .heatmap-lvl-2 {
+  background: rgba(var(--mint-accent-rgb), 0.32);
+  border-color: rgba(var(--mint-accent-rgb), 0.38);
+  color: #0F172A;
+}
+
+body.theme-light .heatmap-lvl-3 {
+  background: rgba(var(--mint-accent-rgb), 0.62);
+  border-color: rgba(var(--mint-accent-rgb), 0.70);
+  color: #FFFFFF;
+}
+
+body.theme-light .heatmap-lvl-4 {
+  background: var(--mint-accent);
+  border-color: var(--mint-accent);
+  color: #FFFFFF;
+}
+
+.heatmap-cell.is-today {
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.42);
+}
+
+body.theme-light .heatmap-cell.is-today {
+  box-shadow: inset 0 0 0 1.5px rgba(15, 23, 42, 0.28);
+}
+
+.heatmap-cell.is-selected {
+  border-color: var(--text-main) !important;
+  box-shadow: 0 0 0 2px rgba(var(--mint-accent-rgb), 0.42);
+  transform: scale3d(1.04, 1.04, 1);
+  z-index: 2;
+}
+
+/* سوییچر دوحالته نمودار ۷ روز گذشته (کارها / تمرکز) و خط تراز هدف */
+.weekly-chart-mode-bar {
+  height: 34px;
+  min-width: 112px;
+  background: var(--bg-chip);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--card-fresnel-shadow);
+  touch-action: pan-y;
+}
+
+.weekly-chart-mode-indicator {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: calc((100% - 8px) / 2);
+  height: calc(100% - 8px);
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform;
+  transition: transform calc(0.40s * var(--motion-scale)) var(--spring-curve);
+}
+
+.weekly-mode-btn {
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.weekly-mode-btn.is-active {
+  color: var(--lg-droplet-text) !important;
+}
+
+.weekly-chart-stage {
+  position: relative;
+}
+
+.weekly-chart-goal-line {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 42px;
+  border-top: 1px dashed rgba(var(--mint-accent-rgb), 0.46);
+  pointer-events: none;
+  z-index: 1;
+  transition: bottom calc(0.38s * var(--motion-scale)) var(--ios-decelerate);
+}
+
+.weekly-chart-goal-label {
+  position: absolute;
+  left: 0;
+  top: -10px;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--glass-bg);
+  border: 1px solid rgba(var(--mint-accent-rgb), 0.34);
+  color: var(--mint-accent);
+  line-height: 1.3;
+}
+
 /* ==================== نمودارهای آمار و رادار رشد شخصی ==================== */
 .chart-bar-fill {
   background: linear-gradient(180deg, var(--mint-accent) 0%, var(--mint-accent-strong) 100%);
   transition: height calc(0.46s * var(--motion-scale)) var(--ios-fluid-curve);
+}
+
+.chart-bar-fill.is-focus-mode {
+  background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+}
+
+/* ردیف‌های تعاملی پیشرفت بر اساس پوشه‌ها */
+.stats-folder-row {
+  width: 100%;
+  text-align: right;
+  padding: 0.625rem 0.75rem;
+  border-radius: 1rem;
+  background: rgba(255, 255, 255, 0.032);
+  border: 1px solid rgba(255, 255, 255, 0.055);
+  cursor: pointer;
+  transition:
+    transform calc(0.26s * var(--motion-scale)) var(--spring-curve),
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+body.theme-light .stats-folder-row {
+  background: rgba(15, 23, 42, 0.028);
+  border-color: rgba(15, 23, 42, 0.05);
+}
+
+@media (hover: hover) {
+  .stats-folder-row:hover {
+    border-color: rgba(var(--mint-accent-rgb), 0.34);
+    background: rgba(var(--mint-accent-rgb), 0.065);
+  }
+}
+
+.stats-folder-row:active {
+  transform: scale3d(0.985, 0.985, 1);
+}
+
+@media (max-width: 385px) {
+  .heatmap-cell {
+    height: 32px;
+    border-radius: 8px;
+  }
+
+  .heatmap-cell-num {
+    font-size: 9.5px;
+  }
+
+  .stats-score-gauge {
+    width: 78px;
+    height: 78px;
+  }
+
+  #stats-flow-score-value {
+    font-size: 1.3rem;
+  }
 }
 
 .radar-stage-box {

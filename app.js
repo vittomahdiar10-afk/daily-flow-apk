@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '2.9.0';
+const APP_VERSION = '2.7.7';
 let audioCtx = null;
 let memoryFallbackStorage = null;
 let suppressNextCardClick = false;
@@ -322,6 +322,8 @@ const state = {
   dailyHistory: {},
   clearedCompletedHistory: {},
   lastHabitResetDay: '',
+  weeklyChartMode: 'tasks',
+  selectedHeatmapDayKey: '',
   selectedRadarAxis: 'all',
   radarCurrentScores: { mind: 20, efficiency: 20, discipline: 20, body: 20 },
   radarAnimFrame: null,
@@ -1371,10 +1373,48 @@ function getRecent7DaysMeta() {
     const d = new Date();
     d.setDate(d.getDate() - i);
     const key = getDayKeyFromDate(d);
+    const focusRec = (state.focusHistory && state.focusHistory[key]) || {};
     result.push({
       key,
       label: i === 0 ? 'امروز' : shortDays[d.getDay()],
       count: Number(state.dailyHistory[key] || 0),
+      focusMinutes: Number(focusRec.minutes || 0),
+      focusSessions: Number(focusRec.sessions || 0),
+      isToday: i === 0,
+    });
+  }
+  return result;
+}
+
+function getRecent28DaysMeta() {
+  const result = [];
+  const goalBase = Math.max(2, Number(state.dailyGoal) || 5);
+  for (let i = 27; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const key = getDayKeyFromDate(d);
+    const [, , jd] = gregorianToJalali(d.getFullYear(), d.getMonth() + 1, d.getDate());
+    const tasksDone = Number(state.dailyHistory[key] || 0);
+    const focusRec = (state.focusHistory && state.focusHistory[key]) || {};
+    const focusMinutes = Number(focusRec.minutes || 0);
+    const focusSessions = Number(focusRec.sessions || 0);
+    const scoreUnits = tasksDone + focusMinutes / 25;
+    let level = 0;
+    if (scoreUnits > 0) {
+      const ratio = scoreUnits / goalBase;
+      if (ratio >= 1) level = 4;
+      else if (ratio >= 0.65) level = 3;
+      else if (ratio >= 0.35) level = 2;
+      else level = 1;
+    }
+    result.push({
+      key,
+      jalaliDayNum: jd,
+      jalaliFull: formatJalaliForDateObj(d),
+      tasksDone,
+      focusMinutes,
+      focusSessions,
+      level,
       isToday: i === 0,
     });
   }
@@ -1527,6 +1567,7 @@ function saveState() {
   const payload = {
     tasks: state.tasks,
     taskViewMode: state.taskViewMode,
+    weeklyChartMode: state.weeklyChartMode,
     selectedCategory: state.selectedCategory,
     focusedTaskId: state.focusedTaskId,
     focusDurationMinutes: state.focusDurationMinutes,
@@ -1608,6 +1649,9 @@ function loadState() {
       if (Array.isArray(parsed.tasks)) state.tasks = parsed.tasks;
       if (parsed.taskViewMode === 'list' || parsed.taskViewMode === 'timeline') {
         state.taskViewMode = parsed.taskViewMode;
+      }
+      if (parsed.weeklyChartMode === 'tasks' || parsed.weeklyChartMode === 'focus') {
+        state.weeklyChartMode = parsed.weeklyChartMode;
       }
       if (typeof parsed.selectedCategory === 'string') state.selectedCategory = parsed.selectedCategory;
       if (typeof parsed.focusedTaskId === 'string') state.focusedTaskId = parsed.focusedTaskId;
@@ -6477,6 +6521,227 @@ function renderSmartRadarChart() {
   animateRadarPolygon(scores);
 }
 
+/* ==================== استودیوی آمار و تحلیل هوشمند (Phase 6 — Flow Score, 28-Day Heatmap & Dual Weekly Chart) ==================== */
+function renderDailyFlowScoreCard(todayTasks, doneCount, todayFocus) {
+  const totalCount = todayTasks.length;
+  const tasksPct =
+    totalCount > 0 ? Math.min(100, Math.round((doneCount / totalCount) * 100)) : doneCount > 0 ? 100 : 0;
+
+  const habitTasks = todayTasks.filter((t) => t.isHabit);
+  const habitsDone = habitTasks.filter((t) => t.completed).length;
+  const habitsPct =
+    habitTasks.length > 0 ? Math.min(100, Math.round((habitsDone / habitTasks.length) * 100)) : 0;
+
+  const focusMinutes = Number(todayFocus?.minutes || 0);
+  const focusTargetMins = Math.max(25, (state.focusDurationMinutes || 25) * 2);
+  const focusPct = Math.min(100, Math.round((focusMinutes / focusTargetMins) * 100));
+
+  const streakPct = Math.min(100, Math.round(((state.streak.count || 1) / 7) * 100));
+
+  const hasAnyActivityToday = doneCount > 0 || focusMinutes > 0;
+  let score = 0;
+  if (hasAnyActivityToday) {
+    if (habitTasks.length > 0) {
+      score = Math.round(tasksPct * 0.45 + habitsPct * 0.25 + focusPct * 0.2 + streakPct * 0.1);
+    } else {
+      score = Math.round(tasksPct * 0.65 + focusPct * 0.25 + streakPct * 0.1);
+    }
+    score = Math.max(1, Math.min(100, score));
+  }
+
+  let statusLabel = 'آماده شروع';
+  let summaryText = 'با تیک زدن اولین کار یا شروع تایمر تمرکز، امتیاز جریان امروزت فعال می‌شود.';
+  if (score >= 85) {
+    statusLabel = 'اوج جریان';
+    summaryText = 'عملکرد درخشان! تعادل عالی بین کارها، عادت‌ها و تمرکز عمیق.';
+  } else if (score >= 60) {
+    statusLabel = 'ریتم قدرتمند';
+    summaryText = 'در مسیر فوق‌العاده‌ای هستی؛ با تکمیل بقیه کارها به اوج می‌رسی.';
+  } else if (score >= 30) {
+    statusLabel = 'در حال پیشروی';
+    summaryText = 'شروع خوبی داشتی؛ یک جلسه تمرکز یا تیک کارهای بعدی امتیازت را بالا می‌برد.';
+  } else if (score > 0) {
+    statusLabel = 'شروع آرام';
+    summaryText = 'اولین قدم‌ها ثبت شد؛ همین ریتم را با یک کار کلیدی ادامه بده.';
+  }
+
+  const ringEl = document.getElementById('stats-flow-score-ring');
+  const valEl = document.getElementById('stats-flow-score-value');
+  const statusEl = document.getElementById('stats-flow-score-status');
+  const summaryEl = document.getElementById('stats-flow-score-summary');
+  const tasksPctEl = document.getElementById('stats-score-tasks-pct');
+  const habitsPctEl = document.getElementById('stats-score-habits-pct');
+  const focusPctEl = document.getElementById('stats-score-focus-pct');
+
+  if (ringEl) {
+    const circumference = 263.89;
+    ringEl.style.strokeDashoffset = (circumference * (1 - score / 100)).toFixed(2);
+  }
+  if (valEl) {
+    const nextStr = String(score);
+    if (valEl.textContent !== nextStr) {
+      valEl.textContent = nextStr;
+      animateMetricPop(valEl);
+    }
+  }
+  if (statusEl) statusEl.textContent = statusLabel;
+  if (summaryEl) summaryEl.textContent = summaryText;
+  if (tasksPctEl) tasksPctEl.textContent = `${tasksPct}%`;
+  if (habitsPctEl) habitsPctEl.textContent = habitTasks.length > 0 ? `${habitsPct}%` : '—';
+  if (focusPctEl) focusPctEl.textContent = `${focusPct}%`;
+}
+
+function updateHeatmapDetailBar(dayItem) {
+  if (!dayItem) return;
+  const dateEl = document.getElementById('stats-heatmap-selected-date');
+  const metricsEl = document.getElementById('stats-heatmap-selected-metrics');
+  if (dateEl) {
+    dateEl.textContent = dayItem.isToday ? `امروز • ${dayItem.jalaliFull}` : dayItem.jalaliFull;
+  }
+  if (metricsEl) {
+    metricsEl.textContent = `${toPersianDigits(dayItem.tasksDone)} کار • ${toPersianDigits(dayItem.focusMinutes)} دقیقه تمرکز`;
+  }
+}
+
+function renderStatsHeatmap() {
+  const gridEl = document.getElementById('stats-heatmap-grid');
+  const summaryEl = document.getElementById('stats-heatmap-summary');
+  if (!gridEl) return;
+
+  const days = getRecent28DaysMeta();
+  const activeDaysCount = days.filter((d) => d.level > 0).length;
+  if (summaryEl) {
+    summaryEl.textContent = `${toPersianDigits(activeDaysCount)} روز فعال در ۴ هفته گذشته • برای جزئیات لمس کن`;
+  }
+
+  let selectedDay = days.find((d) => d.key === state.selectedHeatmapDayKey);
+  if (!selectedDay) {
+    selectedDay = days[days.length - 1];
+    state.selectedHeatmapDayKey = selectedDay ? selectedDay.key : getTodayKey();
+  }
+
+  updateHeatmapDetailBar(selectedDay);
+
+  gridEl.innerHTML = days
+    .map((day) => {
+      const isSelected = day.key === state.selectedHeatmapDayKey;
+      const ariaText = `${day.jalaliFull}: ${day.tasksDone} کار، ${day.focusMinutes} دقیقه تمرکز`;
+      return `
+        <button
+          type="button"
+          role="gridcell"
+          data-heatmap-day="${escapeHtml(day.key)}"
+          aria-selected="${isSelected ? 'true' : 'false'}"
+          aria-label="${escapeHtml(ariaText)}"
+          title="${escapeHtml(ariaText)}"
+          class="heatmap-cell heatmap-lvl-${day.level} ${day.isToday ? 'is-today' : ''} ${isSelected ? 'is-selected' : ''}"
+        >
+          <span class="heatmap-cell-num">${toPersianDigits(day.jalaliDayNum)}</span>
+          ${day.focusMinutes > 0 ? '<span class="heatmap-cell-dot" aria-hidden="true"></span>' : ''}
+        </button>
+      `;
+    })
+    .join('');
+}
+
+function syncWeeklyChartModeUI(options = {}) {
+  const fromScrub = Boolean(options.fromScrub);
+  const mode = state.weeklyChartMode === 'focus' ? 'focus' : 'tasks';
+  state.weeklyChartMode = mode;
+
+  document.querySelectorAll('.weekly-mode-btn').forEach((btn) => {
+    const active = btn.dataset.weeklyMode === mode;
+    btn.classList.toggle('is-active', active);
+    btn.classList.toggle('text-[#0b1617]', active);
+    btn.classList.toggle('text-[#93a3a5]', !active);
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+
+  const indicator = document.getElementById('weekly-chart-mode-indicator');
+  if (indicator && !fromScrub) {
+    const idx = mode === 'focus' ? 1 : 0;
+    indicator.style.transform = `translate3d(${-idx * 100}%, 0, 0)`;
+  }
+}
+
+function setWeeklyChartMode(nextMode, options = {}) {
+  const fromScrub = Boolean(options.fromScrub);
+  const resolved = nextMode === 'focus' ? 'focus' : 'tasks';
+  const changed = resolved !== state.weeklyChartMode;
+  const oldIdx = state.weeklyChartMode === 'focus' ? 1 : 0;
+  const newIdx = resolved === 'focus' ? 1 : 0;
+
+  state.weeklyChartMode = resolved;
+  syncWeeklyChartModeUI({ fromScrub });
+
+  if (changed) {
+    saveState();
+    if (!fromScrub) {
+      triggerBlobStretch(document.getElementById('weekly-chart-mode-blob'), 1);
+      playTactileSound('nav-step', newIdx - oldIdx);
+      triggerHaptic(7);
+    }
+    renderWeeklyPerformanceChart();
+  }
+}
+
+function renderWeeklyPerformanceChart() {
+  const daysMeta = getRecent7DaysMeta();
+  const mode = state.weeklyChartMode === 'focus' ? 'focus' : 'tasks';
+  const isFocus = mode === 'focus';
+
+  const values = daysMeta.map((d) => (isFocus ? d.focusMinutes : d.count));
+  const goalTarget = isFocus
+    ? Math.max(25, (state.focusDurationMinutes || 25) * 2)
+    : Math.max(1, Number(state.dailyGoal) || 5);
+  const maxVal = Math.max(isFocus ? 25 : 1, goalTarget, ...values);
+  const weekTotal = values.reduce((sum, v) => sum + v, 0);
+
+  const weekSummaryEl = document.getElementById('weekly-chart-summary');
+  const weekBarsEl = document.getElementById('weekly-chart-bars');
+  const goalLineEl = document.getElementById('weekly-chart-goal-line');
+  const goalLabelEl = document.getElementById('weekly-chart-goal-label');
+
+  if (weekSummaryEl) {
+    weekSummaryEl.textContent = isFocus
+      ? `مجموع ${toPersianDigits(weekTotal)} دقیقه تمرکز در هفته اخیر`
+      : `مجموع ${toPersianDigits(weekTotal)} کار تکمیل‌شده در هفته اخیر`;
+  }
+
+  if (goalLineEl && goalLabelEl) {
+    const goalRatio = Math.max(0.14, Math.min(0.95, goalTarget / maxVal));
+    const bottomPx = Math.round(23 + goalRatio * 76);
+    goalLineEl.style.bottom = `${bottomPx}px`;
+    goalLineEl.classList.remove('hidden');
+    goalLabelEl.textContent = isFocus
+      ? `هدف ${toPersianDigits(goalTarget)}د`
+      : `هدف ${toPersianDigits(goalTarget)}`;
+  }
+
+  if (weekBarsEl) {
+    weekBarsEl.innerHTML = daysMeta
+      .map((day, idx) => {
+        const val = values[idx];
+        const barHeightPct = val === 0 ? 10 : Math.max(18, Math.round((val / maxVal) * 100));
+        const valLabel = isFocus
+          ? val > 0
+            ? `${toPersianDigits(val)}د`
+            : '۰'
+          : toPersianDigits(val);
+        return `
+          <div class="relative z-[2] flex flex-col items-center justify-end h-full gap-1.5">
+            <span class="text-[10px] font-bold tabular-nums ${day.isToday ? 'text-[#7fd5d8]' : 'text-[#93a3a5]'}">${valLabel}</span>
+            <div class="w-full max-w-[26px] h-20 rounded-full bg-white/[0.06] flex items-end p-0.5 overflow-hidden">
+              <div class="w-full rounded-full ${val > 0 ? `chart-bar-fill ${isFocus ? 'is-focus-mode' : ''}` : 'bg-white/10'}" style="height: ${barHeightPct}%"></div>
+            </div>
+            <span class="text-[10px] font-bold ${day.isToday ? 'text-[#7fd5d8]' : 'text-[#93a3a5]'}">${day.label}</span>
+          </div>
+        `;
+      })
+      .join('');
+  }
+}
+
 function renderSecondaryTabViews() {
   const todayKey = getTodayKey();
   const todayTasks = getTasksForDayView('today');
@@ -6495,33 +6760,11 @@ function renderSecondaryTabViews() {
   }
   if (streakEl) streakEl.textContent = `${toPersianDigits(state.streak.count || 1)} روز`;
 
+  renderDailyFlowScoreCard(todayTasks, done, todayFocus);
+  renderStatsHeatmap();
+  syncWeeklyChartModeUI({ fromScrub: false });
+  renderWeeklyPerformanceChart();
   renderSmartRadarChart();
-
-  const daysMeta = getRecent7DaysMeta();
-  const maxCount = Math.max(1, ...daysMeta.map((d) => d.count));
-  const weekTotal = daysMeta.reduce((sum, d) => sum + d.count, 0);
-  const weekSummaryEl = document.getElementById('weekly-chart-summary');
-  const weekBarsEl = document.getElementById('weekly-chart-bars');
-
-  if (weekSummaryEl) {
-    weekSummaryEl.textContent = `مجموع ${toPersianDigits(weekTotal)} کار تکمیل‌شده در هفته اخیر`;
-  }
-  if (weekBarsEl) {
-    weekBarsEl.innerHTML = daysMeta
-      .map((day) => {
-        const barHeightPct = day.count === 0 ? 10 : Math.max(18, Math.round((day.count / maxCount) * 100));
-        return `
-          <div class="flex flex-col items-center justify-end h-full gap-1.5">
-            <span class="text-[10px] font-bold ${day.isToday ? 'text-[#7fd5d8]' : 'text-[#93a3a5]'}">${toPersianDigits(day.count)}</span>
-            <div class="w-full max-w-[26px] h-20 rounded-full bg-white/[0.06] flex items-end p-0.5 overflow-hidden">
-              <div class="w-full rounded-full ${day.count > 0 ? 'chart-bar-fill' : 'bg-white/10'}" style="height: ${barHeightPct}%"></div>
-            </div>
-            <span class="text-[10px] font-bold ${day.isToday ? 'text-[#7fd5d8]' : 'text-[#93a3a5]'}">${day.label}</span>
-          </div>
-        `;
-      })
-      .join('');
-  }
 
   const catList = document.getElementById('category-breakdown-list');
   if (catList) {
@@ -6531,15 +6774,19 @@ function renderSecondaryTabViews() {
         const catDone = catTasks.filter((t) => t.completed).length;
         const pct = catTasks.length === 0 ? 0 : Math.round((catDone / catTasks.length) * 100);
         return `
-          <div class="flex flex-col gap-1">
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-bold text-white">${escapeHtml(folder.emoji)} ${escapeHtml(folder.name)}</span>
-              <span class="text-[#93a3a5]">${toPersianDigits(catDone)} از ${toPersianDigits(catTasks.length)} (${pct}%)</span>
+          <button
+            type="button"
+            data-stats-folder="${escapeHtml(folder.name)}"
+            class="stats-folder-row flex flex-col gap-1.5"
+          >
+            <div class="flex items-center justify-between text-xs gap-2">
+              <span class="font-bold text-white truncate">${escapeHtml(folder.emoji)} ${escapeHtml(folder.name)}</span>
+              <span class="text-[#93a3a5] shrink-0 tabular-nums">${toPersianDigits(catDone)} از ${toPersianDigits(catTasks.length)} (${pct}%)</span>
             </div>
             <div class="liquid-bar-track h-2 w-full">
               <div class="liquid-bar-fill" style="transform: scaleX(${(pct / 100).toFixed(4)})"></div>
             </div>
-          </div>
+          </button>
         `;
       })
       .join('');
@@ -8369,6 +8616,7 @@ function openSyncModal() {
       const exportPayload = {
         tasks: state.tasks,
         taskViewMode: state.taskViewMode,
+        weeklyChartMode: state.weeklyChartMode,
         customFolders: state.customFolders,
         quickNotes: state.quickNotes,
         focusHistory: state.focusHistory,
@@ -9976,6 +10224,27 @@ function initApp() {
     edgeInset: 4,
   });
 
+  const weeklyModesList = ['tasks', 'focus'];
+  document.querySelectorAll('.weekly-mode-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setWeeklyChartMode(btn.dataset.weeklyMode || 'tasks');
+    });
+  });
+
+  setupLiquidBarScrubbing({
+    barEl: document.getElementById('weekly-chart-mode-bar'),
+    indicatorId: 'weekly-chart-mode-indicator',
+    blobId: 'weekly-chart-mode-blob',
+    items: weeklyModesList,
+    getCurrentIndex: () => weeklyModesList.indexOf(state.weeklyChartMode),
+    onSelectIndex: (idx, fromScrub) => {
+      const targetMode = weeklyModesList[idx];
+      if (targetMode) setWeeklyChartMode(targetMode, { fromScrub });
+    },
+    direction: 'rtl',
+    edgeInset: 4,
+  });
+
   setupDynamicPillScrubbing({
     barEl: document.getElementById('task-filter-pill-bar'),
     indicatorId: 'task-filter-indicator',
@@ -10896,6 +11165,42 @@ function initApp() {
     playTactileSound('pop');
   });
 
+  document.getElementById('stats-heatmap-grid')?.addEventListener('click', (e) => {
+    const cell = e.target.closest('.heatmap-cell[data-heatmap-day]');
+    if (!cell) return;
+    const dayKey = cell.dataset.heatmapDay;
+    if (!dayKey) return;
+    state.selectedHeatmapDayKey = dayKey;
+    const days = getRecent28DaysMeta();
+    const matched = days.find((d) => d.key === dayKey);
+    if (matched) {
+      updateHeatmapDetailBar(matched);
+    }
+    document.querySelectorAll('#stats-heatmap-grid .heatmap-cell').forEach((el) => {
+      const active = el.dataset.heatmapDay === dayKey;
+      el.classList.toggle('is-selected', active);
+      el.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    playTactileSound('pop');
+    triggerHaptic(6);
+  });
+
+  document.getElementById('category-breakdown-list')?.addEventListener('click', (e) => {
+    const row = e.target.closest('.stats-folder-row[data-stats-folder]');
+    if (!row) return;
+    const folderName = row.dataset.statsFolder;
+    if (!folderName) return;
+    state.folderFilter = folderName;
+    state.selectedDayView = 'today';
+    renderFolderFilterChips();
+    switchTab('tasks');
+    setSelectedDayView('today', { fromPager: true });
+    renderTasks({ cascade: true });
+    playTactileSound('pop');
+    triggerHaptic(7);
+    triggerIslandToast('📁', `فیلتر پوشه: ${folderName}`);
+  });
+
   /* ==================== رویدادهای تنظیمات و بخش اعلان‌ها ==================== */
   document.getElementById('tg-row-notif-permission')?.addEventListener('click', async () => {
     const status = getNotificationPermissionStatus();
@@ -11364,6 +11669,9 @@ function initApp() {
     }
     if (imported.taskViewMode === 'list' || imported.taskViewMode === 'timeline') {
       state.taskViewMode = imported.taskViewMode;
+    }
+    if (imported.weeklyChartMode === 'tasks' || imported.weeklyChartMode === 'focus') {
+      state.weeklyChartMode = imported.weeklyChartMode;
     }
     if (typeof imported.ambientVolume === 'number' && Number.isFinite(imported.ambientVolume)) {
       state.ambientVolume = Math.max(10, Math.min(100, Math.round(imported.ambientVolume)));

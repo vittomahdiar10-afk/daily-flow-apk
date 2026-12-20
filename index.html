@@ -222,6 +222,21 @@
         <path d="M11 5.5 6.8 9H4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h2.8l4.2 3.5V5.5Z" />
         <path d="M15.8 9.2a4.4 4.4 0 0 1 0 5.6M18.5 6.8a7.8 7.8 0 0 1 0 10.4" />
       </symbol>
+      <symbol id="sf-calendar-grid" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3.5" y="4.5" width="17" height="16" rx="2.5" />
+        <path d="M8 2.8v3M16 2.8v3M3.5 9.5h17" />
+        <rect x="7" y="12.5" width="2.6" height="2.6" rx="0.6" fill="currentColor" stroke="none" />
+        <rect x="10.7" y="12.5" width="2.6" height="2.6" rx="0.6" fill="currentColor" stroke="none" />
+        <rect x="14.4" y="12.5" width="2.6" height="2.6" rx="0.6" fill="currentColor" stroke="none" />
+        <rect x="7" y="16" width="2.6" height="2.6" rx="0.6" fill="currentColor" stroke="none" />
+        <rect x="10.7" y="16" width="2.6" height="2.6" rx="0.6" fill="currentColor" stroke="none" />
+      </symbol>
+      <symbol id="sf-chart-bar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4.5 19.5h15" />
+        <rect x="6" y="11.5" width="3" height="8" rx="1" />
+        <rect x="10.5" y="7" width="3" height="12.5" rx="1" />
+        <rect x="15" y="4.5" width="3" height="15" rx="1" />
+      </symbol>
     </defs>
   </svg>
   <!-- ==================== بوم اتمسفریک زنده ۴ دنیای Alive (HyperOS 4 × iOS 27 Depth Canvas) ==================== -->
@@ -1381,6 +1396,193 @@
     </div>
 
     <div id="tab-view-stats" class="tab-view hidden is-tab-hidden max-w-3xl mx-auto flex flex-col gap-3.5">
+      <!-- ==================== کارت امتیاز روزانه (Daily Flow Score Hero) ==================== -->
+      <section id="stats-flow-score-card" class="stats-flow-score-card liquid-surface-fast rounded-3xl p-4 sm:p-5 flex flex-col gap-3.5" aria-label="امتیاز بهره‌وری روزانه">
+        <div class="flex items-center justify-between gap-3.5">
+          <div class="min-w-0 flex-1 flex flex-col gap-1.5 text-right">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#7fd5d8]">
+                <svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-sparkles" /></svg>
+                <span>امتیاز جریان روزانه</span>
+              </span>
+              <span id="stats-flow-score-status" class="stats-score-status-pill text-[10.5px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#7fd5d8]/15 text-[#7fd5d8] border border-[#7fd5d8]/30">
+                شروع عالی
+              </span>
+            </div>
+            <h2 class="text-base sm:text-lg font-black text-white leading-snug">استودیوی تحلیل و رشد</h2>
+            <p id="stats-flow-score-summary" class="text-[11px] text-[#93a3a5] leading-relaxed">
+              برآیند تکمیل کارها، عادت‌های روزانه، زمان تمرکز و تداوم استریک امروز
+            </p>
+          </div>
+
+          <div class="stats-score-gauge relative w-[86px] h-[86px] sm:w-[92px] sm:h-[92px] shrink-0 flex items-center justify-center">
+            <svg class="w-full h-full -rotate-90 overflow-visible" viewBox="0 0 100 100" aria-hidden="true">
+              <circle class="stats-score-track" cx="50" cy="50" r="42" fill="none" stroke-width="7.5" />
+              <circle
+                id="stats-flow-score-ring"
+                class="stats-score-ring"
+                cx="50"
+                cy="50"
+                r="42"
+                fill="none"
+                stroke="var(--mint-accent)"
+                stroke-width="7.5"
+                stroke-linecap="round"
+                stroke-dasharray="263.89"
+                stroke-dashoffset="263.89"
+              />
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="stats-flow-score-value" class="ltr font-mono text-2xl font-black text-white tabular-nums leading-none">0</span>
+              <span class="ltr font-mono text-[9px] font-bold text-[#93a3a5] mt-0.5">/100</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-score-breakdown grid grid-cols-3 gap-2 pt-2.5 border-t border-white/[0.07]">
+          <div class="stats-score-pill rounded-xl px-2.5 py-2 flex items-center justify-between gap-1.5">
+            <span class="text-[10.5px] font-semibold text-[#93a3a5] truncate">کارها</span>
+            <span id="stats-score-tasks-pct" class="ltr font-mono text-[11px] font-extrabold text-[#7fd5d8] tabular-nums">0%</span>
+          </div>
+          <div class="stats-score-pill rounded-xl px-2.5 py-2 flex items-center justify-between gap-1.5">
+            <span class="text-[10.5px] font-semibold text-[#93a3a5] truncate">عادت‌ها</span>
+            <span id="stats-score-habits-pct" class="ltr font-mono text-[11px] font-extrabold text-indigo-300 tabular-nums">0%</span>
+          </div>
+          <div class="stats-score-pill rounded-xl px-2.5 py-2 flex items-center justify-between gap-1.5">
+            <span class="text-[10.5px] font-semibold text-[#93a3a5] truncate">تمرکز</span>
+            <span id="stats-score-focus-pct" class="ltr font-mono text-[11px] font-extrabold text-emerald-300 tabular-nums">0%</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== کاشی‌های شاخص کلیدی روزانه (KPI Bento Grid) ==================== -->
+      <div class="stats-kpi-grid grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="stats-kpi-tile liquid-surface-fast rounded-2xl p-3.5 flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="text-[11px] font-semibold text-[#93a3a5] truncate">تکمیل‌شده امروز</span>
+            <span class="ui-badge-icon w-6 h-6 rounded-lg bg-[#7fd5d8]/15 text-[#7fd5d8] inline-flex items-center justify-center shrink-0">
+              <svg class="sf-icon w-3.5 h-3.5 pointer-events-none" aria-hidden="true"><use href="#sf-check-circle" /></svg>
+            </span>
+          </div>
+          <div id="stat-done-count" class="text-xl font-black text-[#7fd5d8] tabular-nums leading-none">۰</div>
+        </div>
+
+        <div class="stats-kpi-tile liquid-surface-fast rounded-2xl p-3.5 flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="text-[11px] font-semibold text-[#93a3a5] truncate">در جریان امروز</span>
+            <span class="ui-badge-icon w-6 h-6 rounded-lg bg-white/10 text-slate-200 inline-flex items-center justify-center shrink-0">
+              <svg class="sf-icon w-3.5 h-3.5 pointer-events-none" aria-hidden="true"><use href="#sf-bolt" /></svg>
+            </span>
+          </div>
+          <div id="stat-active-count" class="text-xl font-black text-white tabular-nums leading-none">۰</div>
+        </div>
+
+        <div class="stats-kpi-tile liquid-surface-fast rounded-2xl p-3.5 flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="text-[11px] font-semibold text-[#93a3a5] truncate">تمرکز امروز</span>
+            <span class="ui-badge-icon w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-300 inline-flex items-center justify-center shrink-0">
+              <svg class="sf-icon w-3.5 h-3.5 pointer-events-none" aria-hidden="true"><use href="#sf-timer" /></svg>
+            </span>
+          </div>
+          <div id="stat-focus-minutes" class="text-lg font-black text-emerald-300 tabular-nums leading-none">۰ دقیقه</div>
+        </div>
+
+        <div class="stats-kpi-tile liquid-surface-fast rounded-2xl p-3.5 flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="text-[11px] font-semibold text-[#93a3a5] truncate">استریک</span>
+            <span class="ui-badge-icon w-6 h-6 rounded-lg bg-amber-500/15 text-amber-300 inline-flex items-center justify-center shrink-0">
+              <svg class="sf-icon w-3.5 h-3.5 pointer-events-none" aria-hidden="true"><use href="#sf-flame" /></svg>
+            </span>
+          </div>
+          <div id="stat-streak-count" class="text-xl font-black text-amber-300 tabular-nums leading-none">۱ روز</div>
+        </div>
+      </div>
+
+      <!-- ==================== نقشه حرارتی ۲۸ روزه تعاملی (Interactive 28-Day Activity Heatmap) ==================== -->
+      <section id="stats-heatmap-card" class="stats-heatmap-card liquid-surface-fast rounded-2xl p-4 flex flex-col gap-3" aria-label="نقشه حرارتی ۲۸ روز گذشته">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="ui-badge-icon w-7 h-7 rounded-xl bg-[#7fd5d8]/15 text-[#7fd5d8] inline-flex items-center justify-center shrink-0">
+              <svg class="sf-icon w-4 h-4 pointer-events-none" aria-hidden="true"><use href="#sf-calendar-grid" /></svg>
+            </span>
+            <div class="min-w-0">
+              <h2 class="text-sm font-extrabold text-white truncate">نقشه تداوم ۲۸ روزه</h2>
+              <p id="stats-heatmap-summary" class="text-[10.5px] text-[#93a3a5] truncate">برای مشاهده جزئیات، روی هر روز لمس کن</p>
+            </div>
+          </div>
+
+          <div class="stats-heatmap-legend flex items-center gap-1 shrink-0" aria-hidden="true">
+            <span class="text-[9.5px] text-[#93a3a5] ml-0.5">کم</span>
+            <span class="heatmap-legend-dot heatmap-lvl-0"></span>
+            <span class="heatmap-legend-dot heatmap-lvl-1"></span>
+            <span class="heatmap-legend-dot heatmap-lvl-2"></span>
+            <span class="heatmap-legend-dot heatmap-lvl-3"></span>
+            <span class="heatmap-legend-dot heatmap-lvl-4"></span>
+            <span class="text-[9.5px] text-[#93a3a5] mr-0.5">زیاد</span>
+          </div>
+        </div>
+
+        <div id="stats-heatmap-detail-bar" class="stats-heatmap-detail-bar rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
+          <span id="stats-heatmap-selected-date" class="font-bold text-white truncate">امروز</span>
+          <span id="stats-heatmap-selected-metrics" class="text-[11px] font-bold text-[#7fd5d8] shrink-0 tabular-nums">۰ کار • ۰ دقیقه تمرکز</span>
+        </div>
+
+        <div id="stats-heatmap-grid" class="stats-heatmap-grid grid grid-cols-7 gap-1.5" role="grid" aria-label="روزهای ۲۸ روز گذشته"></div>
+      </section>
+
+      <!-- ==================== نمودار دوحالته ۷ روز گذشته (کارها / دقایق تمرکز) ==================== -->
+      <section class="liquid-surface-fast rounded-2xl p-4 flex flex-col gap-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="ui-badge-icon w-7 h-7 rounded-xl bg-[#7fd5d8]/15 text-[#7fd5d8] inline-flex items-center justify-center shrink-0">
+              <svg class="sf-icon w-4 h-4 pointer-events-none" aria-hidden="true"><use href="#sf-chart-bar" /></svg>
+            </span>
+            <div class="min-w-0">
+              <h2 class="text-sm font-extrabold text-white truncate">عملکرد ۷ روز گذشته</h2>
+              <p id="weekly-chart-summary" class="text-[11px] text-[#93a3a5] mt-0.5 truncate">روند تکمیل کارهای روزانه</p>
+            </div>
+          </div>
+
+          <div
+            id="weekly-chart-mode-bar"
+            data-liquid-scrub-bar
+            class="weekly-chart-mode-bar relative grid grid-cols-2 p-1 rounded-full shrink-0"
+            role="tablist"
+            aria-label="نوع نمودار هفتگی"
+          >
+            <div id="weekly-chart-mode-indicator" class="weekly-chart-mode-indicator" style="transform: translate3d(0%, 0, 0);">
+              <span id="weekly-chart-mode-blob" class="liquid-seg-blob"></span>
+            </div>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="true"
+              data-weekly-mode="tasks"
+              class="weekly-mode-btn liquid-seg-btn is-active spring-btn px-2.5 py-1 rounded-full text-[11px] font-bold text-[#0b1617] cursor-pointer"
+            >
+              کارها
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              data-weekly-mode="focus"
+              class="weekly-mode-btn liquid-seg-btn spring-btn px-2.5 py-1 rounded-full text-[11px] font-bold text-[#93a3a5] cursor-pointer"
+            >
+              تمرکز
+            </button>
+          </div>
+        </div>
+
+        <div class="weekly-chart-stage relative pt-2">
+          <div id="weekly-chart-goal-line" class="weekly-chart-goal-line hidden" aria-hidden="true">
+            <span id="weekly-chart-goal-label" class="weekly-chart-goal-label">هدف ۵</span>
+          </div>
+          <div id="weekly-chart-bars" class="grid grid-cols-7 gap-2 items-end h-32 pt-3 px-1"></div>
+        </div>
+      </section>
+
+      <!-- ==================== نمودار راداری ۴بُعدی رشد شخصی ==================== -->
       <section class="liquid-surface-fast rounded-2xl p-4 sm:p-5 flex flex-col gap-3.5">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -1498,39 +1700,13 @@
         </div>
       </section>
 
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        <div class="liquid-surface-fast rounded-2xl p-3.5 text-center">
-          <span class="text-[11px] text-[#93a3a5]">تکمیل‌شده امروز</span>
-          <div id="stat-done-count" class="text-xl font-extrabold text-[#7fd5d8] mt-1">۰</div>
-        </div>
-        <div class="liquid-surface-fast rounded-2xl p-3.5 text-center">
-          <span class="text-[11px] text-[#93a3a5]">در جریان امروز</span>
-          <div id="stat-active-count" class="text-xl font-extrabold text-white mt-1">۰</div>
-        </div>
-        <div class="liquid-surface-fast rounded-2xl p-3.5 text-center">
-          <span class="text-[11px] text-[#93a3a5]">تمرکز امروز</span>
-          <div id="stat-focus-minutes" class="text-lg font-extrabold text-emerald-300 mt-1">۰ دقیقه</div>
-        </div>
-        <div class="liquid-surface-fast rounded-2xl p-3.5 text-center">
-          <span class="text-[11px] text-[#93a3a5]">استریک</span>
-          <div id="stat-streak-count" class="text-xl font-extrabold text-amber-300 mt-1">۱ روز</div>
-        </div>
-      </div>
-
+      <!-- ==================== پیشرفت تعاملی بر اساس پوشه‌ها ==================== -->
       <section class="liquid-surface-fast rounded-2xl p-4 flex flex-col gap-3">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-sm font-bold text-white">عملکرد ۷ روز گذشته</h2>
-            <p id="weekly-chart-summary" class="text-[11px] text-[#93a3a5] mt-0.5">روند تکمیل کارهای روزانه</p>
-          </div>
-          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-[#7fd5d8]/15 text-[#7fd5d8]">۷ روز اخیر</span>
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-extrabold text-white">پیشرفت بر اساس پوشه‌ها</h2>
+          <span class="text-[10.5px] text-[#93a3a5]">لمس برای فیلتر فوری ‹</span>
         </div>
-        <div id="weekly-chart-bars" class="grid grid-cols-7 gap-2 items-end h-32 pt-3 px-1"></div>
-      </section>
-
-      <section class="liquid-surface-fast rounded-2xl p-4 flex flex-col gap-3">
-        <h2 class="text-sm font-bold text-white">پیشرفت بر اساس پوشه‌ها</h2>
-        <div id="category-breakdown-list" class="flex flex-col gap-3"></div>
+        <div id="category-breakdown-list" class="flex flex-col gap-2.5"></div>
       </section>
     </div>
 
