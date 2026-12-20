@@ -910,6 +910,7 @@ body:not(.gpu-tier-performance):not(.theme-light) .bento-ring-tasks {
 .liquid-seg-indicator.is-scrubbing,
 .liquid-dynamic-indicator.is-scrubbing,
 .task-view-mode-indicator.is-scrubbing,
+.focus-duration-indicator.is-scrubbing,
 .day-nav-indicator.is-scrubbing,
 .tg-nav-indicator.is-scrubbing {
   transition: none !important;
@@ -1965,6 +1966,307 @@ body.theme-light .notebook-entry-card.is-pinned {
   color: var(--mint-accent) !important;
 }
 
+/* ==================== اتاق تمرکز سینمایی و حالت ذِن (Phase 5 — Deep Focus Sanctuary & Zen Mode) ==================== */
+.focus-sanctuary-card {
+  position: relative;
+  overflow: hidden;
+  transition:
+    border-color 0.28s ease,
+    background 0.32s ease,
+    box-shadow 0.32s ease,
+    padding 0.32s var(--ios-decelerate);
+}
+
+.focus-sanctuary-card.is-focus-running {
+  border-color: rgba(var(--mint-accent-rgb), 0.28);
+  background:
+    radial-gradient(280px circle at 50% 24%, rgba(var(--mint-accent-rgb), 0.085) 0%, transparent 68%),
+    var(--glass-bg);
+}
+
+body.theme-light .focus-sanctuary-card.is-focus-running {
+  background:
+    radial-gradient(280px circle at 50% 24%, rgba(var(--mint-accent-rgb), 0.075) 0%, transparent 68%),
+    var(--glass-bg);
+}
+
+#focus-live-dot.is-running {
+  animation: islandDotPulse 1.8s ease-in-out infinite;
+}
+
+.focus-zen-toggle-btn.is-active {
+  background: rgba(var(--mint-accent-rgb), 0.16) !important;
+  border-color: rgba(var(--mint-accent-rgb), 0.42) !important;
+  color: var(--mint-accent) !important;
+}
+
+.focus-zen-toggle-btn.is-active .focus-zen-icon-enter {
+  display: none !important;
+}
+
+.focus-zen-toggle-btn.is-active .focus-zen-icon-exit {
+  display: inline-block !important;
+}
+
+/* کارت مأموریت فعال داخل اتاق تمرکز */
+.focus-mission-card {
+  background: rgba(255, 255, 255, 0.038);
+  border: 1px solid rgba(255, 255, 255, 0.065);
+  transition: border-color 0.24s ease, background-color 0.24s ease;
+}
+
+body.theme-light .focus-mission-card {
+  background: rgba(15, 23, 42, 0.032);
+  border-color: rgba(15, 23, 42, 0.06);
+}
+
+body.theme-light .focus-mission-complete-btn {
+  background-color: rgba(16, 185, 129, 0.14) !important;
+  border-color: rgba(5, 150, 105, 0.30) !important;
+  color: #047857 !important;
+}
+
+.focus-mission-complete-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* صفحه ساعت کالیبره‌شده (Precision Focus Dial) و هاله تنفسی ۱۲۰ هرتز خالص GPU */
+.focus-dial-stage {
+  isolation: isolate;
+  transition: transform calc(0.42s * var(--motion-scale)) var(--ios-decelerate);
+}
+
+.focus-breathing-aura {
+  position: absolute;
+  inset: -14px;
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transform: scale3d(0.92, 0.92, 1);
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(var(--mint-accent-rgb), 0.22) 0%,
+    rgba(var(--mint-accent-rgb), 0.08) 48%,
+    transparent 72%
+  );
+  will-change: transform, opacity;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+@keyframes focusBreathAura {
+  0%, 100% {
+    transform: scale3d(0.95, 0.95, 1);
+    opacity: 0.52;
+  }
+  50% {
+    transform: scale3d(1.06, 1.06, 1);
+    opacity: 0.95;
+  }
+}
+
+.focus-sanctuary-card.is-focus-running .focus-breathing-aura {
+  opacity: 0.72;
+  animation: focusBreathAura 5.4s ease-in-out infinite;
+}
+
+body.gpu-tier-performance .focus-breathing-aura,
+html[data-motion-profile="calm"] .focus-breathing-aura {
+  animation: none !important;
+  will-change: auto;
+}
+
+body.gpu-tier-performance .focus-sanctuary-card.is-focus-running .focus-breathing-aura {
+  opacity: 0.28;
+  transform: scale3d(1, 1, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .focus-breathing-aura,
+  #focus-live-dot.is-running {
+    animation: none !important;
+  }
+}
+
+.focus-dial-svg {
+  position: relative;
+  z-index: 1;
+}
+
+.focus-dial-ticks-minor {
+  stroke: rgba(255, 255, 255, 0.14);
+}
+
+.focus-dial-ticks-major {
+  stroke: rgba(255, 255, 255, 0.30);
+}
+
+.focus-dial-track {
+  stroke: rgba(147, 163, 165, 0.16);
+}
+
+body.theme-light .focus-dial-ticks-minor {
+  stroke: rgba(15, 23, 42, 0.12);
+}
+
+body.theme-light .focus-dial-ticks-major {
+  stroke: rgba(15, 23, 42, 0.26);
+}
+
+body.theme-light .focus-dial-track {
+  stroke: rgba(15, 23, 42, 0.08);
+}
+
+.focus-dial-progress {
+  transition: stroke-dashoffset 0.38s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+body:not(.gpu-tier-performance):not(.theme-light) .focus-sanctuary-card.is-focus-running .focus-dial-progress {
+  filter: drop-shadow(0 0 6px rgba(var(--mint-accent-rgb), 0.42));
+}
+
+.focus-page-end-eta {
+  transition: opacity 0.26s ease, transform 0.26s ease;
+  transform: translate3d(0, 3px, 0);
+}
+
+.focus-page-end-eta.is-visible {
+  opacity: 0.92 !important;
+  transform: translate3d(0, 0, 0);
+}
+
+/* کپسول کشویی مدت‌زمان جلسه تمرکز (15m • 25m • 45m • 60m) */
+.focus-duration-pill-bar {
+  background: var(--bg-chip);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--card-fresnel-shadow);
+  touch-action: pan-y;
+}
+
+.focus-duration-indicator {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / 4);
+  height: calc(100% - 8px);
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform;
+  transition: transform calc(0.40s * var(--motion-scale)) var(--spring-curve);
+}
+
+.focus-duration-pill-bar .focus-min-chip {
+  background: transparent !important;
+  color: var(--text-muted);
+}
+
+.focus-duration-pill-bar .focus-min-chip.is-active {
+  color: var(--lg-droplet-text) !important;
+  font-weight: 800;
+}
+
+/* دکمه اصلی شروع / توقف تمرکز */
+.focus-main-toggle-btn {
+  box-shadow: 0 8px 20px -6px rgba(var(--mint-accent-rgb), 0.42);
+}
+
+.focus-main-toggle-btn.is-playing {
+  background: rgba(var(--mint-accent-rgb), 0.16) !important;
+  color: var(--mint-accent) !important;
+  border: 1px solid rgba(var(--mint-accent-rgb), 0.36);
+  box-shadow: none;
+}
+
+/* پنل صدای محیطی آفلاین و اسلایدر ولوم زنده */
+.focus-ambient-panel {
+  background: rgba(255, 255, 255, 0.032);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+body.theme-light .focus-ambient-panel {
+  background: rgba(15, 23, 42, 0.028);
+  border-color: rgba(15, 23, 42, 0.055);
+}
+
+.focus-ambient-volume-row.is-visible {
+  display: flex !important;
+}
+
+/* ==================== حالت تمام‌صفحه ذِن (Zen Focus Mode — خلوت‌سازی کامل محیط) ==================== */
+.tg-bottom-dock,
+.desktop-glass-rail,
+.nav-bar-scrim {
+  transition:
+    opacity calc(0.32s * var(--motion-scale)) ease,
+    transform calc(0.38s * var(--motion-scale)) var(--ios-decelerate);
+}
+
+body.is-zen-mode .tg-bottom-dock {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translate3d(-50%, 34px, 0) !important;
+}
+
+body.is-zen-mode .desktop-glass-rail {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translate3d(34px, -50%, 0) !important;
+}
+
+body.is-zen-mode .nav-bar-scrim {
+  opacity: 0 !important;
+}
+
+body.is-zen-mode .app-safe-main {
+  padding-top: calc(1.25rem + env(safe-area-inset-top, 0px)) !important;
+  padding-bottom: calc(1.75rem + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+@media (min-width: 1024px) {
+  body.is-zen-mode .app-safe-main {
+    padding-right: 1.75rem !important;
+    padding-left: 1.75rem !important;
+  }
+}
+
+body.is-zen-mode #tab-view-focus {
+  min-height: calc(var(--app-viewport-height) - 3.25rem);
+  justify-content: center;
+}
+
+body.is-zen-mode .focus-zen-secondary {
+  display: none !important;
+}
+
+body.is-zen-mode .focus-sanctuary-card {
+  padding-top: 1.75rem;
+  padding-bottom: 2rem;
+  gap: 1.5rem;
+  border-color: rgba(var(--mint-accent-rgb), 0.22);
+}
+
+body.is-zen-mode .focus-dial-stage {
+  transform: scale3d(1.06, 1.06, 1);
+}
+
+@media (max-width: 385px) {
+  .focus-dial-stage {
+    width: 13rem;
+    height: 13rem;
+  }
+
+  #focus-page-clock {
+    font-size: 2rem;
+  }
+
+  .focus-ambient-panel .ambient-chip {
+    font-size: 10px;
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+}
+
 /* ==================== نمودارهای آمار و رادار رشد شخصی ==================== */
 .chart-bar-fill {
   background: linear-gradient(180deg, var(--mint-accent) 0%, var(--mint-accent-strong) 100%);
@@ -2279,11 +2581,13 @@ body.theme-light .focus-min-chip.bg-\[\#7fd5d8\] {
   shape-rendering: geometricPrecision;
 }
 
-/* تغییر شکل برداری آیکون پخش / توقف در داینامیک آیلند و کاشی مأموریت الان */
+/* تغییر شکل برداری آیکون پخش / توقف در داینامیک آیلند، کاشی مأموریت الان و اتاق تمرکز */
 #island-toggle-morph-svg .morph-play-shape,
 #island-toggle-morph-svg .morph-pause-shape,
 #bento-spotlight-play-svg .morph-play-shape,
-#bento-spotlight-play-svg .morph-pause-shape {
+#bento-spotlight-play-svg .morph-pause-shape,
+#focus-page-morph-svg .morph-play-shape,
+#focus-page-morph-svg .morph-pause-shape {
   transform-box: fill-box;
   transform-origin: center;
   transition:
@@ -2292,13 +2596,15 @@ body.theme-light .focus-min-chip.bg-\[\#7fd5d8\] {
 }
 
 #island-toggle-morph-svg .morph-play-shape,
-#bento-spotlight-play-svg .morph-play-shape {
+#bento-spotlight-play-svg .morph-play-shape,
+#focus-page-morph-svg .morph-play-shape {
   opacity: 1;
   transform: scale(1) rotate(0deg);
 }
 
 #island-toggle-morph-svg .morph-pause-shape,
-#bento-spotlight-play-svg .morph-pause-shape {
+#bento-spotlight-play-svg .morph-pause-shape,
+#focus-page-morph-svg .morph-pause-shape {
   opacity: 0;
   transform: scale(0.55) rotate(-90deg);
 }
@@ -2306,7 +2612,9 @@ body.theme-light .focus-min-chip.bg-\[\#7fd5d8\] {
 #island-toggle-morph-svg.is-playing .morph-play-shape,
 #island-toggle-timer-btn.is-playing #island-toggle-morph-svg .morph-play-shape,
 #bento-spotlight-play-svg.is-playing .morph-play-shape,
-#bento-spotlight-start-btn.is-playing #bento-spotlight-play-svg .morph-play-shape {
+#bento-spotlight-start-btn.is-playing #bento-spotlight-play-svg .morph-play-shape,
+#focus-page-morph-svg.is-playing .morph-play-shape,
+#focus-page-toggle-btn.is-playing #focus-page-morph-svg .morph-play-shape {
   opacity: 0;
   transform: scale(0.55) rotate(90deg);
 }
@@ -2314,7 +2622,9 @@ body.theme-light .focus-min-chip.bg-\[\#7fd5d8\] {
 #island-toggle-morph-svg.is-playing .morph-pause-shape,
 #island-toggle-timer-btn.is-playing #island-toggle-morph-svg .morph-pause-shape,
 #bento-spotlight-play-svg.is-playing .morph-pause-shape,
-#bento-spotlight-start-btn.is-playing #bento-spotlight-play-svg .morph-pause-shape {
+#bento-spotlight-start-btn.is-playing #bento-spotlight-play-svg .morph-pause-shape,
+#focus-page-morph-svg.is-playing .morph-pause-shape,
+#focus-page-toggle-btn.is-playing #focus-page-morph-svg .morph-pause-shape {
   opacity: 1;
   transform: scale(1) rotate(0deg);
 }

@@ -209,6 +209,19 @@
         <rect x="11.5" y="4.8" width="9" height="4.4" rx="1.6" />
         <rect x="11.5" y="14.3" width="7" height="4.4" rx="1.6" />
       </symbol>
+      <symbol id="sf-zen-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15" />
+      </symbol>
+      <symbol id="sf-zen-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 4v3.5A1.5 1.5 0 0 1 7.5 9H4M20 9h-3.5A1.5 1.5 0 0 1 15 7.5V4M15 20v-3.5a1.5 1.5 0 0 1 1.5-1.5H20M4 15h3.5A1.5 1.5 0 0 1 9 16.5V20" />
+      </symbol>
+      <symbol id="sf-switch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7.5 21 3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5" />
+      </symbol>
+      <symbol id="sf-volume" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 5.5 6.8 9H4a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h2.8l4.2 3.5V5.5Z" />
+        <path d="M15.8 9.2a4.4 4.4 0 0 1 0 5.6M18.5 6.8a7.8 7.8 0 0 1 0 10.4" />
+      </symbol>
     </defs>
   </svg>
   <!-- ==================== بوم اتمسفریک زنده ۴ دنیای Alive (HyperOS 4 × iOS 27 Depth Canvas) ==================== -->
@@ -1157,71 +1170,212 @@
       </div>
     </div>
 
-    <div id="tab-view-focus" class="tab-view hidden is-tab-hidden max-w-lg mx-auto">
-      <section class="liquid-surface-fast rounded-2xl p-6 flex flex-col items-center text-center gap-4">
-        <span class="text-xs font-bold px-3 py-1 rounded-full bg-[#7fd5d8]/15 text-[#7fd5d8]">
-          اتاق تمرکز عمیق (همگام با داینامیک آیلند)
-        </span>
+    <div id="tab-view-focus" class="tab-view hidden is-tab-hidden max-w-lg mx-auto flex flex-col gap-3.5">
+      <section id="focus-sanctuary-card" class="focus-sanctuary-card liquid-surface-fast rounded-3xl p-4 sm:p-6 flex flex-col items-center text-center gap-4">
+        <!-- هدر اتاق تمرکز + دکمه حالت ذِن (Zen Mode) -->
+        <div class="focus-sanctuary-topbar w-full flex items-center justify-between gap-2">
+          <span class="focus-sanctuary-badge inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-full bg-[#7fd5d8]/15 text-[#7fd5d8]">
+            <span id="focus-live-dot" class="w-1.5 h-1.5 rounded-full bg-[#7fd5d8] shrink-0"></span>
+            <span>اتاق تمرکز عمیق</span>
+          </span>
 
-        <h2 id="focus-page-task-title" dir="auto" class="text-base font-extrabold text-white max-w-sm">
-          یک تسک را برای تمرکز انتخاب کن
-        </h2>
+          <button
+            id="focus-zen-toggle-btn"
+            type="button"
+            aria-pressed="false"
+            title="فعال یا غیرفعال کردن حالت ذِن (خلوت‌سازی صفحه)"
+            class="focus-zen-toggle-btn spring-btn inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/15 border border-white/10 text-slate-200 cursor-pointer"
+          >
+            <svg class="sf-icon focus-zen-icon-enter w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-zen-enter" /></svg>
+            <svg class="sf-icon focus-zen-icon-exit w-3.5 h-3.5 shrink-0 pointer-events-none hidden" aria-hidden="true"><use href="#sf-zen-exit" /></svg>
+            <span id="focus-zen-toggle-label">حالت ذِن</span>
+          </button>
+        </div>
 
-        <div class="relative w-48 h-48 flex items-center justify-center my-1">
-          <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
-            <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(147,163,165,0.18)" stroke-width="7" />
+        <!-- کارت مأموریت فعال با تعویض و تیک سریع -->
+        <div id="focus-mission-card" class="focus-mission-card w-full rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2.5 text-right">
+          <div class="flex items-center gap-2.5 min-w-0 flex-1">
+            <span class="ui-badge-icon w-8 h-8 rounded-xl bg-[#7fd5d8]/15 text-[#7fd5d8] inline-flex items-center justify-center shrink-0">
+              <svg class="sf-icon w-4 h-4 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-target" /></svg>
+            </span>
+            <div class="min-w-0 flex-1">
+              <h2 id="focus-page-task-title" dir="auto" class="text-[13.5px] sm:text-sm font-extrabold text-white truncate leading-snug">
+                یک تسک را برای تمرکز انتخاب کن
+              </h2>
+              <p id="focus-page-task-meta" dir="auto" class="text-[10.5px] text-[#93a3a5] truncate mt-0.5">
+                همگام با داینامیک آیلند
+              </p>
+            </div>
+          </div>
+
+          <div class="focus-mission-actions flex items-center gap-1.5 shrink-0">
+            <button
+              id="focus-quick-complete-btn"
+              type="button"
+              title="تیک زدن مرحله یا کار فعلی"
+              class="focus-mission-complete-btn spring-btn inline-flex items-center justify-center gap-1 h-8 px-2.5 rounded-full bg-emerald-400/15 hover:bg-emerald-400/25 text-emerald-300 border border-emerald-400/35 text-[11px] font-bold cursor-pointer"
+            >
+              <svg class="sf-icon w-3 h-3 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-check" /></svg>
+              <span id="focus-quick-complete-label">تکمیل</span>
+            </button>
+            <button
+              id="focus-next-task-btn"
+              type="button"
+              title="رفتن به کار بعدی"
+              class="spring-btn icon-circle-btn w-8 h-8 rounded-full bg-white/[0.08] hover:bg-white/15 text-[#7fd5d8] cursor-pointer"
+            >
+              <svg class="sf-icon w-3.5 h-3.5 pointer-events-none" aria-hidden="true"><use href="#sf-switch" /></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- صفحه ساعت کالیبره‌شده (Precision Focus Dial + هاله تنفسی GPU) -->
+        <div id="focus-dial-stage" class="focus-dial-stage relative w-56 h-56 sm:w-60 sm:h-60 flex items-center justify-center my-0.5">
+          <div id="focus-breathing-aura" class="focus-breathing-aura" aria-hidden="true"></div>
+          <svg class="focus-dial-svg w-full h-full -rotate-90 overflow-visible" viewBox="0 0 132 132" aria-hidden="true">
+            <!-- ۶۰ خط درجه‌بندی ظریف دور صفحه ساعت -->
+            <circle
+              class="focus-dial-ticks-minor"
+              cx="66"
+              cy="66"
+              r="61.0"
+              fill="none"
+              stroke-width="2.6"
+              stroke-dasharray="0.85 5.5379"
+            />
+            <circle
+              class="focus-dial-ticks-major"
+              cx="66"
+              cy="66"
+              r="61.0"
+              fill="none"
+              stroke-width="4.4"
+              stroke-dasharray="1.45 30.4895"
+            />
+            <!-- ریل پایه و حلقه پیشرفت (r=52، محیط دقیق 326.72) -->
+            <circle
+              class="focus-dial-track"
+              cx="66"
+              cy="66"
+              r="52"
+              fill="none"
+              stroke-width="6.5"
+            />
             <circle
               id="focus-ring-circle"
-              cx="60"
-              cy="60"
+              class="focus-dial-progress"
+              cx="66"
+              cy="66"
               r="52"
               fill="none"
               stroke="var(--mint-accent)"
-              stroke-width="7"
+              stroke-width="6.5"
               stroke-linecap="round"
               stroke-dasharray="326.72"
               stroke-dashoffset="0"
-              style="transition: stroke-dashoffset 0.35s ease;"
             />
           </svg>
-          <div class="absolute inset-0 flex flex-col items-center justify-center">
-            <span id="focus-page-clock" class="ltr font-mono text-3xl font-black text-white">25:00</span>
-            <span id="focus-page-status" class="text-[11px] text-[#93a3a5] mt-1">آماده شروع</span>
+          <div class="absolute inset-0 flex flex-col items-center justify-center px-4">
+            <span id="focus-page-clock" class="ltr font-mono text-4xl font-black text-white tabular-nums tracking-tight leading-none">25:00</span>
+            <span id="focus-page-status" class="text-[11px] font-bold text-[#93a3a5] mt-2">آماده شروع</span>
+            <span id="focus-page-end-eta" class="focus-page-end-eta text-[10px] font-bold text-[#7fd5d8] mt-1 tabular-nums opacity-0"></span>
           </div>
         </div>
 
-        <div class="flex items-center justify-center gap-2 flex-wrap">
-          <button type="button" data-focus-min="15" data-chip-size="page" class="focus-min-chip spring-btn ltr font-mono text-xs font-bold px-3.5 py-1.5 rounded-full bg-white/10 text-slate-200 cursor-pointer">15m</button>
-          <button type="button" data-focus-min="25" data-chip-size="page" class="focus-min-chip spring-btn ltr font-mono text-xs font-bold px-3.5 py-1.5 rounded-full bg-[#7fd5d8] text-[#0b1617] cursor-pointer">25m</button>
-          <button type="button" data-focus-min="45" data-chip-size="page" class="focus-min-chip spring-btn ltr font-mono text-xs font-bold px-3.5 py-1.5 rounded-full bg-white/10 text-slate-200 cursor-pointer">45m</button>
-          <button type="button" data-focus-min="60" data-chip-size="page" class="focus-min-chip spring-btn ltr font-mono text-xs font-bold px-3.5 py-1.5 rounded-full bg-white/10 text-slate-200 cursor-pointer">60m</button>
-        </div>
-
-        <div class="w-full max-w-sm flex flex-col gap-1.5 pt-1">
-          <span class="text-[11px] text-[#93a3a5]">صدای محیطی تمرکز (آفلاین):</span>
-          <div class="grid grid-cols-4 gap-1.5" role="group" aria-label="صدای پس‌زمینه">
-            <button type="button" data-ambient="off" class="ambient-chip is-active spring-btn inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold py-2 rounded-2xl bg-white/10 border border-transparent text-slate-200 cursor-pointer"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-speaker-slash" /></svg><span>خاموش</span></button>
-            <button type="button" data-ambient="rain" class="ambient-chip spring-btn inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold py-2 rounded-2xl bg-white/10 border border-transparent text-slate-200 cursor-pointer"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-cloud-rain" /></svg><span>باران</span></button>
-            <button type="button" data-ambient="brown" class="ambient-chip spring-btn inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold py-2 rounded-2xl bg-white/10 border border-transparent text-slate-200 cursor-pointer"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-waves" /></svg><span>عمیق</span></button>
-            <button type="button" data-ambient="nature" class="ambient-chip spring-btn inline-flex items-center justify-center gap-1.5 text-[11px] font-semibold py-2 rounded-2xl bg-white/10 border border-transparent text-slate-200 cursor-pointer"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-leaf" /></svg><span>طبیعت</span></button>
+        <!-- کپسول کشویی مدت‌زمان (15m • 25m • 45m • 60m) -->
+        <div
+          id="focus-duration-pill-bar"
+          dir="ltr"
+          data-liquid-scrub-bar
+          class="focus-duration-pill-bar focus-zen-secondary relative grid grid-cols-4 p-1 rounded-full w-full max-w-[272px]"
+          role="group"
+          aria-label="مدت جلسه تمرکز"
+        >
+          <div id="focus-duration-indicator" class="focus-duration-indicator" style="transform: translate3d(100%, 0, 0);">
+            <span id="focus-duration-blob" class="liquid-seg-blob"></span>
           </div>
+          <button type="button" data-focus-min="15" data-chip-size="page" class="focus-min-chip liquid-seg-btn spring-btn font-mono text-xs font-bold py-1.5 rounded-full text-slate-300 cursor-pointer">15m</button>
+          <button type="button" data-focus-min="25" data-chip-size="page" class="focus-min-chip liquid-seg-btn is-active spring-btn font-mono text-xs font-bold py-1.5 rounded-full text-[#0b1617] cursor-pointer">25m</button>
+          <button type="button" data-focus-min="45" data-chip-size="page" class="focus-min-chip liquid-seg-btn spring-btn font-mono text-xs font-bold py-1.5 rounded-full text-slate-300 cursor-pointer">45m</button>
+          <button type="button" data-focus-min="60" data-chip-size="page" class="focus-min-chip liquid-seg-btn spring-btn font-mono text-xs font-bold py-1.5 rounded-full text-slate-300 cursor-pointer">60m</button>
         </div>
 
-        <div class="flex items-center gap-2.5 w-full max-w-xs pt-1">
+        <!-- دکمه‌های اصلی کنترل تایمر -->
+        <div class="focus-primary-actions flex items-center gap-2.5 w-full max-w-xs">
           <button
             id="focus-page-toggle-btn"
             type="button"
-            class="spring-btn flex-1 py-2.5 rounded-full bg-[#7fd5d8] text-[#0b1617] text-xs font-extrabold cursor-pointer"
+            class="focus-main-toggle-btn spring-btn flex-1 py-3 px-4 rounded-full bg-[#7fd5d8] text-[#0b1617] text-xs font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer"
           >
-            شروع تمرکز
+            <svg id="focus-page-morph-svg" class="w-4 h-4 shrink-0 overflow-visible" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <polygon class="morph-play-shape" points="7,5 19,12 7,19" />
+              <g class="morph-pause-shape">
+                <rect x="6.5" y="5" width="3.8" height="14" rx="1.4" />
+                <rect x="13.7" y="5" width="3.8" height="14" rx="1.4" />
+              </g>
+            </svg>
+            <span id="focus-page-toggle-label">شروع تمرکز</span>
           </button>
           <button
             id="focus-page-reset-btn"
             type="button"
-            class="spring-btn px-4 py-2.5 rounded-full bg-white/10 hover:bg-white/15 text-slate-200 text-xs font-semibold cursor-pointer"
+            title="بازنشانی تایمر"
+            class="spring-btn px-4 py-3 rounded-full bg-white/10 hover:bg-white/15 text-slate-200 text-xs font-bold cursor-pointer shrink-0"
           >
             بازنشانی
           </button>
+        </div>
+
+        <!-- پنل صدای محیطی آفلاین + کنترل ولوم زنده -->
+        <div id="focus-ambient-panel" class="focus-ambient-panel focus-zen-secondary w-full rounded-2xl p-3 flex flex-col gap-2.5 text-right">
+          <div class="flex items-center justify-between gap-2 px-0.5">
+            <span class="text-[11px] font-bold text-[#93a3a5]">صدای محیطی تمرکز (آفلاین)</span>
+            <span id="focus-ambient-active-badge" class="text-[10px] font-bold text-[#7fd5d8]">خاموش</span>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1.5" role="group" aria-label="صدای پس‌زمینه">
+            <button type="button" data-ambient="off" class="ambient-chip is-active spring-btn inline-flex items-center justify-center gap-1 text-[11px] font-semibold py-2 rounded-xl bg-white/[0.06] border border-transparent text-slate-200 cursor-pointer"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-speaker-slash" /></svg><span>خاموش</span></button>
+            <button type="button" data-ambient="rain" class="ambient-chip spring-btn inline-flex items-center justify-center gap-1 text-[11px] font-semibold py-2 rounded-xl bg-white/[0.06] border border-transparent text-slate-200 cursor-pointer"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-cloud-rain" /></svg><span>باران</span></button>
+            <button type="button" data-ambient="brown" class="ambient-chip spring-btn inline-flex items-center justify-center gap-1 text-[11px] font-semibold py-2 rounded-xl bg-white/[0.06] border border-transparent text-slate-200 cursor-pointer"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-waves" /></svg><span>عمیق</span></button>
+            <button type="button" data-ambient="nature" class="ambient-chip spring-btn inline-flex items-center justify-center gap-1 text-[11px] font-semibold py-2 rounded-xl bg-white/[0.06] border border-transparent text-slate-200 cursor-pointer"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-leaf" /></svg><span>طبیعت</span></button>
+          </div>
+
+          <div id="focus-ambient-volume-row" class="focus-ambient-volume-row hidden items-center gap-2.5 pt-1 border-t border-white/[0.07]">
+            <svg class="sf-icon w-3.5 h-3.5 text-[#7fd5d8] shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-volume" /></svg>
+            <input
+              id="focus-ambient-volume-slider"
+              type="range"
+              min="10"
+              max="100"
+              value="45"
+              aria-label="شدت صدای محیطی"
+              class="flex-1 accent-[#7fd5d8] cursor-pointer"
+            />
+            <span id="focus-ambient-volume-val" class="ltr font-mono text-[10.5px] font-bold text-[#7fd5d8] w-8 text-left tabular-nums">45%</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- نوار آمار زنده جلسات تمرکز امروز -->
+      <section id="focus-today-stats-strip" class="focus-today-stats-strip focus-zen-secondary grid grid-cols-2 gap-2.5" aria-label="آمار تمرکز امروز">
+        <div class="liquid-surface-fast rounded-2xl px-4 py-3 flex items-center justify-between gap-2">
+          <div class="flex flex-col text-right min-w-0">
+            <span class="text-[10.5px] font-semibold text-[#93a3a5]">جلسات کامل امروز</span>
+            <span id="focus-today-sessions-count" class="text-sm font-black text-white mt-0.5 tabular-nums">۰ جلسه</span>
+          </div>
+          <span class="ui-badge-icon w-8 h-8 rounded-xl bg-[#7fd5d8]/15 text-[#7fd5d8] inline-flex items-center justify-center shrink-0">
+            <svg class="sf-icon w-4 h-4 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-check-circle" /></svg>
+          </span>
+        </div>
+
+        <div class="liquid-surface-fast rounded-2xl px-4 py-3 flex items-center justify-between gap-2">
+          <div class="flex flex-col text-right min-w-0">
+            <span class="text-[10.5px] font-semibold text-[#93a3a5]">مجموع تمرکز امروز</span>
+            <span id="focus-today-minutes-count" class="text-sm font-black text-[#7fd5d8] mt-0.5 tabular-nums">۰ دقیقه</span>
+          </div>
+          <span class="ui-badge-icon w-8 h-8 rounded-xl bg-[#7fd5d8]/15 text-[#7fd5d8] inline-flex items-center justify-center shrink-0">
+            <svg class="sf-icon w-4 h-4 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-timer" /></svg>
+          </span>
         </div>
       </section>
     </div>

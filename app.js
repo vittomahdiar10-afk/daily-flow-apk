@@ -1,13 +1,14 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '2.8.8';
+const APP_VERSION = '2.7.7';
 let audioCtx = null;
 let memoryFallbackStorage = null;
 let suppressNextCardClick = false;
 let dayPagerCleanupTimer = null;
 let pendingDayPagerCommitKey = null;
 let activeAmbientCleanup = null;
+let activeAmbientGainNode = null;
 let cmdSelectedIndex = 0;
 let currentCmdItems = [];
 let draggedTaskId = null;
@@ -280,6 +281,8 @@ const state = {
   focusIntervalId: null,
   focusHistory: {},
   ambientMode: 'off',
+  ambientVolume: 45,
+  zenMode: false,
   islandMode: 'idle',
   islandSeparation: 'teardrop',
   islandProgressRing: true,
@@ -1531,6 +1534,7 @@ function saveState() {
     focusEndTimestamp: state.focusEndTimestamp,
     focusHistory: state.focusHistory,
     soundEnabled: state.soundEnabled,
+    ambientVolume: state.ambientVolume,
     dailyReminderEnabled: state.dailyReminderEnabled,
     dailyReminderTime: state.dailyReminderTime,
     gpuQualityMode: state.gpuQualityMode,
@@ -1653,6 +1657,9 @@ function loadState() {
       }
 
       if (typeof parsed.soundEnabled === 'boolean') state.soundEnabled = parsed.soundEnabled;
+      if (typeof parsed.ambientVolume === 'number' && Number.isFinite(parsed.ambientVolume)) {
+        state.ambientVolume = Math.max(10, Math.min(100, Math.round(parsed.ambientVolume)));
+      }
       if (typeof parsed.dailyReminderEnabled === 'boolean') {
         state.dailyReminderEnabled = parsed.dailyReminderEnabled;
       }
@@ -2095,6 +2102,61 @@ function syncIslandAmbientButtonUI() {
   cycleBtn.classList.toggle('border-[#7fd5d8]/40', state.ambientMode !== 'off');
 }
 
+function getAmbientGainValue(volumePct = state.ambientVolume) {
+  const clamped = Math.max(10, Math.min(100, Number(volumePct) || 45));
+  return Number(((clamped / 100) * 0.1).toFixed(4));
+}
+
+function syncFocusAmbientPanelUI() {
+  const ambientNames = {
+    off: 'خاموش',
+    rain: 'صدای باران',
+    brown: 'نویز عمیق',
+    nature: 'نسیم طبیعت',
+  };
+  const activeBadge = document.getElementById('focus-ambient-active-badge');
+  const volRow = document.getElementById('focus-ambient-volume-row');
+  const volSlider = document.getElementById('focus-ambient-volume-slider');
+  const volVal = document.getElementById('focus-ambient-volume-val');
+  const volPct = Math.max(10, Math.min(100, Math.round(Number(state.ambientVolume) || 45)));
+  const isPlayingSound = Boolean(state.ambientMode && state.ambientMode !== 'off');
+
+  if (activeBadge) {
+    activeBadge.textContent = ambientNames[state.ambientMode] || 'خاموش';
+  }
+  if (volRow) {
+    volRow.classList.toggle('is-visible', isPlayingSound);
+    volRow.classList.toggle('hidden', !isPlayingSound);
+  }
+  if (volSlider && document.activeElement !== volSlider) {
+    volSlider.value = String(volPct);
+  }
+  if (volVal) {
+    volVal.textContent = `${volPct}%`;
+  }
+}
+
+function setAmbientVolume(volumePct, options = {}) {
+  const clamped = Math.max(10, Math.min(100, Math.round(Number(volumePct) || 45)));
+  state.ambientVolume = clamped;
+  const gainVal = getAmbientGainValue(clamped);
+
+  if (activeAmbientGainNode) {
+    try {
+      if (audioCtx && audioCtx.state === 'running' && typeof activeAmbientGainNode.gain.setTargetAtTime === 'function') {
+        activeAmbientGainNode.gain.setTargetAtTime(gainVal, audioCtx.currentTime, 0.04);
+      } else {
+        activeAmbientGainNode.gain.value = gainVal;
+      }
+    } catch (e) {}
+  }
+
+  syncFocusAmbientPanelUI();
+  if (options.persist) {
+    saveState();
+  }
+}
+
 function setAmbientMode(mode) {
   state.ambientMode = mode || 'off';
   if (activeAmbientCleanup) {
@@ -2103,13 +2165,14 @@ function setAmbientMode(mode) {
     } catch (e) {}
     activeAmbientCleanup = null;
   }
+  activeAmbientGainNode = null;
 
   document.querySelectorAll('.ambient-chip').forEach((chip) => {
     chip.classList.toggle('is-active', chip.dataset.ambient === state.ambientMode);
   });
 
   syncIslandAmbientButtonUI();
-
+  syncFocusAmbientPanelUI();
   syncDynamicIslandSatellite();
 
   if (state.ambientMode === 'off') return;
@@ -2146,7 +2209,8 @@ function setAmbientMode(mode) {
     filter.frequency.value = state.ambientMode === 'rain' ? 950 : state.ambientMode === 'nature' ? 520 : 280;
 
     const gainNode = ctx.createGain();
-    gainNode.gain.value = 0.045;
+    gainNode.gain.value = getAmbientGainValue(state.ambientVolume);
+    activeAmbientGainNode = gainNode;
 
     whiteNoise.connect(filter);
     filter.connect(gainNode);
@@ -2155,6 +2219,9 @@ function setAmbientMode(mode) {
 
     // باگ ۱۷: جداسازی try/catch برای stop و disconnect جهت جلوگیری از نشت حافظه صوتی
     activeAmbientCleanup = () => {
+      if (activeAmbientGainNode === gainNode) {
+        activeAmbientGainNode = null;
+      }
       try {
         whiteNoise.stop();
       } catch (e) {}
@@ -2260,12 +2327,47 @@ function syncDynamicIslandHiddenState(forceComposerFullscreen = null) {
             composerShutterController.isFullscreenMode()
         );
   const hiddenBySettings = state.activeTab === 'settings' && !isIslandSettingsSubpageOpen();
-  const shouldHide = hiddenByComposer || hiddenBySettings;
+  const hiddenByZen = Boolean(state.zenMode && state.activeTab === 'focus');
+  const shouldHide = hiddenByComposer || hiddenBySettings || hiddenByZen;
   if (shouldHide && state.islandMode === 'expanded') {
     setIslandMode('idle', { skipMorph: true });
   }
   islandEl.classList.toggle('is-hidden-for-sheet', shouldHide);
   syncDynamicIslandSatellite();
+}
+
+/* ==================== حالت تمام‌صفحه ذِن (Phase 5 — Deep Focus Zen Mode) ==================== */
+function setZenMode(enabled, options = {}) {
+  const silent = Boolean(options.silent);
+  const nextZen = Boolean(enabled);
+
+  if (nextZen && state.activeTab !== 'focus') {
+    switchTab('focus');
+  }
+
+  const changed = state.zenMode !== nextZen;
+  state.zenMode = nextZen;
+  document.body.classList.toggle('is-zen-mode', nextZen);
+
+  const zenBtn = document.getElementById('focus-zen-toggle-btn');
+  const zenLabel = document.getElementById('focus-zen-toggle-label');
+  if (zenBtn) {
+    zenBtn.classList.toggle('is-active', nextZen);
+    zenBtn.setAttribute('aria-pressed', nextZen ? 'true' : 'false');
+  }
+  if (zenLabel) {
+    zenLabel.textContent = nextZen ? 'خروج از ذِن' : 'حالت ذِن';
+  }
+
+  syncDynamicIslandHiddenState();
+  if (typeof syncBackLayerCallback === 'function') {
+    syncBackLayerCallback();
+  }
+
+  if (changed && !silent) {
+    playTactileSound('pop');
+    triggerHaptic(8);
+  }
 }
 
 /* ==================== تنظیمات و موتور جیوه‌ای داینامیک آیلند (Teardrop / Pop / Slide + Ring + Content Blur + Morph Haptics) ==================== */
@@ -3530,25 +3632,98 @@ function updateFocusUI() {
 
   syncDynamicIslandSatellite();
 
+  const sanctuaryCard = document.getElementById('focus-sanctuary-card');
+  const focusLiveDot = document.getElementById('focus-live-dot');
   const pageTitleEl = document.getElementById('focus-page-task-title');
+  const pageTaskMetaEl = document.getElementById('focus-page-task-meta');
+  const pageQuickCompleteBtn = document.getElementById('focus-quick-complete-btn');
+  const pageQuickCompleteLabel = document.getElementById('focus-quick-complete-label');
   const pageClockEl = document.getElementById('focus-page-clock');
   const pageStatusEl = document.getElementById('focus-page-status');
+  const pageEndEtaEl = document.getElementById('focus-page-end-eta');
   const pageToggleBtn = document.getElementById('focus-page-toggle-btn');
+  const pageToggleLabel = document.getElementById('focus-page-toggle-label');
+  const pageMorphSvg = document.getElementById('focus-page-morph-svg');
   const ringEl = document.getElementById('focus-ring-circle');
-  if (pageTitleEl) pageTitleEl.textContent = taskLabel;
+
+  if (sanctuaryCard) {
+    sanctuaryCard.classList.toggle('is-focus-running', Boolean(state.focusRunning));
+  }
+  if (focusLiveDot) {
+    focusLiveDot.classList.toggle('is-running', Boolean(state.focusRunning));
+  }
+  if (pageTitleEl) {
+    pageTitleEl.textContent = taskLabel;
+    pageTitleEl.classList.toggle('privacy-blur-text', Boolean(state.privacyBlur && focusedTask));
+  }
+  if (pageTaskMetaEl) {
+    if (!focusedTask) {
+      pageTaskMetaEl.textContent = 'از صفحه برنامه یک کار اضافه یا انتخاب کن';
+    } else {
+      const subs = Array.isArray(focusedTask.subtasks) ? focusedTask.subtasks : [];
+      const nextSub = subs.find((s) => !s.completed);
+      if (nextSub) {
+        pageTaskMetaEl.textContent = `مرحله بعدی: ${nextSub.title}`;
+      } else if (focusedTask.completed) {
+        pageTaskMetaEl.textContent = 'این کار تکمیل شده است ✓';
+      } else {
+        pageTaskMetaEl.textContent = `${getFolderDisplay(focusedTask.category)} • همگام با داینامیک آیلند`;
+      }
+    }
+  }
+  if (pageQuickCompleteBtn) {
+    const hasActiveFocused = Boolean(focusedTask && !focusedTask.completed);
+    const hasPendingSub =
+      hasActiveFocused &&
+      Array.isArray(focusedTask.subtasks) &&
+      focusedTask.subtasks.some((s) => !s.completed);
+    pageQuickCompleteBtn.disabled = !hasActiveFocused;
+    if (pageQuickCompleteLabel) {
+      pageQuickCompleteLabel.textContent = hasPendingSub ? 'مرحله' : 'تکمیل';
+    }
+  }
   if (pageClockEl) pageClockEl.textContent = clockText;
   if (pageStatusEl) {
-    pageStatusEl.textContent = state.focusRunning ? 'در حال تمرکز...' : isPausedMidSession ? 'متوقف شده' : 'آماده شروع';
+    pageStatusEl.textContent = state.focusRunning ? 'در حال تمرکز عمیق...' : isPausedMidSession ? 'متوقف شده' : 'آماده شروع';
+  }
+  if (pageEndEtaEl) {
+    if (state.focusRunning && typeof state.focusEndTimestamp === 'number' && state.focusEndTimestamp > Date.now()) {
+      const endDate = new Date(state.focusEndTimestamp);
+      const endTimeStr = `${String(endDate.getHours()).padStart(2, '0')}:${String(endDate.getMinutes()).padStart(2, '0')}`;
+      pageEndEtaEl.textContent = `پایان حدود ${toPersianDigits(endTimeStr)}`;
+      pageEndEtaEl.classList.add('is-visible');
+    } else {
+      pageEndEtaEl.classList.remove('is-visible');
+    }
   }
   if (pageToggleBtn) {
-    pageToggleBtn.textContent = state.focusRunning
-      ? 'توقف تمرکز'
-      : isPausedMidSession
-      ? 'ادامه تمرکز'
-      : 'شروع تمرکز';
+    pageToggleBtn.classList.toggle('is-playing', Boolean(state.focusRunning));
+  }
+  if (pageMorphSvg) {
+    pageMorphSvg.classList.toggle('is-playing', Boolean(state.focusRunning));
+  }
+  const pageToggleText = state.focusRunning
+    ? 'توقف تمرکز'
+    : isPausedMidSession
+    ? 'ادامه تمرکز'
+    : 'شروع تمرکز';
+  if (pageToggleLabel) {
+    pageToggleLabel.textContent = pageToggleText;
+  } else if (pageToggleBtn) {
+    pageToggleBtn.textContent = pageToggleText;
   }
   if (ringEl) {
     ringEl.style.strokeDashoffset = (326.72 * elapsedRatio).toFixed(2);
+  }
+
+  const todayFocusRec = (state.focusHistory && state.focusHistory[getTodayKey()]) || { sessions: 0, minutes: 0 };
+  const todaySessionsEl = document.getElementById('focus-today-sessions-count');
+  const todayMinsEl = document.getElementById('focus-today-minutes-count');
+  if (todaySessionsEl) {
+    todaySessionsEl.textContent = `${toPersianDigits(Number(todayFocusRec.sessions) || 0)} جلسه`;
+  }
+  if (todayMinsEl) {
+    todayMinsEl.textContent = `${toPersianDigits(Number(todayFocusRec.minutes) || 0)} دقیقه`;
   }
 
   const deskTitleEl = document.getElementById('desktop-focus-task-title');
@@ -3563,15 +3738,10 @@ function updateFocusUI() {
   document.querySelectorAll('.focus-min-chip').forEach((chip) => {
     const isActive = Number(chip.dataset.focusMin) === state.focusDurationMinutes;
     const sizeType = chip.dataset.chipSize;
-    if (sizeType === 'island') {
+    if (sizeType === 'island' || sizeType === 'page') {
       chip.classList.toggle('is-active', isActive);
       chip.classList.toggle('text-[#0b1617]', isActive);
       chip.classList.toggle('text-slate-300', !isActive);
-    } else if (sizeType === 'page') {
-      chip.classList.toggle('bg-[#7fd5d8]', isActive);
-      chip.classList.toggle('text-[#0b1617]', isActive);
-      chip.classList.toggle('bg-white/10', !isActive);
-      chip.classList.toggle('text-slate-200', !isActive);
     } else {
       chip.classList.toggle('bg-[#7fd5d8]', isActive);
       chip.classList.toggle('text-[#0b1617]', isActive);
@@ -3585,6 +3755,10 @@ function updateFocusUI() {
   const pillInd = document.getElementById('island-timer-indicator');
   if (pillInd && pillIdx >= 0 && !pillInd.classList.contains('is-scrubbing')) {
     pillInd.style.transform = `translate3d(${pillIdx * 100}%, 0, 0)`;
+  }
+  const pageDurInd = document.getElementById('focus-duration-indicator');
+  if (pageDurInd && pillIdx >= 0 && !pageDurInd.classList.contains('is-scrubbing')) {
+    pageDurInd.style.transform = `translate3d(${pillIdx * 100}%, 0, 0)`;
   }
 
   updateHeaderAndProgress();
@@ -3611,6 +3785,13 @@ function setFocusDuration(minutes, options = {}) {
     indicator.style.transform = `translate3d(${newIdx * 100}%, 0, 0)`;
     if (oldIdx >= 0 && oldIdx !== newIdx) {
       triggerBlobStretch(document.getElementById('island-timer-indicator-blob'), Math.abs(newIdx - oldIdx));
+    }
+  }
+  const pageDurIndicator = document.getElementById('focus-duration-indicator');
+  if (pageDurIndicator && !fromScrub && newIdx >= 0) {
+    pageDurIndicator.style.transform = `translate3d(${newIdx * 100}%, 0, 0)`;
+    if (oldIdx >= 0 && oldIdx !== newIdx) {
+      triggerBlobStretch(document.getElementById('focus-duration-blob'), Math.abs(newIdx - oldIdx));
     }
   }
 
@@ -6525,6 +6706,9 @@ function switchTab(tabName, options = {}) {
   }
 
   state.activeTab = tabName;
+  if (tabName !== 'focus' && state.zenMode) {
+    setZenMode(false, { silent: true });
+  }
 
   document.querySelectorAll('.tab-view').forEach((view) => {
     const isTarget = view.id === `tab-view-${tabName}`;
@@ -8189,6 +8373,7 @@ function openSyncModal() {
         quickNotes: state.quickNotes,
         focusHistory: state.focusHistory,
         focusDurationMinutes: state.focusDurationMinutes,
+        ambientVolume: state.ambientVolume,
         dailyHistory: state.dailyHistory,
         clearedCompletedHistory: state.clearedCompletedHistory,
         dailyGoal: state.dailyGoal,
@@ -8842,6 +9027,15 @@ function renderCommandPaletteList(queryText = '') {
       },
     },
     {
+      icon: state.zenMode ? 'zen-exit' : 'zen-enter',
+      title: state.zenMode ? 'خروج از حالت ذِن' : 'ورود به حالت ذِن (اتاق تمرکز تمام‌صفحه)',
+      sub: 'خلوت‌سازی کامل صفحه برای تمرکز عمیق بدون حواس‌پرتی',
+      action: () => {
+        closeModal('command-palette-modal');
+        setZenMode(!state.zenMode);
+      },
+    },
+    {
       icon: state.colorMode === 'dark' ? 'sun' : 'moon',
       title: state.colorMode === 'dark' ? 'تغییر به حالت روز (Light Mode)' : 'تغییر به حالت شب (Dark Mode)',
       sub: 'تغییر حالت تاریک و روشن برنامه',
@@ -8949,6 +9143,7 @@ function setupAndroidBackButtonHandler() {
     for (let i = 0; i < ALL_MODAL_IDS.length; i++) {
       if (isModalVisible(ALL_MODAL_IDS[i])) return true;
     }
+    if (state.zenMode) return true;
     if (state.islandMode === 'expanded') return true;
     const appearanceSubpage = document.getElementById('tg-appearance-subpage');
     if (appearanceSubpage && !appearanceSubpage.classList.contains('hidden')) return true;
@@ -9006,6 +9201,11 @@ function setupAndroidBackButtonHandler() {
     if (state.islandMode === 'expanded') {
       setIslandMode('idle');
       playTactileSound('pop');
+      return true;
+    }
+
+    if (state.zenMode) {
+      setZenMode(false);
       return true;
     }
 
@@ -9535,6 +9735,7 @@ function initApp() {
   renderTasks({ cascade: true });
   renderQuickNotes();
   syncIslandAmbientButtonUI();
+  syncFocusAmbientPanelUI();
   updateFocusUI();
   updateHeaderAndProgress();
   updateAppVersionSettingsUI();
@@ -9721,6 +9922,20 @@ function initApp() {
     },
     direction: 'ltr',
     edgeInset: 2,
+  });
+
+  setupLiquidBarScrubbing({
+    barEl: document.getElementById('focus-duration-pill-bar'),
+    indicatorId: 'focus-duration-indicator',
+    blobId: 'focus-duration-blob',
+    items: islandTimerMinsList,
+    getCurrentIndex: () => islandTimerMinsList.indexOf(state.focusDurationMinutes),
+    onSelectIndex: (idx, fromScrub) => {
+      const targetMin = islandTimerMinsList[idx];
+      if (targetMin) setFocusDuration(targetMin, { fromScrub });
+    },
+    direction: 'ltr',
+    edgeInset: 4,
   });
 
   setupLiquidBarScrubbing({
@@ -10167,6 +10382,44 @@ function initApp() {
     state.focusRunning ? pauseFocusTimer() : startFocusTimer();
   });
   document.getElementById('focus-page-reset-btn')?.addEventListener('click', resetFocusTimer);
+
+  document.getElementById('focus-zen-toggle-btn')?.addEventListener('click', () => {
+    setZenMode(!state.zenMode);
+  });
+
+  document.getElementById('focus-next-task-btn')?.addEventListener('click', () => {
+    const switched = advanceSmartFocusTask(true);
+    if (!switched) return;
+    saveState();
+    renderTasks();
+    updateFocusUI();
+    playTactileSound('pop');
+    triggerHaptic(7);
+  });
+
+  document.getElementById('focus-quick-complete-btn')?.addEventListener('click', () => {
+    const focusedTask = getFocusedTaskForDisplay();
+    if (!focusedTask || focusedTask.completed) return;
+    const targetDayView = focusedTask.isHabit
+      ? 'today'
+      : getDayViewFromKey(focusedTask._viewDayKey || focusedTask.scheduledDate || getTodayKey());
+    const nextSub = Array.isArray(focusedTask.subtasks)
+      ? focusedTask.subtasks.find((s) => !s.completed)
+      : null;
+    if (nextSub) {
+      toggleSubtask(focusedTask.id, nextSub.id, false, targetDayView);
+    } else {
+      toggleTask(focusedTask.id, false, targetDayView);
+    }
+  });
+
+  const ambientVolSlider = document.getElementById('focus-ambient-volume-slider');
+  ambientVolSlider?.addEventListener('input', (e) => {
+    setAmbientVolume(Number(e.target.value), { persist: false });
+  });
+  ambientVolSlider?.addEventListener('change', (e) => {
+    setAmbientVolume(Number(e.target.value), { persist: true });
+  });
 
   document.getElementById('desktop-focus-toggle-btn')?.addEventListener('click', () => {
     state.focusRunning ? pauseFocusTimer() : startFocusTimer();
@@ -11109,6 +11362,12 @@ function initApp() {
         state.focusLastRenderedSecond = state.focusSeconds;
       }
     }
+    if (imported.taskViewMode === 'list' || imported.taskViewMode === 'timeline') {
+      state.taskViewMode = imported.taskViewMode;
+    }
+    if (typeof imported.ambientVolume === 'number' && Number.isFinite(imported.ambientVolume)) {
+      state.ambientVolume = Math.max(10, Math.min(100, Math.round(imported.ambientVolume)));
+    }
     if (typeof imported.selectedCategory === 'string') state.selectedCategory = imported.selectedCategory;
     if (typeof imported.dailyGoal === 'number' && Number.isFinite(imported.dailyGoal)) {
       state.dailyGoal = Math.max(1, Math.min(50, Math.round(imported.dailyGoal)));
@@ -11182,6 +11441,8 @@ function initApp() {
 
     applyThemePreferences();
     applyMotionProfilePreferences();
+    syncTaskViewModeUI({ fromScrub: true });
+    syncFocusAmbientPanelUI();
     applyDynamicIslandPreferences();
     renderFolderFilterChips();
     renderTasks({ cascade: true });
@@ -11600,9 +11861,15 @@ function initApp() {
         closeModal('note-editor-modal');
         return;
       }
-      ALL_MODAL_IDS.forEach((id) => {
-        if (id !== 'note-editor-modal') closeModal(id);
-      });
+      if (isAnyModalOpen()) {
+        ALL_MODAL_IDS.forEach((id) => {
+          if (id !== 'note-editor-modal') closeModal(id);
+        });
+        return;
+      }
+      if (state.zenMode) {
+        setZenMode(false);
+      }
       return;
     }
 
