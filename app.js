@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '3.1.0';
+const APP_VERSION = '3.2.0';
 let audioCtx = null;
 let bottomNavSettleTimer = null;
 let homeMoreMenuCloseTimer = null;
@@ -170,7 +170,7 @@ const ALIVE_WORLDS = {
     shortLabel: 'سرامیک روز',
     english: 'Porcelain Glass',
     isLight: true,
-    bgHex: '#F4F5F7',
+    bgHex: '#F3F4F6',
     defaultAccent: 'mint',
     icon: 'sun',
     desc: 'حالت روز پرکنتراست با سطوح سرامیکی تمیز و شیشه مایع واقعی',
@@ -2654,7 +2654,9 @@ function runDynamicIslandLiveDemo() {
   }
 }
 
-function openAppearanceSettingsSubpage() {
+function openAppearanceSettingsSubpage(sourceEl = null) {
+  const trigger = sourceEl instanceof Element ? sourceEl : document.getElementById('tg-row-appearance');
+  const triggerRect = trigger ? trigger.getBoundingClientRect() : null;
   document.getElementById('tg-settings-main')?.classList.add('hidden');
   document.getElementById('tg-island-subpage')?.classList.add('hidden');
   document.getElementById('tg-island-subpage')?.classList.remove('flex');
@@ -2672,8 +2674,8 @@ function openAppearanceSettingsSubpage() {
       } catch (e) {}
     }
   });
-  if (sub && hasFlowMotion()) {
-    window.FlowMotion.subpageEnter(sub, false);
+  if (sub) {
+    GlassMorphEngine.morphSubpage(sub, { reverse: false, sourceRect: triggerRect });
   }
   if (typeof syncBackLayerCallback === 'function') {
     syncBackLayerCallback();
@@ -2683,12 +2685,13 @@ function openAppearanceSettingsSubpage() {
 
 function closeAppearanceSettingsSubpage(silent = false) {
   const sub = document.getElementById('tg-appearance-subpage');
+  if (sub) GlassMorphEngine.stop(sub);
   sub?.classList.add('hidden');
   sub?.classList.remove('flex');
   const mainEl = document.getElementById('tg-settings-main');
   mainEl?.classList.remove('hidden');
-  if (mainEl && hasFlowMotion()) {
-    window.FlowMotion.subpageEnter(mainEl, true);
+  if (mainEl) {
+    GlassMorphEngine.morphSubpage(mainEl, { reverse: true });
   }
   if (typeof syncBackLayerCallback === 'function') {
     syncBackLayerCallback();
@@ -2698,7 +2701,9 @@ function closeAppearanceSettingsSubpage(silent = false) {
   }
 }
 
-function openIslandSettingsSubpage() {
+function openIslandSettingsSubpage(sourceEl = null) {
+  const trigger = sourceEl instanceof Element ? sourceEl : document.getElementById('tg-row-island');
+  const triggerRect = trigger ? trigger.getBoundingClientRect() : null;
   document.getElementById('tg-settings-main')?.classList.add('hidden');
   document.getElementById('tg-appearance-subpage')?.classList.add('hidden');
   document.getElementById('tg-appearance-subpage')?.classList.remove('flex');
@@ -2708,8 +2713,8 @@ function openIslandSettingsSubpage() {
   updateDynamicIslandSettingsUI(false);
   syncDynamicIslandHiddenState();
   syncDynamicIslandExpandedHeight();
-  if (sub && hasFlowMotion()) {
-    window.FlowMotion.subpageEnter(sub, false);
+  if (sub) {
+    GlassMorphEngine.morphSubpage(sub, { reverse: false, sourceRect: triggerRect });
   }
   if (typeof syncBackLayerCallback === 'function') {
     syncBackLayerCallback();
@@ -2720,13 +2725,14 @@ function openIslandSettingsSubpage() {
 function closeIslandSettingsSubpage(silent = false) {
   stopDynamicIslandLiveDemo(true);
   const sub = document.getElementById('tg-island-subpage');
+  if (sub) GlassMorphEngine.stop(sub);
   sub?.classList.add('hidden');
   sub?.classList.remove('flex');
   const mainEl = document.getElementById('tg-settings-main');
   mainEl?.classList.remove('hidden');
   syncDynamicIslandHiddenState();
-  if (mainEl && hasFlowMotion()) {
-    window.FlowMotion.subpageEnter(mainEl, true);
+  if (mainEl) {
+    GlassMorphEngine.morphSubpage(mainEl, { reverse: true });
   }
   if (typeof syncBackLayerCallback === 'function') {
     syncBackLayerCallback();
@@ -3509,6 +3515,7 @@ function openHomeMoreMenu() {
 
   syncHomeMoreMenuHeight();
   wrap.classList.add('is-menu-open');
+  GlassMorphEngine.syncPopover(morphShell, true);
   morphShell.dataset.menuOpen = 'true';
   triggerBtn?.setAttribute('aria-expanded', 'true');
   panel.setAttribute('aria-hidden', 'false');
@@ -3532,6 +3539,7 @@ function closeHomeMoreMenu(silent = false) {
   if (!wrap || !morphShell || !panel) return;
 
   const wasOpen = morphShell.dataset.menuOpen === 'true';
+  GlassMorphEngine.syncPopover(morphShell, false);
   morphShell.dataset.menuOpen = 'false';
   triggerBtn?.setAttribute('aria-expanded', 'false');
   panel.setAttribute('aria-hidden', 'true');
@@ -6875,7 +6883,7 @@ function renderWeeklyPerformanceChart() {
     weekBarsEl.innerHTML = daysMeta
       .map((day, idx) => {
         const val = values[idx];
-        const barHeightPct = val === 0 ? 10 : Math.max(18, Math.round((val / maxVal) * 100));
+        const barScaleY = val === 0 ? 0.10 : Math.max(0.18, Math.min(1, val / maxVal));
         const valLabel = isFocus
           ? val > 0
             ? `${toPersianDigits(val)}د`
@@ -6885,7 +6893,7 @@ function renderWeeklyPerformanceChart() {
           <div class="relative z-[2] flex flex-col items-center justify-end h-full gap-1.5">
             <span class="text-[10px] font-bold tabular-nums ${day.isToday ? 'text-[#7fd5d8]' : 'text-[#93a3a5]'}">${valLabel}</span>
             <div class="w-full max-w-[26px] h-20 rounded-full bg-white/[0.06] flex items-end p-0.5 overflow-hidden">
-              <div class="w-full rounded-full ${val > 0 ? `chart-bar-fill ${isFocus ? 'is-focus-mode' : ''}` : 'bg-white/10'}" style="height: ${barHeightPct}%"></div>
+              <div class="w-full h-full rounded-full ${val > 0 ? `chart-bar-fill ${isFocus ? 'is-focus-mode' : ''}` : 'bg-white/10'}" style="transform-origin: bottom center; transform: scaleY(${barScaleY.toFixed(4)})"></div>
             </div>
             <span class="text-[10px] font-bold ${day.isToday ? 'text-[#7fd5d8]' : 'text-[#93a3a5]'}">${day.label}</span>
           </div>
@@ -7203,7 +7211,7 @@ function computeExpandingNavTargetRect(barEl, tabIdx) {
   const pad = 5;
   const gap = 2;
   const count = 4;
-  const activeFlex = 2.15;
+  const activeFlex = 1.75;
   const totalFlex = activeFlex + (count - 1);
   const availW = Math.max(40, totalWidth - pad * 2 - gap * (count - 1));
   const inactiveW = availW / totalFlex;
@@ -7799,6 +7807,353 @@ function setupDynamicPillScrubbing({ barEl, indicatorId, blobId, btnSelector, da
   barEl.addEventListener('touchcancel', finishScrub);
 }
 
+/* ==================== موتور سراسری مورف شیشه‌ای تلگرامی ۱۲۰ فریم (GlassMorphEngine — WAAPI GPU + Masked Reveal) ==================== */
+const GlassMorphEngine = (() => {
+  const activeAnims = new WeakMap();
+  const cleanupTimers = new WeakMap();
+  const popoverTimers = new WeakMap();
+  const modalOrigins = new WeakMap();
+
+  const OPEN_SPRING = 'cubic-bezier(0.2, 1.08, 0.32, 1)';
+  const CLOSE_EASE = 'cubic-bezier(0.32, 0.72, 0, 1)';
+  const SUBPAGE_EASE = 'cubic-bezier(0.18, 1.04, 0.32, 1)';
+
+  const isReducedMotion = () => {
+    if (state.motionProfile === 'calm') return true;
+    try {
+      return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (e) {
+      return false;
+    }
+  };
+
+  const trackAnim = (el, anim) => {
+    if (!el || !anim) return anim;
+    let list = activeAnims.get(el);
+    if (!list) {
+      list = [];
+      activeAnims.set(el, list);
+    }
+    list.push(anim);
+    const remove = () => {
+      const cur = activeAnims.get(el);
+      if (!cur) return;
+      const idx = cur.indexOf(anim);
+      if (idx !== -1) cur.splice(idx, 1);
+    };
+    anim.onfinish = remove;
+    anim.oncancel = remove;
+    return anim;
+  };
+
+  const stop = (el) => {
+    if (!el) return;
+    const timer = cleanupTimers.get(el);
+    if (timer) {
+      clearTimeout(timer);
+      cleanupTimers.delete(el);
+    }
+    const list = activeAnims.get(el);
+    if (list && list.length) {
+      list.slice().forEach((anim) => {
+        try {
+          anim.cancel();
+        } catch (e) {}
+      });
+      list.length = 0;
+    }
+    el.classList.remove('is-glass-morphing', 'is-subpage-morphing');
+    const sheet = el.classList?.contains('sheet-animate') ? el : el.querySelector?.('.sheet-animate');
+    if (sheet) {
+      Array.from(sheet.children).forEach((child) => {
+        child.classList.remove(
+          'glass-morph-content-entering',
+          'glass-morph-content-visible',
+          'glass-morph-content-exiting'
+        );
+      });
+    }
+  };
+
+  const getValidRect = (el) => {
+    if (!(el instanceof Element) || !el.isConnected) return null;
+    try {
+      const rect = el.getBoundingClientRect();
+      if (!rect || (!rect.width && !rect.height)) return null;
+      if (rect.bottom < -40 || rect.top > window.innerHeight + 40) return null;
+      return {
+        left: rect.left,
+        top: rect.top,
+        width: rect.width,
+        height: rect.height,
+        cx: rect.left + rect.width / 2,
+        cy: rect.top + rect.height / 2,
+      };
+    } catch (e) {
+      return null;
+    }
+  };
+
+  const computeMorphVector = (srcRect, dstRect, isDesktop) => {
+    if (!srcRect || !dstRect || !dstRect.width || !dstRect.height) {
+      return {
+        dx: 0,
+        dy: isDesktop ? 16 : 44,
+        sx: isDesktop ? 0.94 : 0.95,
+        sy: isDesktop ? 0.94 : 0.96,
+        hasOrigin: false,
+      };
+    }
+    const dstCx = dstRect.left + dstRect.width / 2;
+    const dstCy = dstRect.top + dstRect.height / 2;
+    const rawDx = srcRect.cx - dstCx;
+    const rawDy = srcRect.cy - dstCy;
+    const dx = Math.max(-220, Math.min(220, Math.round(rawDx * 0.72)));
+    const dy = Math.max(-260, Math.min(260, Math.round(rawDy * 0.76)));
+    const ratioX = srcRect.width / Math.max(1, dstRect.width);
+    const ratioY = srcRect.height / Math.max(1, dstRect.height);
+    const sx = Math.max(0.58, Math.min(0.92, 0.54 + ratioX * 0.42));
+    const sy = Math.max(0.58, Math.min(0.92, 0.54 + ratioY * 0.42));
+    return { dx, dy, sx, sy, hasOrigin: true };
+  };
+
+  const isEnabledForModal = (modalEl) =>
+    Boolean(modalEl && modalEl.dataset && modalEl.dataset.morphEngine === 'glass' && typeof modalEl.animate === 'function');
+
+  const openModal = (modalEl, sourceEl = null) => {
+    const sheet = modalEl?.querySelector('.sheet-animate');
+    if (!modalEl || !sheet || typeof modalEl.animate !== 'function') return false;
+
+    stop(modalEl);
+    stop(sheet);
+
+    const validSource = sourceEl instanceof Element ? sourceEl : null;
+    const srcRect = getValidRect(validSource);
+    modalOrigins.set(modalEl, { sourceEl: validSource, fallbackRect: srcRect });
+
+    const scale = getMotionScaleFactor();
+    const reduced = isReducedMotion();
+    const isDesktop = window.innerWidth >= 640;
+    const dstRect = sheet.getBoundingClientRect();
+    const vec = reduced
+      ? { dx: 0, dy: 8, sx: 0.97, sy: 0.97, hasOrigin: false }
+      : computeMorphVector(srcRect, dstRect, isDesktop);
+
+    const openDur = Math.max(170, Math.round((reduced ? 190 : vec.hasOrigin ? 360 : 320) * scale));
+    const backdropDur = Math.max(140, Math.round(240 * scale));
+
+    modalEl.classList.add('is-glass-morphing');
+
+    // افکت Masked Content Reveal روی فرزندان مستقیم شیت
+    const revealTargets = !reduced
+      ? Array.from(sheet.children).filter((ch) => !ch.hasAttribute('data-sheet-handle'))
+      : [];
+    revealTargets.forEach((child) => {
+      child.classList.remove('glass-morph-content-visible', 'glass-morph-content-exiting');
+      child.classList.add('glass-morph-content-entering');
+    });
+
+    const backdropAnim = trackAnim(
+      modalEl,
+      modalEl.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: backdropDur,
+        easing: 'cubic-bezier(0.2, 0.9, 0.25, 1)',
+        fill: 'none',
+      })
+    );
+
+    const sheetAnim = trackAnim(
+      sheet,
+      sheet.animate(
+        [
+          {
+            opacity: reduced ? 0 : 0.28,
+            transform: `translate3d(${vec.dx}px, ${vec.dy}px, 0) scale3d(${vec.sx.toFixed(3)}, ${vec.sy.toFixed(3)}, 1)`,
+          },
+          {
+            opacity: 1,
+            transform: 'translate3d(0, 0, 0) scale3d(1, 1, 1)',
+          },
+        ],
+        {
+          duration: openDur,
+          easing: reduced ? 'ease-out' : OPEN_SPRING,
+          fill: 'none',
+        }
+      )
+    );
+
+    if (revealTargets.length) {
+      requestAnimationFrame(() => {
+        revealTargets.forEach((child) => {
+          child.classList.remove('glass-morph-content-entering');
+          child.classList.add('glass-morph-content-visible');
+        });
+      });
+    }
+
+    const doneTimer = setTimeout(() => {
+      cleanupTimers.delete(modalEl);
+      modalEl.classList.remove('is-glass-morphing');
+      revealTargets.forEach((child) => {
+        child.classList.remove('glass-morph-content-entering', 'glass-morph-content-visible');
+      });
+    }, openDur + 60);
+    cleanupTimers.set(modalEl, doneTimer);
+
+    return Boolean(backdropAnim && sheetAnim);
+  };
+
+  const closeModal = (modalEl, { fromDrag = false } = {}) => {
+    const sheet = modalEl?.querySelector('.sheet-animate');
+    if (!modalEl || !sheet || typeof modalEl.animate !== 'function') {
+      return { handled: false, durationMs: 280 };
+    }
+
+    stop(modalEl);
+    if (!fromDrag) stop(sheet);
+
+    const scale = getMotionScaleFactor();
+    const reduced = isReducedMotion();
+    const isDesktop = window.innerWidth >= 640;
+
+    if (fromDrag) {
+      const fadeDur = Math.max(150, Math.round(280 * scale));
+      trackAnim(
+        modalEl,
+        modalEl.animate([{ opacity: 1 }, { opacity: 0 }], {
+          duration: fadeDur,
+          easing: CLOSE_EASE,
+          fill: 'forwards',
+        })
+      );
+      return { handled: true, durationMs: fadeDur + 20 };
+    }
+
+    const originMeta = modalOrigins.get(modalEl) || {};
+    const liveSrcRect = getValidRect(originMeta.sourceEl) || originMeta.fallbackRect || null;
+    const dstRect = sheet.getBoundingClientRect();
+    const vec = reduced
+      ? { dx: 0, dy: 6, sx: 0.97, sy: 0.97, hasOrigin: false }
+      : computeMorphVector(liveSrcRect, dstRect, isDesktop);
+
+    const closeDur = Math.max(150, Math.round((reduced ? 160 : vec.hasOrigin ? 260 : 240) * scale));
+
+    modalEl.classList.add('is-glass-morphing');
+
+    // محو سریع‌تر محتوا پیش از جمع شدن شیشه (Masked Content Hide — جلوگیری از فشردگی متن)
+    if (!reduced) {
+      Array.from(sheet.children).forEach((child) => {
+        if (!child.hasAttribute('data-sheet-handle')) {
+          child.classList.remove('glass-morph-content-entering', 'glass-morph-content-visible');
+          child.classList.add('glass-morph-content-exiting');
+        }
+      });
+    }
+
+    trackAnim(
+      modalEl,
+      modalEl.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: closeDur,
+        easing: CLOSE_EASE,
+        fill: 'forwards',
+      })
+    );
+
+    trackAnim(
+      sheet,
+      sheet.animate(
+        [
+          {
+            opacity: 1,
+            transform: 'translate3d(0, 0, 0) scale3d(1, 1, 1)',
+          },
+          {
+            opacity: 0,
+            transform: `translate3d(${vec.dx}px, ${vec.dy}px, 0) scale3d(${vec.sx.toFixed(3)}, ${vec.sy.toFixed(3)}, 1)`,
+          },
+        ],
+        {
+          duration: closeDur,
+          easing: CLOSE_EASE,
+          fill: 'forwards',
+        }
+      )
+    );
+
+    return { handled: true, durationMs: closeDur + 24 };
+  };
+
+  const syncPopover = (shellEl, isOpen) => {
+    if (!shellEl) return;
+    const prevTimer = popoverTimers.get(shellEl);
+    if (prevTimer) {
+      clearTimeout(prevTimer);
+      popoverTimers.delete(shellEl);
+    }
+    shellEl.classList.add('is-morphing');
+    const dur = Math.max(220, Math.round((isOpen ? 420 : 340) * getMotionScaleFactor()));
+    const timer = setTimeout(() => {
+      popoverTimers.delete(shellEl);
+      shellEl.classList.remove('is-morphing');
+    }, dur);
+    popoverTimers.set(shellEl, timer);
+  };
+
+  const morphSubpage = (targetEl, { reverse = false, sourceRect = null } = {}) => {
+    if (!targetEl || typeof targetEl.animate !== 'function') return;
+    stop(targetEl);
+
+    const scale = getMotionScaleFactor();
+    const reduced = isReducedMotion();
+    const dur = Math.max(160, Math.round((reduced ? 170 : 320) * scale));
+    const offsetX = reduced ? 0 : reverse ? 18 : -18;
+    let offsetY = 0;
+
+    if (!reduced && !reverse && sourceRect) {
+      const dstRect = targetEl.getBoundingClientRect();
+      offsetY = Math.max(-24, Math.min(28, Math.round((sourceRect.top - dstRect.top) * 0.14)));
+    }
+
+    targetEl.classList.add('is-subpage-morphing');
+    trackAnim(
+      targetEl,
+      targetEl.animate(
+        [
+          {
+            opacity: 0,
+            transform: `translate3d(${offsetX}px, ${offsetY}px, 0) scale3d(${reduced ? 0.99 : 0.968}, ${reduced ? 0.99 : 0.968}, 1)`,
+          },
+          {
+            opacity: 1,
+            transform: 'translate3d(0, 0, 0) scale3d(1, 1, 1)',
+          },
+        ],
+        {
+          duration: dur,
+          easing: reduced ? 'ease-out' : SUBPAGE_EASE,
+          fill: 'none',
+        }
+      )
+    );
+
+    const timer = setTimeout(() => {
+      cleanupTimers.delete(targetEl);
+      targetEl.classList.remove('is-subpage-morphing');
+    }, dur + 40);
+    cleanupTimers.set(targetEl, timer);
+  };
+
+  return {
+    isEnabledForModal,
+    openModal,
+    closeModal,
+    syncPopover,
+    morphSubpage,
+    stop,
+  };
+})();
+
 /* ==================== مدیریت شیت‌ها و تولد پیوسته از المان مبدا (Shared-Element Morphing) ==================== */
 const modalCloseTimers = new Map();
 
@@ -7826,7 +8181,7 @@ function applySheetMorphOrigin(modalEl, sourceEl) {
   const sheet = modalEl.querySelector('.sheet-animate');
   if (!sheet) return;
 
-  if (!sourceEl || typeof sourceEl.getBoundingClientRect !== 'function') {
+  if (!(sourceEl instanceof Element) || typeof sourceEl.getBoundingClientRect !== 'function') {
     sheet.style.removeProperty('--sheet-origin-x');
     sheet.style.removeProperty('--sheet-origin-y');
     sheet.style.removeProperty('--sheet-origin-scale');
@@ -7901,15 +8256,17 @@ function updateMainStageDepth(depthRatio, smoothTransition = true) {
 
 function resetSheetInlineStyles(modalEl) {
   if (!modalEl) return;
+  GlassMorphEngine.stop(modalEl);
   if (hasFlowMotion()) {
     window.FlowMotion.stop(modalEl);
   }
   modalEl.style.opacity = '';
   modalEl.style.transition = '';
   modalEl.style.animation = '';
-  modalEl.classList.remove('is-drag-closing');
+  modalEl.classList.remove('is-drag-closing', 'is-glass-morphing');
   const sheet = modalEl.querySelector('.sheet-animate');
   if (sheet) {
+    GlassMorphEngine.stop(sheet);
     if (hasFlowMotion()) {
       window.FlowMotion.stop(sheet);
     }
@@ -7917,6 +8274,7 @@ function resetSheetInlineStyles(modalEl) {
     sheet.style.transition = '';
     sheet.style.opacity = '';
     sheet.style.animation = '';
+    sheet.style.clipPath = '';
     sheet.style.removeProperty('--sheet-origin-x');
     sheet.style.removeProperty('--sheet-origin-y');
     sheet.style.removeProperty('--sheet-origin-scale');
@@ -7929,6 +8287,7 @@ function resetSheetInlineStyles(modalEl) {
 function openModal(id, sourceEl = null) {
   const el = document.getElementById(id);
   if (!el) return;
+  const safeSource = sourceEl instanceof Element ? sourceEl : null;
   if (isHomeMoreMenuOpen()) {
     closeHomeMoreMenu(true);
   }
@@ -7937,10 +8296,12 @@ function openModal(id, sourceEl = null) {
     modalCloseTimers.delete(id);
   }
   const isMobileComposer = id === 'task-composer-modal' && window.innerWidth < 640 && composerShutterController;
+  const useGlassMorph = !isMobileComposer && GlassMorphEngine.isEnabledForModal(el);
+
   if (!isMobileComposer) {
     resetSheetInlineStyles(el);
-    if (sourceEl) {
-      applySheetMorphOrigin(el, sourceEl);
+    if (!useGlassMorph && safeSource) {
+      applySheetMorphOrigin(el, safeSource);
     }
   } else {
     el.classList.remove('is-drag-closing');
@@ -7948,7 +8309,9 @@ function openModal(id, sourceEl = null) {
   el.classList.remove('hidden', 'is-closing');
   el.classList.add('flex');
 
-  if (!isMobileComposer && hasFlowMotion()) {
+  if (useGlassMorph) {
+    GlassMorphEngine.openModal(el, safeSource);
+  } else if (!isMobileComposer && hasFlowMotion()) {
     const sheet = el.querySelector('.sheet-animate');
     if (sheet) {
       window.FlowMotion.modalOpen(el, sheet);
@@ -7969,6 +8332,7 @@ function closeModal(id, fromDrag = false) {
   if (!el || el.classList.contains('hidden') || el.classList.contains('is-closing')) return;
 
   const isMobileComposer = id === 'task-composer-modal' && window.innerWidth < 640 && composerShutterController;
+  const useGlassMorph = !isMobileComposer && GlassMorphEngine.isEnabledForModal(el);
 
   let closeDelay = 340;
   if (isMobileComposer && !fromDrag) {
@@ -7977,6 +8341,12 @@ function closeModal(id, fromDrag = false) {
   } else if (isMobileComposer && fromDrag) {
     el.classList.add('is-drag-closing');
     closeDelay = 410;
+  } else if (useGlassMorph) {
+    if (fromDrag) {
+      el.classList.add('is-drag-closing');
+    }
+    const res = GlassMorphEngine.closeModal(el, { fromDrag });
+    closeDelay = res && typeof res.durationMs === 'number' ? res.durationMs : 280;
   } else if (!fromDrag) {
     const sheet = el.querySelector('.sheet-animate');
     if (sheet && hasFlowMotion()) {
@@ -8782,6 +9152,8 @@ function setupSheetSwipeToClose(modalId) {
         }
         if (dy > 10 && dy > Math.abs(dx) * 1.2 && sheet.scrollTop <= 0) {
           isDragging = true;
+          GlassMorphEngine.stop(modal);
+          GlassMorphEngine.stop(sheet);
           sheet.style.animation = 'none';
           sheet.style.transition = 'none';
         } else {
@@ -8889,7 +9261,7 @@ function decodeSyncCode(codeStr) {
   return JSON.parse(jsonStr);
 }
 
-function openSyncModal() {
+function openSyncModal(sourceEl = null) {
   const codeBox = document.getElementById('sync-code-box');
   const importInput = document.getElementById('import-code-input');
   if (importInput) importInput.value = '';
@@ -8933,7 +9305,7 @@ function openSyncModal() {
       codeBox.value = memoryFallbackStorage || '';
     }
   }
-  openModal('sync-modal');
+  openModal('sync-modal', sourceEl instanceof Element ? sourceEl : null);
 }
 
 function exportBackupJsonFile() {
@@ -9201,12 +9573,12 @@ function renderCustomFoldersManageList() {
   });
 }
 
-function openFoldersModal() {
+function openFoldersModal(sourceEl = null) {
   state.draftFolderEmoji = '🎓';
   const input = document.getElementById('custom-folder-name-input');
   if (input) input.value = '';
   renderCustomFoldersManageList();
-  openModal('folders-modal');
+  openModal('folders-modal', sourceEl instanceof Element ? sourceEl : null);
 }
 
 /* ==================== منطق فرم شیت کرکره‌ای کار جدید ==================== */
@@ -9650,12 +10022,12 @@ function renderCommandPaletteList(queryText = '') {
   }
 }
 
-function openCommandPalette() {
+function openCommandPalette(sourceEl = null) {
   const input = document.getElementById('command-palette-input');
   cmdSelectedIndex = 0;
   if (input) input.value = '';
   renderCommandPaletteList('');
-  openModal('command-palette-modal');
+  openModal('command-palette-modal', sourceEl instanceof Element ? sourceEl : null);
   setTimeout(() => input?.focus(), 60);
 }
 
@@ -11052,7 +11424,7 @@ function initApp() {
   railAvatarBtn?.addEventListener('click', () => openProfileModal(railAvatarBtn));
   const headerAvatarBtn = document.getElementById('header-avatar-btn');
   headerAvatarBtn?.addEventListener('click', () => openProfileModal(headerAvatarBtn));
-  document.getElementById('rail-cmd-btn')?.addEventListener('click', openCommandPalette);
+  document.getElementById('rail-cmd-btn')?.addEventListener('click', (e) => openCommandPalette(e.currentTarget));
   document.getElementById('rail-theme-btn')?.addEventListener('click', () => {
     toggleColorMode();
   });
@@ -11077,8 +11449,9 @@ function initApp() {
 
   document.getElementById('home-menu-cmd-btn')?.addEventListener('click', (e) => {
     e.stopPropagation();
+    const triggerEl = e.currentTarget;
     closeHomeMoreMenu(true);
-    openCommandPalette();
+    openCommandPalette(triggerEl);
   });
 
   document.addEventListener('click', (e) => {
@@ -11617,8 +11990,8 @@ function initApp() {
     }
   });
 
-  document.getElementById('tg-top-sync-btn')?.addEventListener('click', openSyncModal);
-  document.getElementById('tg-row-storage')?.addEventListener('click', openSyncModal);
+  document.getElementById('tg-top-sync-btn')?.addEventListener('click', (e) => openSyncModal(e.currentTarget));
+  document.getElementById('tg-row-storage')?.addEventListener('click', (e) => openSyncModal(e.currentTarget));
   document.getElementById('tg-top-export-btn')?.addEventListener('click', exportBackupJsonFile);
   document.getElementById('download-json-modal-btn')?.addEventListener('click', exportBackupJsonFile);
 
@@ -11633,8 +12006,8 @@ function initApp() {
     playTactileSound('pop');
   });
 
-  document.getElementById('tg-top-cleanup-btn')?.addEventListener('click', () => openModal('cleanup-modal'));
-  document.getElementById('tg-row-cleanup')?.addEventListener('click', () => openModal('cleanup-modal'));
+  document.getElementById('tg-top-cleanup-btn')?.addEventListener('click', (e) => openModal('cleanup-modal', e.currentTarget));
+  document.getElementById('tg-row-cleanup')?.addEventListener('click', (e) => openModal('cleanup-modal', e.currentTarget));
   document.getElementById('tg-row-app-update')?.addEventListener('click', checkForAppUpdateManually);
 
   const tgAvatarBtn = document.getElementById('tg-profile-avatar-btn');
@@ -11642,7 +12015,7 @@ function initApp() {
   const tgRowProfileBtn = document.getElementById('tg-row-profile');
   tgRowProfileBtn?.addEventListener('click', () => openProfileModal(tgRowProfileBtn));
 
-  document.getElementById('tg-row-appearance')?.addEventListener('click', openAppearanceSettingsSubpage);
+  document.getElementById('tg-row-appearance')?.addEventListener('click', (e) => openAppearanceSettingsSubpage(e.currentTarget));
   document.getElementById('tg-appearance-back-btn')?.addEventListener('click', () => {
     closeAppearanceSettingsSubpage();
   });
@@ -11661,7 +12034,7 @@ function initApp() {
   });
 
   /* ==================== رویدادهای زیرصفحه شخصی‌سازی و تست زنده داینامیک آیلند ==================== */
-  document.getElementById('tg-row-island')?.addEventListener('click', openIslandSettingsSubpage);
+  document.getElementById('tg-row-island')?.addEventListener('click', (e) => openIslandSettingsSubpage(e.currentTarget));
   document.getElementById('tg-island-back-btn')?.addEventListener('click', () => {
     closeIslandSettingsSubpage();
   });
@@ -11772,7 +12145,7 @@ function initApp() {
     triggerHaptic(6);
   });
 
-  document.getElementById('tg-row-manage-folders')?.addEventListener('click', openFoldersModal);
+  document.getElementById('tg-row-manage-folders')?.addEventListener('click', (e) => openFoldersModal(e.currentTarget));
 
   document.getElementById('tg-row-autosort')?.addEventListener('click', () => {
     state.autoSortCompleted = !state.autoSortCompleted;

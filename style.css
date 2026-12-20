@@ -523,8 +523,9 @@ svg, img {
     0.90 43%, 0.968 55%, 0.992 68%, 0.999 83%, 1
   );
 
-  /* توکن‌های حلقه‌های سه‌گانه داشبورد بنتو HyperOS 4 (متعادل و غیرجیغ) */
-  --bento-ring-track: rgba(255, 255, 255, 0.075);
+  /* توکن‌های حلقه‌های پیشرفت (تفکیک مستقل حلقه بنتو از حلقه آمار برای حذف کامل محو شدن حلقه) */
+  --bento-ring-track: rgba(255, 255, 255, 0.085);
+  --stats-ring-track: rgba(255, 255, 255, 0.095);
   --bento-ring-tasks: var(--mint-accent);
   --bento-ring-habits: #818CF8;
   --bento-ring-focus: #34D399;
@@ -600,6 +601,61 @@ body[data-alive-world="graphite"] {
   --island-td-fill-top-alpha: 0.92;
   --island-td-fill-bottom: #15171c;
   --island-td-fill-bottom-alpha: 0.95;
+
+  /* توکن‌های یکپارچه هیرو، دکمه‌های اصلی، سوییچرها و سیستم ۴لایه Liquid Glass در دنیاهای شب */
+  --hero-surface: linear-gradient(155deg, #21242C 0%, #171920 100%);
+  --hero-border: rgba(255, 255, 255, 0.08);
+  --hero-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 12px 28px -12px rgba(0, 0, 0, 0.62);
+  --hero-text: #F9FAFB;
+  --hero-subtext: #9CA3AF;
+  --hero-track: rgba(255, 255, 255, 0.10);
+  --hero-chip-bg: rgba(255, 255, 255, 0.08);
+
+  --cta-primary-bg: var(--mint-accent);
+  --cta-primary-text: var(--mint-contrast-text);
+  --cta-primary-shadow: 0 8px 20px -6px rgba(var(--mint-accent-rgb), 0.36);
+
+  --seg-track-bg: #1B1D22;
+  --seg-track-border: rgba(255, 255, 255, 0.068);
+  --seg-active-bg: #292C34;
+  --seg-active-text: #FFFFFF;
+  --seg-active-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.36);
+
+  /* سیستم استاندارد ۴لایه Liquid Glass (نسخه شب) */
+  --lg-lens-bg: linear-gradient(
+    148deg,
+    rgba(44, 48, 60, 0.64) 0%,
+    rgba(24, 27, 35, 0.48) 54%,
+    rgba(38, 42, 54, 0.62) 100%
+  );
+  --lg-lens-bg-strong: linear-gradient(
+    148deg,
+    rgba(40, 44, 56, 0.84) 0%,
+    rgba(24, 27, 34, 0.76) 56%,
+    rgba(34, 38, 48, 0.82) 100%
+  );
+  --lg-lens-border: rgba(255, 255, 255, 0.16);
+  --lg-lens-blur: blur(20px) saturate(185%);
+  --lg-lens-shadow:
+    inset 3px -2px 7px rgba(255, 255, 255, 0.13),
+    inset -5px 5px 15px rgba(255, 255, 255, 0.19),
+    0 12px 28px -8px rgba(0, 0, 0, 0.58),
+    0 2px 6px rgba(0, 0, 0, 0.28);
+  --lg-lens-shadow-lifted:
+    inset 3px -2px 7px rgba(255, 255, 255, 0.16),
+    inset -6px 6px 17px rgba(255, 255, 255, 0.22),
+    0 22px 48px -10px rgba(0, 0, 0, 0.72),
+    0 4px 12px rgba(0, 0, 0, 0.36);
+  --lg-lens-rim-grad: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.34) 0%,
+    rgba(255, 255, 255, 0.05) 45%,
+    rgba(255, 255, 255, 0.24) 100%
+  );
+  --lg-lens-solid-fallback: #1F2229;
+  --lg-lens-solid-border: rgba(255, 255, 255, 0.12);
 }
 
 /* دنیای ۲: Cool Slate — تیره سرد دودی فوق‌العاده کم‌اشباع (سبک پرچمدار، بدون سبزآبی اشباع‌شده) */
@@ -682,79 +738,135 @@ body[data-alive-world="aurora"] {
   --island-td-fill-bottom-alpha: 0.95;
 }
 
-/* دنیای ۴ (پیش‌فرض): Porcelain Flagship Light — سرامیک روز پرکنتراست و شیشه مایع واقعی */
+/* دنیای ۴ (پیش‌فرض): Porcelain Flagship Light — سرامیک روز مونوکروم پرکنتراست و شیشه مایع واقعی */
 body.theme-light,
 body[data-alive-world="porcelain"] {
   color-scheme: light;
-  --bg-primary: #F4F5F7;
+  --bg-primary: #F3F4F6;
   --bg-elevated: rgba(255, 255, 255, 0.96);
   --bg-input: #FFFFFF;
-  --bg-chip: rgba(255, 255, 255, 0.82);
+  --bg-chip: rgba(17, 19, 23, 0.055);
   --glass-bg: #FFFFFF;
   --glass-card-bg: #FFFFFF;
   --glass-modal-surface: rgba(255, 255, 255, 0.96);
-  --glass-border: rgba(15, 23, 42, 0.065);
+  --glass-border: rgba(17, 19, 23, 0.06);
   --specular-edge: rgba(255, 255, 255, 1);
-  --liquid-refraction-border: rgba(15, 23, 42, 0.065);
+  --liquid-refraction-border: rgba(17, 19, 23, 0.065);
   --card-fresnel-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 1),
-    0 6px 20px -10px rgba(15, 23, 42, 0.09),
-    0 0 0 0.5px rgba(15, 23, 42, 0.045);
+    0 4px 16px -8px rgba(15, 23, 42, 0.08),
+    0 0 0 0.5px rgba(17, 19, 23, 0.045);
   --card-surface-shadow: var(--card-fresnel-shadow);
   --text-main: #111317;
   --text-muted: #6B7280;
-  --scrim-bg: rgba(244, 245, 247, 0.90);
-  --bento-ring-track: rgba(255, 255, 255, 0.14);
+  --scrim-bg: rgba(243, 244, 246, 0.90);
+
+  /* تفکیک دقیق حلقه کارت هیرو مشکی از حلقه آمار و کارت‌های روشن */
+  --bento-ring-track: rgba(255, 255, 255, 0.16);
+  --stats-ring-track: rgba(17, 19, 23, 0.10);
   --bento-ring-habits: #818CF8;
   --bento-ring-focus: #34D399;
 
   /* نورپردازی اتمسفریک بسیار تمیز و ملایم سرامیکی روز */
-  --alive-orb-1: radial-gradient(circle at 50% 50%, rgba(var(--mint-accent-rgb), 0.11) 0%, transparent 68%);
+  --alive-orb-1: radial-gradient(circle at 50% 50%, rgba(var(--mint-accent-rgb), 0.10) 0%, transparent 68%);
   --alive-orb-2: radial-gradient(circle at 50% 50%, rgba(148, 163, 184, 0.10) 0%, transparent 70%);
   --alive-orb-3: none;
-  --alive-horizon: linear-gradient(180deg, rgba(255, 255, 255, 0.78) 0%, rgba(244, 245, 247, 0) 36%);
+  --alive-horizon: linear-gradient(180deg, rgba(255, 255, 255, 0.80) 0%, rgba(243, 244, 246, 0) 34%);
+
+  /* هویت یکپارچه پرکنتراست (کارت هیرو مشکی + دکمه‌های اصلی مشکی + سوییچرهای مشکی خوانا) */
+  --hero-surface: linear-gradient(155deg, #181A20 0%, #111317 100%);
+  --hero-border: rgba(255, 255, 255, 0.08);
+  --hero-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    0 14px 32px -12px rgba(15, 23, 42, 0.34);
+  --hero-text: #FFFFFF;
+  --hero-subtext: #9CA3AF;
+  --hero-track: rgba(255, 255, 255, 0.15);
+  --hero-chip-bg: rgba(255, 255, 255, 0.11);
+
+  --cta-primary-bg: #111317;
+  --cta-primary-text: #FFFFFF;
+  --cta-primary-shadow: 0 8px 20px -6px rgba(17, 19, 23, 0.34);
+
+  --seg-track-bg: rgba(17, 19, 23, 0.06);
+  --seg-track-border: rgba(17, 19, 23, 0.06);
+  --seg-active-bg: #111317;
+  --seg-active-text: #FFFFFF;
+  --seg-active-shadow: 0 4px 12px -4px rgba(17, 19, 23, 0.28);
+
+  /* سیستم استاندارد ۴لایه Liquid Glass (فرمول ضخامت عدسی + دو نور داخلی سفید متقابل + سایه شناور) */
+  --lg-lens-bg: linear-gradient(
+    148deg,
+    rgba(255, 255, 255, 0.58) 0%,
+    rgba(255, 255, 255, 0.22) 52%,
+    rgba(255, 255, 255, 0.42) 100%
+  );
+  --lg-lens-bg-strong: linear-gradient(
+    148deg,
+    rgba(255, 255, 255, 0.80) 0%,
+    rgba(255, 255, 255, 0.60) 54%,
+    rgba(255, 255, 255, 0.74) 100%
+  );
+  --lg-lens-border: rgba(255, 255, 255, 0.74);
+  --lg-lens-blur: blur(20px) saturate(195%);
+  --lg-lens-shadow:
+    inset 3px -2px 7px rgba(255, 255, 255, 0.56),
+    inset -6px 6px 17px rgba(255, 255, 255, 0.84),
+    0 8px 24px -6px rgba(15, 23, 42, 0.14),
+    0 2px 6px rgba(15, 23, 42, 0.05);
+  --lg-lens-shadow-lifted:
+    inset 3px -2px 7px rgba(255, 255, 255, 0.64),
+    inset -6px 6px 18px rgba(255, 255, 255, 0.90),
+    0 20px 44px -10px rgba(15, 23, 42, 0.22),
+    0 4px 12px rgba(15, 23, 42, 0.08);
+  --lg-lens-rim-grad: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(255, 255, 255, 0.20) 44%,
+    rgba(255, 255, 255, 0.78) 100%
+  );
+  --lg-lens-solid-fallback: #FFFFFF;
+  --lg-lens-solid-border: rgba(17, 19, 23, 0.10);
 
   /* شیشه مات و شفاف حالت روز بدون حباب و خیرگی */
   --lg-blur: blur(18px) saturate(185%);
   --lg-surface-bg: rgba(255, 255, 255, 0.86);
-  --lg-dock-bg: rgba(255, 255, 255, 0.84);
-  --lg-modal-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(242, 245, 250, 0.98) 100%);
-  --lg-border: rgba(15, 23, 42, 0.08);
+  --lg-dock-bg: #111317;
+  --lg-modal-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(244, 245, 247, 0.98) 100%);
+  --lg-border: rgba(17, 19, 23, 0.08);
   --lg-specular-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    0 12px 30px -10px rgba(15, 23, 42, 0.12),
-    0 0 0 0.5px rgba(15, 23, 42, 0.05);
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 16px 38px -12px rgba(15, 23, 42, 0.14),
+    0 0 0 0.5px rgba(17, 19, 23, 0.05);
   --lg-dock-shadow:
-    0 10px 26px -8px rgba(15, 23, 42, 0.14),
-    0 0 0 0.5px rgba(15, 23, 42, 0.06),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  --lg-droplet-bg: #FFFFFF;
-  --lg-droplet-border: rgba(15, 23, 42, 0.05);
-  --lg-droplet-shadow:
-    0 2px 8px -2px rgba(15, 23, 42, 0.10),
-    0 1px 2px rgba(15, 23, 42, 0.04);
-  --lg-droplet-text: #0F172A;
+    0 12px 30px -8px rgba(15, 23, 42, 0.28),
+    0 0 0 0.5px rgba(255, 255, 255, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  --lg-droplet-bg: var(--seg-active-bg);
+  --lg-droplet-border: rgba(255, 255, 255, 0.08);
+  --lg-droplet-shadow: var(--seg-active-shadow);
+  --lg-droplet-text: var(--seg-active-text);
   --lg-dock-pill-bg: rgba(var(--mint-accent-rgb), 0.13);
   --lg-dock-pill-border: rgba(var(--mint-accent-rgb), 0.16);
   --lg-dock-pill-scrub-bg: rgba(var(--mint-accent-rgb), 0.21);
-  --lg-fab-bg: linear-gradient(135deg, var(--mint-accent) 0%, var(--mint-accent-strong) 100%);
+  --lg-fab-bg: #111317;
   --lg-fab-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.95),
-    0 8px 22px -6px rgba(15, 23, 42, 0.14),
-    0 0 0 0.5px rgba(0, 0, 0, 0.05);
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 12px 26px -6px rgba(15, 23, 42, 0.34);
 
   /* داینامیک آیلند در حالت روشن (هم‌رنگ ۱۰۰٪ با لایه برداری Teardrop و تفکیک نوری شفاف روی پس‌زمینه روشن) */
   --island-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.97) 0%, rgba(248, 250, 254, 0.95) 100%);
-  --island-border: rgba(15, 23, 42, 0.09);
+  --island-border: rgba(17, 19, 23, 0.09);
   --island-shadow:
     0 10px 26px -6px rgba(15, 23, 42, 0.14);
   --island-shadow-expanded:
-    inset 0 1px 0 rgba(255, 255, 255, 0.98),
-    0 20px 44px -10px rgba(15, 23, 42, 0.16),
-    0 0 0 0.5px rgba(15, 23, 42, 0.06);
+    inset 3px -2px 7px rgba(255, 255, 255, 0.62),
+    inset -6px 6px 17px rgba(255, 255, 255, 0.86),
+    0 22px 48px -10px rgba(15, 23, 42, 0.20),
+    0 0 0 0.5px rgba(17, 19, 23, 0.06);
   --island-drop-shadow: drop-shadow(0 6px 15px rgba(15, 23, 42, 0.12)) drop-shadow(0 1px 2px rgba(15, 23, 42, 0.09));
-  --island-text: #0F172A;
-  --island-subtext: #64748B;
+  --island-text: #111317;
+  --island-subtext: #6B7280;
   --island-td-fill-top: #ffffff;
   --island-td-fill-top-alpha: 0.97;
   --island-td-fill-bottom: #f8fafe;
@@ -766,12 +878,14 @@ body.gpu-tier-balanced {
   --glass-blur: 10px;
   --island-blur: 10px;
   --lg-blur: blur(10px) saturate(155%);
+  --lg-lens-blur: blur(12px) saturate(160%);
 }
 
 body.gpu-tier-performance {
   --glass-blur: 0px;
   --island-blur: 0px;
   --lg-blur: none;
+  --lg-lens-blur: none;
   --lg-surface-bg: #1D1F25;
   --lg-dock-bg: #1B1D22;
   --lg-modal-bg: #1B1D22;
@@ -811,7 +925,7 @@ html {
   width: 100%;
   min-height: 100%;
   min-height: 100lvh;
-  background-color: #F4F5F7 !important;
+  background-color: #F3F4F6 !important;
   overflow-x: hidden;
   overflow-x: clip;
   scroll-behavior: smooth;
@@ -832,7 +946,7 @@ html:has(body[data-alive-world="aurora"]) {
 
 html:has(body.theme-light),
 html:has(body[data-alive-world="porcelain"]) {
-  background-color: #F4F5F7 !important;
+  background-color: #F3F4F6 !important;
 }
 
 body {
@@ -1085,7 +1199,7 @@ body.gpu-tier-performance .alive-orb-accent {
   -webkit-backdrop-filter: blur(10px);
   mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
   -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
-  transition: height 0.24s ease;
+  transition: opacity 0.22s ease;
 }
 
 body.gpu-tier-performance .status-bar-scrim {
@@ -1179,55 +1293,105 @@ body:not(.theme-light) .text-\[\#93a3a5\] {
   display: none !important;
 }
 
-/* ==================== متریال واقعی ۴لایه Liquid Glass (فرمول ضخامت عدسی + دو نور داخلی متقابل + سایه شناور) ==================== */
-.lg-lens-surface {
+/* ==================== سیستم استاندارد ۴لایه Liquid Glass (فرمول عدسی + دو نور داخلی متقابل + سایه شناور) ==================== */
+.lg-lens-surface,
+.lg-lens-circle,
+.lg-lens-pill,
+.lg-lens-panel,
+.lg-lens-floating {
   position: relative;
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.54) 0%,
-    rgba(255, 255, 255, 0.24) 55%,
-    rgba(255, 255, 255, 0.38) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.62);
-  backdrop-filter: blur(20px) saturate(190%);
-  -webkit-backdrop-filter: blur(20px) saturate(190%);
-  box-shadow:
-    inset 3px -2px 7px rgba(255, 255, 255, 0.56),
-    inset -6px 6px 17px rgba(255, 255, 255, 0.82),
-    0 10px 26px -6px rgba(15, 23, 42, 0.16),
-    0 2px 6px rgba(15, 23, 42, 0.06);
+  background: var(--lg-lens-bg);
+  border: 1px solid var(--lg-lens-border);
+  backdrop-filter: var(--lg-lens-blur);
+  -webkit-backdrop-filter: var(--lg-lens-blur);
+  box-shadow: var(--lg-lens-shadow);
+  color: var(--text-main);
+  transition:
+    transform calc(0.28s * var(--motion-scale)) var(--spring-curve),
+    background 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.24s ease;
 }
 
-body:not(.theme-light) .lg-lens-surface {
-  background: linear-gradient(
-    145deg,
-    rgba(38, 42, 52, 0.68) 0%,
-    rgba(24, 27, 34, 0.54) 58%,
-    rgba(36, 40, 50, 0.66) 100%
-  );
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow:
-    inset 3px -2px 7px rgba(255, 255, 255, 0.14),
-    inset -5px 5px 15px rgba(255, 255, 255, 0.20),
-    0 14px 32px -8px rgba(0, 0, 0, 0.62),
-    0 2px 8px rgba(0, 0, 0, 0.30);
+.lg-lens-circle {
+  border-radius: 9999px;
 }
 
-body.gpu-tier-performance .lg-lens-surface {
+.lg-lens-pill {
+  border-radius: 9999px;
+}
+
+.lg-lens-panel {
+  background: var(--lg-lens-bg-strong);
+  box-shadow: var(--lg-lens-shadow-lifted);
+  border-radius: 22px;
+}
+
+.lg-lens-floating {
+  background: var(--lg-lens-bg);
+  box-shadow: var(--lg-lens-shadow);
+  border-radius: 9999px;
+}
+
+/* حلقه نوری ظریف لبه‌ای برای حس ضخامت عدسی واقعی روی پنل‌ها و کپسول‌های شناور */
+.lg-lens-panel::before,
+.lg-lens-floating::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--lg-lens-rim-grad);
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.72;
+}
+
+@media (hover: hover) {
+  .lg-lens-circle:not(:disabled):hover,
+  .lg-lens-pill:not(:disabled):hover {
+    background: var(--lg-lens-bg-strong);
+    box-shadow: var(--lg-lens-shadow-lifted);
+  }
+}
+
+.lg-lens-circle:not(:disabled):active,
+.lg-lens-pill:not(:disabled):active {
+  transform: scale3d(0.94, 0.94, 1);
+  transition: transform 0.09s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+
+/* سازگاری کامل با حالت فوق‌سریع GPU بدون بلور سنگین */
+body.gpu-tier-performance .lg-lens-surface,
+body.gpu-tier-performance .lg-lens-circle,
+body.gpu-tier-performance .lg-lens-pill,
+body.gpu-tier-performance .lg-lens-panel,
+body.gpu-tier-performance .lg-lens-floating {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  background: #FFFFFF;
-  border-color: rgba(15, 23, 42, 0.10);
-  box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.16);
+  background: var(--lg-lens-solid-fallback) !important;
+  border-color: var(--lg-lens-solid-border) !important;
+  box-shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.16) !important;
 }
 
-body:not(.theme-light).gpu-tier-performance .lg-lens-surface {
-  background: #1F2229;
-  border-color: rgba(255, 255, 255, 0.12);
-  box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.58);
+body:not(.theme-light).gpu-tier-performance .lg-lens-surface,
+body:not(.theme-light).gpu-tier-performance .lg-lens-circle,
+body:not(.theme-light).gpu-tier-performance .lg-lens-pill,
+body:not(.theme-light).gpu-tier-performance .lg-lens-panel,
+body:not(.theme-light).gpu-tier-performance .lg-lens-floating {
+  box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.58) !important;
 }
 
-/* ==================== دکمه و منوی سه‌نقطه (⋮) مورف‌شونده تلگرامی (Shared-Container Morph + Masked Reveal) ==================== */
+body.gpu-tier-performance .lg-lens-panel::before,
+body.gpu-tier-performance .lg-lens-floating::before {
+  display: none;
+}
+
+/* ==================== دکمه و منوی سه‌نقطه (⋮) مورف‌شونده تلگرامی (۱۰۰٪ GPU clip-path + Masked Reveal — بدون Reflow) ==================== */
 .home-more-menu-wrap {
   width: 40px;
   height: 40px;
@@ -1238,66 +1402,73 @@ body:not(.theme-light).gpu-tier-performance .lg-lens-surface {
   z-index: 48;
 }
 
+/* کانتینر ثابت ۲۱۲px با برش سخت‌افزاری clip-path: در حالت بسته کاملاً دایره ۴۰×۴۰ بدون مسدود کردن لمس‌های اطراف */
 .home-more-morph-shell {
   position: absolute;
   top: 0;
   left: 0;
-  width: 40px;
-  height: 40px;
-  border-radius: 20px;
-  overflow: hidden;
-  transform-origin: top left;
-  will-change: width, height, border-radius, transform;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  transition:
-    width calc(0.28s * var(--motion-scale)) var(--island-close-curve) calc(0.03s * var(--motion-scale)),
-    height calc(0.30s * var(--motion-scale)) var(--island-close-curve) calc(0.02s * var(--motion-scale)),
-    border-radius calc(0.28s * var(--motion-scale)) ease calc(0.03s * var(--motion-scale)),
-    box-shadow 0.24s ease,
-    background-color 0.24s ease;
-}
-
-.home-more-morph-shell[data-menu-open="true"] {
   width: 212px;
   height: var(--more-menu-h, 232px);
   border-radius: 22px;
+  overflow: hidden;
+  pointer-events: none;
+  transform-origin: top left;
+  contain: layout style;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: var(--lg-lens-bg-strong);
+  border: 1px solid var(--lg-lens-border);
+  backdrop-filter: var(--lg-lens-blur);
+  -webkit-backdrop-filter: var(--lg-lens-blur);
+  clip-path: inset(0px 172px calc(var(--more-menu-h, 232px) - 40px) 0px round 20px);
+  transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  filter: drop-shadow(0 8px 18px rgba(15, 23, 42, 0.14));
+  box-shadow:
+    inset 3px -2px 7px rgba(255, 255, 255, 0.56),
+    inset -6px 6px 17px rgba(255, 255, 255, 0.84);
   transition:
-    width calc(0.38s * var(--motion-scale)) var(--ios27-sheet-spring),
-    height calc(0.42s * var(--motion-scale)) var(--ios27-sheet-spring),
-    border-radius calc(0.34s * var(--motion-scale)) var(--ios-decelerate),
-    box-shadow 0.28s ease,
-    background-color 0.24s ease;
+    clip-path calc(0.28s * var(--motion-scale)) var(--island-close-curve) calc(0.03s * var(--motion-scale)),
+    transform calc(0.28s * var(--motion-scale)) var(--island-close-curve) calc(0.03s * var(--motion-scale)),
+    filter 0.24s ease;
 }
 
-body.theme-light .home-more-morph-shell[data-menu-open="true"] {
-  background: linear-gradient(
-    145deg,
-    rgba(255, 255, 255, 0.78) 0%,
-    rgba(255, 255, 255, 0.62) 55%,
-    rgba(255, 255, 255, 0.72) 100%
-  );
+body:not(.theme-light) .home-more-morph-shell {
+  filter: drop-shadow(0 12px 26px rgba(0, 0, 0, 0.54));
   box-shadow:
-    inset 3px -2px 7px rgba(255, 255, 255, 0.62),
-    inset -6px 6px 17px rgba(255, 255, 255, 0.88),
-    0 20px 44px -10px rgba(15, 23, 42, 0.22),
-    0 4px 12px rgba(15, 23, 42, 0.08);
+    inset 3px -2px 7px rgba(255, 255, 255, 0.14),
+    inset -5px 5px 15px rgba(255, 255, 255, 0.20);
+}
+
+.home-more-morph-shell.is-morphing,
+.home-more-morph-shell[data-menu-open="true"] {
+  will-change: clip-path, transform;
+}
+
+.home-more-morph-shell[data-menu-open="true"] {
+  pointer-events: auto;
+  clip-path: inset(0px 0px 0px 0px round 22px);
+  transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  filter: drop-shadow(0 18px 36px rgba(15, 23, 42, 0.20));
+  transition:
+    clip-path calc(0.38s * var(--motion-scale)) var(--ios27-sheet-spring),
+    transform calc(0.38s * var(--motion-scale)) var(--ios27-sheet-spring),
+    filter 0.28s ease;
 }
 
 body:not(.theme-light) .home-more-morph-shell[data-menu-open="true"] {
-  background: linear-gradient(
-    145deg,
-    rgba(36, 40, 50, 0.84) 0%,
-    rgba(24, 27, 34, 0.76) 58%,
-    rgba(32, 36, 45, 0.82) 100%
-  );
-  box-shadow:
-    inset 3px -2px 7px rgba(255, 255, 255, 0.14),
-    inset -5px 5px 15px rgba(255, 255, 255, 0.20),
-    0 22px 48px -10px rgba(0, 0, 0, 0.72),
-    0 4px 12px rgba(0, 0, 0, 0.36);
+  filter: drop-shadow(0 20px 42px rgba(0, 0, 0, 0.66));
 }
 
+body.gpu-tier-performance .home-more-morph-shell {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--lg-lens-solid-fallback) !important;
+  border-color: var(--lg-lens-solid-border) !important;
+  filter: none !important;
+  box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.20) !important;
+}
+
+/* دکمه دایره‌ای سه‌نقطه در حالت بسته: همواره قابل لمس با لبه شیشه‌ای ۴۰×۴۰ اختصاصی */
 .home-more-trigger-btn {
   position: absolute;
   top: 0;
@@ -1305,16 +1476,27 @@ body:not(.theme-light) .home-more-morph-shell[data-menu-open="true"] {
   width: 40px;
   height: 40px;
   border-radius: 999px;
+  pointer-events: auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   color: var(--text-main);
+  border: 1px solid var(--lg-lens-border);
+  box-shadow:
+    inset 2px -2px 6px rgba(255, 255, 255, 0.56),
+    inset -4px 4px 12px rgba(255, 255, 255, 0.80);
   z-index: 2;
   opacity: 1;
   transform: scale3d(1, 1, 1);
   transition:
-    opacity calc(0.16s * var(--motion-scale)) ease calc(0.14s * var(--motion-scale)),
-    transform calc(0.24s * var(--motion-scale)) var(--spring-curve) calc(0.12s * var(--motion-scale));
+    opacity calc(0.16s * var(--motion-scale)) ease calc(0.13s * var(--motion-scale)),
+    transform calc(0.24s * var(--motion-scale)) var(--spring-curve) calc(0.11s * var(--motion-scale));
+}
+
+body:not(.theme-light) .home-more-trigger-btn {
+  box-shadow:
+    inset 2px -2px 6px rgba(255, 255, 255, 0.14),
+    inset -4px 4px 12px rgba(255, 255, 255, 0.20);
 }
 
 .home-more-morph-shell[data-menu-open="true"] .home-more-trigger-btn {
@@ -1322,8 +1504,8 @@ body:not(.theme-light) .home-more-morph-shell[data-menu-open="true"] {
   pointer-events: none;
   transform: scale3d(0.55, 0.55, 1);
   transition:
-    opacity calc(0.10s * var(--motion-scale)) ease 0s,
-    transform calc(0.16s * var(--motion-scale)) ease 0s;
+    opacity calc(0.09s * var(--motion-scale)) ease 0s,
+    transform calc(0.15s * var(--motion-scale)) ease 0s;
 }
 
 .home-more-menu-panel {
@@ -1338,11 +1520,11 @@ body:not(.theme-light) .home-more-morph-shell[data-menu-open="true"] {
   z-index: 1;
   opacity: 0;
   pointer-events: none;
-  transform: translate3d(-4px, -6px, 0) scale3d(0.96, 0.96, 1);
+  transform: translate3d(-4px, -6px, 0) scale3d(0.95, 0.95, 1);
   transform-origin: top left;
   transition:
-    opacity calc(0.08s * var(--motion-scale)) ease 0s,
-    transform calc(0.14s * var(--motion-scale)) ease 0s;
+    opacity calc(0.075s * var(--motion-scale)) ease 0s,
+    transform calc(0.13s * var(--motion-scale)) ease 0s;
 }
 
 .home-more-morph-shell[data-menu-open="true"] .home-more-menu-panel {
@@ -1350,8 +1532,8 @@ body:not(.theme-light) .home-more-morph-shell[data-menu-open="true"] {
   pointer-events: auto;
   transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
   transition:
-    opacity calc(0.20s * var(--motion-scale)) ease calc(0.08s * var(--motion-scale)),
-    transform calc(0.32s * var(--motion-scale)) var(--ios-decelerate) calc(0.05s * var(--motion-scale));
+    opacity calc(0.19s * var(--motion-scale)) ease calc(0.06s * var(--motion-scale)),
+    transform calc(0.30s * var(--motion-scale)) var(--ios-decelerate) calc(0.04s * var(--motion-scale));
 }
 
 .home-more-menu-item {
@@ -1422,9 +1604,85 @@ body:not(.theme-light) .home-more-menu-divider {
   background-color: rgba(255, 255, 255, 0.09);
 }
 
-/* ==================== داشبورد بنتو HyperOS 4 (۳ حلقه هم‌مرکز + استریک و هدف + مأموریت الان) ==================== */
+/* ==================== موتور سراسری انیمیشن مورف شیشه‌ای (GlassMorphEngine — Shared-Container & Card-to-Modal GPU Morph) ==================== */
+.glass-morph-popover {
+  position: absolute;
+  overflow: hidden;
+  transform-origin: top left;
+  contain: layout style;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: var(--lg-lens-bg-strong);
+  border: 1px solid var(--lg-lens-border);
+  backdrop-filter: var(--lg-lens-blur);
+  -webkit-backdrop-filter: var(--lg-lens-blur);
+  box-shadow: var(--lg-lens-shadow-lifted);
+}
+
+body.gpu-tier-performance .glass-morph-popover {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--lg-lens-solid-fallback) !important;
+  border-color: var(--lg-lens-solid-border) !important;
+}
+
+/* غیرفعال کردن کی‌فریم‌های CSS قدیمی زمانی که GlassMorphEngine (WAAPI GPU) هدایت مودال را بر عهده دارد */
+[id$="-modal"][data-morph-engine="glass"],
+[id$="-modal"][data-morph-engine="glass"].is-closing,
+[id$="-modal"][data-morph-engine="glass"] .sheet-animate,
+[id$="-modal"][data-morph-engine="glass"].is-closing .sheet-animate {
+  animation: none !important;
+}
+
+[id$="-modal"][data-morph-engine="glass"] .sheet-animate {
+  transform-origin: center center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+[id$="-modal"].is-glass-morphing .sheet-animate {
+  will-change: transform, opacity, clip-path;
+}
+
+/* افکت Masked Content Reveal روی محتوای داخلی مودال‌ها و زیرصفحات حین مورف */
+.glass-morph-content-entering {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0) scale3d(0.985, 0.985, 1);
+}
+
+.glass-morph-content-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  transition:
+    opacity calc(0.22s * var(--motion-scale)) ease calc(0.05s * var(--motion-scale)),
+    transform calc(0.32s * var(--motion-scale)) var(--ios-decelerate) calc(0.03s * var(--motion-scale));
+}
+
+.glass-morph-content-exiting {
+  opacity: 0 !important;
+  transform: translate3d(0, -4px, 0) scale3d(0.98, 0.98, 1) !important;
+  transition:
+    opacity calc(0.085s * var(--motion-scale)) ease 0s,
+    transform calc(0.12s * var(--motion-scale)) ease 0s !important;
+}
+
+/* انتقال فضایی زیرصفحات تنظیمات (GPU Push/Pop بدون Reflow) */
+.settings-subpage-shell,
+#tg-settings-main {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.settings-subpage-shell.is-subpage-morphing,
+#tg-settings-main.is-subpage-morphing {
+  will-change: transform, opacity;
+}
+
+/* ==================== داشبورد بنتو یکپارچه HyperOS 4 × Figma (کارت هیرو واحد + نوار مأموریت شیشه‌ای) ==================== */
 .bento-hero-grid {
   contain: layout style;
+  column-gap: 0 !important;
+  row-gap: 0.625rem;
 }
 
 .bento-tile {
@@ -1437,9 +1695,40 @@ body:not(.theme-light) .home-more-menu-divider {
     background 0.24s ease;
 }
 
+/* ادغام یکپارچه دو نیمه بالایی (حلقه‌ها + استریک) به یک کارت هیرو واحد بدون درز در هر دو حالت روز و شب */
+#bento-rings-tile {
+  border-radius: 0 22px 22px 0;
+  border-left: none !important;
+}
+
+#bento-rings-tile::after {
+  content: "";
+  position: absolute;
+  top: 16px;
+  bottom: 16px;
+  left: 0;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.09);
+  pointer-events: none;
+}
+
+#bento-streak-tile {
+  border-radius: 22px 0 0 22px;
+  border-right: none !important;
+}
+
+body:not(.theme-light) #bento-rings-tile,
+body:not(.theme-light) #bento-streak-tile {
+  background: linear-gradient(180deg, #21242D 0%, #181A21 100%);
+  border-color: rgba(255, 255, 255, 0.075);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 12px 26px -14px rgba(0, 0, 0, 0.58);
+}
+
 @media (hover: hover) {
-  .bento-tile:hover {
-    border-color: rgba(var(--mint-accent-rgb), 0.22);
+  #bento-spotlight-tile:hover {
+    border-color: rgba(var(--mint-accent-rgb), 0.26);
   }
 }
 
@@ -1560,15 +1849,19 @@ body:not(.gpu-tier-performance):not(.theme-light) .bento-ring-tasks {
   box-shadow: none;
 }
 
-/* ==================== کارت هیرو مشکی پرکنتراست در تم روز (الهام از کنتراست مدرن فیگما + تضاد زنده زیر شیشه مایع) ==================== */
+/* ==================== کارت هیرو مشکی یکپارچه و نوار مأموریت شیشه‌ای در تم روز (Figma Flagship Contrast) ==================== */
 body.theme-light #bento-rings-tile,
 body.theme-light #bento-streak-tile {
-  background: linear-gradient(155deg, #17191E 0%, #111317 100%) !important;
+  background: linear-gradient(180deg, #191B22 0%, #111317 100%) !important;
   border-color: rgba(255, 255, 255, 0.08) !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.11),
-    0 12px 28px -12px rgba(15, 23, 42, 0.32) !important;
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 16px 32px -16px rgba(15, 23, 42, 0.42) !important;
   color: #FFFFFF;
+}
+
+body.theme-light #bento-rings-tile::after {
+  background: rgba(255, 255, 255, 0.10);
 }
 
 body.theme-light #bento-rings-tile .text-white,
@@ -1583,6 +1876,7 @@ body.theme-light #bento-streak-tile .text-\[\#93a3a5\] {
 
 body.theme-light #bento-rings-tile #progress-percent {
   color: #FFFFFF !important;
+  font-size: 13px;
 }
 
 body.theme-light #bento-rings-tile .bento-ring-tasks {
@@ -1594,8 +1888,8 @@ body.theme-light #bento-rings-tile .bento-dot-tasks {
 }
 
 body.theme-light #bento-streak-tile #bento-goal-pill {
-  background-color: rgba(255, 255, 255, 0.11) !important;
-  color: #E5E7EB !important;
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  color: #F3F4F6 !important;
 }
 
 body.theme-light #bento-streak-tile #streak-badge {
@@ -1612,19 +1906,54 @@ body.theme-light #bento-streak-tile .liquid-bar-fill {
   background: linear-gradient(90deg, #10B981, #34D399);
 }
 
+/* نوار مأموریت الان: سطح شیشه‌ای سرامیکی با نور دوطرفه بدون بلور سنگین حین اسکرول ۱۲۰ فریم */
 body.theme-light #bento-spotlight-tile {
+  background: linear-gradient(148deg, rgba(255, 255, 255, 0.94) 0%, rgba(248, 250, 252, 0.88) 100%);
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow: var(--lg-lens-shadow);
+  border-radius: 20px;
+}
+
+body.theme-light.gpu-tier-performance #bento-spotlight-tile {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   background: #FFFFFF;
-  border-color: rgba(15, 23, 42, 0.065);
+  border-color: rgba(17, 19, 23, 0.07);
 }
 
 body.theme-light #bento-spotlight-tile::before {
-  background: #111317;
+  opacity: 0;
+  background: var(--mint-accent);
+}
+
+body.theme-light #bento-spotlight-tile.is-focus-running::before {
+  opacity: 0.9;
+}
+
+body.theme-light #bento-spotlight-tile .bento-spotlight-icon {
+  background-color: rgba(17, 19, 23, 0.06) !important;
+  border-color: rgba(17, 19, 23, 0.07) !important;
+  color: #111317 !important;
+}
+
+body.theme-light #bento-spotlight-tile.is-focus-running .bento-spotlight-icon {
+  background-color: rgba(var(--mint-accent-rgb), 0.14) !important;
+  border-color: rgba(var(--mint-accent-rgb), 0.24) !important;
+  color: var(--mint-accent) !important;
+}
+
+body.theme-light #bento-spotlight-badge {
+  color: #4B5563 !important;
+}
+
+body.theme-light #bento-spotlight-tile.is-focus-running #bento-spotlight-badge {
+  color: var(--mint-accent) !important;
 }
 
 body.theme-light #bento-spotlight-start-btn:not(.is-playing) {
-  background: #111317 !important;
-  color: #FFFFFF !important;
-  box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.32);
+  background: var(--cta-primary-bg) !important;
+  color: var(--cta-primary-text) !important;
+  box-shadow: var(--cta-primary-shadow);
 }
 
 /* تنفس بهتر و دید هم‌زمان حداقل ۲ کارت کار در نمای اولیه موبایل */
@@ -1647,12 +1976,13 @@ body.theme-light #bento-spotlight-start-btn:not(.is-playing) {
   }
 
   .bento-hero-grid {
-    gap: 0.5rem;
+    column-gap: 0 !important;
+    row-gap: 0.55rem;
   }
 
   .bento-rings-tile,
   .bento-streak-tile {
-    padding: 0.7rem 0.75rem;
+    padding: 0.9rem 0.85rem;
   }
 
   .bento-rings-stage {
@@ -1707,14 +2037,38 @@ body.theme-light #bento-spotlight-start-btn:not(.is-playing) {
   }
 }
 
-/* ==================== کنترل‌های سگمنتد یکدست و مینیمال (HyperOS 4 × iOS Clean Segmented Pills) ==================== */
+/* ==================== کنترل‌های سگمنتد یکدست و پرکنتراست (HyperOS 4 × iOS Clean Segmented Pills) ==================== */
 #task-filter-pill-bar,
 #notebook-filter-pill-bar {
-  background: var(--bg-chip) !important;
-  border-color: var(--glass-border) !important;
+  background: var(--seg-track-bg) !important;
+  border-color: var(--seg-track-border) !important;
   max-width: 100%;
   touch-action: pan-x;
   -webkit-overflow-scrolling: touch;
+}
+
+body.theme-light #task-filter-pill-bar .filter-chip.is-active .sf-icon,
+body.theme-light #notebook-filter-pill-bar .notebook-filter-chip.is-active .sf-icon {
+  color: #FFFFFF !important;
+}
+
+/* چیپ‌های پوشه‌ها در صفحه برنامه: سرامیکی تمیز در حالت عادی و مشکی پرکنتراست در حالت فعال */
+body.theme-light #folder-filter-chips-container [data-folder-filter] {
+  background-color: #FFFFFF !important;
+  border-color: rgba(17, 19, 23, 0.075) !important;
+  color: #4B5563 !important;
+  box-shadow: 0 2px 6px -3px rgba(15, 23, 42, 0.08);
+}
+
+body.theme-light #folder-filter-chips-container [data-folder-filter].border-\[\#7fd5d8\]\/45 {
+  background-color: #111317 !important;
+  border-color: #111317 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 12px -4px rgba(17, 19, 23, 0.30);
+}
+
+body.theme-light #folder-filter-chips-container [data-folder-filter].border-\[\#7fd5d8\]\/45 .sf-icon {
+  color: #FFFFFF !important;
 }
 
 /* جلوگیری از اشغال فضای خالی سمت چپ نوار فیلتر توسط دکمه مخفی «حذف انجام‌شده‌ها» در موبایل */
@@ -1740,7 +2094,6 @@ body.theme-light #bento-spotlight-start-btn:not(.is-playing) {
   position: absolute;
   top: 3px;
   bottom: 3px;
-  will-change: transform;
   transition: transform calc(0.42s * var(--motion-scale)) var(--spring-curve);
   pointer-events: none;
   z-index: 0;
@@ -1751,7 +2104,6 @@ body.theme-light #bento-spotlight-start-btn:not(.is-playing) {
   top: 4px;
   bottom: 4px;
   left: 0;
-  will-change: transform, width;
   transition:
     transform calc(0.42s * var(--motion-scale)) var(--spring-curve),
     width calc(0.38s * var(--motion-scale)) var(--spring-curve);
@@ -1766,6 +2118,7 @@ body.theme-light #bento-spotlight-start-btn:not(.is-playing) {
 .weekly-chart-mode-indicator.is-scrubbing,
 .day-nav-indicator.is-scrubbing,
 .tg-nav-indicator.is-scrubbing {
+  will-change: transform;
   transition: none !important;
 }
 
@@ -1779,10 +2132,14 @@ body.theme-light #bento-spotlight-start-btn:not(.is-playing) {
   border: 1px solid var(--lg-droplet-border);
   box-shadow: var(--lg-droplet-shadow);
   transform-origin: center;
-  will-change: transform;
   --stretch-x: 1.14;
   --squash-y: 0.93;
   transition: transform 0.14s ease, background-color 0.16s ease;
+}
+
+.liquid-seg-blob.is-stretching,
+.liquid-seg-blob.is-scrubbing-blob {
+  will-change: transform;
 }
 
 .liquid-seg-blob.is-stretching {
@@ -1797,8 +2154,8 @@ body.theme-light #bento-spotlight-start-btn:not(.is-playing) {
 
 body.theme-light .liquid-seg-blob.is-scrubbing-blob,
 body[data-alive-world="porcelain"] .liquid-seg-blob.is-scrubbing-blob {
-  background: #FFFFFF;
-  border-color: rgba(var(--mint-accent-rgb), 0.24);
+  background: #1F232B;
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
 .liquid-seg-btn {
@@ -1842,7 +2199,6 @@ body[data-alive-world="porcelain"] .liquid-seg-blob.is-scrubbing-blob {
   right: 4px;
   width: calc((100% - 8px) / 3);
   height: calc(100% - 8px);
-  will-change: transform;
   transition: transform calc(0.42s * var(--motion-scale)) var(--spring-curve);
   pointer-events: none;
   z-index: 0;
@@ -1857,10 +2213,14 @@ body[data-alive-world="porcelain"] .liquid-seg-blob.is-scrubbing-blob {
   border: 1px solid var(--lg-droplet-border);
   box-shadow: var(--lg-droplet-shadow);
   transform-origin: center;
-  will-change: transform;
   --stretch-x: 1.14;
   --squash-y: 0.93;
   transition: transform 0.14s ease, background-color 0.16s ease;
+}
+
+.day-nav-indicator-blob.is-stretching,
+.day-nav-indicator-blob.is-scrubbing-blob {
+  will-change: transform;
 }
 
 .day-nav-indicator-blob.is-stretching {
@@ -1870,12 +2230,6 @@ body[data-alive-world="porcelain"] .liquid-seg-blob.is-scrubbing-blob {
 .day-nav-indicator-blob.is-scrubbing-blob {
   transform: scale3d(1.04, 0.96, 1);
   background: rgba(var(--mint-accent-rgb), 0.18);
-  border-color: rgba(var(--mint-accent-rgb), 0.24);
-}
-
-body.theme-light .day-nav-indicator-blob.is-scrubbing-blob,
-body[data-alive-world="porcelain"] .day-nav-indicator-blob.is-scrubbing-blob {
-  background: #FFFFFF;
   border-color: rgba(var(--mint-accent-rgb), 0.24);
 }
 
@@ -2247,11 +2601,21 @@ body.theme-light .task-card [data-action="delete-task"]:active {
   min-width: 0;
 }
 
+body.theme-light #search-tasks-input {
+  background: #FFFFFF;
+  border-color: rgba(17, 19, 23, 0.075);
+  box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.07);
+}
+
+body.theme-light #search-tasks-input:focus {
+  border-color: rgba(17, 19, 23, 0.26);
+}
+
 .task-view-mode-bar {
   height: 38px;
-  background: var(--bg-chip);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--card-fresnel-shadow);
+  background: var(--seg-track-bg);
+  border: 1px solid var(--seg-track-border);
+  box-shadow: none;
   touch-action: pan-y;
 }
 
@@ -2263,7 +2627,6 @@ body.theme-light .task-card [data-action="delete-task"]:active {
   height: calc(100% - 8px);
   pointer-events: none;
   z-index: 0;
-  will-change: transform;
   transition: transform calc(0.40s * var(--motion-scale)) var(--spring-curve);
 }
 
@@ -2274,11 +2637,15 @@ body.theme-light .task-card [data-action="delete-task"]:active {
 }
 
 .task-view-mode-btn.is-active {
-  color: var(--lg-droplet-text) !important;
+  color: var(--seg-active-text) !important;
 }
 
 .task-view-mode-btn.is-active .sf-icon {
   color: var(--mint-accent);
+}
+
+body.theme-light .task-view-mode-btn.is-active .sf-icon {
+  color: #FFFFFF !important;
 }
 
 @media (max-width: 355px) {
@@ -2293,9 +2660,90 @@ body.theme-light .task-card [data-action="delete-task"]:active {
   }
 }
 
-/* ==================== ارتقای کارت‌های فضایی کارها (کارت تکمیل‌شده + نوار پیشرفت زیرکارها) ==================== */
+/* ==================== ارتقای کارت‌های فضایی کارها (تم روز مونوکروم پرکنتراست + نوار پیشرفت زیرکارها) ==================== */
 body.theme-light .task-card {
   background: #FFFFFF;
+  border-color: rgba(17, 19, 23, 0.06);
+  box-shadow:
+    0 2px 10px -4px rgba(15, 23, 42, 0.06),
+    0 0 0 0.5px rgba(17, 19, 23, 0.035);
+}
+
+body.theme-light .task-card.is-focused-card {
+  border-color: rgba(17, 19, 23, 0.18) !important;
+  background: linear-gradient(270deg, rgba(17, 19, 23, 0.028) 0%, #FFFFFF 36%) !important;
+}
+
+body.theme-light .task-card.is-focused-card::before {
+  background: #111317;
+}
+
+body.theme-light .task-card [data-action="focus-task"].bg-\[\#7fd5d8\] {
+  background-color: #111317 !important;
+  color: #FFFFFF !important;
+}
+
+body.theme-light .task-card [data-action="focus-task"]:not(.bg-\[\#7fd5d8\]),
+body.theme-light .task-card [data-action="edit-task"] {
+  background-color: rgba(17, 19, 23, 0.05) !important;
+  color: #4B5563 !important;
+}
+
+body.theme-light .task-card [data-action="move-today"] {
+  background-color: rgba(17, 19, 23, 0.07) !important;
+  border-color: rgba(17, 19, 23, 0.12) !important;
+  color: #111317 !important;
+}
+
+/* حالت خالی لیست کارها در تم روز: دکمه مشکی پرکنتراست و آیکون مونوکروم */
+body.theme-light #task-list [data-action="empty-add-task"] {
+  background-color: var(--cta-primary-bg) !important;
+  color: var(--cta-primary-text) !important;
+  box-shadow: var(--cta-primary-shadow);
+}
+
+body.theme-light #task-list .ui-badge-icon {
+  background-color: rgba(17, 19, 23, 0.06) !important;
+  border-color: rgba(17, 19, 23, 0.08) !important;
+  color: #111317 !important;
+}
+
+/* پالایش نمای خط زمانی (Timeline) در تم روز */
+body.theme-light .timeline-time-pill {
+  background: #FFFFFF;
+  border-color: rgba(17, 19, 23, 0.08);
+  color: #111317;
+  box-shadow: 0 2px 6px -2px rgba(15, 23, 42, 0.08);
+}
+
+body.theme-light .timeline-row.is-focused-slot .timeline-time-pill {
+  background: #111317;
+  border-color: #111317;
+  color: #FFFFFF;
+}
+
+body.theme-light .timeline-row.is-focused-slot .timeline-node {
+  border-color: #111317;
+  background: #111317;
+  box-shadow: 0 0 0 4px rgba(17, 19, 23, 0.14);
+}
+
+body.theme-light .timeline-now-badge {
+  background: #111317;
+  border-color: #111317;
+  color: #FFFFFF;
+}
+
+body.theme-light .timeline-now-dot {
+  background: #34D399;
+}
+
+body.theme-light .timeline-now-label {
+  color: #111317;
+}
+
+body.theme-light .timeline-now-line {
+  background: linear-gradient(to left, rgba(17, 19, 23, 0.45) 0%, rgba(17, 19, 23, 0.12) 65%, transparent 100%);
 }
 
 .task-swipe-slot.is-flip-moving {
@@ -2789,8 +3237,63 @@ body.theme-light .notebook-entry-card {
 }
 
 body.theme-light .notebook-entry-card.is-pinned {
-  border-color: rgba(var(--mint-accent-rgb), 0.38);
-  background: linear-gradient(180deg, rgba(var(--mint-accent-rgb), 0.06) 0%, #FFFFFF 100%);
+  border-color: rgba(17, 19, 23, 0.18);
+  background: linear-gradient(180deg, rgba(17, 19, 23, 0.03) 0%, #FFFFFF 100%);
+}
+
+/* کارت دفترچه یادداشت در تب برنامه: یکپارچگی کامل تم روز با دکمه مشکی و دکمه شیشه‌ای Liquid Glass */
+body.theme-light #quick-notes-card {
+  background: #FFFFFF;
+  border-color: rgba(17, 19, 23, 0.06);
+}
+
+body.theme-light #quick-notes-card .ui-badge-icon {
+  background-color: rgba(17, 19, 23, 0.06) !important;
+  border-color: rgba(17, 19, 23, 0.08) !important;
+  color: #111317 !important;
+}
+
+body.theme-light #new-notebook-entry-card-btn {
+  background-color: var(--cta-primary-bg) !important;
+  border-color: var(--cta-primary-bg) !important;
+  color: var(--cta-primary-text) !important;
+  box-shadow: 0 4px 12px -4px rgba(17, 19, 23, 0.30);
+}
+
+body.theme-light #open-notebook-btn {
+  background: var(--lg-lens-bg) !important;
+  border: 1px solid rgba(17, 19, 23, 0.09) !important;
+  box-shadow:
+    inset 2px -1px 5px rgba(255, 255, 255, 0.65),
+    inset -3px 3px 8px rgba(255, 255, 255, 0.85),
+    0 4px 12px -4px rgba(15, 23, 42, 0.10);
+  color: #111317 !important;
+}
+
+body.theme-light #quick-note-input {
+  background-color: #F3F4F6 !important;
+  border-color: rgba(17, 19, 23, 0.06) !important;
+}
+
+body.theme-light #quick-note-input:focus {
+  background-color: #FFFFFF !important;
+  border-color: rgba(17, 19, 23, 0.24) !important;
+}
+
+body.theme-light #quick-note-form button[type="submit"] {
+  background-color: rgba(17, 19, 23, 0.08) !important;
+  color: #111317 !important;
+}
+
+body.theme-light #quick-note-form button[type="submit"]:hover {
+  background-color: #111317 !important;
+  color: #FFFFFF !important;
+}
+
+body.theme-light #view-all-notes-footer-btn {
+  background-color: rgba(17, 19, 23, 0.045) !important;
+  border-color: rgba(17, 19, 23, 0.07) !important;
+  color: #111317 !important;
 }
 
 @media (hover: hover) {
@@ -2855,6 +3358,22 @@ body.theme-light .notebook-entry-card.is-pinned {
   animation: checkCircleRipple calc(0.5s * var(--motion-scale)) var(--ios-decelerate);
 }
 
+/* چک‌باکس دایره‌ای مینیمال فیگما در تم روز: حلقه ظریف در حالت عادی و دایره مشکی با تیک سفید خالص پس از تکمیل */
+body.theme-light .check-circle {
+  border-width: 1.75px;
+  border-color: rgba(17, 19, 23, 0.22);
+}
+
+body.theme-light .check-circle.checked {
+  background-color: #111317;
+  border-color: #111317;
+  box-shadow: 0 4px 10px -3px rgba(17, 19, 23, 0.34);
+}
+
+body.theme-light .check-circle.checked svg {
+  color: #FFFFFF !important;
+}
+
 .subtask-check {
   width: 18px;
   height: 18px;
@@ -2874,6 +3393,19 @@ body.theme-light .notebook-entry-card.is-pinned {
   background-color: var(--mint-accent);
   border-color: var(--mint-accent);
   transform: scale3d(1.05, 1.05, 1);
+}
+
+body.theme-light .subtask-check {
+  border-color: rgba(17, 19, 23, 0.24);
+}
+
+body.theme-light .subtask-check.checked {
+  background-color: #111317;
+  border-color: #111317;
+}
+
+body.theme-light .subtask-check.checked svg {
+  color: #FFFFFF !important;
 }
 
 .liquid-bar-track {
@@ -2906,15 +3438,15 @@ body.theme-light .notebook-entry-card.is-pinned {
   color: var(--mint-accent) !important;
 }
 
-/* ==================== اتاق تمرکز سینمایی و حالت ذِن (Phase 5 — Deep Focus Sanctuary & Zen Mode) ==================== */
+/* ==================== اتاق تمرکز سینمایی و حالت ذِن (Flagship Light + Liquid Glass Controls + Zen Mode) ==================== */
 .focus-sanctuary-card {
   position: relative;
   overflow: hidden;
+  border-radius: 26px;
   transition:
     border-color 0.28s ease,
     background 0.32s ease,
-    box-shadow 0.32s ease,
-    padding 0.32s var(--ios-decelerate);
+    box-shadow 0.32s ease;
 }
 
 .focus-sanctuary-card.is-focus-running {
@@ -2924,20 +3456,66 @@ body.theme-light .notebook-entry-card.is-pinned {
     var(--glass-bg);
 }
 
+body.theme-light .focus-sanctuary-card {
+  background: #FFFFFF;
+  border-color: rgba(17, 19, 23, 0.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 12px 30px -14px rgba(15, 23, 42, 0.10),
+    0 0 0 0.5px rgba(17, 19, 23, 0.045);
+}
+
 body.theme-light .focus-sanctuary-card.is-focus-running {
+  border-color: rgba(17, 19, 23, 0.12);
   background:
-    radial-gradient(280px circle at 50% 24%, rgba(var(--mint-accent-rgb), 0.075) 0%, transparent 68%),
-    var(--glass-bg);
+    radial-gradient(280px circle at 50% 28%, rgba(var(--mint-accent-rgb), 0.08) 0%, transparent 68%),
+    #FFFFFF;
+}
+
+/* بج وضعیت بالای اتاق تمرکز */
+body.theme-light .focus-sanctuary-badge {
+  background-color: rgba(17, 19, 23, 0.055) !important;
+  color: #111317 !important;
+}
+
+body.theme-light #focus-live-dot {
+  background-color: #111317 !important;
+}
+
+body.theme-light #focus-live-dot.is-running {
+  background-color: #10B981 !important;
 }
 
 #focus-live-dot.is-running {
   animation: islandDotPulse 1.8s ease-in-out infinite;
 }
 
+/* دکمه حالت ذِن با متریال ۴لایه Liquid Glass */
+.focus-zen-toggle-btn {
+  background: var(--lg-lens-bg-strong) !important;
+  border: 1px solid var(--lg-lens-border) !important;
+  box-shadow: var(--lg-lens-shadow);
+  color: var(--text-main) !important;
+}
+
+body.gpu-tier-performance .focus-zen-toggle-btn {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--lg-lens-solid-fallback) !important;
+  border-color: var(--lg-lens-solid-border) !important;
+}
+
 .focus-zen-toggle-btn.is-active {
   background: rgba(var(--mint-accent-rgb), 0.16) !important;
   border-color: rgba(var(--mint-accent-rgb), 0.42) !important;
   color: var(--mint-accent) !important;
+}
+
+body.theme-light .focus-zen-toggle-btn.is-active {
+  background: #111317 !important;
+  border-color: #111317 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 16px -6px rgba(17, 19, 23, 0.34);
 }
 
 .focus-zen-toggle-btn.is-active .focus-zen-icon-enter {
@@ -2956,13 +3534,39 @@ body.theme-light .focus-sanctuary-card.is-focus-running {
 }
 
 body.theme-light .focus-mission-card {
-  background: rgba(15, 23, 42, 0.032);
-  border-color: rgba(15, 23, 42, 0.06);
+  background: #F3F4F6;
+  border-color: rgba(17, 19, 23, 0.055);
+}
+
+body.theme-light .focus-mission-card .ui-badge-icon {
+  background-color: #FFFFFF !important;
+  border-color: rgba(17, 19, 23, 0.07) !important;
+  color: #111317 !important;
+  box-shadow: 0 2px 6px -2px rgba(15, 23, 42, 0.08);
+}
+
+/* دکمه‌های شیشه‌ای Liquid Glass روی کارت مأموریت اتاق تمرکز */
+#focus-next-task-btn {
+  background: var(--lg-lens-bg-strong) !important;
+  border: 1px solid var(--lg-lens-border) !important;
+  box-shadow: var(--lg-lens-shadow);
+  color: var(--text-main) !important;
+}
+
+body.gpu-tier-performance #focus-next-task-btn {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--lg-lens-solid-fallback) !important;
+  border-color: var(--lg-lens-solid-border) !important;
 }
 
 body.theme-light .focus-mission-complete-btn {
-  background-color: rgba(16, 185, 129, 0.14) !important;
-  border-color: rgba(5, 150, 105, 0.30) !important;
+  background: linear-gradient(148deg, rgba(236, 253, 245, 0.88) 0%, rgba(209, 250, 229, 0.62) 100%) !important;
+  border-color: rgba(16, 185, 129, 0.30) !important;
+  box-shadow:
+    inset 2px -1px 5px rgba(255, 255, 255, 0.72),
+    inset -3px 3px 8px rgba(255, 255, 255, 0.86),
+    0 4px 12px -4px rgba(5, 150, 105, 0.16);
   color: #047857 !important;
 }
 
@@ -2991,7 +3595,6 @@ body.theme-light .focus-mission-complete-btn {
     rgba(var(--mint-accent-rgb), 0.08) 48%,
     transparent 72%
   );
-  will-change: transform, opacity;
   transition: opacity 0.45s ease, transform 0.45s ease;
 }
 
@@ -3008,6 +3611,7 @@ body.theme-light .focus-mission-complete-btn {
 
 .focus-sanctuary-card.is-focus-running .focus-breathing-aura {
   opacity: 0.72;
+  will-change: transform, opacity;
   animation: focusBreathAura 5.4s ease-in-out infinite;
 }
 
@@ -3047,23 +3651,35 @@ body.gpu-tier-performance .focus-sanctuary-card.is-focus-running .focus-breathin
 }
 
 body.theme-light .focus-dial-ticks-minor {
-  stroke: rgba(15, 23, 42, 0.12);
+  stroke: rgba(17, 19, 23, 0.13);
 }
 
 body.theme-light .focus-dial-ticks-major {
-  stroke: rgba(15, 23, 42, 0.26);
+  stroke: rgba(17, 19, 23, 0.32);
 }
 
 body.theme-light .focus-dial-track {
-  stroke: rgba(15, 23, 42, 0.08);
+  stroke: rgba(17, 19, 23, 0.08);
 }
 
 .focus-dial-progress {
-  transition: stroke-dashoffset 0.38s cubic-bezier(0.2, 0.9, 0.25, 1);
+  transition: stroke-dashoffset 0.38s cubic-bezier(0.2, 0.9, 0.25, 1), stroke 0.28s ease;
+}
+
+body.theme-light .focus-dial-progress {
+  stroke: #111317;
+}
+
+body.theme-light .focus-sanctuary-card.is-focus-running .focus-dial-progress {
+  stroke: var(--mint-accent);
 }
 
 body:not(.gpu-tier-performance):not(.theme-light) .focus-sanctuary-card.is-focus-running .focus-dial-progress {
   filter: drop-shadow(0 0 6px rgba(var(--mint-accent-rgb), 0.42));
+}
+
+#focus-page-clock {
+  letter-spacing: -0.04em;
 }
 
 .focus-page-end-eta {
@@ -3076,11 +3692,15 @@ body:not(.gpu-tier-performance):not(.theme-light) .focus-sanctuary-card.is-focus
   transform: translate3d(0, 0, 0);
 }
 
-/* کپسول کشویی مدت‌زمان جلسه تمرکز (15m • 25m • 45m • 60m) */
+body.theme-light .focus-page-end-eta {
+  color: #4B5563 !important;
+}
+
+/* کپسول کشویی مدت‌زمان جلسه تمرکز (15m • 25m • 45m • 60m — رفع کامل سفید-روی-سفید با ریل سرامیکی و کپسول فعال مشکی) */
 .focus-duration-pill-bar {
-  background: var(--bg-chip);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--card-fresnel-shadow);
+  background: var(--seg-track-bg);
+  border: 1px solid var(--seg-track-border);
+  box-shadow: none;
   touch-action: pan-y;
 }
 
@@ -3092,23 +3712,24 @@ body:not(.gpu-tier-performance):not(.theme-light) .focus-sanctuary-card.is-focus
   height: calc(100% - 8px);
   pointer-events: none;
   z-index: 0;
-  will-change: transform;
   transition: transform calc(0.40s * var(--motion-scale)) var(--spring-curve);
 }
 
 .focus-duration-pill-bar .focus-min-chip {
   background: transparent !important;
-  color: var(--text-muted);
+  color: var(--text-muted) !important;
 }
 
 .focus-duration-pill-bar .focus-min-chip.is-active {
-  color: var(--lg-droplet-text) !important;
+  color: var(--seg-active-text) !important;
   font-weight: 800;
 }
 
-/* دکمه اصلی شروع / توقف تمرکز */
+/* دکمه اصلی شروع تمرکز (مشکی پرکنتراست در تم روز) و دکمه بازنشانی Liquid Glass */
 .focus-main-toggle-btn {
-  box-shadow: 0 8px 20px -6px rgba(var(--mint-accent-rgb), 0.42);
+  background: var(--cta-primary-bg) !important;
+  color: var(--cta-primary-text) !important;
+  box-shadow: var(--cta-primary-shadow);
 }
 
 .focus-main-toggle-btn.is-playing {
@@ -3118,19 +3739,101 @@ body:not(.gpu-tier-performance):not(.theme-light) .focus-sanctuary-card.is-focus
   box-shadow: none;
 }
 
-/* پنل صدای محیطی آفلاین و اسلایدر ولوم زنده */
+body.theme-light .focus-main-toggle-btn.is-playing {
+  background: var(--lg-lens-bg-strong) !important;
+  color: #111317 !important;
+  border: 1px solid rgba(17, 19, 23, 0.14) !important;
+  box-shadow: var(--lg-lens-shadow);
+}
+
+#focus-page-reset-btn {
+  background: var(--lg-lens-bg-strong) !important;
+  border: 1px solid var(--lg-lens-border) !important;
+  box-shadow: var(--lg-lens-shadow);
+  color: var(--text-main) !important;
+}
+
+body.gpu-tier-performance #focus-page-reset-btn,
+body.theme-light.gpu-tier-performance .focus-main-toggle-btn.is-playing {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--lg-lens-solid-fallback) !important;
+  border-color: var(--lg-lens-solid-border) !important;
+}
+
+/* پنل صدای محیطی آفلاین و چیپ‌های پرکنتراست */
 .focus-ambient-panel {
   background: rgba(255, 255, 255, 0.032);
   border: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 body.theme-light .focus-ambient-panel {
-  background: rgba(15, 23, 42, 0.028);
-  border-color: rgba(15, 23, 42, 0.055);
+  background: #F3F4F6;
+  border-color: rgba(17, 19, 23, 0.055);
+}
+
+body.theme-light #focus-ambient-active-badge,
+body.theme-light #focus-ambient-volume-val,
+body.theme-light #focus-ambient-volume-row .sf-icon {
+  color: #111317 !important;
+}
+
+body.theme-light .focus-ambient-panel .ambient-chip,
+body.theme-light #desktop-focus-widget .ambient-chip {
+  background-color: #FFFFFF !important;
+  border-color: rgba(17, 19, 23, 0.065) !important;
+  color: #4B5563 !important;
+  box-shadow: 0 2px 6px -3px rgba(15, 23, 42, 0.08);
+}
+
+body.theme-light .focus-ambient-panel .ambient-chip.is-active,
+body.theme-light #desktop-focus-widget .ambient-chip.is-active {
+  background-color: #111317 !important;
+  border-color: #111317 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 12px -4px rgba(17, 19, 23, 0.30);
+}
+
+body.theme-light .focus-ambient-panel .ambient-chip.is-active .sf-icon,
+body.theme-light #desktop-focus-widget .ambient-chip.is-active .sf-icon {
+  color: #FFFFFF !important;
 }
 
 .focus-ambient-volume-row.is-visible {
   display: flex !important;
+}
+
+/* نوار آمار جلسات تمرکز امروز و ویجت دسکتاپ در تم روز */
+body.theme-light #focus-today-stats-strip .ui-badge-icon {
+  background-color: rgba(17, 19, 23, 0.06) !important;
+  border-color: rgba(17, 19, 23, 0.07) !important;
+  color: #111317 !important;
+}
+
+body.theme-light #focus-today-minutes-count {
+  color: #111317 !important;
+}
+
+body.theme-light #desktop-focus-toggle-btn {
+  background-color: var(--cta-primary-bg) !important;
+  color: var(--cta-primary-text) !important;
+  box-shadow: var(--cta-primary-shadow);
+}
+
+body.theme-light #desktop-focus-reset-btn {
+  background: var(--lg-lens-bg) !important;
+  border: 1px solid var(--lg-lens-border) !important;
+  box-shadow: var(--lg-lens-shadow);
+  color: #111317 !important;
+}
+
+body.theme-light #desktop-focus-widget .focus-min-chip.bg-\[\#7fd5d8\] {
+  background-color: #111317 !important;
+  color: #FFFFFF !important;
+}
+
+body.theme-light #desktop-focus-clock {
+  color: #111317 !important;
 }
 
 /* ==================== حالت تمام‌صفحه ذِن (Zen Focus Mode — خلوت‌سازی کامل محیط) ==================== */
@@ -3186,6 +3889,13 @@ body.is-zen-mode .focus-sanctuary-card {
   border-color: rgba(var(--mint-accent-rgb), 0.22);
 }
 
+body.theme-light.is-zen-mode .focus-sanctuary-card {
+  border-color: rgba(17, 19, 23, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 24px 56px -18px rgba(15, 23, 42, 0.14);
+}
+
 body.is-zen-mode .focus-dial-stage {
   transform: scale3d(1.06, 1.06, 1);
 }
@@ -3207,25 +3917,22 @@ body.is-zen-mode .focus-dial-stage {
   }
 }
 
-/* ==================== استودیوی آمار و تحلیل هوشمند (Phase 6 — Analytics Studio) ==================== */
+/* ==================== استودیوی آمار و تحلیل هوشمند (Flagship Dark Hero + Liquid Glass Radar + GPU scaleY Charts) ==================== */
 
 /* کارت امتیاز جریان روزانه (Daily Flow Score Hero) */
 .stats-flow-score-card {
   position: relative;
   overflow: hidden;
+  border-radius: 26px;
   background:
     radial-gradient(260px circle at 100% 0%, rgba(var(--mint-accent-rgb), 0.10) 0%, transparent 68%),
-    var(--glass-bg);
-}
-
-body.theme-light .stats-flow-score-card {
-  background:
-    radial-gradient(260px circle at 100% 0%, rgba(var(--mint-accent-rgb), 0.085) 0%, transparent 68%),
-    var(--glass-bg);
+    var(--hero-surface);
+  border-color: var(--hero-border);
+  box-shadow: var(--hero-shadow);
 }
 
 .stats-score-track {
-  stroke: var(--bento-ring-track);
+  stroke: var(--stats-ring-track);
 }
 
 .stats-score-ring {
@@ -3237,16 +3944,67 @@ body:not(.gpu-tier-performance):not(.theme-light) .stats-score-ring {
 }
 
 .stats-score-pill {
-  background: rgba(255, 255, 255, 0.036);
-  border: 1px solid rgba(255, 255, 255, 0.055);
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.075);
 }
 
-body.theme-light .stats-score-pill {
-  background: rgba(15, 23, 42, 0.032);
-  border-color: rgba(15, 23, 42, 0.05);
+/* تم روز: تبدیل کارت امتیاز جریان روزانه به کارت هیرو مشکی پرکنتراست (هم‌خانواده کارت هیرو صفحه برنامه + حلقه کاملاً خوانا) */
+body.theme-light #stats-flow-score-card {
+  background: var(--hero-surface) !important;
+  border-color: var(--hero-border) !important;
+  box-shadow: var(--hero-shadow) !important;
+  color: #FFFFFF;
 }
 
-/* کاشی‌های شاخص کلیدی روزانه (KPI Bento Tiles) */
+body.theme-light #stats-flow-score-card .text-white,
+body.theme-light #stats-flow-score-card #stats-flow-score-value {
+  color: #FFFFFF !important;
+}
+
+body.theme-light #stats-flow-score-card .text-\[\#93a3a5\] {
+  color: #9CA3AF !important;
+}
+
+body.theme-light #stats-flow-score-card .text-\[\#7fd5d8\] {
+  color: #34D399 !important;
+}
+
+body.theme-light #stats-flow-score-card #stats-flow-score-status {
+  background-color: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #F3F4F6 !important;
+}
+
+body.theme-light #stats-flow-score-card .stats-score-track {
+  stroke: rgba(255, 255, 255, 0.16);
+}
+
+body.theme-light #stats-flow-score-card #stats-flow-score-ring {
+  stroke: #34D399;
+}
+
+body.theme-light #stats-flow-score-card .stats-score-breakdown {
+  border-color: rgba(255, 255, 255, 0.10) !important;
+}
+
+body.theme-light #stats-flow-score-card .stats-score-pill {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+}
+
+body.theme-light #stats-flow-score-card #stats-score-tasks-pct {
+  color: #34D399 !important;
+}
+
+body.theme-light #stats-flow-score-card #stats-score-habits-pct {
+  color: #A5B4FC !important;
+}
+
+body.theme-light #stats-flow-score-card #stats-score-focus-pct {
+  color: #6EE7B7 !important;
+}
+
+/* کاشی‌های شاخص کلیدی روزانه (KPI Bento Tiles — سرامیک مونوکروم بالغ در تم روز) */
 .stats-kpi-tile {
   transition:
     transform calc(0.26s * var(--motion-scale)) var(--hyperos-hover-curve),
@@ -3260,15 +4018,49 @@ body.theme-light .stats-score-pill {
   }
 }
 
+body.theme-light .stats-kpi-tile {
+  background: #FFFFFF;
+  border-color: rgba(17, 19, 23, 0.06);
+}
+
+body.theme-light .stats-kpi-tile .ui-badge-icon {
+  background-color: rgba(17, 19, 23, 0.055) !important;
+  border-color: rgba(17, 19, 23, 0.065) !important;
+  color: #111317 !important;
+}
+
+body.theme-light #stat-done-count,
+body.theme-light #stat-active-count {
+  color: #111317 !important;
+}
+
+body.theme-light #stat-focus-minutes {
+  color: #059669 !important;
+}
+
+body.theme-light #stat-streak-count {
+  color: #D97706 !important;
+}
+
 /* نقشه حرارتی ۲۸ روزه تعاملی (Interactive 28-Day Activity Heatmap) */
+body.theme-light #tab-view-stats section:not(#stats-flow-score-card) .ui-badge-icon {
+  background-color: rgba(17, 19, 23, 0.055) !important;
+  border-color: rgba(17, 19, 23, 0.065) !important;
+  color: #111317 !important;
+}
+
 .stats-heatmap-detail-bar {
   background: rgba(255, 255, 255, 0.038);
   border: 1px solid rgba(255, 255, 255, 0.065);
 }
 
 body.theme-light .stats-heatmap-detail-bar {
-  background: rgba(15, 23, 42, 0.032);
-  border-color: rgba(15, 23, 42, 0.06);
+  background: #F3F4F6;
+  border-color: rgba(17, 19, 23, 0.06);
+}
+
+body.theme-light #stats-heatmap-selected-metrics {
+  color: #111317 !important;
 }
 
 .heatmap-legend-dot {
@@ -3362,32 +4154,32 @@ body.theme-light .stats-heatmap-detail-bar {
 }
 
 body.theme-light .heatmap-lvl-0 {
-  background: rgba(15, 23, 42, 0.045);
-  border-color: rgba(15, 23, 42, 0.06);
-  color: #64748B;
+  background: #F3F4F6;
+  border-color: rgba(17, 19, 23, 0.055);
+  color: #6B7280;
 }
 
 body.theme-light .heatmap-lvl-1 {
-  background: rgba(var(--mint-accent-rgb), 0.14);
-  border-color: rgba(var(--mint-accent-rgb), 0.20);
-  color: #0F172A;
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.22);
+  color: #065F46;
 }
 
 body.theme-light .heatmap-lvl-2 {
-  background: rgba(var(--mint-accent-rgb), 0.32);
-  border-color: rgba(var(--mint-accent-rgb), 0.38);
-  color: #0F172A;
+  background: rgba(16, 185, 129, 0.32);
+  border-color: rgba(16, 185, 129, 0.40);
+  color: #064E3B;
 }
 
 body.theme-light .heatmap-lvl-3 {
-  background: rgba(var(--mint-accent-rgb), 0.62);
-  border-color: rgba(var(--mint-accent-rgb), 0.70);
+  background: #10B981;
+  border-color: #059669;
   color: #FFFFFF;
 }
 
 body.theme-light .heatmap-lvl-4 {
-  background: var(--mint-accent);
-  border-color: var(--mint-accent);
+  background: #111317;
+  border-color: #111317;
   color: #FFFFFF;
 }
 
@@ -3396,7 +4188,7 @@ body.theme-light .heatmap-lvl-4 {
 }
 
 body.theme-light .heatmap-cell.is-today {
-  box-shadow: inset 0 0 0 1.5px rgba(15, 23, 42, 0.28);
+  box-shadow: inset 0 0 0 1.5px rgba(17, 19, 23, 0.32);
 }
 
 .heatmap-cell.is-selected {
@@ -3406,13 +4198,18 @@ body.theme-light .heatmap-cell.is-today {
   z-index: 2;
 }
 
-/* سوییچر دوحالته نمودار ۷ روز گذشته (کارها / تمرکز) و خط تراز هدف */
+body.theme-light .heatmap-cell.is-selected {
+  border-color: #111317 !important;
+  box-shadow: 0 0 0 2px rgba(17, 19, 23, 0.22);
+}
+
+/* سوییچر دوحالته نمودار ۷ روز گذشته (کارها / تمرکز — پرکنتراست مشکی/سفید) و خط تراز هدف */
 .weekly-chart-mode-bar {
   height: 34px;
   min-width: 112px;
-  background: var(--bg-chip);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--card-fresnel-shadow);
+  background: var(--seg-track-bg);
+  border: 1px solid var(--seg-track-border);
+  box-shadow: none;
   touch-action: pan-y;
 }
 
@@ -3424,17 +4221,16 @@ body.theme-light .heatmap-cell.is-today {
   height: calc(100% - 8px);
   pointer-events: none;
   z-index: 0;
-  will-change: transform;
   transition: transform calc(0.40s * var(--motion-scale)) var(--spring-curve);
 }
 
 .weekly-mode-btn {
   white-space: nowrap;
-  color: var(--text-muted);
+  color: var(--text-muted) !important;
 }
 
 .weekly-mode-btn.is-active {
-  color: var(--lg-droplet-text) !important;
+  color: var(--seg-active-text) !important;
 }
 
 .weekly-chart-stage {
@@ -3452,6 +4248,10 @@ body.theme-light .heatmap-cell.is-today {
   transition: bottom calc(0.38s * var(--motion-scale)) var(--ios-decelerate);
 }
 
+body.theme-light .weekly-chart-goal-line {
+  border-top-color: rgba(17, 19, 23, 0.22);
+}
+
 .weekly-chart-goal-label {
   position: absolute;
   left: 0;
@@ -3466,14 +4266,38 @@ body.theme-light .heatmap-cell.is-today {
   line-height: 1.3;
 }
 
-/* ==================== نمودارهای آمار و رادار رشد شخصی ==================== */
+body.theme-light .weekly-chart-goal-label {
+  background: #FFFFFF;
+  border-color: rgba(17, 19, 23, 0.14);
+  color: #111317;
+  box-shadow: 0 2px 6px -2px rgba(15, 23, 42, 0.08);
+}
+
+/* ==================== نمودارهای آمار (شتاب‌دهی GPU با scaleY بدون Reflow) و رادار رشد شخصی ==================== */
 .chart-bar-fill {
   background: linear-gradient(180deg, var(--mint-accent) 0%, var(--mint-accent-strong) 100%);
-  transition: height calc(0.46s * var(--motion-scale)) var(--ios-fluid-curve);
+  transform-origin: bottom center;
+  transition: transform calc(0.46s * var(--motion-scale)) var(--ios-fluid-curve);
 }
 
 .chart-bar-fill.is-focus-mode {
   background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+}
+
+body.theme-light #weekly-chart-bars .bg-white\/\[0\.06\] {
+  background-color: rgba(17, 19, 23, 0.055) !important;
+}
+
+body.theme-light #weekly-chart-bars .text-\[\#7fd5d8\] {
+  color: #111317 !important;
+}
+
+body.theme-light .chart-bar-fill {
+  background: linear-gradient(180deg, #272B36 0%, #111317 100%);
+}
+
+body.theme-light .chart-bar-fill.is-focus-mode {
+  background: linear-gradient(180deg, #34D399 0%, #059669 100%);
 }
 
 /* ردیف‌های تعاملی پیشرفت بر اساس پوشه‌ها */
@@ -3492,14 +4316,27 @@ body.theme-light .heatmap-cell.is-today {
 }
 
 body.theme-light .stats-folder-row {
-  background: rgba(15, 23, 42, 0.028);
-  border-color: rgba(15, 23, 42, 0.05);
+  background: #F3F4F6;
+  border-color: rgba(17, 19, 23, 0.055);
+}
+
+body.theme-light .stats-folder-row .liquid-bar-track {
+  background: rgba(17, 19, 23, 0.08);
+}
+
+body.theme-light .stats-folder-row .liquid-bar-fill {
+  background: linear-gradient(90deg, #272B36, #111317);
 }
 
 @media (hover: hover) {
   .stats-folder-row:hover {
     border-color: rgba(var(--mint-accent-rgb), 0.34);
     background: rgba(var(--mint-accent-rgb), 0.065);
+  }
+
+  body.theme-light .stats-folder-row:hover {
+    border-color: rgba(17, 19, 23, 0.16);
+    background: #FFFFFF;
   }
 }
 
@@ -3534,8 +4371,8 @@ body.theme-light .stats-folder-row {
 }
 
 body.theme-light .radar-stage-box {
-  background: radial-gradient(circle at 50% 50%, rgba(var(--mint-accent-rgb), 0.06) 0%, rgba(242, 242, 247, 0.92) 75%);
-  border-color: rgba(0, 0, 0, 0.05);
+  background: radial-gradient(circle at 50% 50%, rgba(17, 19, 23, 0.03) 0%, #F3F4F6 76%);
+  border-color: rgba(17, 19, 23, 0.06);
 }
 
 .radar-grid-line {
@@ -3543,7 +4380,7 @@ body.theme-light .radar-stage-box {
 }
 
 body.theme-light .radar-grid-line {
-  stroke: rgba(0, 0, 0, 0.10);
+  stroke: rgba(17, 19, 23, 0.10);
 }
 
 .radar-node-core {
@@ -3554,25 +4391,100 @@ body.theme-light .radar-grid-line {
 
 body.theme-light .radar-node-core {
   fill: #FFFFFF;
+  stroke: #111317;
 }
 
+body.theme-light #smart-radar-polygon {
+  stroke: #111317;
+}
+
+/* کپسول‌های ۴ محور رادار با متریال ۴لایه Liquid Glass و انتخاب مشکی پرکنتراست در تم روز */
 .radar-axis-pill {
+  background: var(--lg-lens-bg-strong) !important;
+  border: 1px solid var(--lg-lens-border) !important;
+  box-shadow: var(--lg-lens-shadow);
   transition:
     transform calc(0.32s * var(--motion-scale)) var(--spring-curve),
-    background-color 0.18s ease,
-    border-color 0.18s ease;
+    background 0.18s ease,
+    border-color 0.18s ease,
+    color 0.18s ease;
+}
+
+body.gpu-tier-performance .radar-axis-pill {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--lg-lens-solid-fallback) !important;
+  border-color: var(--lg-lens-solid-border) !important;
 }
 
 @media (hover: hover) {
   .radar-axis-pill:hover {
-    border-color: rgba(var(--mint-accent-rgb), 0.35);
-    background-color: rgba(var(--mint-accent-rgb), 0.10);
+    border-color: rgba(var(--mint-accent-rgb), 0.35) !important;
+  }
+
+  body.theme-light .radar-axis-pill:hover {
+    border-color: rgba(17, 19, 23, 0.22) !important;
   }
 }
 
 .radar-axis-pill.is-selected {
-  background: rgba(var(--mint-accent-rgb), 0.18) !important;
-  border-color: rgba(var(--mint-accent-rgb), 0.52) !important;
+  background: rgba(var(--mint-accent-rgb), 0.20) !important;
+  border-color: rgba(var(--mint-accent-rgb), 0.56) !important;
+}
+
+body.theme-light .radar-axis-pill .sf-icon,
+body.theme-light .radar-axis-pill .text-\[\#7fd5d8\] {
+  color: #111317 !important;
+}
+
+body.theme-light .radar-axis-pill.is-selected {
+  background: #111317 !important;
+  border-color: #111317 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 16px -6px rgba(17, 19, 23, 0.36);
+}
+
+body.theme-light .radar-axis-pill.is-selected .sf-icon,
+body.theme-light .radar-axis-pill.is-selected span {
+  color: #FFFFFF !important;
+}
+
+body.theme-light #radar-dominant-badge {
+  background-color: #111317 !important;
+  border-color: #111317 !important;
+  color: #FFFFFF !important;
+}
+
+body.theme-light #radar-dominant-badge .sf-icon {
+  color: #34D399 !important;
+}
+
+body.theme-light #radar-insight-box {
+  background-color: #F3F4F6 !important;
+  border-color: rgba(17, 19, 23, 0.06) !important;
+}
+
+body.theme-light #radar-insight-title {
+  color: #111317 !important;
+}
+
+body.theme-light #radar-reset-axis-btn {
+  background: var(--lg-lens-bg) !important;
+  border: 1px solid var(--lg-lens-border) !important;
+  box-shadow: var(--lg-lens-shadow);
+  color: #111317 !important;
+}
+
+body.theme-light #radar-matched-tasks [data-radar-quick] {
+  background-color: #FFFFFF !important;
+  border-color: rgba(17, 19, 23, 0.075) !important;
+  color: #374151 !important;
+  box-shadow: 0 2px 6px -3px rgba(15, 23, 42, 0.08);
+}
+
+body.theme-light #radar-matched-tasks [data-radar-quick] .sf-icon,
+body.theme-light #radar-matched-tasks [data-radar-quick] strong {
+  color: #111317 !important;
 }
 
 /* ==================== ذرات جشن، جابه‌جایی تب‌ها، پالس اعداد و حریم خصوصی ==================== */
@@ -3702,17 +4614,17 @@ body.theme-light .radar-node-core {
   background-color: rgba(var(--mint-accent-rgb), 0.30) !important;
 }
 
-/* ==================== نگاشت کامل رنگ‌های تم روز (Light Mode Overrides) ==================== */
+/* ==================== نگاشت کامل رنگ‌های تم روز (Light Mode Overrides — مونوکروم سرامیکی بالغ) ==================== */
 body.theme-light .text-white {
-  color: #000000 !important;
+  color: #111317 !important;
 }
 body.theme-light .text-slate-200,
 body.theme-light .text-slate-300 {
-  color: #3C3C43 !important;
+  color: #374151 !important;
 }
 body.theme-light .text-slate-400,
 body.theme-light .text-\[\#93a3a5\] {
-  color: #8E8E93 !important;
+  color: #6B7280 !important;
 }
 body.theme-light .text-\[\#7fd5d8\] {
   color: var(--mint-accent) !important;
@@ -4001,7 +4913,6 @@ body.theme-light .focus-min-chip.bg-\[\#7fd5d8\] {
   overflow: visible;
   transform: translate3d(-50%, 0, 0);
   filter: var(--island-drop-shadow);
-  will-change: opacity;
   transition: none;
 }
 
@@ -4112,7 +5023,6 @@ body.island-legacy-box .island-metaball-stage {
   --island-inset-b: var(--island-closed-inset-b);
   --island-radius: 22px;
   contain: layout style;
-  will-change: transform, opacity, --island-inset-x, --island-inset-b, --island-radius;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   opacity: 1;
@@ -4150,7 +5060,6 @@ body.island-legacy-box .island-metaball-stage {
   opacity: 0;
   --sat-x: calc(-50% - (var(--split-idle-w) - var(--sat-width)) / 2);
   --sat-y: 0px;
-  will-change: transform, opacity;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   transform: translate3d(var(--sat-x), var(--sat-y), 0) scale3d(0.72, 0.84, 1);
@@ -4251,6 +5160,10 @@ body.theme-light .island-sat-ring-track {
 }
 
 /* وضعیت دوتایی فعال: جابه‌جایی متقارن آیلند اصلی به راست و دایره دوم به چپ */
+.island-stage.has-satellite .island-satellite-shell {
+  will-change: transform, opacity;
+}
+
 .island-stage.has-satellite .obsidian-shell:not(.is-expanded) {
   --island-shift-x: calc((var(--sat-width) + var(--sat-gap)) / 2);
 }
@@ -4393,11 +5306,12 @@ body[data-alive-world="porcelain"] .obsidian-shell.is-expanded .island-gpu-rim {
 }
 
 .obsidian-shell.is-expanded .island-gpu-core {
-  backdrop-filter: var(--lg-blur);
-  -webkit-backdrop-filter: var(--lg-blur);
+  background: var(--lg-lens-bg-strong);
+  backdrop-filter: var(--lg-lens-blur);
+  -webkit-backdrop-filter: var(--lg-lens-blur);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.26),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+    inset 3px -2px 7px rgba(255, 255, 255, 0.14),
+    inset -6px 6px 17px rgba(255, 255, 255, 0.20);
   clip-path: inset(
     1px
     calc(var(--island-inset-x) + 1px)
@@ -4408,9 +5322,16 @@ body[data-alive-world="porcelain"] .obsidian-shell.is-expanded .island-gpu-rim {
 }
 
 body.theme-light .obsidian-shell.is-expanded .island-gpu-core {
+  background: var(--lg-lens-bg-strong);
   box-shadow:
-    inset 0 1px 1.5px rgba(255, 255, 255, 0.96),
-    inset 0 -1px 1px rgba(0, 0, 0, 0.04);
+    inset 3px -2px 7px rgba(255, 255, 255, 0.62),
+    inset -6px 6px 17px rgba(255, 255, 255, 0.88);
+}
+
+body.gpu-tier-performance .obsidian-shell.is-expanded .island-gpu-core {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--island-bg);
 }
 
 .island-specular-sheen {
@@ -4526,6 +5447,14 @@ body.theme-light .obsidian-shell.is-expanded .island-gpu-core {
     opacity calc(0.22s * var(--motion-scale)) ease;
 }
 
+.obsidian-shell.is-expanded,
+.obsidian-shell.is-toast,
+.obsidian-shell.is-island-pulling,
+.obsidian-shell.is-popping,
+.island-stage.is-teardrop-morphing .obsidian-shell {
+  will-change: transform, opacity;
+}
+
 .obsidian-shell.is-expanded {
   pointer-events: auto;
   --island-shift-x: 0px;
@@ -4553,7 +5482,6 @@ body.theme-light .obsidian-shell.is-expanded .island-gpu-core {
   -webkit-touch-callout: none;
   transform-origin: top center;
   transform: translate3d(-50%, 0, 0) scale3d(1, 1, 1);
-  will-change: transform, opacity;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   opacity: 1;
@@ -4649,13 +5577,73 @@ body.island-legacy-box .obsidian-shell.is-expanded {
 }
 
 body.theme-light .island-timer-capsule {
-  background: rgba(0, 0, 0, 0.045);
-  border-color: rgba(0, 0, 0, 0.07);
+  background: rgba(17, 19, 23, 0.048);
+  border-color: rgba(17, 19, 23, 0.065);
+}
+
+body.theme-light #island-timer-pill-group {
+  background: var(--seg-track-bg) !important;
+}
+
+body.theme-light #island-timer-pill-group .focus-min-chip {
+  color: #4B5563 !important;
+}
+
+body.theme-light #island-timer-pill-group .focus-min-chip.is-active {
+  color: #FFFFFF !important;
+}
+
+/* کنترل‌های داخلی داینامیک آیلند باز: دکمه اصلی مشکی پرکنتراست و دکمه‌های کمکی Liquid Glass در تم روز */
+body.theme-light #island-idle-metric,
+body.theme-light #island-smart-badge {
+  color: #111317 !important;
+}
+
+body.theme-light #island-toggle-timer-btn:not(.is-playing) {
+  background: var(--cta-primary-bg) !important;
+  color: var(--cta-primary-text) !important;
+  box-shadow: 0 6px 16px -6px rgba(17, 19, 23, 0.36);
+}
+
+body.theme-light #island-toggle-timer-btn.is-playing {
+  background: var(--lg-lens-bg-strong) !important;
+  color: #111317 !important;
+  border: 1px solid rgba(17, 19, 23, 0.14);
+  box-shadow: var(--lg-lens-shadow);
+}
+
+body.theme-light #island-undo-btn,
+body.theme-light #island-expanded-undo-btn {
+  background-color: #111317 !important;
+  color: #FFFFFF !important;
+}
+
+#island-next-task-btn,
+#island-close-btn,
+#island-reset-timer-btn,
+#island-ambient-cycle-btn {
+  background: var(--lg-lens-bg) !important;
+  border: 1px solid var(--lg-lens-border) !important;
+  box-shadow: var(--lg-lens-shadow);
+  color: var(--island-text) !important;
+}
+
+body.gpu-tier-performance #island-next-task-btn,
+body.gpu-tier-performance #island-close-btn,
+body.gpu-tier-performance #island-reset-timer-btn,
+body.gpu-tier-performance #island-ambient-cycle-btn {
+  background: var(--lg-lens-solid-fallback) !important;
+  border-color: var(--lg-lens-solid-border) !important;
+  box-shadow: none !important;
 }
 
 body.theme-light #island-quick-complete-btn {
-  background-color: rgba(16, 185, 129, 0.14) !important;
-  border-color: rgba(5, 150, 105, 0.32) !important;
+  background: linear-gradient(148deg, rgba(236, 253, 245, 0.88) 0%, rgba(209, 250, 229, 0.65) 100%) !important;
+  border-color: rgba(16, 185, 129, 0.32) !important;
+  box-shadow:
+    inset 2px -1px 5px rgba(255, 255, 255, 0.72),
+    inset -3px 3px 8px rgba(255, 255, 255, 0.86),
+    0 4px 10px -4px rgba(5, 150, 105, 0.16);
   color: #047857 !important;
 }
 
@@ -4768,7 +5756,6 @@ body.theme-light #island-quick-complete-btn {
   opacity: 0;
   pointer-events: none;
   transform: translate3d(0, -6px, 0) scale3d(0.96, 0.96, 1);
-  will-change: transform, opacity;
   transition:
     opacity calc(0.2s * var(--motion-scale)) ease,
     transform calc(0.32s * var(--motion-scale)) var(--island-open-curve),
@@ -4867,24 +5854,24 @@ body.gpu-tier-performance .island-layer.is-content-morphing,
   }
 }
 
-/* ==================== نوار ناوبری شناور پایین (Telegram iOS Style) و دکمه شناور + ==================== */
+/* ==================== نوار ناوبری کپسولی مشکی پرکنتراست (54px ظریف + کپسول سفید بازشونده 1.75) و دکمه شناور + ==================== */
 .tg-bottom-dock {
   position: fixed;
   bottom: calc(14px + env(safe-area-inset-bottom, 0px));
   left: 50%;
   transform: translate3d(-50%, 0, 0);
   z-index: 40;
-  width: min(94vw, 430px);
+  width: min(92vw, 412px);
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   pointer-events: none;
 }
 
 .tg-nav-pill {
   pointer-events: auto;
   flex: 1;
-  height: 58px;
+  height: 54px;
   border-radius: 999px;
   background: var(--lg-dock-bg);
   border: 1px solid var(--lg-border);
@@ -4900,17 +5887,17 @@ body.gpu-tier-performance .island-layer.is-content-morphing,
   touch-action: pan-y;
 }
 
-/* نوبار کپسولی مشکی پرکنتراست با تب فعال بازشونده (Expanding Active Pill — سبک مدرن Home/Place) */
+/* نوبار کپسولی مشکی پرکنتراست با تب فعال سفید بازشونده (Expanding Active Pill — تناسب ظریف Home/Place) */
 .tg-nav-pill[data-nav-style="expanding"] {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 2px;
-  background: rgba(17, 19, 23, 0.92);
+  background: rgba(17, 19, 23, 0.94);
   border: 1px solid rgba(255, 255, 255, 0.10);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.12),
-    0 14px 32px -8px rgba(15, 23, 42, 0.34);
+    0 14px 32px -8px rgba(15, 23, 42, 0.36);
 }
 
 body.theme-light .tg-nav-pill[data-nav-style="expanding"] {
@@ -4934,10 +5921,9 @@ body.gpu-tier-performance .tg-nav-pill {
   width: calc(25% - 2px);
   height: calc(100% - 10px);
   z-index: 0;
-  will-change: transform, width;
   transition:
-    transform calc(0.42s * var(--motion-scale)) var(--spring-curve),
-    width calc(0.38s * var(--motion-scale)) var(--spring-curve);
+    transform calc(0.38s * var(--motion-scale)) var(--spring-curve),
+    width calc(0.34s * var(--motion-scale)) var(--spring-curve);
   pointer-events: none;
 }
 
@@ -4962,11 +5948,10 @@ body.gpu-tier-performance .tg-nav-pill {
   height: 100%;
   border-radius: 999px;
   background: #FFFFFF;
-  border: 1px solid rgba(255, 255, 255, 0.90);
+  border: 1px solid rgba(255, 255, 255, 0.94);
   box-shadow: 0 3px 10px -2px rgba(0, 0, 0, 0.24);
   transform-origin: center;
-  will-change: transform;
-  --stretch-x: 1.10;
+  --stretch-x: 1.09;
   --squash-y: 0.94;
   transition: transform 0.16s var(--ios-decelerate), background-color 0.16s ease, border-color 0.16s ease;
 }
@@ -4976,7 +5961,7 @@ body.gpu-tier-performance .tg-nav-pill {
     transform: scale3d(1, 1, 1);
   }
   32% {
-    transform: scale3d(var(--stretch-x, 1.12), var(--squash-y, 0.93), 1);
+    transform: scale3d(var(--stretch-x, 1.10), var(--squash-y, 0.93), 1);
   }
   68% {
     transform: scale3d(0.97, 1.02, 1);
@@ -4986,8 +5971,13 @@ body.gpu-tier-performance .tg-nav-pill {
   }
 }
 
+.tg-nav-indicator-blob.is-stretching,
+.tg-nav-indicator-blob.is-scrubbing-blob {
+  will-change: transform;
+}
+
 .tg-nav-indicator-blob.is-stretching {
-  animation: liquidPillStretchX calc(0.38s * var(--motion-scale)) var(--spring-curve);
+  animation: liquidPillStretchX calc(0.36s * var(--motion-scale)) var(--spring-curve);
 }
 
 /* کشسانی نرم و خوانا زیر آیکون‌ها هنگام کشیدن انگشت روی نوبار */
@@ -5002,21 +5992,12 @@ body.gpu-tier-performance .tg-nav-pill {
   transition: transform 0.08s linear, background-color 0.12s ease;
 }
 
-.tg-nav-btn.is-scrub-target {
-  color: var(--mint-accent);
-  transform: scale3d(1.09, 1.09, 1) translate3d(0, -1px, 0);
-}
-
-.tg-nav-btn.is-scrub-target svg {
-  filter: drop-shadow(0 0 6px rgba(var(--mint-accent-rgb), 0.40));
-}
-
 @keyframes navIconSpring {
   0% {
     transform: scale3d(1, 1, 1) translate3d(0, 0, 0);
   }
   38% {
-    transform: scale3d(1.14, 1.14, 1) translate3d(0, -1px, 0);
+    transform: scale3d(1.13, 1.13, 1) translate3d(0, -1px, 0);
   }
   72% {
     transform: scale3d(0.96, 0.96, 1) translate3d(0, 0.5px, 0);
@@ -5036,19 +6017,19 @@ body.gpu-tier-performance .tg-nav-pill {
   flex: 1 1 0;
   height: 100%;
   gap: 0;
-  padding: 0 8px;
+  padding: 0 7px;
   color: rgba(255, 255, 255, 0.72);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 800;
   border-radius: 999px;
   white-space: nowrap;
   cursor: pointer;
   transition:
-    flex-grow calc(0.40s * var(--motion-scale)) var(--spring-curve),
+    flex-grow calc(0.36s * var(--motion-scale)) var(--spring-curve),
     color 0.20s ease,
-    gap calc(0.28s * var(--motion-scale)) ease,
-    padding calc(0.30s * var(--motion-scale)) ease,
-    transform 0.24s var(--spring-curve);
+    gap calc(0.24s * var(--motion-scale)) ease,
+    padding calc(0.26s * var(--motion-scale)) ease,
+    transform 0.22s var(--spring-curve);
 }
 
 .tg-nav-label {
@@ -5059,15 +6040,15 @@ body.gpu-tier-performance .tg-nav-pill {
   white-space: nowrap;
   transform: translate3d(4px, 0, 0);
   transition:
-    max-width calc(0.32s * var(--motion-scale)) var(--ios-decelerate),
-    opacity calc(0.14s * var(--motion-scale)) ease,
-    transform calc(0.24s * var(--motion-scale)) var(--ios-decelerate);
+    max-width calc(0.28s * var(--motion-scale)) var(--ios-decelerate),
+    opacity calc(0.12s * var(--motion-scale)) ease,
+    transform calc(0.22s * var(--motion-scale)) var(--ios-decelerate);
 }
 
 .tg-nav-btn.is-active {
-  flex: 2.15 1 0;
-  gap: 6px;
-  padding: 0 15px;
+  flex: 1.75 1 0;
+  gap: 5px;
+  padding: 0 12px;
   color: #111317 !important;
 }
 
@@ -5076,13 +6057,13 @@ body.gpu-tier-performance .tg-nav-pill {
 }
 
 .tg-nav-btn.is-active .tg-nav-label {
-  max-width: 82px;
+  max-width: 72px;
   opacity: 1;
   transform: translate3d(0, 0, 0);
   transition:
-    max-width calc(0.38s * var(--motion-scale)) var(--spring-curve),
-    opacity calc(0.22s * var(--motion-scale)) ease calc(0.06s * var(--motion-scale)),
-    transform calc(0.32s * var(--motion-scale)) var(--spring-curve) calc(0.04s * var(--motion-scale));
+    max-width calc(0.34s * var(--motion-scale)) var(--spring-curve),
+    opacity calc(0.20s * var(--motion-scale)) ease calc(0.05s * var(--motion-scale)),
+    transform calc(0.30s * var(--motion-scale)) var(--spring-curve) calc(0.03s * var(--motion-scale));
 }
 
 .tg-nav-btn.is-active svg {
@@ -5101,18 +6082,18 @@ body.gpu-tier-performance .tg-nav-pill {
 
 .tg-nav-btn.is-bouncing svg,
 .rail-nav-btn.is-bouncing svg {
-  animation: navIconSpring calc(0.38s * var(--motion-scale)) var(--spring-curve);
+  animation: navIconSpring calc(0.36s * var(--motion-scale)) var(--spring-curve);
 }
 
 .tg-nav-btn:active {
   transform: scale3d(0.94, 0.94, 1);
 }
 
-/* دکمه شناور + دایره‌ای هماهنگ با نوبار مشکی (مشکی یکدست در تم روز با آیکون سفید و سایه نرم) */
+/* دکمه شناور + دایره‌ای ۵۴px هم‌تراز با نوبار مشکی */
 .tg-fab-add {
   pointer-events: auto;
-  width: 58px;
-  height: 58px;
+  width: 54px;
+  height: 54px;
   border-radius: 999px;
   background: linear-gradient(135deg, var(--mint-accent) 0%, var(--mint-accent-strong) 100%);
   border: 1px solid rgba(255, 255, 255, 0.18);
@@ -5200,7 +6181,7 @@ body.theme-light .tg-fab-add {
   animation: fabIconRotatePop calc(0.42s * var(--motion-scale)) var(--spring-curve);
 }
 
-/* ==================== پروفایل، ردیف‌های تنظیمات و سوئیچ‌های فنری (Telegram Settings Style) ==================== */
+/* ==================== پروفایل، ردیف‌های تنظیمات و سوئیچ‌های فنری (Flagship Light Monochrome + Liquid Glass) ==================== */
 .avatar-surface {
   background: rgba(142, 142, 147, 0.16);
   border: none;
@@ -5215,53 +6196,106 @@ body.theme-light .tg-fab-add {
 }
 
 body.theme-light .avatar-surface {
-  background: #E5E5EA;
+  background: #E5E7EB;
   border: none;
   box-shadow: none;
 }
 
-/* ==================== تنظیمات فضایی HyperOS 4 × iOS 27 (کارت پروفایل، کاشی‌های بنتو و گالری دنیاهای Alive) ==================== */
+/* ==================== تنظیمات فضایی HyperOS 4 × iOS 27 (نوار ابزار Liquid Glass، کارت پروفایل، بنتو و گالری Alive) ==================== */
 .settings-hero-topbar {
   padding: 2px 2px 2px;
 }
 
+/* نوار ابزار ۴دکمه‌ای بالای تنظیمات با متریال ۴لایه Liquid Glass */
 .settings-top-actions {
   height: 40px;
   padding: 0 5px;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--card-fresnel-shadow);
+  background: var(--lg-lens-bg) !important;
+  border: 1px solid var(--lg-lens-border) !important;
+  backdrop-filter: var(--lg-lens-blur);
+  -webkit-backdrop-filter: var(--lg-lens-blur);
+  box-shadow: var(--lg-lens-shadow) !important;
+}
+
+body.gpu-tier-performance .settings-top-actions {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--lg-lens-solid-fallback) !important;
+  border-color: var(--lg-lens-solid-border) !important;
+}
+
+body.theme-light .settings-top-actions button {
+  color: #111317 !important;
+}
+
+body.theme-light .settings-top-actions button:hover {
+  background-color: rgba(17, 19, 23, 0.08) !important;
+}
+
+body.theme-light #tg-top-cleanup-btn:hover {
+  background-color: rgba(225, 29, 72, 0.10) !important;
+  color: #BE123C !important;
 }
 
 /* کارت پروفایل شیشه‌ای بزرگ */
 .settings-profile-card {
   position: relative;
   overflow: hidden;
+  border-radius: 24px;
   background:
     radial-gradient(240px circle at 100% 0%, rgba(var(--mint-accent-rgb), 0.09) 0%, transparent 66%),
     var(--glass-bg);
 }
 
 body.theme-light .settings-profile-card {
-  background:
-    radial-gradient(240px circle at 100% 0%, rgba(var(--mint-accent-rgb), 0.08) 0%, transparent 66%),
-    var(--glass-bg);
+  background: #FFFFFF;
+  border-color: rgba(17, 19, 23, 0.06);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 8px 24px -12px rgba(15, 23, 42, 0.09),
+    0 0 0 0.5px rgba(17, 19, 23, 0.045);
 }
 
 .settings-profile-avatar-ring {
   box-shadow: 0 0 0 2px rgba(var(--mint-accent-rgb), 0.24);
 }
 
+body.theme-light .settings-profile-avatar-ring {
+  box-shadow: 0 0 0 2px rgba(17, 19, 23, 0.09);
+}
+
+body.theme-light #tg-profile-avatar-btn > span.bg-\[\#7fd5d8\] {
+  background-color: #111317 !important;
+  color: #FFFFFF !important;
+}
+
+/* دکمه ویرایش پروفایل با متریال ۴لایه Liquid Glass */
 .settings-profile-edit-btn {
+  background: var(--lg-lens-bg-strong) !important;
+  border: 1px solid var(--lg-lens-border) !important;
+  box-shadow: var(--lg-lens-shadow);
+  color: var(--text-main) !important;
   transition:
     transform calc(0.26s * var(--motion-scale)) var(--spring-curve),
-    background-color 0.2s ease,
+    background 0.2s ease,
     border-color 0.2s ease;
+}
+
+body.gpu-tier-performance .settings-profile-edit-btn {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--lg-lens-solid-fallback) !important;
+  border-color: var(--lg-lens-solid-border) !important;
 }
 
 @media (hover: hover) {
   .settings-profile-edit-btn:hover {
-    border-color: rgba(var(--mint-accent-rgb), 0.34);
+    background: var(--lg-lens-bg-strong) !important;
+    border-color: rgba(var(--mint-accent-rgb), 0.34) !important;
+  }
+
+  body.theme-light .settings-profile-edit-btn:hover {
+    border-color: rgba(17, 19, 23, 0.18) !important;
   }
 }
 
@@ -5271,8 +6305,12 @@ body.theme-light .settings-profile-card {
 }
 
 body.theme-light .settings-mini-metric {
-  background: rgba(15, 23, 42, 0.035);
-  border-color: rgba(15, 23, 42, 0.05);
+  background: #F3F4F6;
+  border-color: rgba(17, 19, 23, 0.055);
+}
+
+body.theme-light #settings-profile-tasks-count {
+  color: #111317 !important;
 }
 
 /* کاشی‌های بنتو استودیو و تنظیمات سریع سه‌تایی */
@@ -5296,6 +6334,10 @@ body.theme-light .settings-mini-metric {
     transform: translate3d(0, -1px, 0);
   }
 
+  body.theme-light .settings-bento-tile:hover {
+    border-color: rgba(17, 19, 23, 0.16);
+  }
+
   .settings-bento-tile:hover .tg-icon-circle {
     transform: scale(1.06);
   }
@@ -5311,22 +6353,53 @@ body.theme-light .settings-mini-metric {
 }
 
 body.theme-light .settings-island-mini-badge {
-  background: rgba(15, 23, 42, 0.06) !important;
-  border-color: rgba(15, 23, 42, 0.08) !important;
+  background: #111317 !important;
+  border-color: rgba(17, 19, 23, 0.12) !important;
+}
+
+body.theme-light .settings-island-mini-badge > span:first-child {
+  background-color: #34D399 !important;
 }
 
 body.theme-light .settings-island-mini-badge > span:last-child {
-  background-color: rgba(15, 23, 42, 0.24) !important;
+  background-color: rgba(255, 255, 255, 0.55) !important;
 }
 
-/* تیترهای گروه‌ها در تنظیمات */
+/* تیترهای گروه‌ها و مقادیر متنی در تب تنظیمات (تم روز: مونوکروم بالغ بدون نشت فیروزه‌ای) */
 .settings-group-label,
 #tg-settings-main > div > span.text-\[\#7fd5d8\],
 body.theme-light .settings-group-label,
 body.theme-light #tg-settings-main > div > span.text-\[\#7fd5d8\] {
   color: var(--text-muted) !important;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
+}
+
+body.theme-light #tg-val-appearance-summary,
+body.theme-light #tg-val-island-summary,
+body.theme-light #tg-val-notif-permission,
+body.theme-light #tg-val-exact-alarm,
+body.theme-light #tg-val-folders-count,
+body.theme-light #tg-val-storage-size,
+body.theme-light #tg-val-app-update,
+body.theme-light #tg-row-test-notif > span:last-child,
+body.theme-light #tg-day-night-label,
+body.theme-light #tg-val-gpu-mode,
+body.theme-light #tg-val-alive-world,
+body.theme-light #tg-val-motion-profile,
+body.theme-light #card-radius-val {
+  color: #374151 !important;
+}
+
+body.theme-light #daily-reminder-time-input {
+  color: #111317 !important;
+  background-color: #F3F4F6 !important;
+  border: 1px solid rgba(17, 19, 23, 0.08) !important;
+}
+
+body.theme-light #tg-appearance-subpage span.text-\[\#7fd5d8\],
+body.theme-light #tg-island-subpage span.text-\[\#7fd5d8\] {
+  color: #4B5563 !important;
 }
 
 /* ==================== گالری افقی ۴ دنیای زنده (Alive Worlds Gallery) ==================== */
@@ -5356,16 +6429,16 @@ body.theme-light #tg-settings-main > div > span.text-\[\#7fd5d8\] {
 }
 
 body.theme-light .alive-world-card {
-  background: rgba(15, 23, 42, 0.03) !important;
-  border-color: rgba(15, 23, 42, 0.07) !important;
+  background: #F3F4F6 !important;
+  border-color: rgba(17, 19, 23, 0.065) !important;
 }
 
 body.theme-light .alive-world-card.is-selected {
-  background: rgba(var(--mint-accent-rgb), 0.11) !important;
-  border-color: var(--mint-accent) !important;
+  background: #FFFFFF !important;
+  border-color: #111317 !important;
   box-shadow:
-    0 0 0 1px rgba(var(--mint-accent-rgb), 0.22),
-    0 8px 18px -10px rgba(var(--mint-accent-rgb), 0.30);
+    0 0 0 1px #111317,
+    0 10px 22px -10px rgba(15, 23, 42, 0.22);
 }
 
 .alive-world-preview {
@@ -5421,9 +6494,9 @@ body.theme-light .alive-world-card.is-selected {
 
 .world-preview-porcelain {
   background:
-    radial-gradient(64px circle at 85% 0%, rgba(13, 148, 136, 0.14) 0%, transparent 72%),
-    #EEF2F7;
-  border-color: rgba(15, 23, 42, 0.09);
+    radial-gradient(64px circle at 85% 0%, rgba(17, 19, 23, 0.06) 0%, transparent 72%),
+    #F3F4F6;
+  border-color: rgba(17, 19, 23, 0.09);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
@@ -5433,8 +6506,12 @@ body.theme-light .alive-world-card.is-selected {
 }
 
 .world-preview-porcelain .alive-mini-card {
-  background: #FFFFFF;
-  border: 0.5px solid rgba(15, 23, 42, 0.08);
+  background: #111317;
+  border: 0.5px solid rgba(255, 255, 255, 0.10);
+}
+
+.world-preview-porcelain .alive-mini-card > span:last-child {
+  background-color: rgba(255, 255, 255, 0.45) !important;
 }
 
 /* حفظ کنتراست پیش‌نمایش کارت‌های تیره حتی زمانی که حالت روشن فعال است */
@@ -5450,6 +6527,25 @@ body.theme-light .world-preview-aurora .alive-mini-card > span:last-child {
 
 .settings-subpage-header {
   min-height: 36px;
+}
+
+/* دکمه‌های بازگشت در زیرصفحات تنظیمات با متریال ۴لایه Liquid Glass */
+#tg-appearance-back-btn,
+#tg-island-back-btn {
+  background: var(--lg-lens-bg) !important;
+  border: 1px solid var(--lg-lens-border) !important;
+  backdrop-filter: var(--lg-lens-blur);
+  -webkit-backdrop-filter: var(--lg-lens-blur);
+  box-shadow: var(--lg-lens-shadow) !important;
+  color: var(--text-main) !important;
+}
+
+body.gpu-tier-performance #tg-appearance-back-btn,
+body.gpu-tier-performance #tg-island-back-btn {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--lg-lens-solid-fallback) !important;
+  border-color: var(--lg-lens-solid-border) !important;
 }
 
 @media (max-width: 385px) {
@@ -5501,7 +6597,7 @@ body.theme-light .world-preview-aurora .alive-mini-card > span:last-child {
 
 body.theme-light #tab-view-settings .divide-y > .tg-settings-row + .tg-settings-row::before,
 body.theme-light #composer-shutter-sheet .divide-y > .tg-settings-row + .tg-settings-row::before {
-  background-color: rgba(0, 0, 0, 0.07);
+  background-color: rgba(17, 19, 23, 0.065);
 }
 
 .tg-settings-row:hover {
@@ -5513,7 +6609,7 @@ body.theme-light #composer-shutter-sheet .divide-y > .tg-settings-row + .tg-sett
   transform: scale3d(0.992, 0.992, 1);
 }
 
-/* قاب مربعِ گوشه‌گرد (Squircle 29x29px) یکپارچه به سبک iOS 27 و تلگرام با لبه نوری ظریف */
+/* قاب مربعِ گوشه‌گرد (Squircle 29x29px) — رنگی شیشه‌ای در دنیاهای شب و مونوکروم سرامیکی بالغ در تم روز */
 .tg-icon-circle {
   position: relative;
   width: 29px;
@@ -5529,7 +6625,7 @@ body.theme-light #composer-shutter-sheet .divide-y > .tg-settings-row + .tg-sett
     inset 0 1px 0.5px rgba(255, 255, 255, 0.34),
     inset 0 -1px 1px rgba(0, 0, 0, 0.16),
     0 1px 2px rgba(0, 0, 0, 0.16);
-  transition: transform 0.28s var(--spring-curve), filter 0.2s ease;
+  transition: transform 0.28s var(--spring-curve), filter 0.2s ease, background-color 0.2s ease;
 }
 
 .tg-icon-circle > svg {
@@ -5540,11 +6636,23 @@ body.theme-light #composer-shutter-sheet .divide-y > .tg-settings-row + .tg-sett
   pointer-events: none;
 }
 
-body.theme-light .tg-icon-circle {
-  color: #FFFFFF !important;
-  box-shadow:
-    inset 0 1px 0.5px rgba(255, 255, 255, 0.42),
-    0 1px 2.5px rgba(15, 23, 42, 0.14);
+/* حذف شلوغی رنگین‌کمانی ۱۲ آیکون در تم روز تنظیمات -> سرامیکی تک‌رنگ گرافیتی بالغ */
+body.theme-light #tab-view-settings .tg-icon-circle {
+  background-color: rgba(17, 19, 23, 0.065) !important;
+  color: #111317 !important;
+  border: 1px solid rgba(17, 19, 23, 0.065);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+/* حفظ ته‌رنگ هشدار لطیف فقط برای ردیف پاک‌سازی داده‌ها */
+body.theme-light #tab-view-settings #tg-row-cleanup .tg-icon-circle {
+  background-color: rgba(225, 29, 72, 0.10) !important;
+  color: #BE123C !important;
+  border-color: rgba(225, 29, 72, 0.16);
+}
+
+body.theme-light #tab-view-settings #tg-row-cleanup .text-sm {
+  color: #BE123C !important;
 }
 
 @media (hover: hover) {
@@ -5604,9 +6712,9 @@ body.theme-light .sf-accent-indigo {
 }
 
 body.theme-light .ui-badge-icon {
-  background-color: rgba(var(--mint-accent-rgb), 0.12) !important;
-  border-color: rgba(var(--mint-accent-rgb), 0.22);
-  color: var(--mint-accent) !important;
+  background-color: rgba(17, 19, 23, 0.06) !important;
+  border-color: rgba(17, 19, 23, 0.075);
+  color: #111317 !important;
   box-shadow: none;
 }
 
@@ -5654,7 +6762,6 @@ body.theme-light .accent-swatch-well {
   background-color: #FFFFFF;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
   transform-origin: center;
-  will-change: transform;
   transition: transform calc(0.32s * var(--motion-scale)) var(--spring-curve);
   transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
 }
@@ -5702,10 +6809,12 @@ body.theme-light .accent-swatch-well {
 }
 
 .tg-switch-knob.is-morphing-on {
+  will-change: transform;
   animation: tgKnobMorphOn calc(0.36s * var(--motion-scale)) var(--spring-curve);
 }
 
 .tg-switch-knob.is-morphing-off {
+  will-change: transform;
   animation: tgKnobMorphOff calc(0.36s * var(--motion-scale)) var(--spring-curve);
 }
 
@@ -5727,6 +6836,11 @@ body.theme-light .accent-swatch-well {
 
 body.theme-light .appearance-island-preview {
   box-shadow: 0 4px 12px -3px rgba(15, 23, 42, 0.12);
+}
+
+body.theme-light #tg-appearance-subpage .liquid-card .bg-\[\#7fd5d8\] {
+  background-color: #111317 !important;
+  color: #FFFFFF !important;
 }
 
 .island-sep-card-btn {
@@ -5761,28 +6875,42 @@ body.theme-light .appearance-island-preview {
 }
 
 body.theme-light .island-sep-card-btn {
-  background: rgba(118, 118, 128, 0.06) !important;
-  border-color: rgba(0, 0, 0, 0.06) !important;
+  background: #F3F4F6 !important;
+  border-color: rgba(17, 19, 23, 0.065) !important;
 }
 
 body.theme-light .island-sep-card-btn.is-selected {
-  background: rgba(var(--mint-accent-rgb), 0.12) !important;
-  border-color: var(--mint-accent) !important;
-  box-shadow: 0 0 0 1px rgba(var(--mint-accent-rgb), 0.20);
+  background: #FFFFFF !important;
+  border-color: #111317 !important;
+  box-shadow:
+    0 0 0 1px #111317,
+    0 8px 20px -10px rgba(15, 23, 42, 0.20);
+}
+
+body.theme-light .motion-profile-card-btn.is-selected .ui-badge-icon {
+  background-color: #111317 !important;
+  border-color: #111317 !important;
+  color: #FFFFFF !important;
 }
 
 body.theme-light .island-sep-preview-box {
-  background: rgba(118, 118, 128, 0.12);
+  background: rgba(17, 19, 23, 0.07);
   color: #ffffff;
 }
 
 body.theme-light .island-sep-card-btn.is-selected .island-sep-preview-box {
-  background: rgba(var(--mint-accent-rgb), 0.16);
+  background: #111317;
   color: #ffffff;
 }
 
 body.theme-light .island-sep-preview-box svg {
   filter: drop-shadow(0 2px 4px rgba(15, 23, 42, 0.14));
+}
+
+body.theme-light #tg-island-demo-btn {
+  background: var(--cta-primary-bg) !important;
+  color: var(--cta-primary-text) !important;
+  box-shadow: var(--cta-primary-shadow);
 }
 
 #tg-island-demo-btn.is-demo-running {
@@ -5893,6 +7021,9 @@ body.theme-light [id$="-modal"] {
 
 .sheet-animate {
   animation: sheetSlideUpMobile calc(0.46s * var(--motion-scale)) var(--sheet-curve) both;
+}
+
+[id$="-modal"]:not(.hidden) .sheet-animate {
   will-change: transform;
 }
 
@@ -5922,8 +7053,8 @@ body[data-alive-world="aurora"] #task-composer-modal {
 
 body.theme-light #task-composer-modal,
 body[data-alive-world="porcelain"] #task-composer-modal {
-  --composer-sheet-bg: rgba(238, 242, 247, 0.95);
-  --composer-sheet-solid: #EEF2F7;
+  --composer-sheet-bg: rgba(243, 244, 246, 0.96);
+  --composer-sheet-solid: #F3F4F6;
   --composer-card-bg: #FFFFFF;
 }
 
@@ -6120,15 +7251,54 @@ body[data-alive-world="porcelain"] #task-composer-modal {
 }
 
 .composer-glass-capsule {
-  background: rgba(118, 118, 128, 0.18);
-  border: 0.5px solid rgba(255, 255, 255, 0.12);
+  background: var(--lg-lens-bg);
+  border: 1px solid var(--lg-lens-border);
+  box-shadow: var(--lg-lens-shadow);
+  color: var(--text-main);
+}
+
+body.gpu-tier-performance .composer-glass-capsule {
+  background: var(--lg-lens-solid-fallback);
+  border-color: var(--lg-lens-solid-border);
   box-shadow: none;
 }
 
-body.theme-light .composer-glass-capsule {
-  background: rgba(118, 118, 128, 0.12);
-  border: 0.5px solid rgba(0, 0, 0, 0.04);
-  box-shadow: none;
+/* یکپارچه‌سازی تم روز در شیت کار جدید (آیکون‌های سرامیکی، سوییچر روز مشکی و دکمه ثبت مشکی پرکنتراست) */
+body.theme-light #composer-shutter-sheet .tg-icon-circle {
+  background-color: rgba(17, 19, 23, 0.065) !important;
+  color: #111317 !important;
+  border: 1px solid rgba(17, 19, 23, 0.065);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+body.theme-light #composer-day-pill-group {
+  background: var(--seg-track-bg) !important;
+  border-color: var(--seg-track-border) !important;
+}
+
+body.theme-light #composer-day-pill-group .composer-day-chip {
+  color: #4B5563 !important;
+}
+
+body.theme-light #composer-day-pill-group .composer-day-chip.is-active {
+  color: #FFFFFF !important;
+}
+
+body.theme-light #composer-val-category,
+body.theme-light #composer-add-option-btn,
+body.theme-light #composer-subtasks-badge {
+  color: #111317 !important;
+}
+
+body.theme-light #composer-reminder-time-input {
+  color: #111317 !important;
+  background-color: #F3F4F6 !important;
+  border: 1px solid rgba(17, 19, 23, 0.08) !important;
+}
+
+body.theme-light #composer-smart-detect-badges > span {
+  background-color: rgba(17, 19, 23, 0.07) !important;
+  color: #111317 !important;
 }
 
 #composer-leading-btn .icon-close {
@@ -6191,11 +7361,128 @@ body.theme-light .composer-glass-capsule {
   transform: none !important;
 }
 
+body.theme-light .composer-submit-pill:not(:disabled) {
+  background: var(--cta-primary-bg) !important;
+  color: var(--cta-primary-text) !important;
+  box-shadow: var(--cta-primary-shadow);
+}
+
 body.theme-light .composer-submit-pill:disabled {
-  background: rgba(118, 118, 128, 0.12);
-  color: #8E8E93;
+  background: rgba(17, 19, 23, 0.08);
+  color: #9CA3AF;
   border: none;
   box-shadow: none;
+}
+
+/* ==================== یکپارچه‌سازی کامل هر ۸ مودال با تم روز پرکنتراست و دکمه‌های Liquid Glass ==================== */
+
+/* دکمه‌های بستن و کنترل‌های دایره‌ای هدر همه مودال‌ها با متریال ۴لایه Liquid Glass */
+[id^="close-"][id$="-modal"],
+#note-editor-pin-btn,
+#clear-notebook-search-btn,
+#edit-task-clear-reminder-btn,
+#composer-clear-reminder-btn {
+  background: var(--lg-lens-bg) !important;
+  border: 1px solid var(--lg-lens-border) !important;
+  box-shadow: var(--lg-lens-shadow);
+  color: var(--text-main) !important;
+}
+
+body.gpu-tier-performance [id^="close-"][id$="-modal"],
+body.gpu-tier-performance #note-editor-pin-btn,
+body.gpu-tier-performance #clear-notebook-search-btn,
+body.gpu-tier-performance #edit-task-clear-reminder-btn,
+body.gpu-tier-performance #composer-clear-reminder-btn {
+  background: var(--lg-lens-solid-fallback) !important;
+  border-color: var(--lg-lens-solid-border) !important;
+  box-shadow: none !important;
+}
+
+/* دکمه‌های اصلی CTA در تمام مودال‌ها -> مشکی پرکنتراست (#111317) با متن سفید در تم روز */
+body.theme-light #notebook-new-note-btn,
+body.theme-light #note-editor-form button[type="submit"],
+body.theme-light #profile-form button[type="submit"],
+body.theme-light #copy-sync-code-btn,
+body.theme-light #task-edit-form button[type="submit"],
+body.theme-light #add-subtask-btn,
+body.theme-light #custom-folder-form button[type="submit"] {
+  background-color: var(--cta-primary-bg) !important;
+  border-color: var(--cta-primary-bg) !important;
+  color: var(--cta-primary-text) !important;
+  box-shadow: var(--cta-primary-shadow);
+}
+
+/* دکمه‌های انتخاب فعال (روز، پوشه، تگ، سنجاق) در مودال‌ها در تم روز */
+body.theme-light .edit-day-choice-btn.bg-\[\#7fd5d8\],
+body.theme-light #edit-task-categories button.bg-\[\#7fd5d8\],
+body.theme-light .note-tag-choice-btn.bg-\[\#7fd5d8\],
+body.theme-light #note-editor-pin-btn.bg-\[\#7fd5d8\],
+body.theme-light #notebook-entries-list [data-nb-pin].bg-\[\#7fd5d8\] {
+  background: #111317 !important;
+  border-color: #111317 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 12px -4px rgba(17, 19, 23, 0.30);
+}
+
+body.theme-light .edit-day-choice-btn.bg-\[\#7fd5d8\] .sf-icon,
+body.theme-light .note-tag-choice-btn.bg-\[\#7fd5d8\] .sf-icon,
+body.theme-light #note-editor-pin-btn.bg-\[\#7fd5d8\] .sf-icon,
+body.theme-light #notebook-entries-list [data-nb-pin].bg-\[\#7fd5d8\] .sf-icon {
+  color: #FFFFFF !important;
+}
+
+/* دکمه‌های ثانویه Liquid Glass داخل مودال‌ها (پشتیبانی، کپی، جای‌گذاری، تبدیل به کار) */
+body.theme-light #download-json-modal-btn,
+body.theme-light #paste-import-code-btn,
+body.theme-light #note-editor-copy-btn,
+body.theme-light #note-editor-promote-btn,
+body.theme-light #sync-modal label[for="import-json-file-input"],
+body.theme-light #profile-modal label[for="avatar-photo-input"] {
+  background: var(--lg-lens-bg) !important;
+  border: 1px solid rgba(17, 19, 23, 0.10) !important;
+  box-shadow: var(--lg-lens-shadow);
+  color: #111317 !important;
+}
+
+body.theme-light #apply-import-code-btn {
+  background-color: #111317 !important;
+  border-color: #111317 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 16px -6px rgba(17, 19, 23, 0.32);
+}
+
+/* فیلدهای ورودی یکدست و خوانا در مودال‌های تم روز */
+body.theme-light [id$="-modal"]:not(#task-composer-modal) input[type="text"],
+body.theme-light [id$="-modal"]:not(#task-composer-modal) textarea {
+  background-color: #F3F4F6 !important;
+  border-color: rgba(17, 19, 23, 0.08) !important;
+  color: #111317 !important;
+}
+
+body.theme-light [id$="-modal"]:not(#task-composer-modal) input[type="text"]:focus,
+body.theme-light [id$="-modal"]:not(#task-composer-modal) textarea:focus {
+  background-color: #FFFFFF !important;
+  border-color: rgba(17, 19, 23, 0.28) !important;
+}
+
+body.theme-light .folder-emoji-chip.border-\[\#7fd5d8\]\/45,
+body.theme-light .avatar-choice-btn.border-\[\#7fd5d8\] {
+  background-color: #FFFFFF !important;
+  border-color: #111317 !important;
+  box-shadow: 0 0 0 1px #111317, 0 4px 10px -4px rgba(15, 23, 42, 0.16);
+}
+
+body.theme-light #edit-task-reminder-time-input {
+  color: #111317 !important;
+  background-color: #F3F4F6 !important;
+  border: 1px solid rgba(17, 19, 23, 0.08) !important;
+}
+
+body.theme-light #notebook-modal .bg-white\/\[0\.03\],
+body.theme-light #task-edit-modal .bg-white\/\[0\.04\],
+body.theme-light #folders-modal .bg-white\/\[0\.04\] {
+  background-color: #F3F4F6 !important;
+  border-color: rgba(17, 19, 23, 0.06) !important;
 }
 
 /* ==================== ریل شیشه‌ای شناور دسکتاپ و پنجره فرمان سریع ==================== */
@@ -6221,11 +7508,11 @@ body.theme-light .composer-submit-pill:disabled {
     width: 68px;
     max-height: calc(100vh - 44px);
     border-radius: 34px;
-    background: var(--lg-surface-bg);
-    border: 1px solid var(--lg-border);
-    box-shadow: var(--lg-specular-shadow);
-    backdrop-filter: var(--lg-blur);
-    -webkit-backdrop-filter: var(--lg-blur);
+    background: var(--lg-lens-bg-strong);
+    border: 1px solid var(--lg-lens-border);
+    box-shadow: var(--lg-lens-shadow-lifted);
+    backdrop-filter: var(--lg-lens-blur);
+    -webkit-backdrop-filter: var(--lg-lens-blur);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -6235,13 +7522,32 @@ body.theme-light .composer-submit-pill:disabled {
     overflow: hidden;
   }
 
+  body.theme-light .rail-nav-indicator-blob {
+    background: #111317;
+    border-color: rgba(255, 255, 255, 0.10);
+    box-shadow: 0 6px 14px -4px rgba(17, 19, 23, 0.34);
+  }
+
+  body.theme-light .rail-nav-btn.is-active {
+    color: #FFFFFF !important;
+  }
+
+  body.theme-light .rail-nav-btn.is-active svg {
+    filter: none;
+  }
+
+  body.theme-light #rail-new-task-btn {
+    background-color: #111317 !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 8px 20px -6px rgba(17, 19, 23, 0.36);
+  }
+
   .rail-nav-indicator {
     position: absolute;
     top: 0;
     left: 0;
     width: 46px;
     height: 46px;
-    will-change: transform;
     transition: transform calc(0.44s * var(--motion-scale)) var(--spring-curve);
     pointer-events: none;
   }
@@ -6255,7 +7561,6 @@ body.theme-light .composer-submit-pill:disabled {
     border: 1px solid var(--lg-dock-pill-border);
     box-shadow: none;
     transform-origin: center;
-    will-change: transform;
     --stretch-y: 1.14;
     --squash-x: 0.92;
   }
@@ -6284,6 +7589,7 @@ body.theme-light .composer-submit-pill:disabled {
   }
 
   .rail-nav-indicator-blob.is-stretching {
+    will-change: transform;
     animation: liquidPillStretchY calc(0.44s * var(--motion-scale)) var(--spring-curve);
   }
 
@@ -6314,6 +7620,20 @@ body.theme-light .composer-submit-pill:disabled {
   }
 }
 
+#command-palette-modal > .liquid-glass {
+  background: var(--lg-lens-bg-strong) !important;
+  border: 1px solid var(--lg-lens-border) !important;
+  backdrop-filter: var(--lg-lens-blur) !important;
+  -webkit-backdrop-filter: var(--lg-lens-blur) !important;
+  box-shadow: var(--lg-lens-shadow-lifted) !important;
+}
+
+body.gpu-tier-performance #command-palette-modal > .liquid-glass {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--lg-lens-solid-fallback) !important;
+}
+
 .cmd-item {
   transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.2s ease;
 }
@@ -6323,6 +7643,27 @@ body.theme-light .composer-submit-pill:disabled {
   border-color: rgba(var(--mint-accent-rgb), 0.42) !important;
 }
 
+body.theme-light .cmd-item.is-selected {
+  background-color: #111317 !important;
+  border-color: #111317 !important;
+  color: #FFFFFF !important;
+}
+
+body.theme-light .cmd-item.is-selected .text-white,
+body.theme-light .cmd-item.is-selected .text-\[\#7fd5d8\] {
+  color: #FFFFFF !important;
+}
+
+body.theme-light .cmd-item.is-selected .text-\[\#93a3a5\] {
+  color: #9CA3AF !important;
+}
+
+body.theme-light .cmd-item.is-selected .ui-badge-icon {
+  background-color: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  color: #FFFFFF !important;
+}
+
 /* ==================== پرده تمام‌صفحه شیشه‌ای بروزرسانی اتمی ==================== */
 #app-update-overlay {
   background: rgba(0, 0, 0, 0.72) !important;
@@ -6330,6 +7671,10 @@ body.theme-light .composer-submit-pill:disabled {
   -webkit-backdrop-filter: var(--lg-blur) !important;
   opacity: 1;
   transition: opacity calc(0.36s * var(--motion-scale)) var(--sheet-curve);
+}
+
+#app-update-overlay.is-overlay-entering,
+#app-update-overlay.is-overlay-fading-out {
   will-change: opacity;
 }
 
