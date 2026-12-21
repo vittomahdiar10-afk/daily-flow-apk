@@ -8854,3 +8854,407 @@ body.theme-light .accent-dot-btn.is-selected {
 body.theme-light .glass-style-btn.is-active {
   color: #18181B !important;
 }
+
+
+/* ============================================================================================
+   STAGE 2 (v4.0 ARCHITECTURE): OBSIDIAN DYNAMIC ISLAND (LIGHT & DARK) + FLOATING PROFILE POPOVER
+   Zero-Flicker Teardrop Parity · One-Line Header · Instant Light/Dark Switch · Strict 4px/16px/8px Grid
+   ============================================================================================ */
+
+/* --- 1. Obsidian Dynamic Island (Always Pure Obsidian #111214 in BOTH Light & Dark Modes) --- */
+#island-stage[data-island-theme="obsidian"],
+body.theme-light #island-stage[data-island-theme="obsidian"],
+body[data-alive-world="porcelain"] #island-stage[data-island-theme="obsidian"] {
+  --island-bg: linear-gradient(180deg, #16181C 0%, #101114 100%);
+  --island-border: rgba(255, 255, 255, 0.12);
+  --island-shadow: 0 10px 26px -6px rgba(0, 0, 0, 0.36);
+  --island-shadow-expanded:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 22px 48px -10px rgba(0, 0, 0, 0.56);
+  --island-drop-shadow: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.28)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.22));
+  --island-text: #F4F5F7;
+  --island-subtext: #9CA3AF;
+  /* 100% opaque SVG teardrop stops matching .island-gpu-core & .island-satellite-shell::before */
+  --island-td-fill-top: #16181c;
+  --island-td-fill-top-alpha: 1;
+  --island-td-fill-bottom: #101114;
+  --island-td-fill-bottom-alpha: 1;
+}
+
+body.gpu-tier-performance #island-stage[data-island-theme="obsidian"],
+body.theme-light.gpu-tier-performance #island-stage[data-island-theme="obsidian"] {
+  --island-bg: #121316;
+  --island-drop-shadow: none;
+}
+
+/* Guarantee crisp dark-obsidian surfaces & high-contrast typography inside Island even in Light Mode */
+body.theme-light #island-stage[data-island-theme="obsidian"] .obsidian-shell.is-expanded .island-gpu-rim {
+  background:
+    radial-gradient(164px circle at var(--island-specular-x, 50%) 0%, rgba(255, 255, 255, 0.26) 0%, transparent 76%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.08) 100%);
+}
+
+body.theme-light #island-stage[data-island-theme="obsidian"] .obsidian-shell.is-expanded .island-gpu-core,
+#island-stage[data-island-theme="obsidian"] .obsidian-shell.is-expanded .island-gpu-core {
+  background: linear-gradient(180deg, rgba(24, 26, 31, 0.96) 0%, rgba(16, 17, 21, 0.98) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+#island-stage[data-island-theme="obsidian"] .island-primary-text,
+body.theme-light #island-stage[data-island-theme="obsidian"] .island-primary-text,
+body.theme-light #island-stage[data-island-theme="obsidian"] .text-white {
+  color: #F4F5F7 !important;
+}
+
+#island-stage[data-island-theme="obsidian"] .island-secondary-text,
+body.theme-light #island-stage[data-island-theme="obsidian"] .island-secondary-text {
+  color: #9CA3AF !important;
+}
+
+#island-stage[data-island-theme="obsidian"] #island-idle-metric,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-idle-metric {
+  color: #E4E4E7 !important;
+}
+
+#island-stage[data-island-theme="obsidian"] #island-smart-badge,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-smart-badge {
+  color: #D4D4D8 !important;
+}
+
+/* Luminous accent dot & rings inside Obsidian Island in Light Mode (high contrast on #111214) */
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-status-dot,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-expanded-dot,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-dot-ring-circle,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-satellite-ring-fill,
+body.theme-light #island-stage[data-island-theme="obsidian"] .audio-wave-bar {
+  filter: brightness(1.42) saturate(1.12);
+}
+
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-satellite-clock,
+#island-stage[data-island-theme="obsidian"] #island-satellite-clock {
+  color: #F4F5F7 !important;
+}
+
+#island-stage[data-island-theme="obsidian"] .island-sat-ring-track,
+body.theme-light #island-stage[data-island-theme="obsidian"] .island-sat-ring-track {
+  stroke: rgba(255, 255, 255, 0.16);
+}
+
+/* Expanded Obsidian Island inner controls: off-white primary CTA + quiet dark-surface secondary buttons */
+#island-stage[data-island-theme="obsidian"] .island-timer-capsule,
+body.theme-light #island-stage[data-island-theme="obsidian"] .island-timer-capsule {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 14px;
+}
+
+#island-stage[data-island-theme="obsidian"] #island-timer-pill-group,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-timer-pill-group {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border-radius: 10px !important;
+}
+
+#island-stage[data-island-theme="obsidian"] #island-timer-indicator-blob,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-timer-indicator-blob {
+  background: #F4F5F7 !important;
+  border: none !important;
+  border-radius: 8px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.24) !important;
+}
+
+#island-stage[data-island-theme="obsidian"] #island-timer-pill-group .focus-min-chip,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-timer-pill-group .focus-min-chip {
+  color: #A1A1AA !important;
+  border-radius: 8px !important;
+}
+
+#island-stage[data-island-theme="obsidian"] #island-timer-pill-group .focus-min-chip.is-active,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-timer-pill-group .focus-min-chip.is-active {
+  color: #111214 !important;
+  font-weight: 700;
+}
+
+#island-stage[data-island-theme="obsidian"] .island-primary-action-btn:not(.is-playing),
+body.theme-light #island-stage[data-island-theme="obsidian"] .island-primary-action-btn:not(.is-playing) {
+  background: #F4F5F7 !important;
+  color: #111214 !important;
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24) !important;
+}
+
+#island-stage[data-island-theme="obsidian"] .island-primary-action-btn.is-playing,
+body.theme-light #island-stage[data-island-theme="obsidian"] .island-primary-action-btn.is-playing {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #F4F5F7 !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
+#island-stage[data-island-theme="obsidian"] #island-undo-btn,
+#island-stage[data-island-theme="obsidian"] #island-expanded-undo-btn,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-undo-btn,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-expanded-undo-btn {
+  background: #F4F5F7 !important;
+  color: #111214 !important;
+  border-radius: 8px !important;
+  font-weight: 600;
+}
+
+#island-stage[data-island-theme="obsidian"] #island-quick-complete-btn,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-quick-complete-btn {
+  background: rgba(52, 211, 153, 0.16) !important;
+  border: 1px solid rgba(52, 211, 153, 0.30) !important;
+  color: #6EE7B7 !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
+#island-stage[data-island-theme="obsidian"] #island-next-task-btn,
+#island-stage[data-island-theme="obsidian"] #island-close-btn,
+#island-stage[data-island-theme="obsidian"] #island-reset-timer-btn,
+#island-stage[data-island-theme="obsidian"] #island-ambient-cycle-btn,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-next-task-btn,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-close-btn,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-reset-timer-btn,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-ambient-cycle-btn {
+  background: rgba(255, 255, 255, 0.09) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #E4E4E7 !important;
+  box-shadow: none !important;
+}
+
+#island-stage[data-island-theme="obsidian"] #island-ambient-cycle-btn,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-ambient-cycle-btn {
+  border-radius: 10px !important;
+}
+
+#island-stage[data-island-theme="obsidian"] #island-idle-subbadge,
+#island-stage[data-island-theme="obsidian"] #island-timer-state-pill,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-idle-subbadge,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-timer-state-pill {
+  background: rgba(255, 255, 255, 0.10) !important;
+  color: #D4D4D8 !important;
+}
+
+#island-stage[data-island-theme="obsidian"] .island-expanded-toast-banner,
+body.theme-light #island-stage[data-island-theme="obsidian"] .island-expanded-toast-banner {
+  background: #1C1E23 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* --- 2. One-Line Header & Floating Profile Popover Menu (Video 2 + Poster 4 Craft) --- */
+.home-collapsing-header {
+  padding: 4px 2px 6px;
+}
+
+.profile-popover-wrap {
+  width: 40px;
+  height: 40px;
+  z-index: 30;
+}
+
+.profile-popover-wrap.is-menu-open {
+  z-index: 52;
+}
+
+/* Precision GPU clip-path morph from 40x40 Avatar Circle -> 252px Floating Profile Card */
+.profile-popover-shell {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 252px;
+  height: var(--more-menu-h, 316px);
+  border-radius: 16px;
+  overflow: hidden;
+  pointer-events: none;
+  transform-origin: top left;
+  contain: layout style;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: rgba(26, 29, 35, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  backdrop-filter: blur(18px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  clip-path: inset(0px 212px calc(var(--more-menu-h, 316px) - 40px) 0px round 20px);
+  transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.44));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition:
+    clip-path calc(0.26s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1),
+    transform calc(0.26s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.22s ease;
+}
+
+.profile-popover-shell[data-menu-open="true"] {
+  pointer-events: auto;
+  clip-path: inset(0px 0px 0px 0px round 16px);
+  transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.56));
+  transition:
+    clip-path calc(0.32s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1),
+    transform calc(0.32s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.24s ease;
+}
+
+body.theme-light .profile-popover-shell {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(24, 24, 27, 0.10);
+  filter: drop-shadow(0 8px 20px rgba(24, 24, 27, 0.10));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+body.theme-light .profile-popover-shell[data-menu-open="true"] {
+  filter: drop-shadow(0 16px 34px rgba(24, 24, 27, 0.14));
+}
+
+body[data-reduce-transparency="true"] .profile-popover-shell,
+body.gpu-tier-performance .profile-popover-shell {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: #1B1D22 !important;
+  filter: none !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42) !important;
+}
+
+body.theme-light[data-reduce-transparency="true"] .profile-popover-shell,
+body.theme-light.gpu-tier-performance .profile-popover-shell {
+  background: #FFFFFF !important;
+  box-shadow: 0 12px 28px rgba(24, 24, 27, 0.12) !important;
+}
+
+/* Circular 40x40 Avatar Trigger sitting cleanly at top-left of header */
+.profile-avatar-trigger {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22) !important;
+  color: var(--text-main);
+}
+
+body.theme-light .profile-avatar-trigger {
+  border: 1.5px solid rgba(24, 24, 27, 0.12) !important;
+  box-shadow: 0 2px 6px rgba(24, 24, 27, 0.08) !important;
+  background: #FFFFFF;
+}
+
+.profile-popover-panel {
+  width: 252px;
+  padding: 8px;
+  gap: 2px;
+}
+
+.profile-popover-identity {
+  padding: 8px !important;
+  border-radius: 10px !important;
+  gap: 10px !important;
+}
+
+.profile-popover-panel .home-more-menu-item {
+  padding: 8px 10px;
+  border-radius: 10px;
+  gap: 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.profile-popover-panel .home-more-item-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.profile-popover-panel .home-more-menu-item:hover .home-more-item-icon {
+  color: var(--text-main);
+}
+
+.profile-popover-panel .home-more-menu-divider {
+  margin: 4px 8px;
+  height: 1px;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+body.theme-light .profile-popover-panel .home-more-menu-divider {
+  background-color: rgba(24, 24, 27, 0.07);
+}
+
+/* Inline Light | Dark Segmented Control inside Profile Popover */
+.profile-popover-theme-row {
+  padding: 6px 10px;
+  border-radius: 10px;
+}
+
+.profile-theme-seg {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+}
+
+body.theme-light .profile-theme-seg {
+  background: #ECEBE6;
+  border-color: rgba(24, 24, 27, 0.06);
+}
+
+.profile-theme-seg-btn {
+  min-width: 42px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: var(--text-muted);
+  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+
+.profile-theme-seg-btn.is-active {
+  background: rgba(255, 255, 255, 0.16);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+body.theme-light .profile-theme-seg-btn.is-active {
+  background: #FFFFFF;
+  color: #18181B;
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.10);
+  font-weight: 600;
+}
+
+/* Compact Switch inside Popover Rows (34x20px) */
+.tg-switch.tg-switch-sm {
+  width: 34px;
+  height: 20px;
+  padding: 2px;
+}
+
+.tg-switch.tg-switch-sm .tg-switch-knob {
+  width: 16px;
+  height: 16px;
+}
+
+.tg-switch.tg-switch-sm.is-on .tg-switch-knob {
+  transform: translate3d(-14px, 0, 0) scale3d(1, 1, 1);
+}
+
+/* Quiet Keyboard Shortcut Keycap (Unslop Pass 7) */
+.profile-menu-kbd {
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 10px;
+  line-height: 1.2;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+body.theme-light .profile-menu-kbd {
+  background: #F4F3EE;
+  border-color: rgba(24, 24, 27, 0.09);
+  color: #52525B;
+}

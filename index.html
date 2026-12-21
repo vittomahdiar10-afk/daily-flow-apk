@@ -237,10 +237,11 @@
         <rect x="10.5" y="7" width="3" height="12.5" rx="1" />
         <rect x="15" y="4.5" width="3" height="15" rx="1" />
       </symbol>
-      <symbol id="sf-more-vert" viewBox="0 0 24 24" fill="currentColor" stroke="none">
-        <circle cx="12" cy="5.5" r="1.75" />
-        <circle cx="12" cy="12" r="1.75" />
-        <circle cx="12" cy="18.5" r="1.75" />
+      <symbol id="sf-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3.5a8.5 8.5 0 1 0 0 17h1.4a2.1 2.1 0 0 0 1.6-3.5 1.8 1.8 0 0 1 1.4-3h1.6A2.5 2.5 0 0 0 20.5 11.5 8.5 8.5 0 0 0 12 3.5Z" />
+        <circle cx="8.2" cy="10.2" r="1" fill="currentColor" stroke="none" />
+        <circle cx="11.6" cy="7.6" r="1" fill="currentColor" stroke="none" />
+        <circle cx="15.4" cy="9.2" r="1" fill="currentColor" stroke="none" />
       </symbol>
       <symbol id="sf-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
         <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" />
@@ -274,6 +275,7 @@
   <header
     id="island-stage"
     class="island-stage"
+    data-island-theme="obsidian"
     data-island-separation="teardrop"
     data-island-progress-ring="true"
     data-island-content-blur="true"
@@ -341,7 +343,7 @@
 
         <div class="flex items-center gap-1.5 shrink-0">
           <span id="island-idle-subbadge" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-white/10 text-slate-300"></span>
-          <span id="island-idle-metric" class="ltr font-mono text-xs font-extrabold text-[#7fd5d8]">0%</span>
+          <span id="island-idle-metric" class="text-xs font-semibold text-[#7fd5d8] tabular-nums">۰٪</span>
         </div>
       </div>
 
@@ -455,8 +457,7 @@
           <button
             id="island-toggle-timer-btn"
             type="button"
-            style="background: var(--mint-accent); color: var(--mint-contrast-text);"
-            class="spring-btn flex-1 min-h-8 py-1.5 px-2.5 rounded-full text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+            class="island-primary-action-btn spring-btn flex-1 min-h-8 py-1.5 px-2.5 rounded-full bg-[#7fd5d8] text-[#0b1617] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
           >
             <svg id="island-toggle-morph-svg" class="w-3.5 h-3.5 shrink-0 overflow-visible" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <polygon class="morph-play-shape" points="7,5 19,12 7,19" />
@@ -471,9 +472,10 @@
             id="island-quick-complete-btn"
             type="button"
             title="تیک زدن مرحله یا کار فعلی"
-            class="spring-btn min-h-8 py-1.5 px-2.5 rounded-full bg-emerald-400/15 hover:bg-emerald-400/25 text-emerald-300 border border-emerald-400/35 text-[11px] font-bold shrink-0 cursor-pointer"
+            class="spring-btn min-h-8 py-1.5 px-2.5 rounded-full bg-emerald-400/15 hover:bg-emerald-400/25 text-emerald-300 border border-emerald-400/35 text-[11px] font-semibold inline-flex items-center justify-center gap-1 shrink-0 cursor-pointer"
           >
-            ✓ مرحله
+            <svg class="sf-icon w-3 h-3 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-check" /></svg>
+            <span>مرحله</span>
           </button>
           <button
             id="island-reset-timer-btn"
@@ -630,74 +632,113 @@
   <main id="app-main-stage" class="app-safe-main relative z-10 max-w-2xl lg:max-w-[1140px] mx-auto px-4 lg:pr-28 lg:pl-7">
     <div id="tab-view-tasks" class="tab-view flex flex-col gap-3.5 lg:grid lg:grid-cols-12 lg:gap-5 lg:items-start">
       <div class="lg:col-span-7 flex flex-col gap-3.5 lg:gap-3 min-w-0">
-        <!-- ==================== هدر هوشمند جمع‌شونده صفحه اصلی (HyperOS 4 × iOS Collapsing Large Title) ==================== -->
-        <section id="tasks-collapsing-header" class="home-collapsing-header" aria-label="هدر هوشمند برنامه روزانه">
-          <div class="home-header-row flex items-center justify-between gap-2.5">
-            <div class="flex items-center gap-2.5 min-w-0 flex-1">
-              <button
-                id="header-avatar-btn"
-                type="button"
-                title="ویرایش پروفایل"
-                class="lg:hidden spring-btn avatar-surface home-header-avatar w-11 h-11 rounded-full flex items-center justify-center text-lg overflow-hidden shrink-0 cursor-pointer"
-              >
-                <span id="header-avatar-badge" class="w-full h-full flex items-center justify-center">🧑‍💻</span>
-              </button>
-              <div class="home-header-titles min-w-0 flex-1">
-                <div class="flex items-center gap-2 min-w-0">
-                  <h1 id="greeting-title" class="home-large-title text-lg sm:text-xl font-bold text-white truncate leading-snug">امروز</h1>
-                  <span id="header-compact-pct" class="home-compact-pct ltr font-mono text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[#7fd5d8]/15 text-[#7fd5d8] shrink-0">0%</span>
-                </div>
-                <p id="jalali-date-label" class="home-header-subtitle text-xs text-[#93a3a5] mt-0.5 truncate">برنامه روزانه</p>
-              </div>
+        <!-- ==================== هدر یک‌خطی مینیمال و منوی شناور پروفایل (Flagship v4.0) ==================== -->
+        <section id="tasks-collapsing-header" class="home-collapsing-header" aria-label="هدر برنامه روزانه">
+          <div class="home-header-row flex items-center justify-between gap-3">
+            <div class="home-header-titles min-w-0 flex-1">
+              <h1 id="greeting-title" class="home-large-title text-lg sm:text-xl font-bold text-white truncate leading-snug">امروز</h1>
+              <p id="jalali-date-label" class="home-header-subtitle text-xs text-[#93a3a5] mt-0.5 truncate">برنامه روزانه</p>
             </div>
 
-            <div id="home-more-menu-wrap" class="home-header-actions home-more-menu-wrap relative shrink-0">
-              <div id="home-more-morph-shell" class="home-more-morph-shell lg-lens-surface" data-menu-open="false" data-morph-popover="home-more">
+            <div id="home-more-menu-wrap" class="home-header-actions home-more-menu-wrap profile-popover-wrap relative shrink-0">
+              <div id="home-more-morph-shell" class="home-more-morph-shell profile-popover-shell" data-menu-open="false" data-morph-popover="profile-menu">
                 <button
                   id="home-more-trigger-btn"
                   type="button"
                   aria-haspopup="menu"
                   aria-expanded="false"
                   aria-controls="home-more-menu-panel"
-                  title="گزینه‌های سریع"
-                  class="home-more-trigger-btn spring-btn cursor-pointer"
+                  title="منوی پروفایل و ابزار سریع"
+                  class="home-more-trigger-btn profile-avatar-trigger avatar-surface spring-btn overflow-hidden cursor-pointer"
                 >
-                  <svg class="sf-icon w-[18px] h-[18px] pointer-events-none" aria-hidden="true"><use href="#sf-more-vert" /></svg>
+                  <span id="header-avatar-badge" class="w-full h-full flex items-center justify-center">
+                    <svg class="sf-icon w-5 h-5 pointer-events-none" aria-hidden="true"><use href="#sf-user" /></svg>
+                  </span>
                 </button>
 
                 <div
                   id="home-more-menu-panel"
-                  class="home-more-menu-panel"
+                  class="home-more-menu-panel profile-popover-panel"
                   role="menu"
-                  aria-label="منوی ابزار سریع"
+                  aria-label="منوی پروفایل و تنظیمات سریع"
                   aria-hidden="true"
                 >
+                  <button
+                    id="header-avatar-btn"
+                    type="button"
+                    role="menuitem"
+                    title="ویرایش پروفایل"
+                    class="profile-popover-identity home-more-menu-item spring-btn cursor-pointer"
+                  >
+                    <span id="profile-popover-avatar" class="avatar-surface w-9 h-9 rounded-full flex items-center justify-center overflow-hidden shrink-0">
+                      <svg class="sf-icon w-4 h-4 pointer-events-none" aria-hidden="true"><use href="#sf-user" /></svg>
+                    </span>
+                    <span class="min-w-0 flex-1 text-right">
+                      <span id="profile-popover-name" class="block text-xs font-semibold text-white truncate">دوست من</span>
+                      <span id="profile-popover-bio" class="block text-[11px] text-[#93a3a5] truncate mt-0.5">تمرکز عمیق و پیشرفت روزانه</span>
+                    </span>
+                    <span class="text-xs text-[#93a3a5] shrink-0" aria-hidden="true">‹</span>
+                  </button>
+
+                  <div class="home-more-menu-divider" aria-hidden="true"></div>
+
+                  <div id="home-menu-theme-row" class="profile-popover-theme-row flex items-center justify-between gap-2">
+                    <span class="flex items-center gap-2.5 min-w-0">
+                      <span id="home-menu-theme-icon" class="home-more-item-icon flex items-center justify-center shrink-0">
+                        <svg class="sf-icon w-4 h-4 pointer-events-none" aria-hidden="true"><use href="#sf-sun" /></svg>
+                      </span>
+                      <span class="text-xs font-medium text-white truncate">نمایش</span>
+                    </span>
+
+                    <div id="home-menu-theme-seg" class="profile-theme-seg grid grid-cols-2 p-0.5 rounded-lg shrink-0" role="radiogroup" aria-label="تغییر سریع حالت روز و شب">
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked="true"
+                        data-popover-theme="light"
+                        class="profile-theme-seg-btn is-active spring-btn text-[11px] font-medium px-2.5 py-1 rounded-md cursor-pointer"
+                      >
+                        روز
+                      </button>
+                      <button
+                        type="button"
+                        role="radio"
+                        aria-checked="false"
+                        data-popover-theme="dark"
+                        class="profile-theme-seg-btn spring-btn text-[11px] font-medium px-2.5 py-1 rounded-md cursor-pointer"
+                      >
+                        شب
+                      </button>
+                    </div>
+                  </div>
+
                   <button
                     id="privacy-quick-btn"
                     type="button"
                     role="menuitem"
-                    title="حالت حریم خصوصی (تار کردن متن کارها)"
+                    title="حالت حریم خصوصی"
                     class="home-more-menu-item spring-btn cursor-pointer"
                   >
                     <span id="privacy-btn-icon" class="home-more-item-icon flex items-center justify-center shrink-0">
-                      <svg id="privacy-morph-svg" class="w-4 h-4 overflow-visible" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <svg id="privacy-morph-svg" class="w-4 h-4 overflow-visible" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
                         <circle class="morph-eye-pupil" cx="12" cy="12" r="3" />
                         <line class="morph-eye-slash" x1="4" y1="4" x2="20" y2="20" stroke-linecap="round" />
                       </svg>
                     </span>
                     <span id="privacy-btn-label" class="home-more-item-label">حریم خصوصی</span>
+                    <span id="privacy-menu-switch" class="tg-switch tg-switch-sm shrink-0" aria-hidden="true"><span class="tg-switch-knob block"></span></span>
                   </button>
 
                   <button
                     id="sound-toggle-btn"
                     type="button"
                     role="menuitem"
-                    title="تغییر وضعیت جلوه‌های صوتی"
+                    title="صدا و بازخورد لمسی"
                     class="home-more-menu-item spring-btn cursor-pointer"
                   >
                     <span id="sound-btn-icon" class="home-more-item-icon flex items-center justify-center shrink-0">
-                      <svg id="sound-morph-svg" class="w-4 h-4 overflow-visible" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <svg id="sound-morph-svg" class="w-4 h-4 overflow-visible" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 8.25l4.72-4.72a.75.75 0 011.28.53v15.88a.75.75 0 01-1.28.53l-4.72-4.72H4.51c-.88 0-1.704-.507-1.938-1.354A9.01 9.01 0 012.25 12c0-.83.112-1.633.322-2.396C2.806 8.756 3.63 8.25 4.51 8.25H6.75z" />
                         <path class="morph-sound-wave-inner" stroke-linecap="round" stroke-linejoin="round" d="M16.463 8.288a5.25 5.25 0 010 7.424" />
                         <path class="morph-sound-wave-outer" stroke-linecap="round" stroke-linejoin="round" d="M19.114 5.636a9 9 0 010 12.728" />
@@ -705,29 +746,30 @@
                         <line class="morph-sound-mute-x2" x1="21.2" y1="9.2" x2="16.2" y2="14.2" stroke-linecap="round" />
                       </svg>
                     </span>
-                    <span id="sound-btn-label" class="home-more-item-label">صدا فعال</span>
-                  </button>
-
-                  <button
-                    id="home-menu-theme-btn"
-                    type="button"
-                    role="menuitem"
-                    title="تغییر حالت شب و روز"
-                    class="home-more-menu-item spring-btn cursor-pointer"
-                  >
-                    <span id="home-menu-theme-icon" class="home-more-item-icon flex items-center justify-center shrink-0">
-                      <svg class="sf-icon w-4 h-4 pointer-events-none" aria-hidden="true"><use href="#sf-moon" /></svg>
-                    </span>
-                    <span id="home-menu-theme-label" class="home-more-item-label">حالت شب</span>
+                    <span id="sound-btn-label" class="home-more-item-label">صدا و لمس</span>
+                    <span id="sound-menu-switch" class="tg-switch tg-switch-sm is-on shrink-0" aria-hidden="true"><span class="tg-switch-knob block"></span></span>
                   </button>
 
                   <div class="home-more-menu-divider" aria-hidden="true"></div>
 
                   <button
+                    id="home-menu-appearance-btn"
+                    type="button"
+                    role="menuitem"
+                    title="استودیوی ظاهر"
+                    class="home-more-menu-item spring-btn cursor-pointer"
+                  >
+                    <span class="home-more-item-icon flex items-center justify-center shrink-0">
+                      <svg class="sf-icon w-4 h-4 pointer-events-none" aria-hidden="true"><use href="#sf-palette" /></svg>
+                    </span>
+                    <span class="home-more-item-label">استودیوی ظاهر</span>
+                  </button>
+
+                  <button
                     id="home-menu-notebook-btn"
                     type="button"
                     role="menuitem"
-                    title="باز کردن دفترچه یادداشت"
+                    title="دفترچه یادداشت"
                     class="home-more-menu-item spring-btn cursor-pointer"
                   >
                     <span class="home-more-item-icon flex items-center justify-center shrink-0">
@@ -740,13 +782,14 @@
                     id="home-menu-cmd-btn"
                     type="button"
                     role="menuitem"
-                    title="پنجره فرمان سریع (Ctrl + K)"
+                    title="فرمان سریع"
                     class="home-more-menu-item spring-btn cursor-pointer"
                   >
                     <span class="home-more-item-icon flex items-center justify-center shrink-0">
                       <svg class="sf-icon w-4 h-4 pointer-events-none" aria-hidden="true"><use href="#sf-command" /></svg>
                     </span>
                     <span class="home-more-item-label">فرمان سریع</span>
+                    <kbd class="profile-menu-kbd ltr font-mono text-[10px] shrink-0">⌘K</kbd>
                   </button>
                 </div>
               </div>

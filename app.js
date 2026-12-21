@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '3.3.1';
+const APP_VERSION = '3.3.0';
 let audioCtx = null;
 let bottomNavSettleTimer = null;
 let homeMoreMenuCloseTimer = null;
@@ -2079,15 +2079,22 @@ function setReduceTransparency(enabled, options = {}) {
   }
 }
 
-function toggleColorMode() {
-  const nextIsLight = state.colorMode !== 'light';
+function setColorMode(mode) {
+  const nextIsLight = mode === 'light';
   const normLastDark = normalizeAliveWorldId(state.lastDarkWorld);
   const fallbackDark =
     normLastDark && !ALIVE_WORLDS[normLastDark].isLight ? normLastDark : 'misty';
   const targetWorldId = nextIsLight ? 'porcelain' : fallbackDark;
+  if (state.aliveWorld === targetWorldId && (state.colorMode === 'light') === nextIsLight) {
+    return;
+  }
   setAliveWorld(targetWorldId, { syncAccent: false, notify: false });
   playTactileSound('pop');
   triggerHaptic(7);
+}
+
+function toggleColorMode() {
+  setColorMode(state.colorMode !== 'light' ? 'light' : 'dark');
 }
 
 function applyThemePreferences() {
@@ -2171,17 +2178,19 @@ function applyThemePreferences() {
   }
 
   const homeMenuThemeIcon = document.getElementById('home-menu-theme-icon');
-  const homeMenuThemeLabel = document.getElementById('home-menu-theme-label');
   if (homeMenuThemeIcon) {
     homeMenuThemeIcon.innerHTML = renderSfIconHtml(
-      isLight ? 'moon' : 'sun',
+      isLight ? 'sun' : 'moon',
       'w-4 h-4',
-      isLight ? '' : 'text-amber-300'
+      ''
     );
   }
-  if (homeMenuThemeLabel) {
-    homeMenuThemeLabel.textContent = isLight ? 'حالت شب' : 'حالت روز';
-  }
+
+  document.querySelectorAll('[data-popover-theme]').forEach((btn) => {
+    const active = btn.dataset.popoverTheme === (isLight ? 'light' : 'dark');
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-checked', active ? 'true' : 'false');
+  });
 
   const radiusVal = document.getElementById('card-radius-val');
   const radiusSlider = document.getElementById('card-radius-slider');
@@ -3636,7 +3645,7 @@ function syncHomeMoreMenuHeight() {
   const morphShell = document.getElementById('home-more-morph-shell');
   const panel = document.getElementById('home-more-menu-panel');
   if (!morphShell || !panel) return;
-  const measured = Math.max(180, Math.ceil(panel.scrollHeight || 226));
+  const measured = Math.max(240, Math.ceil(panel.scrollHeight || 316));
   morphShell.style.setProperty('--more-menu-h', `${measured}px`);
 }
 
@@ -4417,37 +4426,44 @@ function updateHeaderAndProgress() {
 
   renderAvatarInto(document.getElementById('header-avatar-badge'));
   renderAvatarInto(document.getElementById('rail-avatar-badge'));
+  renderAvatarInto(document.getElementById('profile-popover-avatar'));
+
+  const popoverNameEl = document.getElementById('profile-popover-name');
+  const popoverBioEl = document.getElementById('profile-popover-bio');
+  if (popoverNameEl) popoverNameEl.textContent = state.profile.name || 'دوست من';
+  if (popoverBioEl) popoverBioEl.textContent = state.profile.bio || 'تمرکز عمیق و پیشرفت روزانه';
 
   const privacyBtn = document.getElementById('privacy-quick-btn');
   const privacyMorphSvg = document.getElementById('privacy-morph-svg');
   const privacyLabel = document.getElementById('privacy-btn-label');
   const isPrivate = Boolean(state.privacyBlur);
   if (privacyBtn) {
-    privacyBtn.classList.toggle('is-private', isPrivate);
-    privacyBtn.classList.toggle('bg-[#7fd5d8]/20', isPrivate);
-    privacyBtn.classList.toggle('text-[#7fd5d8]', isPrivate);
+    privacyBtn.classList.toggle('is-private', false);
+    privacyBtn.classList.remove('bg-[#7fd5d8]/20', 'text-[#7fd5d8]');
   }
   if (privacyMorphSvg) {
     privacyMorphSvg.classList.toggle('is-private', isPrivate);
   }
   if (privacyLabel) {
-    privacyLabel.textContent = isPrivate ? 'حریم خصوصی فعال' : 'حریم خصوصی';
+    privacyLabel.textContent = 'حریم خصوصی';
   }
+  setTgSwitchState(document.getElementById('privacy-menu-switch'), isPrivate, false);
 
   const soundBtn = document.getElementById('sound-toggle-btn');
   const soundMorphSvg = document.getElementById('sound-morph-svg');
   const soundLabel = document.getElementById('sound-btn-label');
   const isMuted = !state.soundEnabled;
   if (soundBtn) {
-    soundBtn.classList.toggle('is-muted', isMuted);
-    soundBtn.classList.toggle('opacity-75', isMuted);
+    soundBtn.classList.toggle('is-muted', false);
+    soundBtn.classList.remove('opacity-75');
   }
   if (soundMorphSvg) {
     soundMorphSvg.classList.toggle('is-muted', isMuted);
   }
   if (soundLabel) {
-    soundLabel.textContent = state.soundEnabled ? 'صدا فعال' : 'بی‌صدا';
+    soundLabel.textContent = 'صدا و لمس';
   }
+  setTgSwitchState(document.getElementById('sound-menu-switch'), Boolean(state.soundEnabled), false);
 
   ['yesterday', 'today', 'tomorrow'].forEach((viewKey) => {
     const badgeEl = document.getElementById(`day-badge-${viewKey}`);
@@ -11598,35 +11614,50 @@ function initApp() {
   const railAvatarBtn = document.getElementById('rail-avatar-btn');
   railAvatarBtn?.addEventListener('click', () => openProfileModal(railAvatarBtn));
   const headerAvatarBtn = document.getElementById('header-avatar-btn');
-  headerAvatarBtn?.addEventListener('click', () => openProfileModal(headerAvatarBtn));
+  headerAvatarBtn?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const anchor = document.getElementById('home-more-trigger-btn') || headerAvatarBtn;
+    closeHomeMoreMenu(true);
+    openProfileModal(anchor);
+  });
   document.getElementById('rail-cmd-btn')?.addEventListener('click', (e) => openCommandPalette(e.currentTarget));
   document.getElementById('rail-theme-btn')?.addEventListener('click', () => {
     toggleColorMode();
   });
 
-  /* تعاملات دکمه و منوی سه‌نقطه (⋮) مورف‌شونده تلگرامی در هدر صفحه اصلی */
+  /* تعاملات منوی شناور پروفایل در هدر یک‌خطی صفحه اصلی (سوییچ زنده روز|شب و کلیدهای توکار) */
   document.getElementById('home-more-trigger-btn')?.addEventListener('click', (e) => {
     e.stopPropagation();
     toggleHomeMoreMenu();
   });
 
-  document.getElementById('home-menu-theme-btn')?.addEventListener('click', (e) => {
+  document.querySelectorAll('[data-popover-theme]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const targetMode = btn.dataset.popoverTheme === 'light' ? 'light' : 'dark';
+      setColorMode(targetMode);
+    });
+  });
+
+  document.getElementById('home-menu-appearance-btn')?.addEventListener('click', (e) => {
     e.stopPropagation();
     closeHomeMoreMenu(true);
-    toggleColorMode();
+    switchTab('settings');
+    openAppearanceSettingsSubpage(document.getElementById('tg-row-appearance'));
   });
 
   document.getElementById('home-menu-notebook-btn')?.addEventListener('click', (e) => {
     e.stopPropagation();
+    const anchor = document.getElementById('home-more-trigger-btn') || e.currentTarget;
     closeHomeMoreMenu(true);
-    openNotebookModal(e.currentTarget);
+    openNotebookModal(anchor);
   });
 
   document.getElementById('home-menu-cmd-btn')?.addEventListener('click', (e) => {
     e.stopPropagation();
-    const triggerEl = e.currentTarget;
+    const anchor = document.getElementById('home-more-trigger-btn') || e.currentTarget;
     closeHomeMoreMenu(true);
-    openCommandPalette(triggerEl);
+    openCommandPalette(anchor);
   });
 
   document.addEventListener('click', (e) => {
@@ -11643,8 +11674,9 @@ function initApp() {
     renderQuickNotes();
     renderNotebookModalList();
     updateHeaderAndProgress();
-    closeHomeMoreMenu(true);
+    setTgSwitchState(document.getElementById('privacy-menu-switch'), Boolean(state.privacyBlur), true);
     playTactileSound('pop');
+    triggerHaptic(6);
   });
 
   document.getElementById('sound-toggle-btn')?.addEventListener('click', (e) => {
@@ -11652,8 +11684,11 @@ function initApp() {
     state.soundEnabled = !state.soundEnabled;
     saveState();
     updateHeaderAndProgress();
-    closeHomeMoreMenu(true);
-    if (state.soundEnabled) playTactileSound('pop');
+    setTgSwitchState(document.getElementById('sound-menu-switch'), Boolean(state.soundEnabled), true);
+    if (state.soundEnabled) {
+      playTactileSound('pop');
+      triggerHaptic(6);
+    }
   });
 
   const searchInput = document.getElementById('search-tasks-input');
