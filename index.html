@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
-  <meta name="theme-color" id="meta-theme-color" content="#F3F4F6" />
+  <meta name="theme-color" id="meta-theme-color" content="#F6F5F2" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -245,6 +245,18 @@
       <symbol id="sf-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
         <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" />
       </symbol>
+      <symbol id="sf-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="8.5" r="3.6" />
+        <path d="M5.2 19.2c1.4-3 4-4.5 6.8-4.5s5.4 1.5 6.8 4.5" />
+      </symbol>
+      <symbol id="sf-briefcase" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3.5" y="7.5" width="17" height="12" rx="2.2" />
+        <path d="M9 7.5V5.8A1.8 1.8 0 0 1 10.8 4h2.4A1.8 1.8 0 0 1 15 5.8v1.7M3.5 12.5h17" />
+      </symbol>
+      <symbol id="sf-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4.5 5.2A2.2 2.2 0 0 1 6.7 3h11.8v15.5H6.7a2.2 2.2 0 0 0-2.2 2.2V5.2Z" />
+        <path d="M4.5 18.5a2.2 2.2 0 0 1 2.2-2h11.8M8.5 7.5h6" />
+      </symbol>
     </defs>
   </svg>
   <!-- ==================== بوم اتمسفریک زنده ۴ دنیای Alive (HyperOS 4 × iOS 27 Depth Canvas) ==================== -->
@@ -341,7 +353,7 @@
         aria-hidden="true"
       >
         <div class="flex items-center gap-2 min-w-0 flex-1">
-          <span id="island-toast-icon" class="text-sm shrink-0" aria-hidden="true">✨</span>
+          <span id="island-toast-icon" class="inline-flex items-center justify-center shrink-0" aria-hidden="true"><svg class="sf-icon w-4 h-4 text-[#7fd5d8]"><use href="#sf-sparkles" /></svg></span>
           <span id="island-toast-text" dir="auto" class="island-primary-text text-xs font-semibold truncate">انجام شد</span>
         </div>
         <button
@@ -367,7 +379,7 @@
           aria-hidden="true"
         >
           <div class="flex items-center gap-2 min-w-0">
-            <span id="island-expanded-toast-icon" class="text-sm shrink-0" aria-hidden="true">✨</span>
+            <span id="island-expanded-toast-icon" class="inline-flex items-center justify-center shrink-0" aria-hidden="true"><svg class="sf-icon w-4 h-4 text-[#7fd5d8]"><use href="#sf-sparkles" /></svg></span>
             <span id="island-expanded-toast-text" dir="auto" class="island-primary-text text-xs font-semibold truncate">انجام شد</span>
           </div>
           <button
@@ -431,10 +443,10 @@
             <div id="island-timer-indicator" class="liquid-seg-indicator" style="top: 2px; bottom: 2px; left: 2px; width: calc((100% - 4px) / 4); transform: translate3d(100%, 0, 0);">
               <span id="island-timer-indicator-blob" class="liquid-seg-blob"></span>
             </div>
-            <button type="button" data-focus-min="15" data-chip-size="island" class="focus-min-chip liquid-seg-btn spring-btn font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-full text-slate-300 cursor-pointer">15m</button>
-            <button type="button" data-focus-min="25" data-chip-size="island" class="focus-min-chip liquid-seg-btn is-active spring-btn font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-full text-[#0b1617] cursor-pointer">25m</button>
-            <button type="button" data-focus-min="45" data-chip-size="island" class="focus-min-chip liquid-seg-btn spring-btn font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-full text-slate-300 cursor-pointer">45m</button>
-            <button type="button" data-focus-min="60" data-chip-size="island" class="focus-min-chip liquid-seg-btn spring-btn font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-full text-slate-300 cursor-pointer">60m</button>
+            <button type="button" data-focus-min="15" data-chip-size="island" class="focus-min-chip liquid-seg-btn spring-btn font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-full text-slate-300 cursor-pointer">۱۵د</button>
+            <button type="button" data-focus-min="25" data-chip-size="island" class="focus-min-chip liquid-seg-btn is-active spring-btn font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-full text-[#0b1617] cursor-pointer">۲۵د</button>
+            <button type="button" data-focus-min="45" data-chip-size="island" class="focus-min-chip liquid-seg-btn spring-btn font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-full text-slate-300 cursor-pointer">۴۵د</button>
+            <button type="button" data-focus-min="60" data-chip-size="island" class="focus-min-chip liquid-seg-btn spring-btn font-mono text-[10px] font-bold px-1.5 py-0.5 rounded-full text-slate-300 cursor-pointer">۶۰د</button>
           </div>
         </div>
 
@@ -478,7 +490,7 @@
             title="تغییر صدای محیطی تمرکز"
             class="spring-btn min-h-8 py-1.5 px-2.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 text-[11px] font-semibold text-slate-200 flex items-center justify-center shrink-0 cursor-pointer"
           >
-            🔇
+            <svg class="sf-icon w-3.5 h-3.5 pointer-events-none" aria-hidden="true"><use href="#sf-speaker-slash" /></svg>
           </button>
         </div>
       </div>
@@ -608,7 +620,7 @@
         title="تغییر حالت روز و شب"
         class="spring-btn w-10 h-10 rounded-2xl bg-white/[0.06] hover:bg-white/15 text-sm flex items-center justify-center cursor-pointer"
       >
-        🌙
+        <svg class="sf-icon w-4 h-4 pointer-events-none" aria-hidden="true"><use href="#sf-moon" /></svg>
       </button>
     </div>
   </aside>
@@ -631,10 +643,10 @@
               </button>
               <div class="home-header-titles min-w-0 flex-1">
                 <div class="flex items-center gap-2 min-w-0">
-                  <h1 id="greeting-title" class="home-large-title text-xl sm:text-[22px] font-black text-white truncate leading-tight">سلام دوست من!</h1>
+                  <h1 id="greeting-title" class="home-large-title text-lg sm:text-xl font-bold text-white truncate leading-snug">امروز</h1>
                   <span id="header-compact-pct" class="home-compact-pct ltr font-mono text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-[#7fd5d8]/15 text-[#7fd5d8] shrink-0">0%</span>
                 </div>
-                <p id="jalali-date-label" class="home-header-subtitle text-xs text-[#93a3a5] mt-0.5 truncate">امروز</p>
+                <p id="jalali-date-label" class="home-header-subtitle text-xs text-[#93a3a5] mt-0.5 truncate">برنامه روزانه</p>
               </div>
             </div>
 
@@ -745,12 +757,12 @@
         <section id="home-bento-hero" class="bento-hero-grid grid grid-cols-12 gap-2.5" aria-label="خلاصه زنده پیشرفت روزانه">
           <!-- کاشی ۱: ۳ حلقه هم‌مرکز پیشرفت (کارها، عادت‌ها، تمرکز) -->
           <div id="bento-rings-tile" class="bento-tile bento-rings-tile liquid-surface-fast col-span-7 p-3.5 flex items-center justify-between gap-2.5">
-            <div class="bento-rings-stage relative w-[86px] h-[86px] sm:w-[92px] sm:h-[92px] shrink-0 flex items-center justify-center">
+            <div class="bento-rings-stage relative w-20 h-20 sm:w-[84px] sm:h-[84px] shrink-0 flex items-center justify-center">
               <svg id="bento-rings-svg" class="w-full h-full -rotate-90 overflow-visible" viewBox="0 0 112 112" aria-hidden="true">
                 <!-- مسیر پایه ۳ حلقه -->
-                <circle class="bento-ring-track" cx="56" cy="56" r="47" fill="none" stroke-width="7.5" />
-                <circle class="bento-ring-track" cx="56" cy="56" r="35.5" fill="none" stroke-width="7.5" />
-                <circle class="bento-ring-track" cx="56" cy="56" r="24" fill="none" stroke-width="7.5" />
+                <circle class="bento-ring-track" cx="56" cy="56" r="47" fill="none" stroke-width="5.5" />
+                <circle class="bento-ring-track" cx="56" cy="56" r="35.5" fill="none" stroke-width="5.5" />
+                <circle class="bento-ring-track" cx="56" cy="56" r="24" fill="none" stroke-width="5.5" />
                 <!-- حلقه بیرونی: کارها (Tasks — رنگ تاکیدی تم) -->
                 <circle
                   id="bento-ring-tasks"
@@ -759,7 +771,7 @@
                   cy="56"
                   r="47"
                   fill="none"
-                  stroke-width="7.5"
+                  stroke-width="5.5"
                   stroke-linecap="round"
                   stroke-dasharray="295.31"
                   stroke-dashoffset="295.31"
@@ -772,7 +784,7 @@
                   cy="56"
                   r="35.5"
                   fill="none"
-                  stroke-width="7.5"
+                  stroke-width="5.5"
                   stroke-linecap="round"
                   stroke-dasharray="223.05"
                   stroke-dashoffset="223.05"
@@ -785,13 +797,13 @@
                   cy="56"
                   r="24"
                   fill="none"
-                  stroke-width="7.5"
+                  stroke-width="5.5"
                   stroke-linecap="round"
                   stroke-dasharray="150.80"
                   stroke-dashoffset="150.80"
                 />
               </svg>
-              <span id="progress-percent" class="bento-rings-center-pct ltr font-mono text-[13px] font-black text-[#7fd5d8] tabular-nums">0%</span>
+              <span id="progress-percent" class="bento-rings-center-pct text-xs font-semibold text-[#7fd5d8] tabular-nums">۰٪</span>
             </div>
 
             <div class="bento-rings-legend flex-1 min-w-0 flex flex-col justify-center gap-2">
@@ -827,8 +839,8 @@
             </div>
 
             <div class="flex items-center">
-              <span id="streak-badge" class="bento-streak-pill inline-flex items-center gap-1 text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/25">
-                🔥 ۱ روز
+              <span id="streak-badge" class="bento-streak-pill inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-400/25">
+                ۱ روز
               </span>
             </div>
 
@@ -901,7 +913,7 @@
               id="search-tasks-input"
               type="text"
               dir="auto"
-              placeholder="جستجو در کارها و پوشه‌ها..."
+              placeholder="جستجو"
               class="w-full liquid-surface-fast rounded-2xl py-2.5 pr-9 pl-9 text-xs text-white placeholder-[#7d8e90] outline-none"
             />
             <svg class="w-4 h-4 text-[#93a3a5] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -1147,10 +1159,10 @@
                 <span class="text-xs font-extrabold text-[#7fd5d8]">تمرکز عمیق</span>
               </div>
               <div class="flex items-center gap-1">
-                <button type="button" data-focus-min="15" class="focus-min-chip spring-btn ltr font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-slate-300 cursor-pointer">15m</button>
-                <button type="button" data-focus-min="25" class="focus-min-chip spring-btn ltr font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#7fd5d8] text-[#0b1617] cursor-pointer">25m</button>
-                <button type="button" data-focus-min="45" class="focus-min-chip spring-btn ltr font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-slate-300 cursor-pointer">45m</button>
-                <button type="button" data-focus-min="60" class="focus-min-chip spring-btn ltr font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-slate-300 cursor-pointer">60m</button>
+                <button type="button" data-focus-min="15" class="focus-min-chip spring-btn ltr font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-slate-300 cursor-pointer">۱۵د</button>
+                <button type="button" data-focus-min="25" class="focus-min-chip spring-btn ltr font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#7fd5d8] text-[#0b1617] cursor-pointer">۲۵د</button>
+                <button type="button" data-focus-min="45" class="focus-min-chip spring-btn ltr font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-slate-300 cursor-pointer">۴۵د</button>
+                <button type="button" data-focus-min="60" class="focus-min-chip spring-btn ltr font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-slate-300 cursor-pointer">۶۰د</button>
               </div>
             </div>
 
@@ -1233,7 +1245,7 @@
                 type="text"
                 dir="auto"
                 maxlength="240"
-                placeholder="یادداشت سریع یا ایده فوری بنویس..."
+                placeholder="یادداشت جدید"
                 class="flex-1 bg-[#12191b] border border-white/10 focus:border-[#7fd5d8]/50 rounded-2xl px-3 py-2 text-xs text-white placeholder-[#7d8e90] outline-none transition-colors"
               />
               <button
@@ -1328,8 +1340,8 @@
               cy="66"
               r="61.0"
               fill="none"
-              stroke-width="2.6"
-              stroke-dasharray="0.85 5.5379"
+              stroke-width="1.6"
+              stroke-dasharray="0.75 5.6379"
             />
             <circle
               class="focus-dial-ticks-major"
@@ -1337,8 +1349,8 @@
               cy="66"
               r="61.0"
               fill="none"
-              stroke-width="4.4"
-              stroke-dasharray="1.45 30.4895"
+              stroke-width="2.8"
+              stroke-dasharray="1.2 30.7395"
             />
             <!-- ریل پایه و حلقه پیشرفت (r=52، محیط دقیق 326.72) -->
             <circle
@@ -1347,7 +1359,7 @@
               cy="66"
               r="52"
               fill="none"
-              stroke-width="6.5"
+              stroke-width="3.5"
             />
             <circle
               id="focus-ring-circle"
@@ -1357,7 +1369,7 @@
               r="52"
               fill="none"
               stroke="var(--mint-accent)"
-              stroke-width="6.5"
+              stroke-width="3.5"
               stroke-linecap="round"
               stroke-dasharray="326.72"
               stroke-dashoffset="0"
@@ -1382,10 +1394,10 @@
           <div id="focus-duration-indicator" class="focus-duration-indicator" style="transform: translate3d(100%, 0, 0);">
             <span id="focus-duration-blob" class="liquid-seg-blob"></span>
           </div>
-          <button type="button" data-focus-min="15" data-chip-size="page" class="focus-min-chip liquid-seg-btn spring-btn font-mono text-xs font-bold py-1.5 rounded-full text-slate-300 cursor-pointer">15m</button>
-          <button type="button" data-focus-min="25" data-chip-size="page" class="focus-min-chip liquid-seg-btn is-active spring-btn font-mono text-xs font-bold py-1.5 rounded-full text-[#0b1617] cursor-pointer">25m</button>
-          <button type="button" data-focus-min="45" data-chip-size="page" class="focus-min-chip liquid-seg-btn spring-btn font-mono text-xs font-bold py-1.5 rounded-full text-slate-300 cursor-pointer">45m</button>
-          <button type="button" data-focus-min="60" data-chip-size="page" class="focus-min-chip liquid-seg-btn spring-btn font-mono text-xs font-bold py-1.5 rounded-full text-slate-300 cursor-pointer">60m</button>
+          <button type="button" data-focus-min="15" data-chip-size="page" class="focus-min-chip liquid-seg-btn spring-btn font-mono text-xs font-bold py-1.5 rounded-full text-slate-300 cursor-pointer">۱۵د</button>
+          <button type="button" data-focus-min="25" data-chip-size="page" class="focus-min-chip liquid-seg-btn is-active spring-btn font-mono text-xs font-bold py-1.5 rounded-full text-[#0b1617] cursor-pointer">۲۵د</button>
+          <button type="button" data-focus-min="45" data-chip-size="page" class="focus-min-chip liquid-seg-btn spring-btn font-mono text-xs font-bold py-1.5 rounded-full text-slate-300 cursor-pointer">۴۵د</button>
+          <button type="button" data-focus-min="60" data-chip-size="page" class="focus-min-chip liquid-seg-btn spring-btn font-mono text-xs font-bold py-1.5 rounded-full text-slate-300 cursor-pointer">۶۰د</button>
         </div>
 
         <!-- دکمه‌های اصلی کنترل تایمر -->
@@ -1490,7 +1502,7 @@
 
           <div class="stats-score-gauge relative w-[86px] h-[86px] sm:w-[92px] sm:h-[92px] shrink-0 flex items-center justify-center">
             <svg class="w-full h-full -rotate-90 overflow-visible" viewBox="0 0 100 100" aria-hidden="true">
-              <circle class="stats-score-track" cx="50" cy="50" r="42" fill="none" stroke-width="7.5" />
+              <circle class="stats-score-track" cx="50" cy="50" r="42" fill="none" stroke-width="5.5" />
               <circle
                 id="stats-flow-score-ring"
                 class="stats-score-ring"
@@ -1499,7 +1511,7 @@
                 r="42"
                 fill="none"
                 stroke="var(--mint-accent)"
-                stroke-width="7.5"
+                stroke-width="5.5"
                 stroke-linecap="round"
                 stroke-dasharray="263.89"
                 stroke-dashoffset="263.89"
@@ -1529,45 +1541,25 @@
       </section>
 
       <!-- ==================== کاشی‌های شاخص کلیدی روزانه (KPI Bento Grid) ==================== -->
-      <div class="stats-kpi-grid grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        <div class="stats-kpi-tile liquid-surface-fast rounded-2xl p-3.5 flex flex-col gap-2">
-          <div class="flex items-center justify-between gap-1.5">
-            <span class="text-[11px] font-semibold text-[#93a3a5] truncate">تکمیل‌شده امروز</span>
-            <span class="ui-badge-icon w-6 h-6 rounded-lg bg-[#7fd5d8]/15 text-[#7fd5d8] inline-flex items-center justify-center shrink-0">
-              <svg class="sf-icon w-3.5 h-3.5 pointer-events-none" aria-hidden="true"><use href="#sf-check-circle" /></svg>
-            </span>
-          </div>
-          <div id="stat-done-count" class="text-xl font-black text-[#7fd5d8] tabular-nums leading-none">۰</div>
+      <div class="stats-kpi-grid grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="stats-kpi-tile liquid-surface-fast rounded-2xl p-4 flex flex-col gap-1.5">
+          <span class="text-xs font-medium text-[#93a3a5] truncate">تکمیل‌شده امروز</span>
+          <div id="stat-done-count" class="text-2xl font-bold text-[#7fd5d8] tabular-nums leading-none">۰</div>
         </div>
 
-        <div class="stats-kpi-tile liquid-surface-fast rounded-2xl p-3.5 flex flex-col gap-2">
-          <div class="flex items-center justify-between gap-1.5">
-            <span class="text-[11px] font-semibold text-[#93a3a5] truncate">در جریان امروز</span>
-            <span class="ui-badge-icon w-6 h-6 rounded-lg bg-white/10 text-slate-200 inline-flex items-center justify-center shrink-0">
-              <svg class="sf-icon w-3.5 h-3.5 pointer-events-none" aria-hidden="true"><use href="#sf-bolt" /></svg>
-            </span>
-          </div>
-          <div id="stat-active-count" class="text-xl font-black text-white tabular-nums leading-none">۰</div>
+        <div class="stats-kpi-tile liquid-surface-fast rounded-2xl p-4 flex flex-col gap-1.5">
+          <span class="text-xs font-medium text-[#93a3a5] truncate">در جریان امروز</span>
+          <div id="stat-active-count" class="text-2xl font-bold text-white tabular-nums leading-none">۰</div>
         </div>
 
-        <div class="stats-kpi-tile liquid-surface-fast rounded-2xl p-3.5 flex flex-col gap-2">
-          <div class="flex items-center justify-between gap-1.5">
-            <span class="text-[11px] font-semibold text-[#93a3a5] truncate">تمرکز امروز</span>
-            <span class="ui-badge-icon w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-300 inline-flex items-center justify-center shrink-0">
-              <svg class="sf-icon w-3.5 h-3.5 pointer-events-none" aria-hidden="true"><use href="#sf-timer" /></svg>
-            </span>
-          </div>
-          <div id="stat-focus-minutes" class="text-lg font-black text-emerald-300 tabular-nums leading-none">۰ دقیقه</div>
+        <div class="stats-kpi-tile liquid-surface-fast rounded-2xl p-4 flex flex-col gap-1.5">
+          <span class="text-xs font-medium text-[#93a3a5] truncate">تمرکز امروز</span>
+          <div id="stat-focus-minutes" class="text-xl font-bold text-emerald-300 tabular-nums leading-none">۰ دقیقه</div>
         </div>
 
-        <div class="stats-kpi-tile liquid-surface-fast rounded-2xl p-3.5 flex flex-col gap-2">
-          <div class="flex items-center justify-between gap-1.5">
-            <span class="text-[11px] font-semibold text-[#93a3a5] truncate">استریک</span>
-            <span class="ui-badge-icon w-6 h-6 rounded-lg bg-amber-500/15 text-amber-300 inline-flex items-center justify-center shrink-0">
-              <svg class="sf-icon w-3.5 h-3.5 pointer-events-none" aria-hidden="true"><use href="#sf-flame" /></svg>
-            </span>
-          </div>
-          <div id="stat-streak-count" class="text-xl font-black text-amber-300 tabular-nums leading-none">۱ روز</div>
+        <div class="stats-kpi-tile liquid-surface-fast rounded-2xl p-4 flex flex-col gap-1.5">
+          <span class="text-xs font-medium text-[#93a3a5] truncate">استریک</span>
+          <div id="stat-streak-count" class="text-xl font-bold text-amber-300 tabular-nums leading-none">۱ روز</div>
         </div>
       </div>
 
@@ -1665,8 +1657,8 @@
             </div>
             <p class="text-[11px] text-[#93a3a5] mt-0.5">تشخیص خودکار تأثیر کارها و زیرکارهای شما بر ۴ بُعد کلیدی</p>
           </div>
-          <span id="radar-dominant-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#7fd5d8]/15 text-[#7fd5d8] border border-[#7fd5d8]/30 shrink-0">
-            ✨ متعادل
+          <span id="radar-dominant-badge" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#7fd5d8]/15 text-[#7fd5d8] border border-[#7fd5d8]/30 shrink-0">
+            متعادل
           </span>
         </div>
 
@@ -1933,7 +1925,7 @@
 
         <!-- ==================== کاشی‌های کنترلی سه‌تایی سریع (هدف روزانه • مدت تمرکز • پوشه پیش‌فرض) ==================== -->
         <section class="settings-quick-trio grid grid-cols-3 gap-2" aria-label="تنظیمات سریع روزانه">
-          <button id="tg-row-daily-goal" type="button" class="settings-bento-tile settings-quick-chip liquid-surface-fast p-3 text-right flex flex-col justify-between gap-2 cursor-pointer">
+          <button id="tg-row-daily-goal" type="button" class="settings-bento-tile settings-quick-chip liquid-surface-fast p-3 text-right flex flex-col items-start justify-between gap-2 cursor-pointer">
             <span class="tg-icon-circle bg-[#10b981]">
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
@@ -1945,7 +1937,7 @@
             </div>
           </button>
 
-          <button id="tg-row-focus-duration" type="button" class="settings-bento-tile settings-quick-chip liquid-surface-fast p-3 text-right flex flex-col justify-between gap-2 cursor-pointer">
+          <button id="tg-row-focus-duration" type="button" class="settings-bento-tile settings-quick-chip liquid-surface-fast p-3 text-right flex flex-col items-start justify-between gap-2 cursor-pointer">
             <span class="tg-icon-circle bg-[#6366f1]">
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -1953,11 +1945,11 @@
             </span>
             <div class="min-w-0">
               <div class="text-[10.5px] font-semibold text-[#93a3a5] truncate">تایمر تمرکز</div>
-              <div id="tg-val-focus-duration" class="ltr font-mono text-xs font-extrabold text-white mt-0.5 truncate text-right">25m</div>
+              <div id="tg-val-focus-duration" class="text-xs font-semibold text-white mt-0.5 truncate tabular-nums">۲۵ دقیقه</div>
             </div>
           </button>
 
-          <button id="tg-row-default-category" type="button" class="settings-bento-tile settings-quick-chip liquid-surface-fast p-3 text-right flex flex-col justify-between gap-2 cursor-pointer">
+          <button id="tg-row-default-category" type="button" class="settings-bento-tile settings-quick-chip liquid-surface-fast p-3 text-right flex flex-col items-start justify-between gap-2 cursor-pointer">
             <span class="tg-icon-circle bg-[#3b82f6]">
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" />
@@ -1965,7 +1957,7 @@
             </span>
             <div class="min-w-0">
               <div class="text-[10.5px] font-semibold text-[#93a3a5] truncate">پوشه پیش‌فرض</div>
-              <div id="tg-val-default-category" class="text-xs font-extrabold text-white mt-0.5 truncate">✨ شخصی</div>
+              <div id="tg-val-default-category" class="text-xs font-semibold text-white mt-0.5 truncate">شخصی</div>
             </div>
           </button>
         </section>
@@ -2087,7 +2079,7 @@
                   </svg>
                 </span>
                 <div class="min-w-0">
-                  <div class="text-sm font-semibold text-white">حالت حریم خصوصی (Privacy Blur)</div>
+                  <div class="text-sm font-medium text-white">حالت حریم خصوصی</div>
                   <div class="text-[11px] text-[#93a3a5] truncate">تار کردن متن کارها و یادداشت‌ها در مکان‌های عمومی</div>
                 </div>
               </div>
@@ -2154,16 +2146,16 @@
                 </span>
                 <div class="min-w-0">
                   <div class="text-sm font-semibold text-white">نسخه برنامه و بررسی بروزرسانی</div>
-                  <div id="tg-app-update-subtext" class="text-[11px] text-[#93a3a5] truncate">نسخه فعلی v3.2.0 • بررسی وضعیت آپدیت</div>
+                  <div id="tg-app-update-subtext" class="text-[11px] text-[#93a3a5] truncate">نسخه فعلی v3.3.0 • بررسی وضعیت آپدیت</div>
                 </div>
               </div>
-              <span id="tg-val-app-update" class="ltr font-mono text-xs font-bold text-[#7fd5d8] shrink-0">v3.2.0 ✓</span>
+              <span id="tg-val-app-update" class="ltr font-mono text-xs font-bold text-[#7fd5d8] shrink-0">v3.3.0 ✓</span>
             </button>
           </div>
         </div>
 
         <p class="text-center text-[11px] text-[#7d8e90] pt-1">
-          Daily Flow Glass Studio • HyperOS 4 × iOS 27
+          Daily Flow · نسخه ۳.۳.۰
         </p>
       </div>
 
@@ -2207,7 +2199,7 @@
         <div class="liquid-surface-fast rounded-2xl overflow-hidden divide-y divide-white/[0.07]">
           <div class="p-4 flex flex-col gap-3">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold text-[#7fd5d8]">دنیاهای پس‌زمینه (Alive Worlds)</span>
+              <span class="text-xs font-semibold text-[#7fd5d8]">پس‌زمینه و فضا</span>
               <span id="tg-val-alive-world" class="text-[11px] font-bold text-[#93a3a5]">سرامیک روز</span>
             </div>
 
@@ -2295,7 +2287,7 @@
           </div>
 
           <div class="p-4 flex flex-col gap-3">
-            <span class="text-xs font-bold text-[#7fd5d8]">تم رنگی (Color Theme)</span>
+            <span class="text-xs font-semibold text-[#7fd5d8]">رنگ تاکیدی</span>
             <div class="grid grid-cols-4 gap-2">
               <button type="button" data-accent="mint" class="accent-card-btn spring-btn rounded-2xl p-2 border border-white/10 flex flex-col items-center gap-1.5 cursor-pointer">
                 <span class="accent-swatch-well w-full h-12 rounded-xl bg-gradient-to-br from-[#0f1f21] to-[#7fd5d8] text-white flex items-center justify-center"><svg class="sf-icon w-5 h-5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-leaf" /></svg></span>
@@ -2323,7 +2315,7 @@
                   <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
                 </svg>
               </span>
-              <span id="tg-day-night-label" class="text-sm font-bold text-[#7fd5d8]">تغییر به حالت شب (Dark Mode)</span>
+              <span id="tg-day-night-label" class="text-sm font-semibold text-[#7fd5d8]">تغییر به حالت شب</span>
             </div>
           </button>
 
@@ -2345,7 +2337,7 @@
 
         <div class="liquid-surface-fast rounded-2xl p-4 flex flex-col gap-3">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-[#7fd5d8]">سبک حرکت و انیمیشن (Motion Profile)</span>
+            <span class="text-xs font-semibold text-[#7fd5d8]">سبک حرکت و انیمیشن</span>
             <span id="tg-val-motion-profile" class="text-[11px] font-bold text-[#7fd5d8]">پویا</span>
           </div>
 
@@ -2406,7 +2398,7 @@
 
         <div class="liquid-surface-fast rounded-2xl p-4 flex flex-col gap-2.5">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-[#7fd5d8]">انحنای گوشه کارت‌ها (Card Corners)</span>
+            <span class="text-xs font-semibold text-[#7fd5d8]">انحنای گوشه کارت‌ها</span>
             <span id="card-radius-val" class="ltr font-mono text-xs font-bold text-[#7fd5d8]">18px</span>
           </div>
           <input
@@ -2448,7 +2440,7 @@
               type="button"
               class="spring-btn px-3.5 py-2 rounded-full bg-[#7fd5d8] text-[#0b1617] text-xs font-extrabold shrink-0 cursor-pointer"
             >
-              ▶ تست زنده
+              تست زنده
             </button>
           </div>
           <p
@@ -2668,7 +2660,7 @@
             id="notebook-search-input"
             type="text"
             dir="auto"
-            placeholder="جستجو در عنوان، متن یادداشت یا نام افراد..."
+            placeholder="جستجو در یادداشت‌ها"
             class="w-full bg-[#12191b] border border-white/10 focus:border-[#7fd5d8]/50 rounded-2xl py-2.5 pr-9 pl-9 text-xs text-white placeholder-[#7d8e90] outline-none"
           />
           <svg class="w-4 h-4 text-[#93a3a5] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -3135,9 +3127,9 @@
         <div id="composer-title-stack" class="flex flex-col items-center justify-center min-w-0 flex-1 px-1">
           <span class="text-[15px] font-extrabold text-white leading-tight">کار جدید</span>
           <div id="composer-subtitle-meta" class="flex items-center gap-1 text-[11px] font-medium text-[#8E8E93] mt-0.5 truncate max-w-full">
-            <span id="composer-fs-day-tag" class="whitespace-nowrap">☀️ امروز</span>
+            <span id="composer-fs-day-tag" class="whitespace-nowrap">امروز</span>
             <span aria-hidden="true">•</span>
-            <span id="composer-fs-folder-tag" class="composer-fs-folder-pill truncate">✨ شخصی</span>
+            <span id="composer-fs-folder-tag" class="composer-fs-folder-pill truncate">شخصی</span>
           </div>
         </div>
 
@@ -3259,7 +3251,7 @@
                     <div class="text-[11px] text-[#8E8E93] truncate">برای تغییر پوشه لمس کن</div>
                   </div>
                 </div>
-                <span id="composer-val-category" class="text-xs font-bold text-[#7fd5d8] shrink-0">✨ شخصی</span>
+                <span id="composer-val-category" class="text-xs font-semibold text-[#7fd5d8] shrink-0">شخصی</span>
               </button>
 
               <button id="composer-row-autocomplete" type="button" class="tg-settings-row">
@@ -3384,7 +3376,7 @@
 
       <div class="flex flex-col items-center gap-1">
         <span id="update-overlay-version" class="ltr font-mono text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#7fd5d8]/20 text-[#7fd5d8]">
-          v3.2.0
+          v3.3.0
         </span>
         <h2 id="update-overlay-title" class="text-base font-extrabold text-white mt-1">
           در حال آماده‌سازی بروزرسانی...

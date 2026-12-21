@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '3.2.0';
+const APP_VERSION = '3.3.0';
 let audioCtx = null;
 let bottomNavSettleTimer = null;
 let homeMoreMenuCloseTimer = null;
@@ -54,10 +54,10 @@ function computeIosRubberBand(offset, dimension = 64) {
 }
 
 const DEFAULT_FOLDERS = [
-  { name: 'شخصی', emoji: '✨', builtIn: true },
-  { name: 'کار', emoji: '💼', builtIn: true },
-  { name: 'یادگیری', emoji: '📚', builtIn: true },
-  { name: 'سلامتی', emoji: '🌿', builtIn: true },
+  { name: 'شخصی', emoji: '', icon: 'user', dotColor: '#0F766E', builtIn: true },
+  { name: 'کار', emoji: '', icon: 'briefcase', dotColor: '#2563EB', builtIn: true },
+  { name: 'یادگیری', emoji: '', icon: 'book', dotColor: '#7C3AED', builtIn: true },
+  { name: 'سلامتی', emoji: '', icon: 'leaf', dotColor: '#16A34A', builtIn: true },
 ];
 
 const NOTE_TAGS = {
@@ -97,9 +97,9 @@ const ACCENT_PALETTES = {
     hex: '#7fd5d8',
     strong: '#4ebec2',
     rgb: '127, 213, 216',
-    lightHex: '#0d9488',
-    lightStrong: '#0f766e',
-    lightRgb: '13, 148, 136',
+    lightHex: '#0F766E',
+    lightStrong: '#115E59',
+    lightRgb: '15, 118, 110',
   },
   ocean: {
     label: 'اقیانوسی',
@@ -137,7 +137,7 @@ const ALIVE_WORLDS = {
     shortLabel: 'گرافیت',
     english: 'Soft Graphite',
     isLight: false,
-    bgHex: '#111215',
+    bgHex: '#141415',
     defaultAccent: 'mint',
     icon: 'moon',
     desc: 'گرافیت خنثی iOS و HyperOS با تفکیک نوری شفاف کارت‌ها روی IPS و OLED',
@@ -170,7 +170,7 @@ const ALIVE_WORLDS = {
     shortLabel: 'سرامیک روز',
     english: 'Porcelain Glass',
     isLight: true,
-    bgHex: '#F3F4F6',
+    bgHex: '#F6F5F2',
     defaultAccent: 'mint',
     icon: 'sun',
     desc: 'حالت روز پرکنتراست با سطوح سرامیکی تمیز و شیشه مایع واقعی',
@@ -313,7 +313,7 @@ const state = {
   colorMode: 'light',
   aliveWorld: 'porcelain',
   lastDarkWorld: 'graphite',
-  cardRadius: 18,
+  cardRadius: 16,
   customFolders: [],
   quickNotes: [],
   notebookFilter: 'all',
@@ -570,8 +570,8 @@ function syncDailyStreakReminderNotification(silent = true, fromStartup = false)
   const title = '🔥 یادآور برنامه روزانه و حفظ استریک';
   const body =
     remainingCount > 0 && !allTodayCompleted
-      ? `${userName}، هنوز ${toPersianDigits(remainingCount)} کار از برنامه امروزت باقی مانده! برای حفظ استریک ${streakDays} روزه سر بزن.`
-      : `${userName}، وقت مرور برنامه روزانه و حفظ استریک ${streakDays} روزه است!`;
+      ? `${userName}، هنوز ${toPersianDigits(remainingCount)} کار از برنامه امروزت باقی مانده. برای حفظ استریک ${streakDays} روزه سر بزن.`
+      : `${userName}، وقت مرور برنامه روزانه و حفظ استریک ${streakDays} روزه است.`;
 
   const ok = scheduleAppNotification({
     idKey: DAILY_STREAK_NOTIF_ID,
@@ -670,10 +670,10 @@ function scheduleFocusEndNotification() {
 
   const focusedTask = getFocusedTaskForDisplay();
   const minsLabel = toPersianDigits(state.focusDurationMinutes || 25);
-  const title = '⏱️ پایان جلسه تمرکز عمیق!';
+  const title = 'پایان جلسه تمرکز';
   const body = focusedTask
-    ? `جلسه ${minsLabel} دقیقه‌ای روی «${focusedTask.title}» به پایان رسید. آفرین بر تمرکزت!`
-    : `جلسه تمرکز ${minsLabel} دقیقه‌ای با موفقیت کامل شد!`;
+    ? `جلسه ${minsLabel} دقیقه‌ای روی «${focusedTask.title}» پایان یافت.`
+    : `جلسه تمرکز ${minsLabel} دقیقه‌ای کامل شد.`;
 
   scheduleAppNotification({
     idKey: FOCUS_TIMER_NOTIF_ID,
@@ -1902,9 +1902,17 @@ function getAllFolders() {
   return [...DEFAULT_FOLDERS, ...state.customFolders];
 }
 
+function getFolderMeta(folderName) {
+  const target = folderName || 'شخصی';
+  const found = getAllFolders().find((f) => f.name === target);
+  if (found) return found;
+  return { name: target, emoji: '', icon: 'folder', dotColor: '#71717A', builtIn: false };
+}
+
 function getFolderDisplay(folderName) {
-  const found = getAllFolders().find((f) => f.name === folderName);
-  return found ? `${found.emoji} ${found.name}` : `📁 ${folderName || 'شخصی'}`;
+  const found = getFolderMeta(folderName);
+  if (found.builtIn || !found.emoji) return found.name;
+  return `${found.emoji} ${found.name}`;
 }
 
 function getCategoryBadgeStyle(cat) {
@@ -2007,8 +2015,8 @@ function applyThemePreferences() {
   const dayNightLabel = document.getElementById('tg-day-night-label');
   if (dayNightLabel) {
     dayNightLabel.textContent = isLight
-      ? 'تغییر به حالت شب (Dark Mode)'
-      : 'تغییر به حالت روز (Light Mode)';
+      ? 'تغییر به حالت شب'
+      : 'تغییر به حالت روز';
   }
 
   const topModeBtn = document.getElementById('tg-top-mode-btn');
@@ -3393,8 +3401,10 @@ function renderAvatarInto(containerEl) {
   if (!containerEl) return;
   if (state.profile && state.profile.photoDataUrl) {
     containerEl.innerHTML = `<img src="${state.profile.photoDataUrl}" alt="پروفایل" class="w-full h-full object-cover" />`;
+  } else if (state.profile && state.profile.avatar && state.profile.avatar !== '🧑‍💻') {
+    containerEl.textContent = state.profile.avatar;
   } else {
-    containerEl.textContent = (state.profile && state.profile.avatar) || '🧑‍💻';
+    containerEl.innerHTML = renderSfIconHtml('user', 'w-5 h-5');
   }
 }
 
@@ -3721,7 +3731,7 @@ function updateDynamicIslandSmartState(completedCount, totalCount, pct) {
   }
 
   if (idleMetric) {
-    idleMetric.textContent = `${pct}%`;
+    idleMetric.textContent = `${toPersianDigits(pct)}٪`;
   }
 
   const ringRatio = state.focusRunning ? focusElapsedRatio : pct / 100;
@@ -4025,7 +4035,7 @@ function syncFocusTimerTick(forceRender = false) {
     playTactileSound('complete');
     triggerHaptic(25);
     spawnCelebrationSparkles();
-    triggerIslandToast('🎉', `جلسه ${toPersianDigits(finishedMins)} دقیقه‌ای تمرکز کامل شد!`);
+    triggerIslandToast('✅', `جلسه ${toPersianDigits(finishedMins)} دقیقه‌ای تمرکز پایان یافت`);
     return;
   }
 
@@ -4243,10 +4253,21 @@ function updateHeaderAndProgress() {
   const dateEl = document.getElementById('jalali-date-label');
   const streakEl = document.getElementById('streak-badge');
 
-  if (greetingEl) greetingEl.textContent = `سلام ${state.profile.name || 'دوست من'}!`;
+  const activeHeaderTasks = getTasksForDayView(state.selectedDayView);
+  const activeHeaderRemaining = activeHeaderTasks.filter((t) => !t.completed).length;
+  const dayMeta = getDayViewMeta(state.selectedDayView);
+  if (greetingEl) {
+    greetingEl.textContent = `${dayMeta.label}، ${formatJalaliForDayView(state.selectedDayView)}`;
+  }
   if (dateEl) {
-    const dayMeta = getDayViewMeta(state.selectedDayView);
-    dateEl.textContent = `${dayMeta.label} • ${formatJalaliForDayView(state.selectedDayView)}`;
+    const ownerName = state.profile.name || 'دوست من';
+    const statusSummary =
+      activeHeaderTasks.length === 0
+        ? 'برنامه روزانه'
+        : activeHeaderRemaining === 0
+        ? 'همه کارها انجام شد'
+        : `${toPersianDigits(activeHeaderRemaining)} کار باقی‌مانده`;
+    dateEl.textContent = `${ownerName} · ${statusSummary}`;
   }
   if (streakEl) {
     const nextStreakKey = String(state.streak.count || 1);
@@ -4324,7 +4345,7 @@ function updateHeaderAndProgress() {
     ratioEl.textContent = `${toPersianDigits(doneCount)} از ${toPersianDigits(totalCount)} کار انجام شد`;
   }
   if (pctEl) {
-    const nextPctText = `${pct}%`;
+    const nextPctText = `${toPersianDigits(pct)}٪`;
     if (pctEl.textContent !== nextPctText) {
       pctEl.textContent = nextPctText;
       animateMetricPop(pctEl);
@@ -4706,18 +4727,34 @@ function renderFolderFilterChips() {
   const container = document.getElementById('folder-filter-chips-container');
   if (!container) return;
 
-  const folders = [{ name: 'all', icon: 'folder', label: 'همه پوشه‌ها' }, ...getAllFolders().map((f) => ({ name: f.name, emoji: f.emoji, label: f.name }))];
+  const folders = [
+    { name: 'all', icon: 'folder', dotColor: '', emoji: '', label: 'همه پوشه‌ها' },
+    ...getAllFolders().map((f) => ({
+      name: f.name,
+      icon: f.icon || '',
+      dotColor: f.dotColor || '',
+      emoji: f.builtIn ? '' : f.emoji || '',
+      label: f.name,
+    })),
+  ];
   container.innerHTML = folders
     .map((f) => {
       const active = state.folderFilter === f.name;
-      const leading = f.icon ? renderSfIconHtml(f.icon, 'w-3.5 h-3.5') : `<span>${escapeHtml(f.emoji)}</span>`;
+      let leading = '';
+      if (f.icon) {
+        leading = renderSfIconHtml(f.icon, 'w-3.5 h-3.5');
+      } else if (f.dotColor) {
+        leading = `<span class="task-meta-dot" style="background-color: ${escapeHtml(f.dotColor)};"></span>`;
+      } else if (f.emoji) {
+        leading = `<span>${escapeHtml(f.emoji)}</span>`;
+      }
       return `
         <button
           type="button"
           data-folder-filter="${escapeHtml(f.name)}"
-          class="spring-btn inline-flex items-center gap-1 whitespace-nowrap text-[11px] px-2.5 py-1 rounded-full border cursor-pointer ${
+          class="spring-btn inline-flex items-center gap-1.5 whitespace-nowrap text-[11.5px] px-2.5 py-1 rounded-lg border cursor-pointer ${
             active
-              ? 'bg-[#7fd5d8]/20 border-[#7fd5d8]/45 text-[#7fd5d8] font-bold'
+              ? 'is-folder-active bg-[#7fd5d8]/20 border-[#7fd5d8]/45 text-[#7fd5d8] font-semibold'
               : 'bg-white/[0.05] border-white/10 text-[#93a3a5]'
           }"
         >
@@ -4844,39 +4881,36 @@ function buildTaskCardHtml(task, dayView, staggerIndex = -1, cardOptions = {}) {
                   : ''
               }
 
-              <div class="flex items-center gap-1.5 flex-wrap mt-2">
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${getCategoryBadgeStyle(
-                  task.category
-                )}">
-                  ${escapeHtml(getFolderDisplay(task.category))}
+              <div class="task-meta-strip">
+                <span class="task-meta-item">
+                  <span class="task-meta-dot" style="background-color: ${escapeHtml(getFolderMeta(task.category).dotColor || '#71717A')};"></span>
+                  <span>${escapeHtml(getFolderDisplay(task.category))}</span>
                 </span>
                 ${
                   task.urgent
-                    ? `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30">${renderSfIconHtml('flame', 'w-3 h-3')}<span>فوری</span></span>`
+                    ? `<span class="task-meta-sep" aria-hidden="true">·</span><span class="task-meta-item task-meta-urgent">فوری</span>`
                     : ''
                 }
                 ${
                   task.isHabit
-                    ? `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-400/30">${renderSfIconHtml('repeat', 'w-3 h-3')}<span>عادت</span></span>`
+                    ? `<span class="task-meta-sep" aria-hidden="true">·</span><span class="task-meta-item">${renderSfIconHtml('repeat', 'w-3 h-3')}<span>عادت</span></span>`
                     : ''
                 }
                 ${
                   showReminderChip
-                    ? `<span class="ltr font-mono inline-flex items-center gap-1 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30 ${
+                    ? `<span class="task-meta-sep" aria-hidden="true">·</span><span class="task-meta-item tabular-nums ${
                         task.completed ? 'opacity-55 line-through' : ''
-                      }">${renderSfIconHtml('alarm', 'w-3 h-3')}<span>${escapeHtml(reminderTime)}</span></span>`
+                      }">${renderSfIconHtml('alarm', 'w-3 h-3')}<bdi dir="ltr">${toPersianDigits(reminderTime)}</bdi></span>`
                     : ''
                 }
                 ${
                   subs.length > 0
-                    ? `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/[0.07] text-[#93a3a5]">
-                        ${renderSfIconHtml('check-circle', 'w-3 h-3')}<span>${toPersianDigits(doneSubs)}/${toPersianDigits(subs.length)}</span>
-                      </span>`
+                    ? `<span class="task-meta-sep" aria-hidden="true">·</span><span class="task-meta-item tabular-nums">${toPersianDigits(doneSubs)}/${toPersianDigits(subs.length)}</span>`
                     : ''
                 }
                 ${
                   isFocused
-                    ? `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#7fd5d8]/20 text-[#7fd5d8]">${renderSfIconHtml('target', 'w-3 h-3')}<span>در حال تمرکز</span></span>`
+                    ? `<span class="task-meta-sep" aria-hidden="true">·</span><span class="task-meta-item task-meta-focused">تمرکز فعال</span>`
                     : ''
                 }
               </div>
@@ -4890,34 +4924,11 @@ function buildTaskCardHtml(task, dayView, staggerIndex = -1, cardOptions = {}) {
               data-action="focus-task"
               data-task-id="${escapeHtml(task.id)}"
               title="انتخاب برای تایمر تمرکز"
-              class="spring-btn icon-circle-btn w-7 h-7 rounded-full ${
-                isFocused ? 'bg-[#7fd5d8] text-[#0b1617]' : 'bg-white/[0.06] hover:bg-white/15 text-slate-300'
-              } cursor-pointer"
+              aria-label="انتخاب برای تایمر تمرکز"
+              class="task-card-focus-btn spring-btn cursor-pointer ${isFocused ? 'is-active' : ''}"
             >
-              <svg width="14" height="14" class="w-3.5 h-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <svg width="16" height="16" class="w-4 h-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              data-action="edit-task"
-              data-task-id="${escapeHtml(task.id)}"
-              title="ویرایش کار"
-              class="spring-btn icon-circle-btn w-7 h-7 rounded-full bg-white/[0.06] hover:bg-white/15 text-slate-300 cursor-pointer"
-            >
-              <svg width="14" height="14" class="w-3.5 h-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
-              </svg>
-            </button>
-            <button
-              type="button"
-              data-action="delete-task"
-              data-task-id="${escapeHtml(task.id)}"
-              title="حذف کار"
-              class="spring-btn icon-circle-btn w-7 h-7 rounded-full bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 cursor-pointer"
-            >
-              <svg width="14" height="14" class="w-3.5 h-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
               </svg>
             </button>
           </div>
@@ -5736,7 +5747,7 @@ function toggleTask(taskId, silent = false, dayView = state.selectedDayView) {
       playTactileSound('complete');
       triggerHaptic(12);
       spawnCelebrationSparkles();
-      triggerIslandToast('🎉', `آفرین! «${task.title}» انجام شد`);
+      triggerIslandToast('✅', `«${task.title}» انجام شد`);
     } else {
       playTactileSound('pop');
     }
@@ -5790,7 +5801,7 @@ function toggleSubtask(taskId, subtaskId, silent = false, dayView = state.select
           playTactileSound('complete');
           triggerHaptic(12);
           spawnCelebrationSparkles();
-          triggerIslandToast('🎉', `آفرین! «${task.title}» انجام شد`);
+          triggerIslandToast('✅', `«${task.title}» انجام شد`);
         }
       } else if (!allDone && task.completed) {
         task.completed = false;
@@ -6313,7 +6324,7 @@ function renderDesktopInspector() {
                 : 'bg-white/[0.06] border-white/10 text-slate-300'
             }"
           >
-            ${escapeHtml(folder.emoji)} ${escapeHtml(folder.name)}
+            ${escapeHtml(getFolderDisplay(folder.name))}
           </button>
         `;
       })
@@ -6654,7 +6665,7 @@ function renderSmartRadarChart() {
       descEl.textContent =
         todayCount === 0
           ? 'با ثبت و انجام کارها، الگوریتم هوشمند به‌طور خودکار سهم هر کار را در رشد ذهن، کارایی، انضباط و جسم محاسبه می‌کند.'
-          : `بیشترین رشد فعلی شما در بُعد «${topInfo.label}» ثبت شده است. روی هر محور نمودار بزن تا کارهای مرتبط با آن را ببینی.`;
+          : `بیشترین رشد فعلی شما در بُعد «${topInfo.label}» ثبت شده است. برای دیدن کارهای مرتبط، هر محور را انتخاب کن.`;
     }
     if (resetBtn) resetBtn.classList.add('hidden');
     if (tasksEl) {
@@ -6714,7 +6725,7 @@ function renderDailyFlowScoreCard(todayTasks, doneCount, todayFocus) {
   let summaryText = 'با تیک زدن اولین کار یا شروع تایمر تمرکز، امتیاز جریان امروزت فعال می‌شود.';
   if (score >= 85) {
     statusLabel = 'اوج جریان';
-    summaryText = 'عملکرد درخشان! تعادل عالی بین کارها، عادت‌ها و تمرکز عمیق.';
+    summaryText = 'تعادل مطلوب بین کارها، عادت‌ها و زمان تمرکز امروز.';
   } else if (score >= 60) {
     statusLabel = 'ریتم قدرتمند';
     summaryText = 'در مسیر فوق‌العاده‌ای هستی؛ با تکمیل بقیه کارها به اوج می‌رسی.';
@@ -6739,7 +6750,7 @@ function renderDailyFlowScoreCard(todayTasks, doneCount, todayFocus) {
     ringEl.style.strokeDashoffset = (circumference * (1 - score / 100)).toFixed(2);
   }
   if (valEl) {
-    const nextStr = String(score);
+    const nextStr = toPersianDigits(score);
     if (valEl.textContent !== nextStr) {
       valEl.textContent = nextStr;
       animateMetricPop(valEl);
@@ -6747,9 +6758,9 @@ function renderDailyFlowScoreCard(todayTasks, doneCount, todayFocus) {
   }
   if (statusEl) statusEl.textContent = statusLabel;
   if (summaryEl) summaryEl.textContent = summaryText;
-  if (tasksPctEl) tasksPctEl.textContent = `${tasksPct}%`;
-  if (habitsPctEl) habitsPctEl.textContent = habitTasks.length > 0 ? `${habitsPct}%` : '—';
-  if (focusPctEl) focusPctEl.textContent = `${focusPct}%`;
+  if (tasksPctEl) tasksPctEl.textContent = `${toPersianDigits(tasksPct)}٪`;
+  if (habitsPctEl) habitsPctEl.textContent = habitTasks.length > 0 ? `${toPersianDigits(habitsPct)}٪` : '—';
+  if (focusPctEl) focusPctEl.textContent = `${toPersianDigits(focusPct)}٪`;
 }
 
 function updateHeatmapDetailBar(dayItem) {
@@ -6941,7 +6952,7 @@ function renderSecondaryTabViews() {
             class="stats-folder-row flex flex-col gap-1.5"
           >
             <div class="flex items-center justify-between text-xs gap-2">
-              <span class="font-bold text-white truncate">${escapeHtml(folder.emoji)} ${escapeHtml(folder.name)}</span>
+              <span class="inline-flex items-center gap-1.5 font-medium text-white truncate"><span class="task-meta-dot" style="background-color: ${escapeHtml(folder.dotColor || '#71717A')};"></span><span>${escapeHtml(getFolderDisplay(folder.name))}</span></span>
               <span class="text-[#93a3a5] shrink-0 tabular-nums">${toPersianDigits(catDone)} از ${toPersianDigits(catTasks.length)} (${pct}%)</span>
             </div>
             <div class="liquid-bar-track h-2 w-full">
@@ -6979,7 +6990,7 @@ function renderSecondaryTabViews() {
   const storageVal = document.getElementById('tg-val-storage-size');
 
   if (goalVal) goalVal.textContent = `${toPersianDigits(state.dailyGoal)} کار`;
-  if (durVal) durVal.textContent = `${state.focusDurationMinutes}m`;
+  if (durVal) durVal.textContent = `${toPersianDigits(state.focusDurationMinutes)} دقیقه`;
   if (defCatVal) defCatVal.textContent = getFolderDisplay(state.selectedCategory);
   if (foldersCountVal) foldersCountVal.textContent = `${toPersianDigits(getAllFolders().length)} پوشه ‹`;
 
@@ -8710,8 +8721,21 @@ function initComposerShutterGesture() {
     triggerHaptic(8);
   };
 
+  const syncFullscreenHeight = () => {
+    if (!isMobileShutter() || !isFullscreen || dragging) return;
+    if (modal.classList.contains('hidden') || modal.classList.contains('is-closing')) return;
+    const vh = getViewportH();
+    cachedVh = vh;
+    sheet.style.setProperty('--composer-sheet-h', `${vh}px`);
+    scrollBody.style.maxHeight = '';
+  };
+
   const recalculateHalfHeight = () => {
-    if (!isMobileShutter() || isFullscreen || dragging) return;
+    if (!isMobileShutter() || dragging) return;
+    if (isFullscreen) {
+      syncFullscreenHeight();
+      return;
+    }
     if (modal.classList.contains('hidden') || modal.classList.contains('is-closing')) return;
     if (activeSheetAnim) {
       captureCompositorState();
@@ -9075,6 +9099,7 @@ function initComposerShutterGesture() {
     resetState,
     snapToHalf,
     snapToFullscreen,
+    syncFullscreenHeight,
     recalculateHalfHeight,
     handleDesktopResize,
     isFullscreenMode: () => isFullscreen,
@@ -9369,7 +9394,7 @@ function renderTaskEditModalControls() {
                 : 'bg-white/[0.06] border-white/10 text-slate-300'
             }"
           >
-            ${escapeHtml(folder.emoji)} ${escapeHtml(folder.name)}
+            ${escapeHtml(getFolderDisplay(folder.name))}
           </button>
         `;
       })
@@ -9940,7 +9965,7 @@ function renderCommandPaletteList(queryText = '') {
     },
     {
       icon: state.colorMode === 'dark' ? 'sun' : 'moon',
-      title: state.colorMode === 'dark' ? 'تغییر به حالت روز (Light Mode)' : 'تغییر به حالت شب (Dark Mode)',
+      title: state.colorMode === 'dark' ? 'تغییر به حالت روز' : 'تغییر به حالت شب',
       sub: 'تغییر حالت تاریک و روشن برنامه',
       action: () => {
         closeModal('command-palette-modal');
@@ -10599,7 +10624,7 @@ function finishPostReloadUpdateCurtain() {
   setUpdateOverlayProgress({
     icon: '✅',
     version: formattedVersion,
-    title: 'بروزرسانی با موفقیت انجام شد!',
+    title: 'بروزرسانی نصب شد',
     status: (meta && meta.title) || 'نسخه جدید آماده استفاده است',
     stepLabel: 'تکمیل نصب و اعمال تغییرات',
     percent: 100,
@@ -10729,7 +10754,7 @@ function initApp() {
     const mins = pendingOfflineFocusCompletionMinutes;
     pendingOfflineFocusCompletionMinutes = null;
     setTimeout(() => {
-      triggerIslandToast('🎉', `جلسه ${toPersianDigits(mins)} دقیقه‌ای تمرکز شما کامل و ثبت شد!`, {
+      triggerIslandToast('🎉', `جلسه ${toPersianDigits(mins)} دقیقه‌ای تمرکز شما کامل و ثبت شد`, {
         duration: 3600,
       });
     }, 500);
@@ -11978,7 +12003,7 @@ function initApp() {
     const sent = showInstantAppNotification({
       idKey: `test_notif_${Date.now()}`,
       title: '🔔 تست موفق نوتیفیکیشن Daily Flow',
-      body: `${userName}، اعلان‌های بومی و یادآورهای دقیق با موفقیت روی گوشی شما فعال هستند!`,
+      body: `${userName}، اعلان‌های بومی و یادآورهای دقیق روی دستگاه فعال هستند.`,
       channelId: NOTIFICATION_CHANNELS.tasks,
     });
     if (sent) {

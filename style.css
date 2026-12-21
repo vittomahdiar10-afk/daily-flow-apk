@@ -486,17 +486,13 @@ svg, img {
   --mint-accent-strong: #4ebec2;
   --mint-accent-rgb: 127, 213, 216;
   --mint-contrast-text: #0b1617;
-  --card-radius: 18px;
+  --card-radius: 16px;
   --glass-blur: 16px;
   --island-blur: 14px;
   --motion-scale: 1;
 
   /* منحنی‌های فیزیک فنری iOS 27 (Spring Physics) */
-  --spring-curve: cubic-bezier(0.22, 1.16, 0.36, 1);
-  --spring-curve: linear(
-    0, 0.012 2.2%, 0.048 4.5%, 0.185 9.5%, 0.56 18%, 0.84 26%,
-    0.975 33%, 1.022 40%, 1.024 46%, 1.012 55%, 1.002 67%, 0.999 80%, 1
-  );
+  --spring-curve: cubic-bezier(0.22, 1, 0.36, 1);
   --interruptible-spring: cubic-bezier(0.2, 1.08, 0.34, 1);
   --ios-decelerate: cubic-bezier(0.16, 1, 0.3, 1);
   --hyperos-hover-curve: cubic-bezier(0.2, 0.85, 0.25, 1);
@@ -538,12 +534,12 @@ body[data-alive-world="graphite"] {
   color-scheme: dark;
 
   /* سطوح گرافیت نرم با پله روشنایی شفاف (+7% اختلاف بین بوم و کارت، اشباع زیر ۴٪) */
-  --bg-primary: #111215;
+  --bg-primary: #141415;
   --bg-elevated: #22252B;
   --bg-input: #17191D;
   --bg-chip: #1B1D22;
-  --glass-bg: #1B1D22;
-  --glass-card-bg: #1D1F25;
+  --glass-bg: #1B1B1D;
+  --glass-card-bg: #1B1B1D;
   --glass-modal-surface: rgba(27, 29, 34, 0.94);
   --glass-border: rgba(255, 255, 255, 0.062);
   --specular-edge: rgba(255, 255, 255, 0.10);
@@ -742,7 +738,7 @@ body[data-alive-world="aurora"] {
 body.theme-light,
 body[data-alive-world="porcelain"] {
   color-scheme: light;
-  --bg-primary: #F3F4F6;
+  --bg-primary: #F6F5F2;
   --bg-elevated: rgba(255, 255, 255, 0.96);
   --bg-input: #FFFFFF;
   --bg-chip: rgba(17, 19, 23, 0.055);
@@ -757,8 +753,8 @@ body[data-alive-world="porcelain"] {
     0 4px 16px -8px rgba(15, 23, 42, 0.08),
     0 0 0 0.5px rgba(17, 19, 23, 0.045);
   --card-surface-shadow: var(--card-fresnel-shadow);
-  --text-main: #111317;
-  --text-muted: #6B7280;
+  --text-main: #18181B;
+  --text-muted: #71717A;
   --scrim-bg: rgba(243, 244, 246, 0.90);
 
   /* تفکیک دقیق حلقه کارت هیرو مشکی از حلقه آمار و کارت‌های روشن */
@@ -784,13 +780,13 @@ body[data-alive-world="porcelain"] {
   --hero-track: rgba(255, 255, 255, 0.15);
   --hero-chip-bg: rgba(255, 255, 255, 0.11);
 
-  --cta-primary-bg: #111317;
+  --cta-primary-bg: #18181B;
   --cta-primary-text: #FFFFFF;
   --cta-primary-shadow: 0 8px 20px -6px rgba(17, 19, 23, 0.34);
 
   --seg-track-bg: rgba(17, 19, 23, 0.06);
   --seg-track-border: rgba(17, 19, 23, 0.06);
-  --seg-active-bg: #111317;
+  --seg-active-bg: #18181B;
   --seg-active-text: #FFFFFF;
   --seg-active-shadow: 0 4px 12px -4px rgba(17, 19, 23, 0.28);
 
@@ -925,7 +921,7 @@ html {
   width: 100%;
   min-height: 100%;
   min-height: 100lvh;
-  background-color: #F3F4F6 !important;
+  background-color: #F6F5F2 !important;
   overflow-x: hidden;
   overflow-x: clip;
   scroll-behavior: smooth;
@@ -933,7 +929,7 @@ html {
 }
 
 html:has(body[data-alive-world="graphite"]) {
-  background-color: #111215 !important;
+  background-color: #141415 !important;
 }
 
 html:has(body[data-alive-world="glacier"]) {
@@ -946,7 +942,7 @@ html:has(body[data-alive-world="aurora"]) {
 
 html:has(body.theme-light),
 html:has(body[data-alive-world="porcelain"]) {
-  background-color: #F3F4F6 !important;
+  background-color: #F6F5F2 !important;
 }
 
 body {
@@ -1285,7 +1281,7 @@ body:not(.theme-light) .text-\[\#93a3a5\] {
 }
 
 .home-large-title {
-  letter-spacing: -0.015em;
+  letter-spacing: 0;
 }
 
 /* حذف درصد تکراری کنار تیتر (درصد پیشرفت به‌صورت زنده در داینامیک آیلند و حلقه بنتو نمایش داده می‌شود) */
@@ -3271,7 +3267,7 @@ body.theme-light #open-notebook-btn {
 }
 
 body.theme-light #quick-note-input {
-  background-color: #F3F4F6 !important;
+  background-color: #F6F5F2 !important;
   border-color: rgba(17, 19, 23, 0.06) !important;
 }
 
@@ -4460,7 +4456,7 @@ body.theme-light #radar-dominant-badge .sf-icon {
 }
 
 body.theme-light #radar-insight-box {
-  background-color: #F3F4F6 !important;
+  background-color: #F6F5F2 !important;
   border-color: rgba(17, 19, 23, 0.06) !important;
 }
 
@@ -4626,12 +4622,12 @@ body.theme-light .text-slate-400,
 body.theme-light .text-\[\#93a3a5\] {
   color: #6B7280 !important;
 }
-body.theme-light .text-\[\#7fd5d8\] {
-  color: var(--mint-accent) !important;
+body.theme-light .text-\[\#7fd5d8\]:not(.focus-sanctuary-badge):not(.unslop-ink) {
+  color: var(--mint-accent);
 }
-body.theme-light .bg-\[\#7fd5d8\] {
-  background-color: var(--mint-accent) !important;
-  color: var(--mint-contrast-text) !important;
+body.theme-light .bg-\[\#7fd5d8\]:not(.focus-main-toggle-btn):not(.bento-spotlight-btn) {
+  background-color: var(--mint-accent);
+  color: var(--mint-contrast-text);
 }
 body.theme-light .border-\[\#7fd5d8\] {
   border-color: var(--mint-accent) !important;
@@ -6393,7 +6389,7 @@ body.theme-light #card-radius-val {
 
 body.theme-light #daily-reminder-time-input {
   color: #111317 !important;
-  background-color: #F3F4F6 !important;
+  background-color: #F6F5F2 !important;
   border: 1px solid rgba(17, 19, 23, 0.08) !important;
 }
 
@@ -7053,8 +7049,8 @@ body[data-alive-world="aurora"] #task-composer-modal {
 
 body.theme-light #task-composer-modal,
 body[data-alive-world="porcelain"] #task-composer-modal {
-  --composer-sheet-bg: rgba(243, 244, 246, 0.96);
-  --composer-sheet-solid: #F3F4F6;
+  --composer-sheet-bg: rgba(246, 245, 242, 0.97);
+  --composer-sheet-solid: #F6F5F2;
   --composer-card-bg: #FFFFFF;
 }
 
@@ -7166,6 +7162,9 @@ body[data-alive-world="porcelain"] #task-composer-modal {
   }
 
   #composer-shutter-sheet.is-fullscreen {
+    height: var(--app-viewport-height, 100dvh) !important;
+    max-height: 100dvh;
+    bottom: 0;
     border-radius: 0px 0px 0px 0px;
   }
 
@@ -7292,7 +7291,7 @@ body.theme-light #composer-subtasks-badge {
 
 body.theme-light #composer-reminder-time-input {
   color: #111317 !important;
-  background-color: #F3F4F6 !important;
+  background-color: #F6F5F2 !important;
   border: 1px solid rgba(17, 19, 23, 0.08) !important;
 }
 
@@ -7454,7 +7453,7 @@ body.theme-light #apply-import-code-btn {
 /* فیلدهای ورودی یکدست و خوانا در مودال‌های تم روز */
 body.theme-light [id$="-modal"]:not(#task-composer-modal) input[type="text"],
 body.theme-light [id$="-modal"]:not(#task-composer-modal) textarea {
-  background-color: #F3F4F6 !important;
+  background-color: #F6F5F2 !important;
   border-color: rgba(17, 19, 23, 0.08) !important;
   color: #111317 !important;
 }
@@ -7474,14 +7473,14 @@ body.theme-light .avatar-choice-btn.border-\[\#7fd5d8\] {
 
 body.theme-light #edit-task-reminder-time-input {
   color: #111317 !important;
-  background-color: #F3F4F6 !important;
+  background-color: #F6F5F2 !important;
   border: 1px solid rgba(17, 19, 23, 0.08) !important;
 }
 
 body.theme-light #notebook-modal .bg-white\/\[0\.03\],
 body.theme-light #task-edit-modal .bg-white\/\[0\.04\],
 body.theme-light #folders-modal .bg-white\/\[0\.04\] {
-  background-color: #F3F4F6 !important;
+  background-color: #F6F5F2 !important;
   border-color: rgba(17, 19, 23, 0.06) !important;
 }
 
@@ -7707,4 +7706,674 @@ body.theme-light #app-update-overlay {
 
 #update-overlay-progress-fill {
   transition: transform calc(0.42s * var(--motion-scale)) var(--spring-curve);
+}
+
+
+/* ============================================================================================
+   UNSLOP 9-PASS CRAFT LAYER (v3.3.0 — Paper-Graphite Light & Calm Graphite Dark, RTL Native)
+   Direction: Exact, calm, a little warm · Paper planner beside a precision chronometer
+   ============================================================================================ */
+
+/* --- Pass 8 (Visuals): Silence decorative color blobs behind functional app screens --- */
+.alive-orb,
+.alive-horizon-sheen {
+  display: none !important;
+}
+
+/* --- Pass 5 (Typography & Persian RTL): Zero tracking on Persian, calm hierarchy via size & tone --- */
+body,
+h1, h2, h3, h4, p, button, input, textarea, label, span {
+  letter-spacing: 0;
+}
+
+.ltr.font-mono#focus-page-clock,
+.ltr.font-mono#island-timer-display {
+  letter-spacing: -0.03em;
+}
+
+body {
+  line-height: 1.6;
+}
+
+h1, h2, h3 {
+  line-height: 1.4;
+}
+
+/* Tone down AI-shouting 800-900 font weights into deliberate 500-700 craft weights */
+#tab-view-tasks .font-black,
+#tab-view-focus .font-black,
+#tab-view-stats .font-black,
+#tab-view-settings .font-black {
+  font-weight: 700;
+}
+
+#tab-view-tasks .font-extrabold,
+#tab-view-focus .font-extrabold,
+#tab-view-stats .font-extrabold,
+#tab-view-settings .font-extrabold {
+  font-weight: 600;
+}
+
+/* Accessible focus ring across all interactive elements */
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--mint-accent);
+  outline-offset: 2px;
+}
+
+/* --- Pass 2 (Color) & Pass 7 (Details): Quiet Paper-Graphite Ceramic Surfaces in Light Mode --- */
+body.theme-light {
+  --bg-primary: #F6F5F2;
+  --glass-bg: #FFFFFF;
+  --glass-card-bg: #FFFFFF;
+  --glass-border: rgba(24, 24, 27, 0.08);
+  --text-main: #18181B;
+  --text-muted: #71717A;
+  --card-fresnel-shadow: 0 1px 2px rgba(24, 24, 27, 0.05);
+  --seg-track-bg: #ECEBE6;
+  --seg-track-border: rgba(24, 24, 27, 0.06);
+  --seg-active-bg: #FFFFFF;
+  --seg-active-text: #18181B;
+  --seg-active-shadow: 0 1px 3px rgba(24, 24, 27, 0.10);
+  --lg-droplet-bg: #FFFFFF;
+  --lg-droplet-border: rgba(24, 24, 27, 0.08);
+  --lg-droplet-shadow: 0 1px 3px rgba(24, 24, 27, 0.10);
+  --lg-droplet-text: #18181B;
+  --cta-primary-bg: #18181B;
+  --cta-primary-text: #FFFFFF;
+  --cta-primary-shadow: 0 2px 8px rgba(24, 24, 27, 0.16);
+  --bento-ring-track: rgba(24, 24, 27, 0.08);
+  --stats-ring-track: rgba(24, 24, 27, 0.08);
+}
+
+/* Clear, intentional contrast on Home More (⋮) button in light mode */
+body.theme-light .home-more-trigger-btn {
+  background: #FFFFFF;
+  border: 1px solid rgba(24, 24, 27, 0.10);
+  box-shadow: 0 1px 3px rgba(24, 24, 27, 0.07);
+  color: #18181B;
+}
+
+body.theme-light .home-more-morph-shell {
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(24, 24, 27, 0.10);
+  box-shadow: 0 8px 24px rgba(24, 24, 27, 0.10);
+}
+
+/* --- Pass 2 & 6: Replace Heavy Pitch-Black Hero Slabs with Calm Ceramic Cards in Light Mode --- */
+body.theme-light #bento-rings-tile,
+body.theme-light #bento-streak-tile {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(24, 24, 27, 0.08) !important;
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05) !important;
+  color: #18181B !important;
+}
+
+body.theme-light #bento-rings-tile {
+  border-left: none !important;
+  border-radius: 0 16px 16px 0 !important;
+}
+
+body.theme-light #bento-streak-tile {
+  border-right: none !important;
+  border-radius: 16px 0 0 16px !important;
+}
+
+body.theme-light #bento-rings-tile::after {
+  background: rgba(24, 24, 27, 0.07);
+}
+
+body.theme-light #bento-rings-tile .text-white,
+body.theme-light #bento-streak-tile .text-white,
+body.theme-light #bento-rings-tile #progress-percent {
+  color: #18181B !important;
+}
+
+body.theme-light #bento-rings-tile .text-\[\#93a3a5\],
+body.theme-light #bento-streak-tile .text-\[\#93a3a5\] {
+  color: #71717A !important;
+}
+
+body.theme-light #bento-rings-tile .bento-ring-tasks {
+  stroke: var(--mint-accent);
+}
+
+body.theme-light #bento-rings-tile .bento-dot-tasks {
+  background-color: var(--mint-accent);
+}
+
+body.theme-light #bento-streak-tile #bento-goal-pill {
+  background-color: #F4F3EE !important;
+  color: #52525B !important;
+  border-radius: 6px;
+}
+
+body.theme-light #bento-streak-tile #streak-badge {
+  background-color: #FEF3C7 !important;
+  border-color: rgba(180, 83, 9, 0.16) !important;
+  color: #B45309 !important;
+  border-radius: 8px;
+}
+
+body.theme-light #bento-streak-tile .liquid-bar-track {
+  background: rgba(24, 24, 27, 0.08);
+}
+
+body.theme-light #bento-streak-tile .liquid-bar-fill {
+  background: var(--mint-accent);
+}
+
+/* Spotlight Mission bar: crisp single-line card with Signature Active Flow Marker */
+body.theme-light #bento-spotlight-tile {
+  background: #FFFFFF;
+  border: 1px solid rgba(24, 24, 27, 0.08);
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05);
+  border-radius: 14px;
+}
+
+#bento-spotlight-tile::before {
+  width: 2.5px;
+  top: 10px;
+  bottom: 10px;
+  opacity: 0.9;
+  background: var(--mint-accent);
+}
+
+body.theme-light #bento-spotlight-tile::before {
+  opacity: 0.85;
+  background: var(--mint-accent);
+}
+
+body.theme-light #bento-spotlight-start-btn:not(.is-playing) {
+  background: #18181B !important;
+  color: #FFFFFF !important;
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(24, 24, 27, 0.16);
+}
+
+/* --- Pass 7 (Details — Nested Radii): Replace pill overload with calibrated 12px/8px controls --- */
+.day-switcher-bar,
+.task-view-mode-bar,
+#task-filter-pill-bar,
+#notebook-filter-pill-bar,
+.focus-duration-pill-bar,
+.weekly-chart-mode-bar {
+  border-radius: 12px !important;
+  padding: 4px !important;
+  background: var(--seg-track-bg) !important;
+  border: 1px solid var(--seg-track-border) !important;
+}
+
+.day-nav-indicator-blob,
+.liquid-seg-blob,
+.day-tab-btn,
+.task-view-mode-btn,
+#task-filter-pill-bar .filter-chip,
+#notebook-filter-pill-bar .notebook-filter-chip,
+.focus-duration-pill-bar .focus-min-chip,
+.weekly-mode-btn {
+  border-radius: 8px !important;
+}
+
+body.theme-light .day-nav-indicator-blob,
+body.theme-light .liquid-seg-blob {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(24, 24, 27, 0.08) !important;
+  box-shadow: 0 1px 3px rgba(24, 24, 27, 0.08) !important;
+}
+
+body.theme-light .day-tab-btn.is-active,
+body.theme-light .day-tab-btn.is-active .sf-icon,
+body.theme-light .task-view-mode-btn.is-active,
+body.theme-light .task-view-mode-btn.is-active .sf-icon,
+body.theme-light #task-filter-pill-bar .filter-chip.is-active,
+body.theme-light #task-filter-pill-bar .filter-chip.is-active .sf-icon,
+body.theme-light #notebook-filter-pill-bar .notebook-filter-chip.is-active,
+body.theme-light #notebook-filter-pill-bar .notebook-filter-chip.is-active .sf-icon,
+body.theme-light .focus-duration-pill-bar .focus-min-chip.is-active,
+body.theme-light .weekly-mode-btn.is-active,
+body.theme-light #island-timer-pill-group .focus-min-chip.is-active,
+body.theme-light #composer-day-pill-group .composer-day-chip.is-active {
+  color: #18181B !important;
+  font-weight: 600;
+}
+
+body.theme-light .day-tab-btn .day-tab-badge {
+  background: transparent !important;
+  color: #71717A !important;
+  padding: 0 2px;
+  font-weight: 500;
+}
+
+body.theme-light .day-tab-btn.is-active .day-tab-badge {
+  background: transparent !important;
+  color: var(--mint-accent) !important;
+  font-weight: 600;
+}
+
+/* Search input: clean 12px radius matching sibling toolbar controls */
+#search-tasks-input {
+  border-radius: 12px !important;
+  height: 40px;
+}
+
+.task-view-mode-bar {
+  height: 40px;
+}
+
+/* Compact folder filter chips: quiet 8px tags with tiny 6px dots (no emojis) */
+#folder-filter-chips-container [data-folder-filter] {
+  border-radius: 8px !important;
+  padding: 5px 10px;
+  font-size: 11.5px;
+}
+
+body.theme-light #folder-filter-chips-container [data-folder-filter] {
+  background-color: #FFFFFF !important;
+  border: 1px solid rgba(24, 24, 27, 0.08) !important;
+  color: #52525B !important;
+  box-shadow: none !important;
+}
+
+body.theme-light #folder-filter-chips-container [data-folder-filter].is-folder-active {
+  background-color: #18181B !important;
+  border-color: #18181B !important;
+  color: #FFFFFF !important;
+}
+
+body.theme-light #folder-filter-chips-container [data-folder-filter].is-folder-active .sf-icon {
+  color: #FFFFFF !important;
+}
+
+/* --- Pass 6 & 7: Mature, De-cluttered Task Cards (Single Inline Metadata Strip + Active Flow Marker) --- */
+.task-card {
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+
+body.theme-light .task-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(24, 24, 27, 0.08);
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+}
+
+.task-card.is-focused-card {
+  border-color: rgba(var(--mint-accent-rgb), 0.34) !important;
+}
+
+body.theme-light .task-card.is-focused-card {
+  background: #FFFFFF !important;
+  border-color: rgba(15, 118, 110, 0.28) !important;
+}
+
+.task-card.is-focused-card::before,
+body.theme-light .task-card.is-focused-card::before {
+  width: 3px;
+  top: 10px;
+  bottom: 10px;
+  background: var(--mint-accent) !important;
+}
+
+.task-card.is-urgent-card::before {
+  width: 2.5px;
+  top: 12px;
+  bottom: 12px;
+  background: #D97706;
+}
+
+/* Quiet single-line metadata row replacing 5 rainbow boxed pills */
+.task-meta-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
+.task-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.task-meta-sep {
+  opacity: 0.42;
+  user-select: none;
+}
+
+.task-meta-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+.task-meta-urgent {
+  color: #D97706;
+  font-weight: 600;
+}
+
+body:not(.theme-light) .task-meta-urgent {
+  color: #FBBF24;
+}
+
+.task-meta-focused {
+  color: var(--mint-accent);
+  font-weight: 600;
+}
+
+.task-card-focus-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  background: transparent;
+  border: 1px solid transparent;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms ease;
+}
+
+.task-card-focus-btn:hover {
+  background: rgba(24, 24, 27, 0.05);
+  color: var(--text-main);
+}
+
+body:not(.theme-light) .task-card-focus-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.task-card-focus-btn.is-active {
+  background: rgba(var(--mint-accent-rgb), 0.12);
+  border-color: rgba(var(--mint-accent-rgb), 0.25);
+  color: var(--mint-accent);
+}
+
+/* Remove card hover lift (Unslop Motion pass: calm surface/border feedback only) */
+@media (hover: hover) {
+  .liquid-card:hover,
+  .stats-kpi-tile:hover,
+  .settings-bento-tile:hover,
+  .notebook-entry-card:hover {
+    transform: none;
+  }
+}
+
+.liquid-card::after {
+  display: none !important;
+}
+
+/* --- Pass 2 & 7: Focus Sanctuary Chronometer (Thin 3.5px Dial + Unified Primary CTA — Zero Teal/Black Clash) --- */
+body.theme-light .focus-sanctuary-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(24, 24, 27, 0.08);
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05);
+  border-radius: 20px;
+}
+
+body.theme-light .focus-sanctuary-badge {
+  background: #F4F3EE !important;
+  color: #52525B !important;
+  border-radius: 8px;
+  font-weight: 500;
+}
+
+body.theme-light .focus-sanctuary-card.is-focus-running .focus-sanctuary-badge {
+  background: rgba(15, 118, 110, 0.10) !important;
+  color: var(--mint-accent) !important;
+}
+
+body.theme-light .focus-zen-toggle-btn {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(24, 24, 27, 0.10) !important;
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05) !important;
+  border-radius: 8px !important;
+  color: #52525B !important;
+}
+
+body.theme-light .focus-mission-card {
+  background: #F6F5F2;
+  border: 1px solid rgba(24, 24, 27, 0.06);
+  border-radius: 12px;
+}
+
+/* Fix "black tire" idle ring: quiet muted stroke when idle, alive pine-teal sweep when running */
+body.theme-light .focus-dial-track {
+  stroke: rgba(24, 24, 27, 0.07);
+}
+
+body.theme-light .focus-dial-ticks-minor {
+  stroke: rgba(24, 24, 27, 0.11);
+}
+
+body.theme-light .focus-dial-ticks-major {
+  stroke: rgba(24, 24, 27, 0.26);
+}
+
+body.theme-light .focus-dial-progress {
+  stroke: rgba(24, 24, 27, 0.22);
+}
+
+body.theme-light .focus-sanctuary-card.is-focus-running .focus-dial-progress {
+  stroke: var(--mint-accent);
+}
+
+/* Primary Focus CTA: strictly unified ink #18181B on light (never clobbered by .bg-[#7fd5d8]!) */
+body.theme-light #focus-page-toggle-btn:not(.is-playing) {
+  background: #18181B !important;
+  color: #FFFFFF !important;
+  border-radius: 12px !important;
+  box-shadow: 0 2px 8px rgba(24, 24, 27, 0.16) !important;
+}
+
+body.theme-light #focus-page-toggle-btn.is-playing {
+  background: #F4F3EE !important;
+  color: #18181B !important;
+  border: 1px solid rgba(24, 24, 27, 0.14) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+
+body.theme-light #focus-page-reset-btn {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(24, 24, 27, 0.10) !important;
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05) !important;
+  border-radius: 12px !important;
+  color: #52525B !important;
+}
+
+body.theme-light .focus-ambient-panel {
+  background: #F6F5F2;
+  border: 1px solid rgba(24, 24, 27, 0.06);
+  border-radius: 12px;
+}
+
+body.theme-light .focus-ambient-panel .ambient-chip {
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  border: 1px solid rgba(24, 24, 27, 0.07) !important;
+}
+
+body.theme-light .focus-ambient-panel .ambient-chip.is-active {
+  background: #18181B !important;
+  border-color: #18181B !important;
+  color: #FFFFFF !important;
+  box-shadow: none !important;
+}
+
+/* --- Pass 2 & 7: Analytics Studio (Calm Ceramic Score Card + Smooth 5-Step Pine-Teal Heatmap) --- */
+body.theme-light #stats-flow-score-card {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(24, 24, 27, 0.08) !important;
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05) !important;
+  color: #18181B !important;
+  border-radius: 20px;
+}
+
+body.theme-light #stats-flow-score-card .text-white,
+body.theme-light #stats-flow-score-card #stats-flow-score-value {
+  color: #18181B !important;
+}
+
+body.theme-light #stats-flow-score-card .text-\[\#93a3a5\] {
+  color: #71717A !important;
+}
+
+body.theme-light #stats-flow-score-card .text-\[\#7fd5d8\] {
+  color: var(--mint-accent) !important;
+}
+
+body.theme-light #stats-flow-score-card #stats-flow-score-status {
+  background: #F4F3EE !important;
+  border-color: rgba(24, 24, 27, 0.08) !important;
+  color: #52525B !important;
+  border-radius: 6px;
+}
+
+body.theme-light #stats-flow-score-card .stats-score-track {
+  stroke: rgba(24, 24, 27, 0.08);
+}
+
+body.theme-light #stats-flow-score-card #stats-flow-score-ring {
+  stroke: var(--mint-accent);
+}
+
+body.theme-light #stats-flow-score-card .stats-score-breakdown {
+  border-color: rgba(24, 24, 27, 0.07) !important;
+}
+
+body.theme-light #stats-flow-score-card .stats-score-pill {
+  background: #F6F5F2 !important;
+  border-color: rgba(24, 24, 27, 0.06) !important;
+  border-radius: 10px;
+}
+
+body.theme-light #stats-flow-score-card #stats-score-tasks-pct {
+  color: var(--mint-accent) !important;
+}
+
+body.theme-light #stats-flow-score-card #stats-score-habits-pct {
+  color: #4F46E5 !important;
+}
+
+body.theme-light #stats-flow-score-card #stats-score-focus-pct {
+  color: #059669 !important;
+}
+
+/* Smooth 5-step Pine-Teal Heatmap Ramp (eliminates jarring jump to pitch black on level 4) */
+body.theme-light .heatmap-lvl-0 {
+  background: #F1F0EC;
+  border-color: rgba(24, 24, 27, 0.05);
+  color: #71717A;
+}
+
+body.theme-light .heatmap-lvl-1 {
+  background: #CCFBF1;
+  border-color: rgba(15, 118, 110, 0.14);
+  color: #115E59;
+}
+
+body.theme-light .heatmap-lvl-2 {
+  background: #5EEAD4;
+  border-color: rgba(15, 118, 110, 0.22);
+  color: #134E4A;
+}
+
+body.theme-light .heatmap-lvl-3 {
+  background: #14B8A6;
+  border-color: #0D9488;
+  color: #FFFFFF;
+}
+
+body.theme-light .heatmap-lvl-4 {
+  background: #0F766E;
+  border-color: #115E59;
+  color: #FFFFFF;
+}
+
+body.theme-light .heatmap-cell {
+  border-radius: 8px;
+}
+
+body.theme-light .heatmap-cell.is-selected {
+  border-color: #18181B !important;
+  box-shadow: 0 0 0 1.5px #18181B;
+}
+
+/* Weekly chart: quiet neutral bars with pine-teal accent on today */
+body.theme-light .chart-bar-fill {
+  background: #0F766E;
+}
+
+body.theme-light .chart-bar-fill.is-focus-mode {
+  background: #059669;
+}
+
+/* --- Pass 1 & 7: Settings Alignment Fix (All 3 Quick Tiles Start-Aligned & Balanced) --- */
+.settings-quick-trio .settings-quick-chip {
+  align-items: flex-start !important;
+  text-align: start !important;
+  border-radius: 14px;
+}
+
+.settings-quick-trio .settings-quick-chip > div {
+  width: 100%;
+  text-align: start;
+}
+
+body.theme-light .settings-bento-tile {
+  background: #FFFFFF;
+  border: 1px solid rgba(24, 24, 27, 0.08);
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+  border-radius: 16px;
+}
+
+/* --- Pass 2 & 6: Refined Frosted Ceramic Bottom Navigation Dock (Airy Light Mode Harmony) --- */
+body.theme-light .tg-nav-pill[data-nav-style="expanding"] {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(24, 24, 27, 0.09);
+  box-shadow: 0 8px 24px rgba(24, 24, 27, 0.09);
+}
+
+body.theme-light .tg-nav-pill[data-nav-style="expanding"] .tg-nav-indicator-blob {
+  background: #18181B;
+  border-color: #18181B;
+  box-shadow: 0 2px 6px rgba(24, 24, 27, 0.18);
+}
+
+body.theme-light .tg-nav-pill[data-nav-style="expanding"] .tg-nav-btn {
+  color: #52525B;
+}
+
+body.theme-light .tg-nav-pill[data-nav-style="expanding"] .tg-nav-btn.is-active {
+  color: #FFFFFF !important;
+}
+
+body.theme-light .tg-nav-pill[data-nav-style="expanding"]:not(.is-nav-measured) .tg-nav-btn.is-active {
+  background: #18181B;
+}
+
+body.theme-light .tg-nav-pill[data-nav-style="expanding"] .tg-nav-btn.is-scrub-target {
+  color: #18181B;
+}
+
+body.theme-light .tg-nav-pill[data-nav-style="expanding"] .tg-nav-btn.is-active.is-scrub-target {
+  color: #FFFFFF !important;
+}
+
+body.theme-light .tg-fab-add {
+  background: #18181B;
+  color: #FFFFFF;
+  border: 1px solid rgba(24, 24, 27, 0.12);
+  box-shadow: 0 8px 20px rgba(24, 24, 27, 0.20);
+}
+
+body.theme-light.gpu-tier-performance .tg-nav-pill[data-nav-style="expanding"] {
+  background: #FFFFFF;
 }
