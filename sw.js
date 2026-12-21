@@ -1,7 +1,7 @@
 'use strict';
 
 /* ==================== Daily Flow Glass Studio — Atomic Offline Service Worker ==================== */
-const SW_VERSION = '3.3.1';
+const SW_VERSION = '3.3.2';
 const CORE_CACHE = `daily-flow-core-v${SW_VERSION}`;
 const RUNTIME_CACHE = `daily-flow-runtime-v${SW_VERSION}`;
 
