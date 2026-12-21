@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '3.3.2';
+const APP_VERSION = '3.3.0';
 let audioCtx = null;
 let bottomNavSettleTimer = null;
 let homeMoreMenuCloseTimer = null;
@@ -4491,7 +4491,7 @@ function updateHeaderAndProgress() {
   const barEl = document.getElementById('liquid-progress-bar');
 
   if (ratioEl) {
-    ratioEl.textContent = `${toPersianDigits(doneCount)} از ${toPersianDigits(totalCount)} کار انجام شد`;
+    ratioEl.textContent = `${toPersianDigits(doneCount)} از ${toPersianDigits(totalCount)}`;
   }
   if (pctEl) {
     const nextPctText = `${toPersianDigits(pct)}٪`;
@@ -5305,10 +5305,39 @@ function syncTimelineLiveNowIfNeeded() {
   }
 }
 
+function setTasksSearchOpen(isOpen, options = {}) {
+  const wrap = document.getElementById('tasks-search-bar-wrap');
+  const toggleBtn = document.getElementById('tasks-search-toggle-btn');
+  const input = document.getElementById('search-tasks-input');
+  const clearBtn = document.getElementById('clear-search-btn');
+  if (!wrap) return;
+
+  const open = Boolean(isOpen);
+  wrap.classList.toggle('hidden', !open);
+  if (toggleBtn) {
+    toggleBtn.classList.toggle('is-active', open || Boolean(state.searchQuery.trim()));
+    toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  if (open && options.focus !== false && input) {
+    requestAnimationFrame(() => input.focus());
+  } else if (!open && options.clearOnClose) {
+    if (input) input.value = '';
+    if (state.searchQuery) {
+      state.searchQuery = '';
+      renderTasks();
+    }
+    clearBtn?.classList.add('hidden');
+    clearBtn?.classList.remove('flex');
+    toggleBtn?.classList.remove('is-active');
+  }
+}
+
 function renderTasks(options = {}) {
   const useCascade = Boolean(options.cascade);
   const useFlip = Boolean(options.flip);
   const q = state.searchQuery.trim().toLowerCase();
+  let activeViewVisibleCount = 0;
 
   const firstRects = new Map();
   if (useFlip && state.activeGpuTier !== 'performance') {
@@ -5351,18 +5380,22 @@ function renderTasks(options = {}) {
       list = [...list].sort((a, b) => Number(a.completed) - Number(b.completed));
     }
 
+    if (viewKey === state.selectedDayView) {
+      activeViewVisibleCount = list.length;
+    }
+
     if (list.length === 0) {
       const dayLabel = getDayViewMeta(viewKey).label;
       channelEl.innerHTML = `
-        <div class="liquid-surface-fast rounded-3xl p-6 text-center flex flex-col items-center gap-2.5">
-          <span class="ui-badge-icon w-11 h-11 rounded-2xl bg-[#7fd5d8]/15 text-[#7fd5d8] inline-flex items-center justify-center">${renderSfIconHtml('leaf', 'w-5 h-5')}</span>
-          <p class="text-xs font-bold text-white">هیچ کاری در لیست «${dayLabel}» یافت نشد</p>
+        <div class="tasks-empty-state p-6 text-center flex flex-col items-center gap-2.5">
+          <span class="ui-badge-icon w-10 h-10 rounded-xl bg-[#7fd5d8]/15 text-[#7fd5d8] inline-flex items-center justify-center">${renderSfIconHtml('leaf', 'w-5 h-5')}</span>
+          <p class="text-xs font-semibold text-white">کاری برای «${dayLabel}» یافت نشد</p>
           <p class="text-[11px] text-[#93a3a5]">با دکمه + پایین صفحه یک کار جدید برای ${dayLabel} اضافه کن.</p>
           <button
             type="button"
             data-action="empty-add-task"
             data-day-view="${viewKey}"
-            class="spring-btn mt-1 px-4 py-2 rounded-full bg-[#7fd5d8] text-[#0b1617] text-xs font-extrabold cursor-pointer"
+            class="spring-btn mt-1 px-4 py-2 rounded-xl bg-[#7fd5d8] text-[#0b1617] text-xs font-semibold cursor-pointer"
           >
             + افزودن کار برای ${dayLabel}
           </button>
@@ -5429,16 +5462,19 @@ function renderTasks(options = {}) {
   }
 
   const currentViewTasks = getTasksForDayView(state.selectedDayView);
-  const hasCompleted = currentViewTasks.some((t) => t.completed && !t.isHabit);
-  const clearMob = document.getElementById('clear-completed-btn');
-  const clearDesk = document.getElementById('clear-completed-desktop-btn');
-  if (clearMob) {
-    clearMob.classList.toggle('opacity-0', !hasCompleted);
-    clearMob.classList.toggle('pointer-events-none', !hasCompleted);
+  const panelCountEl = document.getElementById('tasks-panel-count');
+  if (panelCountEl) {
+    const isFiltered = state.filter !== 'all' || state.folderFilter !== 'all' || Boolean(q);
+    panelCountEl.textContent = isFiltered
+      ? `${toPersianDigits(activeViewVisibleCount)}/${toPersianDigits(currentViewTasks.length)}`
+      : toPersianDigits(currentViewTasks.length);
   }
-  if (clearDesk) {
-    clearDesk.classList.toggle('opacity-0', !hasCompleted);
-    clearDesk.classList.toggle('pointer-events-none', !hasCompleted);
+
+  const hasCompleted = currentViewTasks.some((t) => t.completed && !t.isHabit);
+  const clearBtn = document.getElementById('clear-completed-btn');
+  if (clearBtn) {
+    clearBtn.classList.toggle('opacity-0', !hasCompleted);
+    clearBtn.classList.toggle('pointer-events-none', !hasCompleted);
   }
 }
 
@@ -7225,11 +7261,7 @@ function handleSmartTabReTap(tabName) {
     if (state.filter !== 'all' || state.folderFilter !== 'all' || state.searchQuery.trim()) {
       state.folderFilter = 'all';
       state.searchQuery = '';
-      const searchInp = document.getElementById('search-tasks-input');
-      const clearSearchBtn = document.getElementById('clear-search-btn');
-      if (searchInp) searchInp.value = '';
-      clearSearchBtn?.classList.add('hidden');
-      clearSearchBtn?.classList.remove('flex');
+      setTasksSearchOpen(false, { clearOnClose: true });
       setTaskFilter('all', { fromScrub: false });
       renderFolderFilterChips();
       updateHeaderAndProgress();
@@ -11693,12 +11725,33 @@ function initApp() {
 
   const searchInput = document.getElementById('search-tasks-input');
   const clearSearchBtn = document.getElementById('clear-search-btn');
+  const searchToggleBtn = document.getElementById('tasks-search-toggle-btn');
+
+  searchToggleBtn?.addEventListener('click', () => {
+    const wrap = document.getElementById('tasks-search-bar-wrap');
+    const isCurrentlyOpen = Boolean(wrap && !wrap.classList.contains('hidden'));
+    setTasksSearchOpen(!isCurrentlyOpen, {
+      focus: !isCurrentlyOpen,
+      clearOnClose: isCurrentlyOpen && !state.searchQuery.trim(),
+    });
+    playTactileSound('pop');
+  });
+
   searchInput?.addEventListener('input', () => {
     state.searchQuery = searchInput.value;
     const hasText = state.searchQuery.trim().length > 0;
     clearSearchBtn?.classList.toggle('hidden', !hasText);
     clearSearchBtn?.classList.toggle('flex', hasText);
+    searchToggleBtn?.classList.toggle('is-active', true);
     renderTasks();
+  });
+
+  searchInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      e.stopPropagation();
+      setTasksSearchOpen(false, { clearOnClose: true });
+      searchInput.blur();
+    }
   });
 
   clearSearchBtn?.addEventListener('click', () => {
@@ -11707,6 +11760,7 @@ function initApp() {
     clearSearchBtn.classList.add('hidden');
     clearSearchBtn.classList.remove('flex');
     renderTasks();
+    searchInput?.focus();
   });
 
   document.querySelectorAll('.filter-chip').forEach((chip) => {
@@ -11762,7 +11816,6 @@ function initApp() {
   };
 
   document.getElementById('clear-completed-btn')?.addEventListener('click', handleClearCompleted);
-  document.getElementById('clear-completed-desktop-btn')?.addEventListener('click', handleClearCompleted);
 
   /* ==================== رویدادهای پنل جزئیات دسکتاپ ==================== */
   document.getElementById('close-desktop-inspector-btn')?.addEventListener('click', closeDesktopInspector);

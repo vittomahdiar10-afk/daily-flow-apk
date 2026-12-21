@@ -254,6 +254,10 @@
         <rect x="3.5" y="7.5" width="17" height="12" rx="2.2" />
         <path d="M9 7.5V5.8A1.8 1.8 0 0 1 10.8 4h2.4A1.8 1.8 0 0 1 15 5.8v1.7M3.5 12.5h17" />
       </symbol>
+      <symbol id="sf-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="6.8" />
+        <path d="m19.5 19.5-3.8-3.8" />
+      </symbol>
       <symbol id="sf-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
         <path d="M4.5 5.2A2.2 2.2 0 0 1 6.7 3h11.8v15.5H6.7a2.2 2.2 0 0 0-2.2 2.2V5.2Z" />
         <path d="M4.5 18.5a2.2 2.2 0 0 1 2.2-2h11.8M8.5 7.5h6" />
@@ -797,119 +801,106 @@
           </div>
         </section>
 
-        <!-- ==================== داشبورد بنتو HyperOS 4 (۳ حلقه پیشرفت + استریک و هدف + مأموریت الان) ==================== -->
-        <section id="home-bento-hero" class="bento-hero-grid grid grid-cols-12 gap-2.5" aria-label="خلاصه زنده پیشرفت روزانه">
-          <!-- کاشی ۱: ۳ حلقه هم‌مرکز پیشرفت (کارها، عادت‌ها، تمرکز) -->
-          <div id="bento-rings-tile" class="bento-tile bento-rings-tile liquid-surface-fast col-span-7 p-3.5 flex items-center justify-between gap-2.5">
-            <div class="bento-rings-stage relative w-20 h-20 sm:w-[84px] sm:h-[84px] shrink-0 flex items-center justify-center">
-              <svg id="bento-rings-svg" class="w-full h-full -rotate-90 overflow-visible" viewBox="0 0 112 112" aria-hidden="true">
-                <!-- مسیر پایه ۳ حلقه -->
-                <circle class="bento-ring-track" cx="56" cy="56" r="47" fill="none" stroke-width="5.5" />
-                <circle class="bento-ring-track" cx="56" cy="56" r="35.5" fill="none" stroke-width="5.5" />
-                <circle class="bento-ring-track" cx="56" cy="56" r="24" fill="none" stroke-width="5.5" />
-                <!-- حلقه بیرونی: کارها (Tasks — رنگ تاکیدی تم) -->
-                <circle
-                  id="bento-ring-tasks"
-                  class="bento-ring-progress bento-ring-tasks"
-                  cx="56"
-                  cy="56"
-                  r="47"
-                  fill="none"
-                  stroke-width="5.5"
-                  stroke-linecap="round"
-                  stroke-dasharray="295.31"
-                  stroke-dashoffset="295.31"
-                />
-                <!-- حلقه میانی: عادت‌ها (Habits) -->
-                <circle
-                  id="bento-ring-habits"
-                  class="bento-ring-progress bento-ring-habits"
-                  cx="56"
-                  cy="56"
-                  r="35.5"
-                  fill="none"
-                  stroke-width="5.5"
-                  stroke-linecap="round"
-                  stroke-dasharray="223.05"
-                  stroke-dashoffset="223.05"
-                />
-                <!-- حلقه درونی: تمرکز (Focus) -->
-                <circle
-                  id="bento-ring-focus"
-                  class="bento-ring-progress bento-ring-focus"
-                  cx="56"
-                  cy="56"
-                  r="24"
-                  fill="none"
-                  stroke-width="5.5"
-                  stroke-linecap="round"
-                  stroke-dasharray="150.80"
-                  stroke-dashoffset="150.80"
-                />
-              </svg>
-              <span id="progress-percent" class="bento-rings-center-pct text-xs font-semibold text-[#7fd5d8] tabular-nums">۰٪</span>
+        <!-- ==================== خلاصه یکپارچه روز و مأموریت فعال (Compact Today Summary Card v4.0) ==================== -->
+        <section id="home-bento-hero" class="tasks-summary-card liquid-surface-fast overflow-hidden flex flex-col" aria-label="خلاصه زنده پیشرفت روزانه">
+          <div class="tasks-summary-top flex items-center justify-between gap-3 px-4 py-3">
+            <!-- حلقه‌های فشرده پیشرفت و شاخص‌های کلیدی -->
+            <div id="bento-rings-tile" class="tasks-summary-rings flex items-center gap-3 min-w-0 flex-1 cursor-pointer">
+              <div class="bento-rings-stage relative w-14 h-14 shrink-0 flex items-center justify-center">
+                <svg id="bento-rings-svg" class="w-full h-full -rotate-90 overflow-visible" viewBox="0 0 112 112" aria-hidden="true">
+                  <circle class="bento-ring-track" cx="56" cy="56" r="47" fill="none" stroke-width="6.5" />
+                  <circle class="bento-ring-track" cx="56" cy="56" r="35.5" fill="none" stroke-width="6.5" />
+                  <circle class="bento-ring-track" cx="56" cy="56" r="24" fill="none" stroke-width="6.5" />
+                  <circle
+                    id="bento-ring-tasks"
+                    class="bento-ring-progress bento-ring-tasks"
+                    cx="56"
+                    cy="56"
+                    r="47"
+                    fill="none"
+                    stroke-width="6.5"
+                    stroke-linecap="round"
+                    stroke-dasharray="295.31"
+                    stroke-dashoffset="295.31"
+                  />
+                  <circle
+                    id="bento-ring-habits"
+                    class="bento-ring-progress bento-ring-habits"
+                    cx="56"
+                    cy="56"
+                    r="35.5"
+                    fill="none"
+                    stroke-width="6.5"
+                    stroke-linecap="round"
+                    stroke-dasharray="223.05"
+                    stroke-dashoffset="223.05"
+                  />
+                  <circle
+                    id="bento-ring-focus"
+                    class="bento-ring-progress bento-ring-focus"
+                    cx="56"
+                    cy="56"
+                    r="24"
+                    fill="none"
+                    stroke-width="6.5"
+                    stroke-linecap="round"
+                    stroke-dasharray="150.80"
+                    stroke-dashoffset="150.80"
+                  />
+                </svg>
+                <span id="progress-percent" class="bento-rings-center-pct text-[11px] font-semibold text-[#7fd5d8] tabular-nums">۰٪</span>
+              </div>
+
+              <div class="tasks-summary-metrics min-w-0 flex-1 flex flex-col gap-1.5">
+                <div class="flex items-center gap-3 flex-wrap">
+                  <span class="inline-flex items-center gap-1.5 text-[11.5px]">
+                    <span class="bento-dot bento-dot-tasks w-1.5 h-1.5 rounded-full shrink-0"></span>
+                    <span class="text-[#93a3a5]">کار</span>
+                    <strong id="bento-stat-tasks" class="font-semibold text-white tabular-nums">۰/۰</strong>
+                  </span>
+                  <span class="inline-flex items-center gap-1.5 text-[11.5px]">
+                    <span class="bento-dot bento-dot-habits w-1.5 h-1.5 rounded-full shrink-0"></span>
+                    <span class="text-[#93a3a5]">عادت</span>
+                    <strong id="bento-stat-habits" class="font-semibold text-white tabular-nums">۰/۰</strong>
+                  </span>
+                  <span class="inline-flex items-center gap-1.5 text-[11.5px]">
+                    <span class="bento-dot bento-dot-focus w-1.5 h-1.5 rounded-full shrink-0"></span>
+                    <span class="text-[#93a3a5]">تمرکز</span>
+                    <strong id="bento-stat-focus" class="font-semibold text-white tabular-nums">۰د</strong>
+                  </span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <div class="liquid-bar-track h-1 flex-1">
+                    <div id="liquid-progress-bar" class="liquid-bar-fill" style="transform: scaleX(0)"></div>
+                  </div>
+                  <span id="progress-ratio" class="text-[10.5px] text-[#93a3a5] shrink-0 tabular-nums">۰ از ۰</span>
+                </div>
+              </div>
             </div>
 
-            <div class="bento-rings-legend flex-1 min-w-0 flex flex-col justify-center gap-2">
-              <div class="bento-legend-row flex items-center justify-between gap-1.5">
-                <span class="flex items-center gap-1.5 min-w-0">
-                  <span class="bento-dot bento-dot-tasks w-2 h-2 rounded-full shrink-0"></span>
-                  <span class="text-[11px] font-bold text-[#93a3a5] truncate">کارها</span>
-                </span>
-                <span id="bento-stat-tasks" class="text-[11px] font-extrabold text-white tabular-nums shrink-0">۰/۰</span>
-              </div>
-              <div class="bento-legend-row flex items-center justify-between gap-1.5">
-                <span class="flex items-center gap-1.5 min-w-0">
-                  <span class="bento-dot bento-dot-habits w-2 h-2 rounded-full shrink-0"></span>
-                  <span class="text-[11px] font-bold text-[#93a3a5] truncate">عادت‌ها</span>
-                </span>
-                <span id="bento-stat-habits" class="text-[11px] font-extrabold text-white tabular-nums shrink-0">۰/۰</span>
-              </div>
-              <div class="bento-legend-row flex items-center justify-between gap-1.5">
-                <span class="flex items-center gap-1.5 min-w-0">
-                  <span class="bento-dot bento-dot-focus w-2 h-2 rounded-full shrink-0"></span>
-                  <span class="text-[11px] font-bold text-[#93a3a5] truncate">تمرکز</span>
-                </span>
-                <span id="bento-stat-focus" class="text-[11px] font-extrabold text-white tabular-nums shrink-0">۰د</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- کاشی ۲: استریک و هدف روزانه -->
-          <div id="bento-streak-tile" class="bento-tile bento-streak-tile liquid-surface-fast col-span-5 p-3.5 flex flex-col justify-between gap-2">
-            <div class="flex items-center justify-between gap-1.5">
-              <span class="text-[11px] font-bold text-[#93a3a5] truncate">استریک</span>
-              <span id="bento-goal-pill" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/[0.06] text-[#93a3a5] shrink-0">هدف ۵</span>
-            </div>
-
-            <div class="flex items-center">
-              <span id="streak-badge" class="bento-streak-pill inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-400/25">
+            <!-- استریک و هدف روزانه فشرده -->
+            <div id="bento-streak-tile" class="tasks-summary-streak flex flex-col items-end justify-center gap-1 shrink-0 cursor-pointer">
+              <span id="streak-badge" class="bento-streak-pill inline-flex items-center gap-1 text-[11.5px] font-semibold px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 border border-amber-400/25">
                 ۱ روز
               </span>
-            </div>
-
-            <div class="flex flex-col gap-1.5">
-              <span id="progress-ratio" class="text-[10px] text-[#93a3a5] font-medium truncate">۰ از ۰ کار تکمیل شده • هدف ۵</span>
-              <div class="liquid-bar-track h-1.5 w-full">
-                <div id="liquid-progress-bar" class="liquid-bar-fill" style="transform: scaleX(0)"></div>
-              </div>
+              <span id="bento-goal-pill" class="text-[10.5px] font-medium text-[#93a3a5] hover:text-white transition-colors tabular-nums">هدف ۵</span>
             </div>
           </div>
 
-          <!-- کاشی ۳: مأموریت الان (Spotlight Mission + دکمه شروع فوری تایمر تمرکز) -->
-          <div id="bento-spotlight-tile" class="bento-tile bento-spotlight-tile liquid-surface-fast col-span-12 px-3.5 py-3 flex items-center justify-between gap-3">
+          <div class="tasks-summary-divider" aria-hidden="true"></div>
+
+          <!-- مأموریت فعال یکپارچه در پایین کارت خلاصه -->
+          <div id="bento-spotlight-tile" class="tasks-summary-mission px-4 py-2.5 flex items-center justify-between gap-3 cursor-pointer">
             <div class="flex items-center gap-2.5 min-w-0 flex-1">
-              <span class="bento-spotlight-icon ui-badge-icon w-9 h-9 rounded-xl bg-[#7fd5d8]/15 text-[#7fd5d8] inline-flex items-center justify-center shrink-0">
-                <svg class="sf-icon w-4 h-4 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-target" /></svg>
-              </span>
+              <span class="tasks-mission-dot w-2 h-2 rounded-full bg-[#7fd5d8] shrink-0" aria-hidden="true"></span>
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5 min-w-0">
-                  <span id="bento-spotlight-badge" class="text-[10px] font-extrabold text-[#7fd5d8] shrink-0">مأموریت الان</span>
-                  <span class="text-[10px] text-[#93a3a5] opacity-60 shrink-0" aria-hidden="true">•</span>
-                  <span id="bento-spotlight-meta" class="text-[10px] text-[#93a3a5] truncate">آماده برای شروع جلسه تمرکز</span>
+                  <span id="bento-spotlight-badge" class="text-[11px] font-semibold text-[#7fd5d8] shrink-0">مأموریت الان</span>
+                  <span class="text-[10px] text-[#93a3a5] opacity-50 shrink-0" aria-hidden="true">·</span>
+                  <span id="bento-spotlight-meta" class="text-[11px] text-[#93a3a5] truncate">آماده برای شروع جلسه تمرکز</span>
                 </div>
-                <p id="bento-spotlight-title" dir="auto" class="text-[13px] font-extrabold text-white truncate mt-0.5 leading-snug">
-                  یک تسک را برای تمرکز انتخاب کن
+                <p id="bento-spotlight-title" dir="auto" class="text-[13px] font-semibold text-white truncate mt-0.5 leading-snug">
+                  یک کار برای تمرکز انتخاب کن
                 </p>
               </div>
             </div>
@@ -918,9 +909,9 @@
               id="bento-spotlight-start-btn"
               type="button"
               title="شروع یا توقف فوری تایمر تمرکز"
-              class="bento-spotlight-btn spring-btn inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-[#7fd5d8] text-[#0b1617] text-[11px] font-extrabold shrink-0 cursor-pointer"
+              class="bento-spotlight-btn spring-btn inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#7fd5d8] text-[#0b1617] text-xs font-semibold shrink-0 cursor-pointer"
             >
-              <svg id="bento-spotlight-play-svg" class="w-3.5 h-3.5 shrink-0 overflow-visible" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <svg id="bento-spotlight-play-svg" class="w-3 h-3 shrink-0 overflow-visible" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <polygon class="morph-play-shape" points="7,5 19,12 7,19" />
                 <g class="morph-pause-shape">
                   <rect x="6.5" y="5" width="3.8" height="14" rx="1.4" />
@@ -951,108 +942,118 @@
           </button>
         </div>
 
-        <div class="tasks-toolbar-row flex items-center gap-2">
-          <div class="relative flex-1 min-w-0">
-            <input
-              id="search-tasks-input"
-              type="text"
-              dir="auto"
-              placeholder="جستجو"
-              class="w-full liquid-surface-fast rounded-2xl py-2.5 pr-9 pl-9 text-xs text-white placeholder-[#7d8e90] outline-none"
-            />
-            <svg class="w-4 h-4 text-[#93a3a5] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
-            </svg>
-            <button
-              id="clear-search-btn"
-              type="button"
-              aria-label="پاک کردن جستجو"
-              class="hidden spring-btn icon-circle-btn w-6 h-6 rounded-full bg-white/10 text-slate-300 absolute left-2 top-1/2 -translate-y-1/2 cursor-pointer"
-            >
-              <svg width="12" height="12" class="w-3 h-3 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </div>
-
-          <div
-            id="task-view-mode-bar"
-            data-liquid-scrub-bar
-            class="task-view-mode-bar relative grid grid-cols-2 p-1 rounded-full shrink-0"
-            role="tablist"
-            aria-label="نحوه نمایش کارها"
-          >
-            <div id="task-view-mode-indicator" class="task-view-mode-indicator" style="transform: translate3d(0%, 0, 0);">
-              <span id="task-view-mode-blob" class="liquid-seg-blob"></span>
+        <!-- ==================== پنل یکپارچه «کارهای من» (Unified Glass Panel + Hairline Rows v4.0) ==================== -->
+        <section id="my-tasks-panel" class="tasks-unified-panel liquid-surface-fast overflow-hidden flex flex-col" aria-label="لیست کارهای من">
+          <!-- سرستون پنل کارها: عنوان + شمارنده + حذف انجام‌شده‌ها + جستجوی جمع‌شونده + تغییر نما -->
+          <div class="tasks-panel-header flex items-center justify-between gap-2 px-4 pt-3.5 pb-2.5">
+            <div class="flex items-center gap-2 min-w-0">
+              <h2 class="text-sm font-semibold text-white truncate">کارهای من</h2>
+              <span id="tasks-panel-count" class="tasks-panel-count-pill text-[11px] font-medium text-[#93a3a5] tabular-nums shrink-0">۰</span>
             </div>
-            <button
-              type="button"
-              role="tab"
-              aria-selected="true"
-              data-task-view-mode="list"
-              title="نمای لیست کارت‌ها"
-              class="task-view-mode-btn liquid-seg-btn is-active spring-btn inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold text-[#0b1617] cursor-pointer"
-            >
-              <svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-list-bullet" /></svg>
-              <span class="view-mode-label">لیست</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected="false"
-              data-task-view-mode="timeline"
-              title="نمای خط زمانی روزانه"
-              class="task-view-mode-btn liquid-seg-btn spring-btn inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] font-bold text-[#93a3a5] cursor-pointer"
-            >
-              <svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-timeline" /></svg>
-              <span class="view-mode-label">زمانی</span>
-            </button>
-          </div>
-        </div>
 
-        <div class="flex flex-col lg:flex-row lg:items-center gap-2">
-          <div class="flex items-center justify-between gap-2 min-h-[36px] shrink-0">
-            <div id="task-filter-pill-bar" data-liquid-scrub-bar class="relative flex items-center gap-1 overflow-x-auto no-scrollbar p-1 rounded-full bg-[#1a2224] border border-white/10">
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                id="clear-completed-btn"
+                type="button"
+                class="tasks-clear-done-btn spring-btn whitespace-nowrap text-[11px] font-medium px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-400/25 shrink-0 opacity-0 pointer-events-none transition-opacity cursor-pointer"
+              >
+                پاک‌سازی انجام‌شده‌ها
+              </button>
+
+              <button
+                id="tasks-search-toggle-btn"
+                type="button"
+                aria-expanded="false"
+                aria-controls="tasks-search-bar-wrap"
+                title="جستجو در کارها"
+                class="tasks-icon-tool-btn spring-btn w-8 h-8 rounded-lg flex items-center justify-center text-[#93a3a5] cursor-pointer"
+              >
+                <svg class="sf-icon w-4 h-4 pointer-events-none" aria-hidden="true"><use href="#sf-search" /></svg>
+              </button>
+
+              <div
+                id="task-view-mode-bar"
+                data-liquid-scrub-bar
+                class="task-view-mode-bar relative grid grid-cols-2 p-0.5 rounded-lg shrink-0"
+                role="tablist"
+                aria-label="نحوه نمایش کارها"
+              >
+                <div id="task-view-mode-indicator" class="task-view-mode-indicator" style="transform: translate3d(0%, 0, 0);">
+                  <span id="task-view-mode-blob" class="liquid-seg-blob"></span>
+                </div>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="true"
+                  data-task-view-mode="list"
+                  title="نمای لیست"
+                  class="task-view-mode-btn liquid-seg-btn is-active spring-btn inline-flex items-center justify-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium text-[#0b1617] cursor-pointer"
+                >
+                  <svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-list-bullet" /></svg>
+                  <span class="view-mode-label">لیست</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected="false"
+                  data-task-view-mode="timeline"
+                  title="نمای خط زمانی"
+                  class="task-view-mode-btn liquid-seg-btn spring-btn inline-flex items-center justify-center gap-1 px-2 py-1 rounded-md text-[11px] font-medium text-[#93a3a5] cursor-pointer"
+                >
+                  <svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-timeline" /></svg>
+                  <span class="view-mode-label">زمانی</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- نوار جستجوی جمع‌شونده داخلی -->
+          <div id="tasks-search-bar-wrap" class="tasks-search-bar-wrap hidden px-4 pb-2.5">
+            <div class="relative flex-1 min-w-0">
+              <input
+                id="search-tasks-input"
+                type="text"
+                dir="auto"
+                placeholder="جستجو در عنوان، توضیحات یا پوشه‌ها"
+                class="tasks-inline-search-input w-full rounded-xl py-2 pr-9 pl-9 text-xs text-white placeholder-[#7d8e90] outline-none"
+              />
+              <svg class="sf-icon w-3.5 h-3.5 text-[#93a3a5] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"><use href="#sf-search" /></svg>
+              <button
+                id="clear-search-btn"
+                type="button"
+                aria-label="پاک کردن جستجو"
+                class="hidden spring-btn icon-circle-btn w-6 h-6 rounded-full bg-white/10 text-slate-300 absolute left-2 top-1/2 -translate-y-1/2 cursor-pointer"
+              >
+                <svg width="12" height="12" class="w-3 h-3 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- نوار فیلتر وضعیت و پوشه‌ها درون پنل یکپارچه -->
+          <div class="tasks-panel-filters flex flex-col gap-2 px-4 pb-3">
+            <div id="task-filter-pill-bar" data-liquid-scrub-bar class="relative flex items-center gap-1 overflow-x-auto no-scrollbar p-1 rounded-xl bg-[#1a2224] border border-white/10">
               <div id="task-filter-indicator" class="liquid-dynamic-indicator">
                 <span id="task-filter-indicator-blob" class="liquid-seg-blob"></span>
               </div>
-              <button type="button" data-filter="all" class="filter-chip liquid-seg-btn is-active spring-btn whitespace-nowrap text-xs px-3 py-1 rounded-full text-[#0b1617] font-bold cursor-pointer">همه</button>
-              <button type="button" data-filter="active" class="filter-chip liquid-seg-btn spring-btn whitespace-nowrap text-xs px-3 py-1 rounded-full text-[#93a3a5] cursor-pointer">در جریان</button>
-              <button type="button" data-filter="completed" class="filter-chip liquid-seg-btn spring-btn whitespace-nowrap text-xs px-3 py-1 rounded-full text-[#93a3a5] cursor-pointer">انجام‌شده</button>
-              <button type="button" data-filter="urgent" class="filter-chip liquid-seg-btn spring-btn inline-flex items-center gap-1 whitespace-nowrap text-xs px-3 py-1 rounded-full text-[#93a3a5] cursor-pointer"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none sf-accent-amber" aria-hidden="true"><use href="#sf-flame" /></svg><span>فوری</span></button>
-              <button type="button" data-filter="habit" class="filter-chip liquid-seg-btn spring-btn inline-flex items-center gap-1 whitespace-nowrap text-xs px-3 py-1 rounded-full text-[#93a3a5] cursor-pointer"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none sf-accent-indigo" aria-hidden="true"><use href="#sf-repeat" /></svg><span>عادت‌ها</span></button>
+              <button type="button" data-filter="all" class="filter-chip liquid-seg-btn is-active spring-btn whitespace-nowrap text-xs px-3 py-1 rounded-lg text-[#0b1617] font-semibold cursor-pointer">همه</button>
+              <button type="button" data-filter="active" class="filter-chip liquid-seg-btn spring-btn whitespace-nowrap text-xs px-3 py-1 rounded-lg text-[#93a3a5] cursor-pointer">در جریان</button>
+              <button type="button" data-filter="completed" class="filter-chip liquid-seg-btn spring-btn whitespace-nowrap text-xs px-3 py-1 rounded-lg text-[#93a3a5] cursor-pointer">انجام‌شده</button>
+              <button type="button" data-filter="urgent" class="filter-chip liquid-seg-btn spring-btn inline-flex items-center gap-1 whitespace-nowrap text-xs px-3 py-1 rounded-lg text-[#93a3a5] cursor-pointer"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none sf-accent-amber" aria-hidden="true"><use href="#sf-flame" /></svg><span>فوری</span></button>
+              <button type="button" data-filter="habit" class="filter-chip liquid-seg-btn spring-btn inline-flex items-center gap-1 whitespace-nowrap text-xs px-3 py-1 rounded-lg text-[#93a3a5] cursor-pointer"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none sf-accent-indigo" aria-hidden="true"><use href="#sf-repeat" /></svg><span>عادت‌ها</span></button>
             </div>
 
-            <button
-              id="clear-completed-btn"
-              type="button"
-              class="lg:hidden spring-btn whitespace-nowrap text-[11px] font-semibold px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-400/25 shrink-0 opacity-0 pointer-events-none transition-opacity cursor-pointer"
-            >
-              حذف انجام‌شده‌ها
-            </button>
+            <div id="folder-filter-chips-container" class="tasks-folder-rail flex items-center gap-1.5 overflow-x-auto no-scrollbar min-h-[28px]"></div>
           </div>
 
-          <span class="hidden lg:block w-px h-5 bg-white/10 shrink-0" aria-hidden="true"></span>
-
-          <div class="flex items-center justify-between gap-2 flex-1 min-w-0">
-            <div id="folder-filter-chips-container" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-h-[30px]"></div>
-
-            <button
-              id="clear-completed-desktop-btn"
-              type="button"
-              class="hidden lg:inline-flex spring-btn whitespace-nowrap text-[11px] font-semibold px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-300 border border-rose-400/25 shrink-0 opacity-0 pointer-events-none transition-opacity cursor-pointer"
-            >
-              حذف انجام‌شده‌ها
-            </button>
+          <!-- کانال‌های زنده مجزا برای دیروز، امروز و فردا با ردیف‌های خط‌کشیده ۰.۵ پیکسل -->
+          <div id="task-list" data-view-mode="list" class="tasks-unified-list relative">
+            <div id="day-channel-yesterday" data-day-channel="yesterday" class="day-channel-pane is-channel-hidden"></div>
+            <div id="day-channel-today" data-day-channel="today" class="day-channel-pane"></div>
+            <div id="day-channel-tomorrow" data-day-channel="tomorrow" class="day-channel-pane is-channel-hidden"></div>
           </div>
-        </div>
-
-        <!-- کانال‌های زنده مجزا برای دیروز، امروز و فردا -->
-        <div id="task-list" data-view-mode="list" class="relative">
-          <div id="day-channel-yesterday" data-day-channel="yesterday" class="day-channel-pane is-channel-hidden"></div>
-          <div id="day-channel-today" data-day-channel="today" class="day-channel-pane"></div>
-          <div id="day-channel-tomorrow" data-day-channel="tomorrow" class="day-channel-pane is-channel-hidden"></div>
-        </div>
+        </section>
       </div>
 
       <div class="lg:col-span-5 flex flex-col gap-3.5 lg:sticky lg:top-20 min-w-0">

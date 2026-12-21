@@ -240,6 +240,7 @@ svg, img {
 .mb-1\.5 { margin-bottom: 0.375rem; }
 .min-h-8 { min-height: 2rem; }
 .min-h-\[150px\] { min-height: 150px; }
+.min-h-\[28px\] { min-height: 28px; }
 .min-h-\[30px\] { min-height: 30px; }
 .min-h-\[36px\] { min-height: 36px; }
 .min-w-0 { min-width: 0px; }
@@ -281,6 +282,8 @@ svg, img {
 .pb-1 { padding-bottom: 0.25rem; }
 .pb-1\.5 { padding-bottom: 0.375rem; }
 .pb-2 { padding-bottom: 0.5rem; }
+.pb-2\.5 { padding-bottom: 0.625rem; }
+.pb-3 { padding-bottom: 0.75rem; }
 .pl-9 { padding-left: 2.25rem; }
 .pointer-events-none { pointer-events: none; }
 .pr-0\.5 { padding-right: 0.125rem; }
@@ -291,6 +294,7 @@ svg, img {
 .pt-2 { padding-top: 0.5rem; }
 .pt-2\.5 { padding-top: 0.625rem; }
 .pt-3 { padding-top: 0.75rem; }
+.pt-3\.5 { padding-top: 0.875rem; }
 .px-0\.5 { padding-left: 0.125rem; padding-right: 0.125rem; }
 .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
 .px-1\.5 { padding-left: 0.375rem; padding-right: 0.375rem; }
@@ -421,6 +425,7 @@ svg, img {
 .hover\:bg-white\/10:hover { background-color: rgba(255, 255, 255, 0.1); }
 .hover\:bg-white\/15:hover { background-color: rgba(255, 255, 255, 0.15); }
 .hover\:bg-white\/\[0\.04\]:hover { background-color: rgba(255, 255, 255, 0.04); }
+.hover\:text-white:hover { color: rgb(255, 255, 255); }
 .placeholder-\[\#7d8e90\]::placeholder { color: #7d8e90; }
 .placeholder-\[\#8E8E93\]::placeholder { color: #8E8E93; }
 
@@ -9257,4 +9262,506 @@ body.theme-light .profile-menu-kbd {
   background: #F4F3EE;
   border-color: rgba(24, 24, 27, 0.09);
   color: #52525B;
+}
+
+
+/* ============================================================================================
+   STAGE 3 (v4.0 ARCHITECTURE): COMPACT TODAY SUMMARY CARD + UNIFIED "کارهای من" PANEL
+   Single Outer Glass Shell · Zero Nested Blur · 0.5px Hairline Task Rows · Collapsible Search
+   ============================================================================================ */
+
+/* --- 1. Compact Unified Today Summary Card (#home-bento-hero.tasks-summary-card) --- */
+#home-bento-hero.tasks-summary-card {
+  display: flex !important;
+  flex-direction: column;
+  gap: 0 !important;
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  contain: layout style;
+}
+
+body.theme-light #home-bento-hero.tasks-summary-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05);
+}
+
+body.theme-light[data-glass-style="clear"] #home-bento-hero.tasks-summary-card {
+  background: var(--glass-clear-bg) !important;
+  border-color: var(--glass-clear-border) !important;
+  backdrop-filter: blur(12px) saturate(135%);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+}
+
+body[data-reduce-transparency="true"] #home-bento-hero.tasks-summary-card {
+  background: var(--glass-solid-bg) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Neutralize legacy standalone-tile borders/backgrounds/shadows on inner summary slots */
+#home-bento-hero.tasks-summary-card #bento-rings-tile,
+#home-bento-hero.tasks-summary-card #bento-streak-tile,
+#home-bento-hero.tasks-summary-card #bento-spotlight-tile,
+body.theme-light #home-bento-hero.tasks-summary-card #bento-rings-tile,
+body.theme-light #home-bento-hero.tasks-summary-card #bento-streak-tile,
+body.theme-light #home-bento-hero.tasks-summary-card #bento-spotlight-tile,
+body.theme-light[data-glass-style="clear"] #home-bento-hero.tasks-summary-card #bento-rings-tile,
+body.theme-light[data-glass-style="clear"] #home-bento-hero.tasks-summary-card #bento-streak-tile,
+body.theme-light[data-glass-style="clear"] #home-bento-hero.tasks-summary-card #bento-spotlight-tile,
+body:not(.theme-light) #home-bento-hero.tasks-summary-card #bento-rings-tile,
+body:not(.theme-light) #home-bento-hero.tasks-summary-card #bento-streak-tile,
+body:not(.theme-light) #home-bento-hero.tasks-summary-card #bento-spotlight-tile {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+#home-bento-hero.tasks-summary-card #bento-rings-tile::after,
+#home-bento-hero.tasks-summary-card #bento-spotlight-tile::before {
+  display: none !important;
+}
+
+.tasks-summary-top {
+  padding: 12px 16px;
+}
+
+.tasks-summary-rings .bento-rings-stage {
+  width: 54px;
+  height: 54px;
+}
+
+.tasks-summary-rings .bento-rings-center-pct {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.tasks-summary-metrics {
+  min-width: 0;
+}
+
+.tasks-summary-streak {
+  padding-right: 4px;
+}
+
+body.theme-light .tasks-summary-streak #bento-goal-pill {
+  background: transparent !important;
+  padding: 0;
+  color: #71717A !important;
+}
+
+body.theme-light .tasks-summary-streak #bento-goal-pill:hover {
+  color: #18181B !important;
+}
+
+.tasks-summary-divider {
+  height: 0.5px;
+  margin: 0 16px;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+body.theme-light .tasks-summary-divider {
+  background-color: rgba(24, 24, 27, 0.07);
+}
+
+.tasks-summary-mission {
+  position: relative;
+  padding: 10px 16px;
+  transition: background-color 150ms ease;
+}
+
+@media (hover: hover) {
+  .tasks-summary-mission:hover {
+    background-color: rgba(255, 255, 255, 0.03) !important;
+  }
+  body.theme-light .tasks-summary-mission:hover {
+    background-color: rgba(24, 24, 27, 0.024) !important;
+  }
+}
+
+.tasks-summary-mission.is-focus-running {
+  background-color: rgba(var(--mint-accent-rgb), 0.08) !important;
+}
+
+body.theme-light .tasks-summary-mission.is-focus-running {
+  background-color: rgba(var(--mint-accent-rgb), 0.06) !important;
+}
+
+.tasks-mission-dot {
+  transition: transform 200ms ease, opacity 200ms ease;
+}
+
+.tasks-summary-mission.is-focus-running .tasks-mission-dot {
+  animation: islandDotPulse 1.8s ease-in-out infinite;
+}
+
+#home-bento-hero.tasks-summary-card .bento-spotlight-btn {
+  min-height: 30px;
+  min-width: 64px;
+  border-radius: 8px !important;
+  padding: 5px 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  box-shadow: none !important;
+}
+
+body.theme-light #home-bento-hero.tasks-summary-card #bento-spotlight-start-btn:not(.is-playing) {
+  background: #18181B !important;
+  color: #FFFFFF !important;
+}
+
+body.theme-light #home-bento-hero.tasks-summary-card #bento-spotlight-start-btn.is-playing {
+  background: rgba(var(--mint-accent-rgb), 0.12) !important;
+  color: var(--mint-accent) !important;
+  border: 1px solid rgba(var(--mint-accent-rgb), 0.28) !important;
+}
+
+/* --- 2. Unified "کارهای من" Panel (#my-tasks-panel.tasks-unified-panel) --- */
+#my-tasks-panel.tasks-unified-panel {
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  contain: layout style;
+}
+
+body.theme-light #my-tasks-panel.tasks-unified-panel {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05);
+}
+
+body.theme-light[data-glass-style="clear"] #my-tasks-panel.tasks-unified-panel {
+  background: var(--glass-clear-bg) !important;
+  border-color: var(--glass-clear-border) !important;
+  backdrop-filter: blur(12px) saturate(135%);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+}
+
+body[data-reduce-transparency="true"] #my-tasks-panel.tasks-unified-panel {
+  background: var(--glass-solid-bg) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.tasks-panel-header {
+  min-height: 48px;
+}
+
+.tasks-panel-count-pill {
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.07);
+  color: var(--text-muted);
+}
+
+body.theme-light .tasks-panel-count-pill {
+  background: #F4F3EE;
+  color: #52525B;
+}
+
+.tasks-clear-done-btn {
+  border-radius: 8px !important;
+}
+
+.tasks-icon-tool-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--text-muted);
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.tasks-icon-tool-btn:hover {
+  background: rgba(255, 255, 255, 0.11);
+  color: var(--text-main);
+}
+
+.tasks-icon-tool-btn.is-active {
+  background: rgba(var(--mint-accent-rgb), 0.16);
+  border-color: rgba(var(--mint-accent-rgb), 0.34);
+  color: var(--mint-accent);
+}
+
+body.theme-light .tasks-icon-tool-btn {
+  background: #F4F3EE;
+  border-color: rgba(24, 24, 27, 0.07);
+  color: #52525B;
+}
+
+body.theme-light .tasks-icon-tool-btn:hover {
+  background: #EAE8E1;
+  color: #18181B;
+}
+
+body.theme-light .tasks-icon-tool-btn.is-active {
+  background: #18181B;
+  border-color: #18181B;
+  color: #FFFFFF;
+}
+
+/* Compact View-Mode Switcher inside Panel Header (32px height, 8px/6px nested radii) */
+#my-tasks-panel .task-view-mode-bar {
+  height: 32px !important;
+  padding: 3px !important;
+  border-radius: 8px !important;
+}
+
+#my-tasks-panel .task-view-mode-indicator {
+  top: 3px;
+  right: 3px;
+  width: calc((100% - 6px) / 2);
+  height: calc(100% - 6px);
+}
+
+#my-tasks-panel .task-view-mode-bar .liquid-seg-blob,
+#my-tasks-panel .task-view-mode-btn {
+  border-radius: 6px !important;
+}
+
+#my-tasks-panel .task-view-mode-btn {
+  min-width: 50px;
+  padding: 0 8px;
+  font-size: 11px;
+}
+
+/* Collapsible Inline Search Input inside Panel */
+@keyframes inlineSearchReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.tasks-search-bar-wrap:not(.hidden) {
+  animation: inlineSearchReveal 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.tasks-inline-search-input {
+  height: 36px;
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.tasks-inline-search-input:focus {
+  border-color: rgba(var(--mint-accent-rgb), 0.45);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+body.theme-light .tasks-inline-search-input {
+  background: #F4F3EE;
+  border-color: rgba(24, 24, 27, 0.07);
+  color: #18181B;
+}
+
+body.theme-light .tasks-inline-search-input:focus {
+  background: #FFFFFF;
+  border-color: rgba(24, 24, 27, 0.24);
+}
+
+/* Integrated Filters Inside Panel */
+.tasks-panel-filters {
+  border-bottom: 0.5px solid rgba(255, 255, 255, 0.08);
+}
+
+body.theme-light .tasks-panel-filters {
+  border-bottom-color: rgba(24, 24, 27, 0.07);
+}
+
+#my-tasks-panel #task-filter-pill-bar {
+  width: 100%;
+  justify-content: space-between;
+  border-radius: 10px !important;
+  padding: 3px !important;
+}
+
+#my-tasks-panel #task-filter-pill-bar .filter-chip {
+  flex: 1 0 auto;
+  justify-content: center;
+  text-align: center;
+  border-radius: 7px !important;
+  padding: 5px 10px;
+  font-size: 11.5px;
+}
+
+#my-tasks-panel .tasks-folder-rail [data-folder-filter] {
+  border-radius: 7px !important;
+  padding: 4px 9px;
+  font-size: 11px;
+  background: rgba(255, 255, 255, 0.045);
+  border-color: rgba(255, 255, 255, 0.07);
+}
+
+#my-tasks-panel .tasks-folder-rail [data-folder-filter].is-folder-active {
+  background: rgba(var(--mint-accent-rgb), 0.16) !important;
+  border-color: rgba(var(--mint-accent-rgb), 0.36) !important;
+  color: var(--mint-accent) !important;
+}
+
+body.theme-light #my-tasks-panel .tasks-folder-rail [data-folder-filter] {
+  background: #F4F3EE !important;
+  border-color: rgba(24, 24, 27, 0.06) !important;
+  color: #52525B !important;
+}
+
+body.theme-light #my-tasks-panel .tasks-folder-rail [data-folder-filter].is-folder-active {
+  background: #18181B !important;
+  border-color: #18181B !important;
+  color: #FFFFFF !important;
+}
+
+/* --- 3. Hairline Unified Task Rows Inside #my-tasks-panel (List Mode) --- */
+#my-tasks-panel #task-list.tasks-unified-list {
+  min-height: 120px;
+}
+
+#my-tasks-panel #task-list[data-view-mode="list"] .day-channel-pane {
+  gap: 0 !important;
+}
+
+#my-tasks-panel #task-list[data-view-mode="list"] .task-swipe-slot {
+  border-radius: 0 !important;
+  border-bottom: 0.5px solid rgba(255, 255, 255, 0.075);
+}
+
+body.theme-light #my-tasks-panel #task-list[data-view-mode="list"] .task-swipe-slot {
+  border-bottom-color: rgba(24, 24, 27, 0.07);
+}
+
+#my-tasks-panel #task-list[data-view-mode="list"] .task-swipe-slot:last-child {
+  border-bottom: none;
+}
+
+#my-tasks-panel #task-list[data-view-mode="list"] .task-swipe-backdrop {
+  border-radius: 0 !important;
+}
+
+/* Flat, borderless, zero-nested-blur hairline rows in List Mode */
+#my-tasks-panel #task-list[data-view-mode="list"] .task-card,
+body.theme-light #my-tasks-panel #task-list[data-view-mode="list"] .task-card,
+body.theme-light[data-glass-style="clear"] #my-tasks-panel #task-list[data-view-mode="list"] .task-card,
+body[data-reduce-transparency="true"] #my-tasks-panel #task-list[data-view-mode="list"] .task-card,
+body[data-reduce-transparency="true"]:not(.theme-light) #my-tasks-panel #task-list[data-view-mode="list"] .task-card {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 13px 16px;
+}
+
+@media (hover: hover) {
+  #my-tasks-panel #task-list[data-view-mode="list"] .task-card:hover {
+    background: rgba(255, 255, 255, 0.03) !important;
+  }
+  body.theme-light #my-tasks-panel #task-list[data-view-mode="list"] .task-card:hover {
+    background: rgba(24, 24, 27, 0.022) !important;
+  }
+}
+
+#my-tasks-panel #task-list[data-view-mode="list"] .task-card.is-focused-card {
+  background: rgba(var(--mint-accent-rgb), 0.07) !important;
+}
+
+body.theme-light #my-tasks-panel #task-list[data-view-mode="list"] .task-card.is-focused-card {
+  background: rgba(var(--mint-accent-rgb), 0.055) !important;
+}
+
+#my-tasks-panel #task-list[data-view-mode="list"] .task-card.is-inspected {
+  background: rgba(var(--mint-accent-rgb), 0.11) !important;
+}
+
+#my-tasks-panel #task-list[data-view-mode="list"] .task-card.has-subprogress {
+  padding-bottom: 16px;
+}
+
+#my-tasks-panel #task-list[data-view-mode="list"] .task-subprogress-track {
+  left: 16px;
+  right: 16px;
+  bottom: 0;
+  height: 2px;
+}
+
+/* Empty state inside unified panel: clean flat layout without nested box */
+#my-tasks-panel #task-list .tasks-empty-state,
+#my-tasks-panel #task-list .day-channel-pane > .liquid-surface-fast {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-radius: 0 !important;
+  padding: 28px 20px;
+}
+
+/* --- 4. Timeline Mode Breathing Space Inside #my-tasks-panel --- */
+#my-tasks-panel #task-list[data-view-mode="timeline"] .day-channel-pane {
+  padding: 12px 14px 14px;
+}
+
+#my-tasks-panel #task-list[data-view-mode="timeline"] .task-swipe-slot {
+  border-radius: 12px !important;
+}
+
+#my-tasks-panel #task-list[data-view-mode="timeline"] .task-card,
+body[data-reduce-transparency="true"]:not(.theme-light) #my-tasks-panel #task-list[data-view-mode="timeline"] .task-card {
+  background: rgba(255, 255, 255, 0.045) !important;
+  border: 1px solid rgba(255, 255, 255, 0.075) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.theme-light #my-tasks-panel #task-list[data-view-mode="timeline"] .task-card,
+body.theme-light[data-glass-style="clear"] #my-tasks-panel #task-list[data-view-mode="timeline"] .task-card {
+  background: #F6F5F2 !important;
+  border: 1px solid rgba(24, 24, 27, 0.07) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+#my-tasks-panel #task-list[data-view-mode="timeline"] .timeline-no-timed-banner {
+  background: rgba(255, 255, 255, 0.035) !important;
+  border: 1px dashed rgba(255, 255, 255, 0.12) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.theme-light #my-tasks-panel #task-list[data-view-mode="timeline"] .timeline-no-timed-banner {
+  background: #F6F5F2 !important;
+  border-color: rgba(24, 24, 27, 0.14) !important;
+}
+
+/* Mobile tightening for first-screen clarity */
+@media (max-width: 639px) {
+  .tasks-summary-top {
+    padding: 10px 14px;
+  }
+  .tasks-summary-mission {
+    padding: 9px 14px;
+  }
+  .tasks-panel-header {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .tasks-panel-filters,
+  .tasks-search-bar-wrap {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  #my-tasks-panel #task-list[data-view-mode="list"] .task-card {
+    padding: 12px 14px;
+  }
 }
