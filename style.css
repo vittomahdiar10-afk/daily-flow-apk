@@ -65,6 +65,7 @@ svg, img {
 .bg-\[\#3b82f6\] { background-color: #3b82f6; }
 .bg-\[\#60a5fa\] { background-color: #60a5fa; }
 .bg-\[\#6366f1\] { background-color: #6366f1; }
+.bg-\[\#64748b\] { background-color: #64748b; }
 .bg-\[\#7fd5d8\] { background-color: #7fd5d8; }
 .bg-\[\#7fd5d8\]\/15 { background-color: rgba(127, 213, 216, 0.15); }
 .bg-\[\#7fd5d8\]\/20 { background-color: rgba(127, 213, 216, 0.2); }
@@ -176,6 +177,7 @@ svg, img {
 .h-10 { height: 2.5rem; }
 .h-11 { height: 2.75rem; }
 .h-12 { height: 3rem; }
+.h-14 { height: 3.5rem; }
 .h-16 { height: 4rem; }
 .h-2 { height: 0.5rem; }
 .h-2\.5 { height: 0.625rem; }
@@ -266,6 +268,7 @@ svg, img {
 .overflow-y-auto { overflow-y: auto; }
 .p-0\.5 { padding: 0.125rem; }
 .p-1 { padding: 0.25rem; }
+.p-1\.5 { padding: 0.375rem; }
 .p-2 { padding: 0.5rem; }
 .p-2\.5 { padding: 0.625rem; }
 .p-3 { padding: 0.75rem; }
@@ -393,6 +396,7 @@ svg, img {
 .w-\[26px\] { width: 26px; }
 .w-\[34px\] { width: 34px; }
 .w-\[68px\] { width: 68px; }
+.w-\[76px\] { width: 76px; }
 .w-\[86px\] { width: 86px; }
 .w-full { width: 100%; }
 .w-px { width: 1px; }
@@ -932,12 +936,22 @@ html:has(body[data-alive-world="graphite"]) {
   background-color: #141415 !important;
 }
 
+html:has(body[data-alive-world="misty"]),
 html:has(body[data-alive-world="glacier"]) {
-  background-color: #101318 !important;
+  background-color: #12171D !important;
 }
 
+html:has(body[data-alive-world="pine"]) {
+  background-color: #0E1514 !important;
+}
+
+html:has(body[data-alive-world="tide"]) {
+  background-color: #0E151E !important;
+}
+
+html:has(body[data-alive-world="ember"]),
 html:has(body[data-alive-world="aurora"]) {
-  background-color: #141312 !important;
+  background-color: #171312 !important;
 }
 
 html:has(body.theme-light),
@@ -8376,4 +8390,467 @@ body.theme-light .tg-fab-add {
 
 body.theme-light.gpu-tier-performance .tg-nav-pill[data-nav-style="expanding"] {
   background: #FFFFFF;
+}
+
+
+/* ============================================================================================
+   STAGE 1 (v4.0 ARCHITECTURE): 6 STATIC ATMOSPHERIC WALLPAPERS, CLEAR/TINTED GLASS & APPEARANCE STUDIO
+   Zero-Lag 120Hz Architecture · Single-layer outer glass · Strict 4px/12px/8px Unslop craft
+   ============================================================================================ */
+
+/* --- Static Atmospheric Wallpaper Layer (Rendered Once on GPU — Zero Blur/Animation Cost) --- */
+.alive-atmosphere-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--atmosphere-bg, var(--bg-primary));
+  transition: opacity 0.28s ease;
+}
+
+/* 1) سرامیک گرم (Porcelain — Warm Paper-Ceramic Light) */
+body[data-alive-world="porcelain"],
+body.theme-light {
+  --bg-primary: #F6F5F2;
+  --atmosphere-bg:
+    radial-gradient(115% 60% at 50% -12%, rgba(255, 255, 255, 0.88) 0%, rgba(246, 245, 242, 0) 62%),
+    linear-gradient(180deg, #F8F7F4 0%, #F4F2ED 100%);
+  --glass-tinted-bg: rgba(255, 255, 255, 0.88);
+  --glass-clear-bg: rgba(255, 255, 255, 0.68);
+  --glass-solid-bg: #FFFFFF;
+  --glass-tinted-border: rgba(24, 24, 27, 0.08);
+  --glass-clear-border: rgba(24, 24, 27, 0.11);
+  --composer-sheet-solid: #F6F5F2;
+  --composer-sheet-bg: rgba(246, 245, 242, 0.96);
+  --composer-card-bg: #FFFFFF;
+}
+
+/* 2) مه کوهستان (Misty Alpine — Snowline-inspired Calm Slate Twilight) */
+body[data-alive-world="misty"],
+body[data-alive-world="glacier"] {
+  color-scheme: dark;
+  --bg-primary: #12171D;
+  --bg-elevated: #222B35;
+  --bg-input: #161D25;
+  --bg-chip: rgba(255, 255, 255, 0.06);
+  --atmosphere-bg:
+    radial-gradient(120% 58% at 50% -10%, rgba(132, 168, 190, 0.26) 0%, rgba(18, 23, 29, 0) 62%),
+    radial-gradient(90% 48% at 15% 74%, rgba(72, 110, 130, 0.18) 0%, rgba(18, 23, 29, 0) 66%),
+    linear-gradient(180deg, #1C2630 0%, #141B22 48%, #0E1318 100%);
+  --glass-tinted-bg: rgba(24, 32, 40, 0.74);
+  --glass-clear-bg: rgba(26, 35, 44, 0.44);
+  --glass-solid-bg: #1A222B;
+  --glass-tinted-border: rgba(226, 238, 250, 0.09);
+  --glass-clear-border: rgba(226, 238, 250, 0.14);
+  --glass-bg: var(--glass-tinted-bg);
+  --glass-card-bg: var(--glass-tinted-bg);
+  --glass-border: var(--glass-tinted-border);
+  --text-main: #F1F5F9;
+  --text-muted: #94A3B4;
+  --scrim-bg: rgba(18, 23, 29, 0.84);
+  --seg-track-bg: rgba(14, 19, 25, 0.56);
+  --seg-track-border: rgba(226, 238, 250, 0.09);
+  --seg-active-bg: rgba(255, 255, 255, 0.13);
+  --seg-active-text: #F8FAFC;
+  --lg-droplet-bg: rgba(255, 255, 255, 0.13);
+  --lg-droplet-border: rgba(255, 255, 255, 0.14);
+  --lg-droplet-text: #F8FAFC;
+  --composer-sheet-solid: #141B22;
+  --composer-sheet-bg: rgba(20, 27, 34, 0.94);
+  --composer-card-bg: #1B242E;
+}
+
+/* 3) خاکستر نرم (Graphite — Calm Neutral Dark Studio) */
+body[data-alive-world="graphite"] {
+  color-scheme: dark;
+  --bg-primary: #141415;
+  --bg-elevated: #232326;
+  --bg-input: #18181A;
+  --bg-chip: rgba(255, 255, 255, 0.06);
+  --atmosphere-bg:
+    radial-gradient(110% 52% at 50% -12%, rgba(255, 255, 255, 0.065) 0%, rgba(20, 20, 21, 0) 58%),
+    linear-gradient(180deg, #1A1A1D 0%, #141415 54%, #101012 100%);
+  --glass-tinted-bg: rgba(28, 28, 31, 0.78);
+  --glass-clear-bg: rgba(30, 30, 34, 0.48);
+  --glass-solid-bg: #1B1B1D;
+  --glass-tinted-border: rgba(255, 255, 255, 0.08);
+  --glass-clear-border: rgba(255, 255, 255, 0.13);
+  --glass-bg: var(--glass-tinted-bg);
+  --glass-card-bg: var(--glass-tinted-bg);
+  --glass-border: var(--glass-tinted-border);
+  --text-main: #EDEDED;
+  --text-muted: #98989F;
+  --scrim-bg: rgba(20, 20, 21, 0.86);
+  --seg-track-bg: rgba(255, 255, 255, 0.055);
+  --seg-track-border: rgba(255, 255, 255, 0.08);
+  --seg-active-bg: rgba(255, 255, 255, 0.13);
+  --seg-active-text: #FFFFFF;
+  --lg-droplet-bg: rgba(255, 255, 255, 0.13);
+  --lg-droplet-border: rgba(255, 255, 255, 0.12);
+  --lg-droplet-text: #FFFFFF;
+  --composer-sheet-solid: #151517;
+  --composer-sheet-bg: rgba(21, 21, 23, 0.95);
+  --composer-card-bg: #1E1E21;
+}
+
+/* 4) کاج شب (Pine — Deep Forest Night) */
+body[data-alive-world="pine"] {
+  color-scheme: dark;
+  --bg-primary: #0E1514;
+  --bg-elevated: #1D2A28;
+  --bg-input: #131C1B;
+  --bg-chip: rgba(220, 248, 242, 0.06);
+  --atmosphere-bg:
+    radial-gradient(115% 58% at 62% -10%, rgba(56, 134, 118, 0.24) 0%, rgba(14, 21, 20, 0) 60%),
+    radial-gradient(85% 50% at 15% 80%, rgba(28, 84, 74, 0.18) 0%, rgba(14, 21, 20, 0) 64%),
+    linear-gradient(180deg, #142220 0%, #0F1716 52%, #0A100F 100%);
+  --glass-tinted-bg: rgba(21, 32, 30, 0.74);
+  --glass-clear-bg: rgba(22, 35, 33, 0.44);
+  --glass-solid-bg: #162120;
+  --glass-tinted-border: rgba(210, 245, 238, 0.09);
+  --glass-clear-border: rgba(210, 245, 238, 0.14);
+  --glass-bg: var(--glass-tinted-bg);
+  --glass-card-bg: var(--glass-tinted-bg);
+  --glass-border: var(--glass-tinted-border);
+  --text-main: #ECF6F4;
+  --text-muted: #8FA8A3;
+  --scrim-bg: rgba(14, 21, 20, 0.85);
+  --seg-track-bg: rgba(10, 17, 16, 0.56);
+  --seg-track-border: rgba(210, 245, 238, 0.09);
+  --seg-active-bg: rgba(210, 245, 238, 0.13);
+  --seg-active-text: #F2FBF9;
+  --lg-droplet-bg: rgba(210, 245, 238, 0.13);
+  --lg-droplet-border: rgba(210, 245, 238, 0.13);
+  --lg-droplet-text: #F2FBF9;
+  --composer-sheet-solid: #101918;
+  --composer-sheet-bg: rgba(16, 25, 24, 0.94);
+  --composer-card-bg: #182523;
+}
+
+/* 5) اقیانوس آرام (Tide — Deep Coastal Twilight) */
+body[data-alive-world="tide"] {
+  color-scheme: dark;
+  --bg-primary: #0E151E;
+  --bg-elevated: #1D2938;
+  --bg-input: #131C28;
+  --bg-chip: rgba(218, 236, 255, 0.06);
+  --atmosphere-bg:
+    radial-gradient(115% 60% at 44% -12%, rgba(76, 136, 184, 0.26) 0%, rgba(14, 21, 30, 0) 62%),
+    radial-gradient(85% 48% at 86% 78%, rgba(36, 88, 128, 0.18) 0%, rgba(14, 21, 30, 0) 64%),
+    linear-gradient(180deg, #152332 0%, #101A25 52%, #0B121A 100%);
+  --glass-tinted-bg: rgba(22, 33, 46, 0.74);
+  --glass-clear-bg: rgba(24, 36, 50, 0.44);
+  --glass-solid-bg: #17222F;
+  --glass-tinted-border: rgba(214, 234, 255, 0.09);
+  --glass-clear-border: rgba(214, 234, 255, 0.14);
+  --glass-bg: var(--glass-tinted-bg);
+  --glass-card-bg: var(--glass-tinted-bg);
+  --glass-border: var(--glass-tinted-border);
+  --text-main: #EEF5FC;
+  --text-muted: #90A4BA;
+  --scrim-bg: rgba(14, 21, 30, 0.85);
+  --seg-track-bg: rgba(11, 18, 26, 0.56);
+  --seg-track-border: rgba(214, 234, 255, 0.09);
+  --seg-active-bg: rgba(214, 234, 255, 0.13);
+  --seg-active-text: #F4F9FF;
+  --lg-droplet-bg: rgba(214, 234, 255, 0.13);
+  --lg-droplet-border: rgba(214, 234, 255, 0.13);
+  --lg-droplet-text: #F4F9FF;
+  --composer-sheet-solid: #101924;
+  --composer-sheet-bg: rgba(16, 25, 36, 0.94);
+  --composer-card-bg: #182433;
+}
+
+/* 6) غروب آرام (Ember — Warm Dusk Charcoal) */
+body[data-alive-world="ember"],
+body[data-alive-world="aurora"] {
+  color-scheme: dark;
+  --bg-primary: #171312;
+  --bg-elevated: #2A2320;
+  --bg-input: #1E1917;
+  --bg-chip: rgba(255, 240, 228, 0.06);
+  --atmosphere-bg:
+    radial-gradient(110% 56% at 50% 72%, rgba(180, 102, 64, 0.22) 0%, rgba(23, 19, 18, 0) 62%),
+    radial-gradient(95% 48% at 50% -12%, rgba(116, 86, 98, 0.15) 0%, rgba(23, 19, 18, 0) 58%),
+    linear-gradient(180deg, #211A19 0%, #181312 52%, #120E0D 100%);
+  --glass-tinted-bg: rgba(34, 28, 26, 0.74);
+  --glass-clear-bg: rgba(38, 31, 28, 0.44);
+  --glass-solid-bg: #221C1A;
+  --glass-tinted-border: rgba(255, 238, 224, 0.09);
+  --glass-clear-border: rgba(255, 238, 224, 0.14);
+  --glass-bg: var(--glass-tinted-bg);
+  --glass-card-bg: var(--glass-tinted-bg);
+  --glass-border: var(--glass-tinted-border);
+  --text-main: #F6F1EC;
+  --text-muted: #A49890;
+  --scrim-bg: rgba(23, 19, 18, 0.85);
+  --seg-track-bg: rgba(18, 14, 13, 0.56);
+  --seg-track-border: rgba(255, 238, 224, 0.09);
+  --seg-active-bg: rgba(255, 238, 224, 0.13);
+  --seg-active-text: #FAF6F2;
+  --lg-droplet-bg: rgba(255, 238, 224, 0.13);
+  --lg-droplet-border: rgba(255, 238, 224, 0.13);
+  --lg-droplet-text: #FAF6F2;
+  --composer-sheet-solid: #181413;
+  --composer-sheet-bg: rgba(24, 20, 19, 0.94);
+  --composer-card-bg: #231D1B;
+}
+
+/* --- Glass Style Modes: Clear vs Tinted vs Reduce Transparency (Single-Layer Outer Glass Only) --- */
+body[data-glass-style="tinted"] {
+  --glass-bg: var(--glass-tinted-bg);
+  --glass-card-bg: var(--glass-tinted-bg);
+  --glass-border: var(--glass-tinted-border);
+  --surface-backdrop-blur: blur(14px) saturate(145%);
+}
+
+body[data-glass-style="clear"] {
+  --glass-bg: var(--glass-clear-bg);
+  --glass-card-bg: var(--glass-clear-bg);
+  --glass-border: var(--glass-clear-border);
+  --surface-backdrop-blur: blur(16px) saturate(165%);
+}
+
+/* Apply single-layer blur ONLY on outer surfaces when not in solid/performance mode */
+body:not([data-reduce-transparency="true"]):not(.gpu-tier-performance):not(.theme-light) .liquid-surface-fast,
+body:not([data-reduce-transparency="true"]):not(.gpu-tier-performance):not(.theme-light) .task-card {
+  backdrop-filter: var(--surface-backdrop-blur);
+  -webkit-backdrop-filter: var(--surface-backdrop-blur);
+}
+
+/* Never nest backdrop-filter inside cards or sub-containers (preserves 120Hz fluidity) */
+.liquid-surface-fast .liquid-surface-fast,
+.liquid-surface-fast .liquid-card,
+.liquid-glass .liquid-card,
+.liquid-glass .liquid-surface-fast {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Light mode Clear vs Tinted subtle refinement */
+body.theme-light[data-glass-style="clear"] .liquid-surface-fast,
+body.theme-light[data-glass-style="clear"] .task-card,
+body.theme-light[data-glass-style="clear"] #bento-rings-tile,
+body.theme-light[data-glass-style="clear"] #bento-streak-tile,
+body.theme-light[data-glass-style="clear"] #bento-spotlight-tile,
+body.theme-light[data-glass-style="clear"] .focus-sanctuary-card,
+body.theme-light[data-glass-style="clear"] #stats-flow-score-card,
+body.theme-light[data-glass-style="clear"] .settings-bento-tile {
+  background: var(--glass-clear-bg) !important;
+  border-color: var(--glass-clear-border) !important;
+  backdrop-filter: blur(12px) saturate(135%);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+}
+
+/* Reduce Transparency ON (Solid Opaque High-Performance Mode — Zero Blur Everywhere) */
+body[data-reduce-transparency="true"] {
+  --glass-bg: var(--glass-solid-bg);
+  --glass-card-bg: var(--glass-solid-bg);
+  --glass-border: var(--glass-tinted-border);
+  --surface-backdrop-blur: none;
+  --lg-blur: none;
+  --lg-lens-blur: none;
+}
+
+body[data-reduce-transparency="true"] .liquid-surface-fast,
+body[data-reduce-transparency="true"] .liquid-card,
+body[data-reduce-transparency="true"] .liquid-glass,
+body[data-reduce-transparency="true"] .task-card,
+body[data-reduce-transparency="true"] .tg-nav-pill,
+body[data-reduce-transparency="true"] .desktop-glass-rail,
+body[data-reduce-transparency="true"] .lg-lens-surface,
+body[data-reduce-transparency="true"] .lg-lens-pill,
+body[data-reduce-transparency="true"] .lg-lens-panel,
+body[data-reduce-transparency="true"] .lg-lens-floating,
+body[data-reduce-transparency="true"] .home-more-morph-shell,
+body[data-reduce-transparency="true"] .status-bar-scrim {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body[data-reduce-transparency="true"]:not(.theme-light) .liquid-surface-fast,
+body[data-reduce-transparency="true"]:not(.theme-light) .task-card,
+body[data-reduce-transparency="true"]:not(.theme-light) .settings-bento-tile {
+  background: var(--glass-solid-bg) !important;
+}
+
+body[data-reduce-transparency="true"] #glass-style-pill-bar {
+  opacity: 0.48;
+  pointer-events: none;
+}
+
+/* Dark theme consistent subtle surfaces for Bento Hero & Stats Hero over atmospheric wallpapers */
+body:not(.theme-light) #bento-rings-tile,
+body:not(.theme-light) #bento-streak-tile,
+body:not(.theme-light) #stats-flow-score-card {
+  background: var(--glass-bg) !important;
+  border-color: var(--glass-border) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.24) !important;
+}
+
+/* --- Live Appearance Preview Stage (reflects selected wallpaper & glass mode instantaneously) --- */
+.appearance-live-stage {
+  background: var(--atmosphere-bg, var(--bg-primary));
+  border-color: var(--glass-border);
+  transition: background 0.24s ease, border-color 0.24s ease;
+}
+
+.appearance-live-stage .appearance-island-preview {
+  background: #111214 !important;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+}
+
+.appearance-live-stage .appearance-island-preview .island-primary-text {
+  color: #F4F4F6 !important;
+}
+
+.appearance-live-stage .liquid-card {
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: calc(var(--card-radius) - 2px);
+}
+
+/* --- 6 Atmospheric Wallpaper Thumbnail Swatches (Compact 76px Unslop Grid) --- */
+#alive-worlds-gallery .alive-world-card {
+  width: 76px;
+  padding: 6px;
+  border-radius: 12px;
+  background: transparent !important;
+  border: 1.5px solid transparent !important;
+  box-shadow: none !important;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease, background-color 180ms ease;
+}
+
+#alive-worlds-gallery .alive-world-card.is-selected {
+  border-color: var(--mint-accent) !important;
+  background: rgba(var(--mint-accent-rgb), 0.10) !important;
+  box-shadow: none !important;
+}
+
+body.theme-light #alive-worlds-gallery .alive-world-card {
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+body.theme-light #alive-worlds-gallery .alive-world-card.is-selected {
+  background: rgba(var(--mint-accent-rgb), 0.08) !important;
+  border-color: var(--mint-accent) !important;
+}
+
+#alive-worlds-gallery .alive-world-preview {
+  width: 100%;
+  height: 56px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+body.theme-light #alive-worlds-gallery .alive-world-preview {
+  border-color: rgba(24, 24, 27, 0.12);
+}
+
+.world-preview-porcelain {
+  background:
+    radial-gradient(circle at 50% 0%, #FFFFFF 0%, transparent 65%),
+    linear-gradient(180deg, #F8F7F4 0%, #EAE7DF 100%) !important;
+}
+
+.world-preview-misty {
+  background:
+    radial-gradient(circle at 50% 15%, rgba(160, 194, 214, 0.45) 0%, transparent 62%),
+    linear-gradient(180deg, #324656 0%, #1C2731 54%, #10161C 100%) !important;
+}
+
+.world-preview-graphite {
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.14) 0%, transparent 62%),
+    linear-gradient(180deg, #27272B 0%, #161618 60%, #0E0E10 100%) !important;
+}
+
+.world-preview-pine {
+  background:
+    radial-gradient(circle at 60% 18%, rgba(74, 162, 142, 0.45) 0%, transparent 62%),
+    linear-gradient(180deg, #1E3833 0%, #12211E 56%, #0A1110 100%) !important;
+}
+
+.world-preview-tide {
+  background:
+    radial-gradient(circle at 42% 16%, rgba(92, 162, 214, 0.48) 0%, transparent 62%),
+    linear-gradient(180deg, #1E3A54 0%, #132334 56%, #0A121B 100%) !important;
+}
+
+.world-preview-ember {
+  background:
+    radial-gradient(circle at 50% 72%, rgba(214, 122, 74, 0.52) 0%, transparent 62%),
+    linear-gradient(180deg, #2D2228 0%, #241918 54%, #120E0D 100%) !important;
+}
+
+/* --- 5 Flat Solid Accent Color Circles (Zero Gradients, Zero Icons) --- */
+.accent-dots-row {
+  padding: 2px 0;
+}
+
+.accent-dot-btn {
+  width: 32px;
+  height: 32px;
+  padding: 0 !important;
+  border-radius: 9999px !important;
+  background-color: var(--dot-swatch, var(--mint-accent)) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: none !important;
+  position: relative;
+  flex-shrink: 0;
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+}
+
+body.theme-light .accent-dot-btn {
+  border-color: rgba(24, 24, 27, 0.10) !important;
+}
+
+.accent-dot-btn.is-selected {
+  box-shadow: 0 0 0 2px var(--glass-solid-bg, #141415), 0 0 0 4px var(--dot-swatch, var(--mint-accent)) !important;
+  transform: scale3d(1.06, 1.06, 1);
+}
+
+body.theme-light .accent-dot-btn.is-selected {
+  box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px var(--dot-swatch, var(--mint-accent)) !important;
+}
+
+/* --- Glass Style Segmented Control (12px Outer / 8px Inner Nested Radii) --- */
+.glass-style-pill-bar {
+  height: 38px;
+  border-radius: 12px !important;
+  padding: 4px !important;
+  background: var(--seg-track-bg) !important;
+  border: 1px solid var(--seg-track-border) !important;
+  touch-action: pan-y;
+}
+
+.glass-style-indicator {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: calc((100% - 8px) / 2);
+  height: calc(100% - 8px);
+  pointer-events: none;
+  z-index: 0;
+  transition: transform calc(0.36s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.glass-style-indicator.is-scrubbing {
+  transition: none !important;
+}
+
+.glass-style-btn {
+  border-radius: 8px !important;
+  color: var(--text-muted) !important;
+}
+
+.glass-style-btn.is-active {
+  color: var(--seg-active-text) !important;
+  font-weight: 600;
+}
+
+body.theme-light .glass-style-btn.is-active {
+  color: #18181B !important;
 }

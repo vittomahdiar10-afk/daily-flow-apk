@@ -93,89 +93,124 @@ const NOTE_TAGS = {
 
 const ACCENT_PALETTES = {
   mint: {
-    label: 'نعنایی',
-    hex: '#7fd5d8',
-    strong: '#4ebec2',
-    rgb: '127, 213, 216',
+    label: 'کاج',
+    hex: '#4FD1C5',
+    strong: '#2CB5A8',
+    rgb: '79, 209, 197',
     lightHex: '#0F766E',
     lightStrong: '#115E59',
     lightRgb: '15, 118, 110',
   },
   ocean: {
     label: 'اقیانوسی',
-    hex: '#60a5fa',
-    strong: '#3b82f6',
+    hex: '#60A5FA',
+    strong: '#3B82F6',
     rgb: '96, 165, 250',
-    lightHex: '#2563eb',
-    lightStrong: '#1d4ed8',
+    lightHex: '#2563EB',
+    lightStrong: '#1D4ED8',
     lightRgb: '37, 99, 235',
   },
   violet: {
-    label: 'کیهانی',
-    hex: '#c084fc',
-    strong: '#a855f7',
-    rgb: '192, 132, 252',
-    lightHex: '#7c3aed',
-    lightStrong: '#6d28d9',
+    label: 'بنفش',
+    hex: '#A78BFA',
+    strong: '#8B5CF6',
+    rgb: '167, 139, 250',
+    lightHex: '#7C3AED',
+    lightStrong: '#6D28D9',
     lightRgb: '124, 58, 237',
   },
   amber: {
-    label: 'طلایی',
-    hex: '#fbbf24',
-    strong: '#f59e0b',
+    label: 'کهربایی',
+    hex: '#FBBF24',
+    strong: '#F59E0B',
     rgb: '251, 191, 36',
-    lightHex: '#d97706',
-    lightStrong: '#b45309',
+    lightHex: '#D97706',
+    lightStrong: '#B45309',
     lightRgb: '217, 119, 6',
+  },
+  emerald: {
+    label: 'زمردی',
+    hex: '#34D399',
+    strong: '#10B981',
+    rgb: '52, 211, 153',
+    lightHex: '#059669',
+    lightStrong: '#047857',
+    lightRgb: '5, 150, 105',
   },
 };
 
+const LEGACY_WORLD_ALIASES = {
+  glacier: 'misty',
+  aurora: 'ember',
+};
+
 const ALIVE_WORLDS = {
-  graphite: {
-    id: 'graphite',
-    label: 'گرافیت نرم',
-    shortLabel: 'گرافیت',
-    english: 'Soft Graphite',
-    isLight: false,
-    bgHex: '#141415',
-    defaultAccent: 'mint',
-    icon: 'moon',
-    desc: 'گرافیت خنثی iOS و HyperOS با تفکیک نوری شفاف کارت‌ها روی IPS و OLED',
-  },
-  glacier: {
-    id: 'glacier',
-    label: 'دودی سرد',
-    shortLabel: 'دودی سرد',
-    english: 'Cool Slate',
-    isLight: false,
-    bgHex: '#101318',
-    defaultAccent: 'ocean',
-    icon: 'gem',
-    desc: 'تیره سرد دودی فوق‌العاده کم‌اشباع و آرام در کلاس پرچمدار',
-  },
-  aurora: {
-    id: 'aurora',
-    label: 'زغالی گرم',
-    shortLabel: 'زغالی گرم',
-    english: 'Warm Charcoal',
-    isLight: false,
-    bgHex: '#141312',
-    defaultAccent: 'amber',
-    icon: 'orbit',
-    desc: 'زغالی مخملی گرم و راحت برای چشم روی پنل IPS',
-  },
   porcelain: {
     id: 'porcelain',
-    label: 'سرامیک روز',
-    shortLabel: 'سرامیک روز',
-    english: 'Porcelain Glass',
+    label: 'سرامیک گرم',
+    shortLabel: 'سرامیک',
     isLight: true,
     bgHex: '#F6F5F2',
     defaultAccent: 'mint',
     icon: 'sun',
-    desc: 'حالت روز پرکنتراست با سطوح سرامیکی تمیز و شیشه مایع واقعی',
+    desc: 'بوم کاغذی-سرامیکی روشن با خطوط ظریف و کنتراست آرام',
+  },
+  misty: {
+    id: 'misty',
+    label: 'مه کوهستان',
+    shortLabel: 'مه کوهستان',
+    isLight: false,
+    bgHex: '#12171D',
+    defaultAccent: 'mint',
+    icon: 'gem',
+    desc: 'فضای دودی سرد کوهستانی با عمق آرام و شیشه خوانا',
+  },
+  graphite: {
+    id: 'graphite',
+    label: 'خاکستر نرم',
+    shortLabel: 'خاکستر',
+    isLight: false,
+    bgHex: '#141415',
+    defaultAccent: 'mint',
+    icon: 'moon',
+    desc: 'گرافیت خنثی و دقیق برای استفاده طولانی بدون خستگی چشم',
+  },
+  pine: {
+    id: 'pine',
+    label: 'کاج شب',
+    shortLabel: 'کاج شب',
+    isLight: false,
+    bgHex: '#0E1514',
+    defaultAccent: 'emerald',
+    icon: 'leaf',
+    desc: 'ته‌رنگ سبز کاج تاریک و آرام در پس‌زمینه',
+  },
+  tide: {
+    id: 'tide',
+    label: 'اقیانوس آرام',
+    shortLabel: 'اقیانوس',
+    isLight: false,
+    bgHex: '#0E151E',
+    defaultAccent: 'ocean',
+    icon: 'waves',
+    desc: 'آبی تیره ساحلی با آرامش بالا برای تمرکز شبانه',
+  },
+  ember: {
+    id: 'ember',
+    label: 'غروب آرام',
+    shortLabel: 'غروب',
+    isLight: false,
+    bgHex: '#171312',
+    defaultAccent: 'amber',
+    icon: 'orbit',
+    desc: 'زغالی گرم غروب با ته‌نور ملایم بدون خیرگی',
   },
 };
+
+function normalizeAliveWorldId(rawId) {
+  const mapped = LEGACY_WORLD_ALIASES[rawId] || rawId;
+  return ALIVE_WORLDS[mapped] ? mapped : null;
+}
 
 const RADAR_AXES = {
   mind: {
@@ -312,7 +347,9 @@ const state = {
   accentTheme: 'mint',
   colorMode: 'light',
   aliveWorld: 'porcelain',
-  lastDarkWorld: 'graphite',
+  lastDarkWorld: 'misty',
+  glassStyle: 'tinted',
+  reduceTransparency: false,
   cardRadius: 16,
   customFolders: [],
   quickNotes: [],
@@ -988,7 +1025,7 @@ function updateGpuSettingsLabels() {
     performance: 'فوق‌سریع',
   };
   if (valEl) {
-    valEl.textContent = `${modeNames[state.gpuQualityMode] || 'خودکار'} • ${state.detectedHz}Hz`;
+    valEl.textContent = `${modeNames[state.gpuQualityMode] || 'خودکار'} · ${toPersianDigits(state.detectedHz)} هرتز`;
   }
   if (subEl) {
     const tierLabel =
@@ -1593,6 +1630,8 @@ function saveState() {
     colorMode: state.colorMode,
     aliveWorld: state.aliveWorld,
     lastDarkWorld: state.lastDarkWorld,
+    glassStyle: state.glassStyle,
+    reduceTransparency: state.reduceTransparency,
     cardRadius: state.cardRadius,
     customFolders: state.customFolders,
     quickNotes: state.quickNotes,
@@ -1735,20 +1774,28 @@ function loadState() {
       if (typeof parsed.dailyGoal === 'number' && parsed.dailyGoal > 0) state.dailyGoal = parsed.dailyGoal;
       if (ACCENT_PALETTES[parsed.accentTheme]) state.accentTheme = parsed.accentTheme;
       if (parsed.colorMode === 'light' || parsed.colorMode === 'dark') state.colorMode = parsed.colorMode;
-      if (ALIVE_WORLDS[parsed.lastDarkWorld] && !ALIVE_WORLDS[parsed.lastDarkWorld].isLight) {
-        state.lastDarkWorld = parsed.lastDarkWorld;
+      const normLastDark = normalizeAliveWorldId(parsed.lastDarkWorld);
+      if (normLastDark && !ALIVE_WORLDS[normLastDark].isLight) {
+        state.lastDarkWorld = normLastDark;
       }
-      if (ALIVE_WORLDS[parsed.aliveWorld]) {
-        state.aliveWorld = parsed.aliveWorld;
-        state.colorMode = ALIVE_WORLDS[parsed.aliveWorld].isLight ? 'light' : 'dark';
-        if (!ALIVE_WORLDS[parsed.aliveWorld].isLight) {
-          state.lastDarkWorld = parsed.aliveWorld;
+      const normWorld = normalizeAliveWorldId(parsed.aliveWorld);
+      if (normWorld) {
+        state.aliveWorld = normWorld;
+        state.colorMode = ALIVE_WORLDS[normWorld].isLight ? 'light' : 'dark';
+        if (!ALIVE_WORLDS[normWorld].isLight) {
+          state.lastDarkWorld = normWorld;
         }
       } else {
-        state.aliveWorld = state.colorMode === 'light' ? 'porcelain' : (state.lastDarkWorld || 'graphite');
+        state.aliveWorld = state.colorMode === 'light' ? 'porcelain' : (state.lastDarkWorld || 'misty');
+      }
+      if (parsed.glassStyle === 'clear' || parsed.glassStyle === 'tinted') {
+        state.glassStyle = parsed.glassStyle;
+      }
+      if (typeof parsed.reduceTransparency === 'boolean') {
+        state.reduceTransparency = parsed.reduceTransparency;
       }
       if (typeof parsed.cardRadius === 'number') {
-        state.cardRadius = Math.max(12, Math.min(28, parsed.cardRadius));
+        state.cardRadius = Math.max(12, Math.min(24, parsed.cardRadius));
       }
       if (Array.isArray(parsed.customFolders)) state.customFolders = parsed.customFolders;
       if (Array.isArray(parsed.quickNotes)) {
@@ -1929,12 +1976,14 @@ function getCategoryBadgeStyle(cat) {
 }
 
 function getAliveWorldMeta(worldId = state.aliveWorld) {
-  if (ALIVE_WORLDS[worldId]) return ALIVE_WORLDS[worldId];
-  return state.colorMode === 'light' ? ALIVE_WORLDS.porcelain : ALIVE_WORLDS.graphite;
+  const norm = normalizeAliveWorldId(worldId);
+  if (norm) return ALIVE_WORLDS[norm];
+  return state.colorMode === 'light' ? ALIVE_WORLDS.porcelain : ALIVE_WORLDS.misty;
 }
 
 function setAliveWorld(worldId, options = {}) {
-  const world = ALIVE_WORLDS[worldId];
+  const normId = normalizeAliveWorldId(worldId);
+  const world = normId ? ALIVE_WORLDS[normId] : null;
   if (!world) return;
   const syncAccent = Boolean(options.syncAccent);
   const notify = Boolean(options.notify);
@@ -1952,16 +2001,89 @@ function setAliveWorld(worldId, options = {}) {
   saveState();
 
   if (notify && typeof triggerIslandToast === 'function') {
-    triggerIslandToast('✨', `تم پس‌زمینه: ${world.label}`);
+    triggerIslandToast('✨', `پس‌زمینه: ${world.label}`);
+  }
+}
+
+function syncGlassStyleUI(options = {}) {
+  const fromScrub = Boolean(options.fromScrub);
+  const animateSwitch = Boolean(options.animateSwitch);
+  const style = state.glassStyle === 'clear' ? 'clear' : 'tinted';
+  const reduced = Boolean(state.reduceTransparency);
+
+  document.body.dataset.glassStyle = style;
+  document.body.dataset.reduceTransparency = reduced ? 'true' : 'false';
+
+  const valEl = document.getElementById('tg-val-glass-style');
+  if (valEl) {
+    valEl.textContent = reduced ? 'ماتِ یکپارچه' : style === 'clear' ? 'شفاف' : 'مات';
+  }
+
+  const previewBadge = document.getElementById('tg-preview-glass-badge');
+  if (previewBadge) {
+    previewBadge.textContent = reduced
+      ? 'کاهش شفافیت فعال'
+      : style === 'clear'
+      ? 'شیشه شفاف'
+      : 'شیشه مات';
+  }
+
+  const indicator = document.getElementById('glass-style-indicator');
+  if (indicator && !fromScrub) {
+    const idx = style === 'tinted' ? 1 : 0;
+    indicator.style.transform = `translate3d(${-idx * 100}%, 0, 0)`;
+  }
+
+  document.querySelectorAll('[data-glass-style-btn]').forEach((btn) => {
+    const active = btn.dataset.glassStyleBtn === style;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-checked', active ? 'true' : 'false');
+  });
+
+  setTgSwitchState(
+    document.getElementById('tg-switch-reduce-transparency'),
+    reduced,
+    animateSwitch
+  );
+}
+
+function setGlassStyle(nextStyle, options = {}) {
+  const fromScrub = Boolean(options.fromScrub);
+  const resolved = nextStyle === 'clear' ? 'clear' : 'tinted';
+  const changed = resolved !== state.glassStyle;
+  const oldIdx = state.glassStyle === 'tinted' ? 1 : 0;
+  const newIdx = resolved === 'tinted' ? 1 : 0;
+
+  state.glassStyle = resolved;
+  syncGlassStyleUI({ fromScrub, animateSwitch: false });
+
+  if (changed) {
+    saveState();
+    if (!fromScrub) {
+      triggerBlobStretch(document.getElementById('glass-style-blob'), 1);
+      playTactileSound('nav-step', newIdx - oldIdx);
+      triggerHaptic(6);
+    }
+  }
+}
+
+function setReduceTransparency(enabled, options = {}) {
+  const nextVal = Boolean(enabled);
+  const changed = nextVal !== state.reduceTransparency;
+  state.reduceTransparency = nextVal;
+  syncGlassStyleUI({ fromScrub: false, animateSwitch: options.animate !== false });
+  if (changed) {
+    saveState();
+    playTactileSound('pop');
+    triggerHaptic(6);
   }
 }
 
 function toggleColorMode() {
   const nextIsLight = state.colorMode !== 'light';
+  const normLastDark = normalizeAliveWorldId(state.lastDarkWorld);
   const fallbackDark =
-    ALIVE_WORLDS[state.lastDarkWorld] && !ALIVE_WORLDS[state.lastDarkWorld].isLight
-      ? state.lastDarkWorld
-      : 'graphite';
+    normLastDark && !ALIVE_WORLDS[normLastDark].isLight ? normLastDark : 'misty';
   const targetWorldId = nextIsLight ? 'porcelain' : fallbackDark;
   setAliveWorld(targetWorldId, { syncAccent: false, notify: false });
   playTactileSound('pop');
@@ -1996,20 +2118,29 @@ function applyThemePreferences() {
 
   const palette = ACCENT_PALETTES[state.accentTheme] || ACCENT_PALETTES.mint;
   const root = document.documentElement;
+  const clampedRadius = Math.max(12, Math.min(24, Number(state.cardRadius) || 16));
+  state.cardRadius = clampedRadius;
   root.style.setProperty('--mint-accent', isLight ? palette.lightHex : palette.hex);
   root.style.setProperty('--mint-accent-strong', isLight ? palette.lightStrong : palette.strong);
   root.style.setProperty('--mint-accent-rgb', isLight ? palette.lightRgb : palette.rgb);
   root.style.setProperty('--mint-contrast-text', isLight ? '#ffffff' : '#0b1617');
-  root.style.setProperty('--card-radius', `${state.cardRadius || 18}px`);
+  root.style.setProperty('--card-radius', `${clampedRadius}px`);
+
+  syncGlassStyleUI({ fromScrub: false, animateSwitch: false });
 
   const summaryEl = document.getElementById('tg-val-appearance-summary');
   if (summaryEl) {
-    summaryEl.textContent = `${world.shortLabel || (isLight ? 'روز' : 'شب')} • ${palette.label} ‹`;
+    summaryEl.textContent = `${world.shortLabel || (isLight ? 'روز' : 'شب')} · ${palette.label} ‹`;
   }
 
   const worldValEl = document.getElementById('tg-val-alive-world');
   if (worldValEl) {
     worldValEl.textContent = world.label;
+  }
+
+  const accentNameEl = document.getElementById('tg-val-accent-name');
+  if (accentNameEl) {
+    accentNameEl.textContent = palette.label;
   }
 
   const dayNightLabel = document.getElementById('tg-day-night-label');
@@ -2054,13 +2185,15 @@ function applyThemePreferences() {
 
   const radiusVal = document.getElementById('card-radius-val');
   const radiusSlider = document.getElementById('card-radius-slider');
-  if (radiusVal) radiusVal.textContent = `${state.cardRadius || 18}px`;
-  if (radiusSlider) radiusSlider.value = String(state.cardRadius || 18);
+  if (radiusVal) radiusVal.textContent = `${toPersianDigits(clampedRadius)} پیکسل`;
+  if (radiusSlider) radiusSlider.value = String(clampedRadius);
 
   document.querySelectorAll('.accent-card-btn').forEach((btn) => {
     const active = btn.dataset.accent === state.accentTheme;
-    btn.style.borderColor = active ? 'var(--mint-accent)' : '';
-    btn.style.backgroundColor = active ? 'rgba(var(--mint-accent-rgb), 0.14)' : '';
+    btn.classList.toggle('is-selected', active);
+    btn.setAttribute('aria-checked', active ? 'true' : 'false');
+    btn.style.borderColor = '';
+    btn.style.backgroundColor = '';
   });
 
   document.querySelectorAll('[data-alive-world-btn]').forEach((btn) => {
@@ -9311,6 +9444,8 @@ function openSyncModal(sourceEl = null) {
         colorMode: state.colorMode,
         aliveWorld: state.aliveWorld,
         lastDarkWorld: state.lastDarkWorld,
+        glassStyle: state.glassStyle,
+        reduceTransparency: state.reduceTransparency,
         cardRadius: state.cardRadius,
         motionProfile: state.motionProfile,
         islandSeparation: state.islandSeparation,
@@ -10934,6 +11069,21 @@ function initApp() {
     edgeInset: 4,
   });
 
+  const glassStyleModesList = ['clear', 'tinted'];
+  setupLiquidBarScrubbing({
+    barEl: document.getElementById('glass-style-pill-bar'),
+    indicatorId: 'glass-style-indicator',
+    blobId: 'glass-style-blob',
+    items: glassStyleModesList,
+    getCurrentIndex: () => glassStyleModesList.indexOf(state.glassStyle === 'clear' ? 'clear' : 'tinted'),
+    onSelectIndex: (idx, fromScrub) => {
+      const targetStyle = glassStyleModesList[idx];
+      if (targetStyle) setGlassStyle(targetStyle, { fromScrub });
+    },
+    direction: 'rtl',
+    edgeInset: 4,
+  });
+
   setupDynamicPillScrubbing({
     barEl: document.getElementById('task-filter-pill-bar'),
     indicatorId: 'task-filter-indicator',
@@ -12133,8 +12283,21 @@ function initApp() {
     });
   });
 
+  document.querySelectorAll('[data-glass-style-btn]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetStyle = btn.dataset.glassStyleBtn;
+      if (targetStyle === 'clear' || targetStyle === 'tinted') {
+        setGlassStyle(targetStyle, { fromScrub: false });
+      }
+    });
+  });
+
+  document.getElementById('tg-row-reduce-transparency')?.addEventListener('click', () => {
+    setReduceTransparency(!state.reduceTransparency, { animate: true });
+  });
+
   document.getElementById('card-radius-slider')?.addEventListener('input', (e) => {
-    state.cardRadius = Number(e.target.value) || 18;
+    state.cardRadius = Math.max(12, Math.min(24, Number(e.target.value) || 16));
     applyThemePreferences();
     saveState();
   });
@@ -12412,20 +12575,28 @@ function initApp() {
     }
     if (ACCENT_PALETTES[imported.accentTheme]) state.accentTheme = imported.accentTheme;
     if (imported.colorMode === 'light' || imported.colorMode === 'dark') state.colorMode = imported.colorMode;
-    if (ALIVE_WORLDS[imported.lastDarkWorld] && !ALIVE_WORLDS[imported.lastDarkWorld].isLight) {
-      state.lastDarkWorld = imported.lastDarkWorld;
+    const impLastDark = normalizeAliveWorldId(imported.lastDarkWorld);
+    if (impLastDark && !ALIVE_WORLDS[impLastDark].isLight) {
+      state.lastDarkWorld = impLastDark;
     }
-    if (ALIVE_WORLDS[imported.aliveWorld]) {
-      state.aliveWorld = imported.aliveWorld;
-      state.colorMode = ALIVE_WORLDS[imported.aliveWorld].isLight ? 'light' : 'dark';
-      if (!ALIVE_WORLDS[imported.aliveWorld].isLight) {
-        state.lastDarkWorld = imported.aliveWorld;
+    const impWorld = normalizeAliveWorldId(imported.aliveWorld);
+    if (impWorld) {
+      state.aliveWorld = impWorld;
+      state.colorMode = ALIVE_WORLDS[impWorld].isLight ? 'light' : 'dark';
+      if (!ALIVE_WORLDS[impWorld].isLight) {
+        state.lastDarkWorld = impWorld;
       }
     } else if (imported.colorMode === 'light' || imported.colorMode === 'dark') {
-      state.aliveWorld = imported.colorMode === 'light' ? 'porcelain' : (state.lastDarkWorld || 'graphite');
+      state.aliveWorld = imported.colorMode === 'light' ? 'porcelain' : (state.lastDarkWorld || 'misty');
+    }
+    if (imported.glassStyle === 'clear' || imported.glassStyle === 'tinted') {
+      state.glassStyle = imported.glassStyle;
+    }
+    if (typeof imported.reduceTransparency === 'boolean') {
+      state.reduceTransparency = imported.reduceTransparency;
     }
     if (typeof imported.cardRadius === 'number' && Number.isFinite(imported.cardRadius)) {
-      state.cardRadius = Math.max(12, Math.min(28, Math.round(imported.cardRadius)));
+      state.cardRadius = Math.max(12, Math.min(24, Math.round(imported.cardRadius)));
     }
     if (['hyper', 'balanced', 'calm'].includes(imported.motionProfile)) {
       state.motionProfile = imported.motionProfile;
