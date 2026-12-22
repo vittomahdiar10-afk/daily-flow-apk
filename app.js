@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '3.3.3';
+const APP_VERSION = '4.0.0';
 let audioCtx = null;
 let bottomNavSettleTimer = null;
 let homeMoreMenuCloseTimer = null;
@@ -639,7 +639,7 @@ function updateNotificationSettingsUI() {
     } else if (permStatus === 'needs_apk_update') {
       permValEl.textContent = 'نیاز به APK جدید';
     } else if (permStatus === 'denied') {
-      permValEl.textContent = 'غیرفعال • فعال‌سازی ‹';
+      permValEl.textContent = 'غیرفعال · فعال‌سازی ‹';
     } else {
       permValEl.textContent = 'نیاز به مجوز ‹';
     }
@@ -661,7 +661,7 @@ function updateNotificationSettingsUI() {
   if (dailySub) {
     const fmtTime = toPersianDigits(normalizeReminderTime(state.dailyReminderTime) || '21:00');
     dailySub.textContent = state.dailyReminderEnabled
-      ? `فعال • یادآوری هوشمند هر روز ساعت ${fmtTime}`
+      ? `فعال · یادآوری روزانه ساعت ${fmtTime}`
       : 'یادآوری روزانه اگر کار انجام‌نشده باقی مانده باشد';
   }
 
@@ -2341,7 +2341,7 @@ function syncFocusAmbientPanelUI() {
     volSlider.value = String(volPct);
   }
   if (volVal) {
-    volVal.textContent = `${volPct}%`;
+    volVal.textContent = `${toPersianDigits(volPct)}٪`;
   }
 }
 
@@ -2742,7 +2742,7 @@ function stopDynamicIslandLiveDemo(silent = false) {
   const demoBtn = document.getElementById('tg-island-demo-btn');
   if (demoBtn) {
     demoBtn.classList.remove('is-demo-running');
-    demoBtn.textContent = '▶ تست زنده';
+    demoBtn.textContent = 'تست زنده';
   }
 
   if (wasActive && !silent) {
@@ -2760,7 +2760,7 @@ function runDynamicIslandLiveDemo() {
   const demoBtn = document.getElementById('tg-island-demo-btn');
   if (demoBtn) {
     demoBtn.classList.add('is-demo-running');
-    demoBtn.textContent = '● در حال نمایش...';
+    demoBtn.textContent = 'در حال نمایش...';
   }
 
   const scale = getMotionScaleFactor();
@@ -2780,7 +2780,7 @@ function runDynamicIslandLiveDemo() {
         islandDemoFinishTimer = null;
         if (demoBtn) {
           demoBtn.classList.remove('is-demo-running');
-          demoBtn.textContent = '▶ تست زنده';
+          demoBtn.textContent = 'تست زنده';
         }
       }, Math.round(700 * scale));
     }, Math.round(820 * scale));
@@ -2797,7 +2797,7 @@ function runDynamicIslandLiveDemo() {
         islandDemoFinishTimer = null;
         if (demoBtn) {
           demoBtn.classList.remove('is-demo-running');
-          demoBtn.textContent = '▶ تست زنده';
+          demoBtn.textContent = 'تست زنده';
         }
       }, Math.round(680 * scale));
     }, Math.round(1350 * scale));
@@ -3939,12 +3939,13 @@ function updateFocusUI() {
   const totalSec = Math.max(1, (state.focusDurationMinutes || 25) * 60);
   const remSec = Math.max(0, Math.min(totalSec, Number.isFinite(state.focusSeconds) ? state.focusSeconds : totalSec));
   const clockText = `${String(Math.floor(remSec / 60)).padStart(2, '0')}:${String(remSec % 60).padStart(2, '0')}`;
+  const persianClockText = toPersianDigits(clockText);
   const elapsedRatio = Math.max(0, Math.min(1, 1 - remSec / totalSec));
   const isPausedMidSession = !state.focusRunning && remSec < totalSec && remSec > 0;
 
   // باگ ۴: همگام‌سازی عنوان تسک متمرکز در تب تمرکز و ویجت دسکتاپ با کل کارها
   const focusedTask = getFocusedTaskForDisplay();
-  const taskLabel = focusedTask ? focusedTask.title : 'یک تسک را برای تمرکز انتخاب کن';
+  const taskLabel = focusedTask ? focusedTask.title : 'یک کار را برای تمرکز انتخاب کن';
 
   const islandTimerEl = document.getElementById('island-timer-display');
   const islandStatePill = document.getElementById('island-timer-state-pill');
@@ -4006,7 +4007,7 @@ function updateFocusUI() {
       } else if (focusedTask.completed) {
         pageTaskMetaEl.textContent = 'این کار تکمیل شده است ✓';
       } else {
-        pageTaskMetaEl.textContent = `${getFolderDisplay(focusedTask.category)} • همگام با داینامیک آیلند`;
+        pageTaskMetaEl.textContent = `${getFolderDisplay(focusedTask.category)} · همگام با داینامیک آیلند`;
       }
     }
   }
@@ -4021,9 +4022,9 @@ function updateFocusUI() {
       pageQuickCompleteLabel.textContent = hasPendingSub ? 'مرحله' : 'تکمیل';
     }
   }
-  if (pageClockEl) pageClockEl.textContent = clockText;
+  if (pageClockEl) pageClockEl.textContent = persianClockText;
   if (pageStatusEl) {
-    pageStatusEl.textContent = state.focusRunning ? 'در حال تمرکز عمیق...' : isPausedMidSession ? 'متوقف شده' : 'آماده شروع';
+    pageStatusEl.textContent = state.focusRunning ? 'در حال تمرکز' : isPausedMidSession ? 'متوقف شده' : 'آماده شروع';
   }
   if (pageEndEtaEl) {
     if (state.focusRunning && typeof state.focusEndTimestamp === 'number' && state.focusEndTimestamp > Date.now()) {
@@ -4069,7 +4070,7 @@ function updateFocusUI() {
   const deskClockEl = document.getElementById('desktop-focus-clock');
   const deskToggleBtn = document.getElementById('desktop-focus-toggle-btn');
   if (deskTitleEl) deskTitleEl.textContent = taskLabel;
-  if (deskClockEl) deskClockEl.textContent = clockText;
+  if (deskClockEl) deskClockEl.textContent = persianClockText;
   if (deskToggleBtn) {
     deskToggleBtn.textContent = state.focusRunning ? 'توقف' : isPausedMidSession ? 'ادامه' : 'شروع تمرکز';
   }
@@ -4380,8 +4381,9 @@ function updateHomeBentoDashboard(activeViewTasks, doneCount, totalCount) {
 
   if (spotlightLabel) {
     if (state.focusRunning) {
-      spotlightLabel.classList.add('ltr', 'font-mono');
-      spotlightLabel.textContent = clockText;
+      spotlightLabel.classList.add('ltr');
+      spotlightLabel.classList.remove('font-mono');
+      spotlightLabel.textContent = toPersianDigits(clockText);
     } else {
       spotlightLabel.classList.remove('ltr', 'font-mono');
       spotlightLabel.textContent = isPausedMidSession ? 'ادامه' : 'شروع';
@@ -6789,7 +6791,7 @@ function renderSmartRadarChart() {
 
   ['mind', 'efficiency', 'discipline', 'body'].forEach((axisKey) => {
     const pctEl = document.getElementById(`radar-pct-${axisKey}`);
-    if (pctEl) pctEl.textContent = `${scores[axisKey]}%`;
+    if (pctEl) pctEl.textContent = `${toPersianDigits(scores[axisKey])}٪`;
   });
 
   document.querySelectorAll('.radar-axis-pill').forEach((btn) => {
@@ -6832,12 +6834,12 @@ function renderSmartRadarChart() {
       tasksEl.innerHTML = list
         .map(
           (item) => `
-          <span class="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full border ${
+          <span class="inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-lg border ${
             item.completed
-              ? 'bg-[#7fd5d8]/20 border-[#7fd5d8]/40 text-[#7fd5d8] font-bold'
+              ? 'bg-[#7fd5d8]/20 border-[#7fd5d8]/40 text-[#7fd5d8] font-semibold'
               : 'bg-white/[0.06] border-white/10 text-slate-300'
           }">
-            ${item.completed ? renderSfIconHtml('check', 'w-3 h-3') : '<span>•</span>'}<span>${escapeHtml(item.title)}</span>
+            ${item.completed ? renderSfIconHtml('check', 'w-3 h-3') : '<span>·</span>'}<span>${escapeHtml(item.title)}</span>
           </span>
         `
         )
@@ -6845,12 +6847,12 @@ function renderSmartRadarChart() {
     }
   } else {
     const topInfo = RADAR_AXES[topAxisKey];
-    if (titleEl) titleEl.textContent = 'تحلیل هوشمند الگوریتم';
+    if (titleEl) titleEl.textContent = 'تحلیل هوشمند';
     if (descEl) {
       descEl.textContent =
         todayCount === 0
-          ? 'با ثبت و انجام کارها، الگوریتم هوشمند به‌طور خودکار سهم هر کار را در رشد ذهن، کارایی، انضباط و جسم محاسبه می‌کند.'
-          : `بیشترین رشد فعلی شما در بُعد «${topInfo.label}» ثبت شده است. برای دیدن کارهای مرتبط، هر محور را انتخاب کن.`;
+          ? 'با ثبت و انجام کارها، سهم هر کار در رشد ذهن، کارایی، انضباط و جسم محاسبه می‌شود.'
+          : `بیشترین رشد فعلی در بُعد «${topInfo.label}» ثبت شده است. برای دیدن کارهای مرتبط، هر محور را انتخاب کن.`;
     }
     if (resetBtn) resetBtn.classList.add('hidden');
     if (tasksEl) {
@@ -6858,8 +6860,8 @@ function renderSmartRadarChart() {
         .map((k) => {
           const ax = RADAR_AXES[k];
           return `
-            <button type="button" data-radar-quick="${k}" class="spring-btn inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full bg-white/[0.06] hover:bg-white/15 border border-white/10 text-slate-200 cursor-pointer">
-              ${renderSfIconHtml(ax.icon, 'w-3 h-3', 'text-[#7fd5d8]')}<span>${ax.label}:</span> <strong class="text-[#7fd5d8]">${toPersianDigits(scores[k])}٪</strong>
+            <button type="button" data-radar-quick="${k}" class="spring-btn inline-flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-lg bg-white/[0.06] hover:bg-white/15 border border-white/10 text-slate-200 cursor-pointer">
+              ${renderSfIconHtml(ax.icon, 'w-3 h-3', 'text-[#7fd5d8]')}<span>${ax.label}:</span> <strong class="font-semibold text-[#7fd5d8] tabular-nums">${toPersianDigits(scores[k])}٪</strong>
             </button>
           `;
         })
@@ -6953,10 +6955,10 @@ function updateHeatmapDetailBar(dayItem) {
   const dateEl = document.getElementById('stats-heatmap-selected-date');
   const metricsEl = document.getElementById('stats-heatmap-selected-metrics');
   if (dateEl) {
-    dateEl.textContent = dayItem.isToday ? `امروز • ${dayItem.jalaliFull}` : dayItem.jalaliFull;
+    dateEl.textContent = dayItem.isToday ? `امروز · ${dayItem.jalaliFull}` : dayItem.jalaliFull;
   }
   if (metricsEl) {
-    metricsEl.textContent = `${toPersianDigits(dayItem.tasksDone)} کار • ${toPersianDigits(dayItem.focusMinutes)} دقیقه تمرکز`;
+    metricsEl.textContent = `${toPersianDigits(dayItem.tasksDone)} کار · ${toPersianDigits(dayItem.focusMinutes)} دقیقه تمرکز`;
   }
 }
 
@@ -6968,7 +6970,7 @@ function renderStatsHeatmap() {
   const days = getRecent28DaysMeta();
   const activeDaysCount = days.filter((d) => d.level > 0).length;
   if (summaryEl) {
-    summaryEl.textContent = `${toPersianDigits(activeDaysCount)} روز فعال در ۴ هفته گذشته • برای جزئیات لمس کن`;
+    summaryEl.textContent = `${toPersianDigits(activeDaysCount)} روز فعال در ۴ هفته گذشته · برای جزئیات لمس کن`;
   }
 
   let selectedDay = days.find((d) => d.key === state.selectedHeatmapDayKey);
@@ -7138,7 +7140,7 @@ function renderSecondaryTabViews() {
           >
             <div class="flex items-center justify-between text-xs gap-2">
               <span class="inline-flex items-center gap-1.5 font-medium text-white truncate"><span class="task-meta-dot" style="background-color: ${escapeHtml(folder.dotColor || '#71717A')};"></span><span>${escapeHtml(getFolderDisplay(folder.name))}</span></span>
-              <span class="text-[#93a3a5] shrink-0 tabular-nums">${toPersianDigits(catDone)} از ${toPersianDigits(catTasks.length)} (${pct}%)</span>
+              <span class="text-[#93a3a5] shrink-0 tabular-nums">${toPersianDigits(catDone)} از ${toPersianDigits(catTasks.length)} (${toPersianDigits(pct)}٪)</span>
             </div>
             <div class="liquid-bar-track h-2 w-full">
               <div class="liquid-bar-fill" style="transform: scaleX(${(pct / 100).toFixed(4)})"></div>
@@ -7192,7 +7194,7 @@ function renderSecondaryTabViews() {
   if (storageVal) {
     const bytes = new Blob([memoryFallbackStorage || '']).size;
     const kb = Math.max(1, Math.round(bytes / 1024));
-    storageVal.textContent = `${kb} KB ‹`;
+    storageVal.textContent = `${toPersianDigits(kb)} کیلوبایت ‹`;
   }
 }
 function triggerBlobStretch(blobEl, stepDistance = 1) {
@@ -9818,7 +9820,7 @@ function updateComposerSmartBadges() {
   badgesEl.innerHTML = activeAxes
     .map(([axisKey]) => {
       const ax = RADAR_AXES[axisKey];
-      return `<span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#7fd5d8]/15 text-[#7fd5d8]">${renderSfIconHtml(ax.icon, 'w-3 h-3')}<span>${ax.label}</span></span>`;
+      return `<span class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-lg bg-[#7fd5d8]/15 text-[#7fd5d8]">${renderSfIconHtml(ax.icon, 'w-3 h-3')}<span>${ax.label}</span></span>`;
     })
     .join('');
 }
@@ -9838,7 +9840,7 @@ function renderComposerSubtasks() {
     hintEl.textContent =
       rem === 0
         ? 'حداکثر ۱۲ زیرکار اضافه شده است.'
-        : `می‌توانی تا ${toPersianDigits(rem)} زیرکار دیگر اضافه کنی.`;
+        : `تا ${toPersianDigits(rem)} زیرکار دیگر می‌توانید اضافه کنید.`;
   }
 
   listEl.innerHTML = state.composerSubtasks
@@ -9852,7 +9854,7 @@ function renderComposerSubtasks() {
           maxlength="90"
           data-composer-sub-idx="${idx}"
           value="${escapeHtml(val)}"
-          placeholder="عنوان زیرکار ${toPersianDigits(idx + 1)}..."
+          placeholder="زیرکار ${toPersianDigits(idx + 1)}"
           class="flex-1 bg-transparent py-1 text-xs text-white placeholder-[#7d8e90] outline-none"
         />
         <button
@@ -9955,7 +9957,8 @@ function updateComposerTogglesUI(options = {}) {
     const active = chip.dataset.composerDay === state.composerDay;
     chip.classList.toggle('is-active', active);
     chip.classList.toggle('text-[#0b1617]', active);
-    chip.classList.toggle('font-extrabold', active);
+    chip.classList.toggle('font-semibold', active);
+    chip.classList.toggle('font-medium', !active);
     chip.classList.toggle('text-slate-300', !active);
   });
 
@@ -9975,9 +9978,9 @@ function updateComposerTogglesUI(options = {}) {
   }
   if (remSubtext) {
     if (!state.composerReminderTime) {
-      remSubtext.textContent = 'اختیاری • ارسال اعلان سر ساعت مشخص';
+      remSubtext.textContent = 'اختیاری · ارسال اعلان سر ساعت مشخص';
     } else if (!state.composerHabit && state.composerDay === 'today' && hasTodayTimePassed(state.composerReminderTime)) {
-      remSubtext.textContent = `ساعت ${toPersianDigits(state.composerReminderTime)} امروز گذشته • برای فردا تنظیم می‌شود 🌅`;
+      remSubtext.textContent = `ساعت ${toPersianDigits(state.composerReminderTime)} امروز گذشته · برای فردا تنظیم می‌شود`;
     } else {
       remSubtext.textContent = `یادآور روی ساعت ${toPersianDigits(state.composerReminderTime)} تنظیم شد`;
     }
@@ -10496,7 +10499,7 @@ function setUpdateOverlayProgress({ icon, version, title, status, stepLabel, per
   if (stepLabel && stepEl) stepEl.textContent = stepLabel;
   if (typeof percent === 'number') {
     const clamped = Math.max(0, Math.min(100, Math.round(percent)));
-    if (pctEl) pctEl.textContent = `${clamped}%`;
+    if (pctEl) pctEl.textContent = `${toPersianDigits(clamped)}٪`;
     if (fillEl) fillEl.style.transform = `scaleX(${(clamped / 100).toFixed(4)})`;
   }
   if (notes !== undefined) {
@@ -10634,11 +10637,11 @@ function updateAppVersionSettingsUI() {
     const remoteVer = state.pendingUpdateVersionMeta?.version
       ? `v${String(state.pendingUpdateVersionMeta.version).replace(/^v/i, '')}`
       : 'جدید';
-    if (valEl) valEl.textContent = `نصب ${remoteVer} ✨`;
-    if (subEl) subEl.textContent = 'بروزرسانی آماده است • برای نصب بدون بهم‌ریختگی لمس کنید';
+    if (valEl) valEl.textContent = `نصب ${remoteVer} ‹`;
+    if (subEl) subEl.textContent = 'بروزرسانی آماده است · برای نصب لمس کنید';
   } else {
     if (valEl) valEl.textContent = `v${APP_VERSION} ✓`;
-    if (subEl) subEl.textContent = `نسخه فعلی v${APP_VERSION} • لمس برای بررسی بروزرسانی`;
+    if (subEl) subEl.textContent = `نسخه فعلی v${APP_VERSION} · لمس برای بررسی بروزرسانی`;
   }
 }
 

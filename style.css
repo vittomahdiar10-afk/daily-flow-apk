@@ -193,6 +193,7 @@ svg, img {
 .h-8 { height: 2rem; }
 .h-9 { height: 2.25rem; }
 .h-\[18px\] { height: 18px; }
+.h-\[22px\] { height: 22px; }
 .h-\[24px\] { height: 24px; }
 .h-\[26px\] { height: 26px; }
 .h-\[270px\] { height: 270px; }
@@ -255,6 +256,7 @@ svg, img {
 .mx-4 { margin-left: 1rem; margin-right: 1rem; }
 .mx-auto { margin-left: auto; margin-right: auto; }
 .my-0\.5 { margin-top: 0.125rem; margin-bottom: 0.125rem; }
+.my-1 { margin-top: 0.25rem; margin-bottom: 0.25rem; }
 .my-auto { margin-top: auto; margin-bottom: auto; }
 .object-cover { object-fit: cover; }
 .opacity-0 { opacity: 0; }
@@ -396,6 +398,7 @@ svg, img {
 .w-9 { width: 2.25rem; }
 .w-\[124px\] { width: 124px; }
 .w-\[18px\] { width: 18px; }
+.w-\[22px\] { width: 22px; }
 .w-\[24px\] { width: 24px; }
 .w-\[26px\] { width: 26px; }
 .w-\[34px\] { width: 34px; }
@@ -442,6 +445,7 @@ svg, img {
   .sm\:text-\[22px\] { font-size: 22px; }
   .sm\:text-lg { font-size: 1.125rem; line-height: 1.75rem; }
   .sm\:text-sm { font-size: 0.875rem; line-height: 1.25rem; }
+  .sm\:text-xl { font-size: 1.25rem; line-height: 1.75rem; }
   .sm\:w-60 { width: 15rem; }
   .sm\:w-\[92px\] { width: 92px; }
   .sm\:hidden { display: none; }
@@ -7697,7 +7701,12 @@ body.theme-light .cmd-item.is-selected .ui-badge-icon {
 }
 
 body.theme-light #app-update-overlay {
-  background: rgba(242, 242, 247, 0.78) !important;
+  background: rgba(246, 245, 242, 0.84) !important;
+}
+
+body[data-reduce-transparency="true"] #app-update-overlay {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 #app-update-overlay.is-overlay-entering {
@@ -9764,4 +9773,587 @@ body.theme-light #my-tasks-panel #task-list[data-view-mode="timeline"] .timeline
   #my-tasks-panel #task-list[data-view-mode="list"] .task-card {
     padding: 12px 14px;
   }
+}
+
+
+/* ============================================================================================
+   STAGE 4 (v4.0 ARCHITECTURE): FOCUS ROOM CHRONOMETER + TASK COMPOSER SHEET HARMONY
+   Persian Chronometer Typography · Atmospheric Glass Parity · 0.5px Hairlines · 12px/8px Craft
+   ============================================================================================ */
+
+/* --- 1. Focus Room Shell (#focus-sanctuary-card.focus-room-shell) --- */
+#focus-sanctuary-card.focus-room-shell {
+  border-radius: var(--card-radius);
+  contain: layout style;
+}
+
+body.theme-light #focus-sanctuary-card.focus-room-shell {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05);
+}
+
+body.theme-light[data-glass-style="clear"] #focus-sanctuary-card.focus-room-shell {
+  background: var(--glass-clear-bg) !important;
+  border-color: var(--glass-clear-border) !important;
+  backdrop-filter: blur(12px) saturate(135%);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+}
+
+body[data-reduce-transparency="true"] #focus-sanctuary-card.focus-room-shell {
+  background: var(--glass-solid-bg) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body:not(.theme-light) #focus-sanctuary-card.focus-room-shell.is-focus-running {
+  background: var(--glass-bg);
+  border-color: rgba(var(--mint-accent-rgb), 0.28);
+}
+
+body.theme-light #focus-sanctuary-card.focus-room-shell.is-focus-running {
+  background: var(--glass-bg);
+  border-color: rgba(var(--mint-accent-rgb), 0.26);
+}
+
+/* Focus Topbar Controls: Flat Quiet Surfaces (Zero Nested Blur) */
+#focus-sanctuary-card.focus-room-shell .focus-zen-toggle-btn,
+#focus-sanctuary-card.focus-room-shell .focus-mission-switch-btn,
+#focus-sanctuary-card.focus-room-shell #focus-page-reset-btn {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+body:not(.theme-light) #focus-sanctuary-card.focus-room-shell .focus-zen-toggle-btn {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 8px !important;
+  color: var(--text-muted) !important;
+}
+
+body:not(.theme-light) #focus-sanctuary-card.focus-room-shell .focus-zen-toggle-btn:hover {
+  background: rgba(255, 255, 255, 0.10) !important;
+  color: var(--text-main) !important;
+}
+
+body:not(.theme-light) #focus-sanctuary-card.focus-room-shell .focus-zen-toggle-btn.is-active {
+  background: rgba(var(--mint-accent-rgb), 0.16) !important;
+  border-color: rgba(var(--mint-accent-rgb), 0.34) !important;
+  color: var(--mint-accent) !important;
+}
+
+body.theme-light #focus-sanctuary-card.focus-room-shell .focus-zen-toggle-btn {
+  background: #F4F3EE !important;
+  border: 1px solid rgba(24, 24, 27, 0.08) !important;
+  border-radius: 8px !important;
+  color: #52525B !important;
+}
+
+body.theme-light #focus-sanctuary-card.focus-room-shell .focus-zen-toggle-btn.is-active {
+  background: #18181B !important;
+  border-color: #18181B !important;
+  color: #FFFFFF !important;
+}
+
+/* Compact Mission Row Inside Focus Room */
+#focus-sanctuary-card.focus-room-shell .focus-mission-card {
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+}
+
+body.theme-light #focus-sanctuary-card.focus-room-shell .focus-mission-card {
+  background: #F6F5F2;
+  border: 1px solid rgba(24, 24, 27, 0.07);
+}
+
+.focus-mission-dot {
+  background-color: var(--mint-accent);
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+#focus-sanctuary-card.is-focus-running .focus-mission-dot {
+  animation: islandDotPulse 1.8s ease-in-out infinite;
+}
+
+.focus-mission-switch-btn {
+  border-radius: 8px !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: var(--text-muted) !important;
+}
+
+.focus-mission-switch-btn:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: var(--text-main) !important;
+}
+
+body.theme-light .focus-mission-switch-btn {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(24, 24, 27, 0.08) !important;
+  color: #52525B !important;
+}
+
+body.theme-light .focus-mission-switch-btn:hover {
+  background: #ECEBE6 !important;
+  color: #18181B !important;
+}
+
+#focus-sanctuary-card.focus-room-shell .focus-mission-complete-btn {
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+
+body.theme-light #focus-sanctuary-card.focus-room-shell .focus-mission-complete-btn {
+  background: rgba(5, 150, 105, 0.10) !important;
+  border: 1px solid rgba(5, 150, 105, 0.22) !important;
+  color: #047857 !important;
+}
+
+/* Precision Minimal Chronometer Digits (Vazirmatn Persian Numerals, Tabular, Calm Weight 600) */
+.focus-clock-digits {
+  font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif !important;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  font-size: 2.35rem;
+}
+
+@media (max-width: 385px) {
+  .focus-clock-digits {
+    font-size: 2rem;
+  }
+}
+
+/* Calm Chronometer Dial Strokes (Idle & Running) */
+body:not(.theme-light) #focus-sanctuary-card.focus-room-shell .focus-dial-progress {
+  stroke: rgba(255, 255, 255, 0.26);
+  filter: none !important;
+}
+
+body:not(.theme-light) #focus-sanctuary-card.focus-room-shell.is-focus-running .focus-dial-progress {
+  stroke: var(--mint-accent);
+}
+
+/* Primary Focus Controls: Flat Calibrated 12px Radii (Zero Glow, Zero Gradient) */
+#focus-sanctuary-card.focus-room-shell #focus-page-toggle-btn {
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+
+body:not(.theme-light) #focus-sanctuary-card.focus-room-shell #focus-page-toggle-btn:not(.is-playing) {
+  background: var(--mint-accent) !important;
+  color: var(--mint-contrast-text) !important;
+}
+
+body:not(.theme-light) #focus-sanctuary-card.focus-room-shell #focus-page-toggle-btn.is-playing {
+  background: rgba(var(--mint-accent-rgb), 0.15) !important;
+  color: var(--mint-accent) !important;
+  border: 1px solid rgba(var(--mint-accent-rgb), 0.34) !important;
+}
+
+body:not(.theme-light) #focus-sanctuary-card.focus-room-shell #focus-page-reset-btn {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 12px !important;
+  color: var(--text-muted) !important;
+}
+
+body:not(.theme-light) #focus-sanctuary-card.focus-room-shell #focus-page-reset-btn:hover {
+  background: rgba(255, 255, 255, 0.10) !important;
+  color: var(--text-main) !important;
+}
+
+/* Ambient Sound Panel Inside Focus Room */
+body:not(.theme-light) #focus-sanctuary-card.focus-room-shell .focus-ambient-panel {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  border-radius: 12px;
+}
+
+#focus-sanctuary-card.focus-room-shell .focus-ambient-panel .ambient-chip {
+  border-radius: 8px !important;
+}
+
+/* --- 2. Unified Focus Today Stats Strip (#focus-today-stats-strip.focus-stats-unified) --- */
+#focus-today-stats-strip.focus-stats-unified {
+  border-radius: var(--card-radius);
+  contain: layout style;
+}
+
+body.theme-light #focus-today-stats-strip.focus-stats-unified {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05);
+}
+
+body.theme-light[data-glass-style="clear"] #focus-today-stats-strip.focus-stats-unified {
+  background: var(--glass-clear-bg) !important;
+  border-color: var(--glass-clear-border) !important;
+  backdrop-filter: blur(12px) saturate(135%);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+}
+
+body[data-reduce-transparency="true"] #focus-today-stats-strip.focus-stats-unified {
+  background: var(--glass-solid-bg) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.focus-stats-cell {
+  min-width: 0;
+}
+
+.focus-stats-cell-divided {
+  border-right: 0.5px solid rgba(255, 255, 255, 0.08);
+}
+
+body.theme-light .focus-stats-cell-divided {
+  border-right-color: rgba(24, 24, 27, 0.08);
+}
+
+/* --- 3. Task Composer Sheet Polish (#task-composer-modal) --- */
+.composer-group-card {
+  background-color: var(--composer-card-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.theme-light .composer-group-card {
+  background-color: #FFFFFF !important;
+  border-color: rgba(24, 24, 27, 0.08) !important;
+}
+
+.composer-hairline-divider {
+  height: 0.5px;
+  background-color: rgba(255, 255, 255, 0.08);
+}
+
+body.theme-light .composer-hairline-divider {
+  background-color: rgba(24, 24, 27, 0.07);
+}
+
+.composer-detect-row {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+body.theme-light .composer-detect-row {
+  background: #FAF9F6;
+}
+
+.composer-add-sub-icon {
+  border-radius: 7px !important;
+}
+
+body.theme-light .composer-add-sub-icon {
+  background-color: #18181B !important;
+  color: #FFFFFF !important;
+}
+
+/* Calibrated 10px / 7px Nested Radii on Composer Day Segmented Control */
+.composer-day-seg {
+  border-radius: 10px !important;
+  padding: 3px !important;
+  background: var(--seg-track-bg) !important;
+  border: 1px solid var(--seg-track-border) !important;
+}
+
+.composer-day-seg #composer-day-indicator {
+  top: 3px !important;
+  bottom: 3px !important;
+  right: 3px !important;
+  width: calc((100% - 6px) / 3) !important;
+}
+
+.composer-day-seg .liquid-seg-blob,
+.composer-day-seg .composer-day-chip {
+  border-radius: 7px !important;
+}
+
+/* Flat Calibrated Composer Submit Pill (No Gradient, Matches Stage 2-4 CTA System) */
+#composer-submit-btn.composer-submit-pill {
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
+body:not(.theme-light) #composer-submit-btn.composer-submit-pill:not(:disabled) {
+  background: var(--mint-accent) !important;
+  color: var(--mint-contrast-text) !important;
+}
+
+body.theme-light #composer-submit-btn.composer-submit-pill:not(:disabled) {
+  background: #18181B !important;
+  color: #FFFFFF !important;
+}
+
+/* Quiet Composer Glass Close Button */
+#composer-leading-btn.composer-glass-capsule {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+body.theme-light #composer-leading-btn.composer-glass-capsule {
+  background: #FFFFFF;
+  border: 1px solid rgba(24, 24, 27, 0.10);
+  color: #18181B;
+}
+
+
+/* ============================================================================================
+   STAGE 5 (v4.0 ARCHITECTURE): ANALYTICS STUDIO + SETTINGS & ISLAND SUBPAGE HARMONY
+   Atmospheric Glass Parity · Flat 12px/8px Craft · Zero Nested Blur · Calm Persian Hierarchy
+   ============================================================================================ */
+
+/* --- 1. Analytics Studio (#tab-view-stats) --- */
+#stats-flow-score-card.stats-score-hero {
+  border-radius: var(--card-radius);
+  contain: layout style;
+}
+
+body:not(.theme-light) #stats-flow-score-card.stats-score-hero {
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22) !important;
+}
+
+body.theme-light #stats-flow-score-card.stats-score-hero {
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05) !important;
+}
+
+body.theme-light[data-glass-style="clear"] #stats-flow-score-card.stats-score-hero,
+body.theme-light[data-glass-style="clear"] #tab-view-stats .stats-kpi-tile,
+body.theme-light[data-glass-style="clear"] #tab-view-stats section.liquid-surface-fast {
+  background: var(--glass-clear-bg) !important;
+  border-color: var(--glass-clear-border) !important;
+  backdrop-filter: blur(12px) saturate(135%);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+}
+
+body[data-reduce-transparency="true"] #stats-flow-score-card.stats-score-hero,
+body[data-reduce-transparency="true"] #tab-view-stats .stats-kpi-tile,
+body[data-reduce-transparency="true"] #tab-view-stats section.liquid-surface-fast {
+  background: var(--glass-solid-bg) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Remove neon glow on score ring for crisp chronometer-like precision */
+#stats-flow-score-card.stats-score-hero .stats-score-ring {
+  filter: none !important;
+}
+
+#stats-flow-score-card.stats-score-hero .stats-score-status-pill {
+  border-radius: 7px !important;
+}
+
+#stats-flow-score-card.stats-score-hero .stats-score-pill {
+  border-radius: 10px !important;
+}
+
+/* Heatmap detail strip & cells inside #stats-heatmap-card */
+body:not(.theme-light) #stats-heatmap-detail-bar {
+  background: rgba(255, 255, 255, 0.045);
+  border-color: rgba(255, 255, 255, 0.075);
+}
+
+body.theme-light #stats-heatmap-detail-bar {
+  background: #F6F5F2;
+  border-color: rgba(24, 24, 27, 0.07);
+}
+
+#stats-heatmap-grid .heatmap-cell {
+  border-radius: 8px;
+}
+
+/* Radar stage & flat axis buttons (zero nested backdrop-filter or heavy floating shadow) */
+#tab-view-stats .radar-stage-box {
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.065);
+}
+
+body.theme-light #tab-view-stats .radar-stage-box {
+  background: #F6F5F2;
+  border-color: rgba(24, 24, 27, 0.065);
+}
+
+#tab-view-stats .radar-axis-pill {
+  border-radius: 8px !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+}
+
+#tab-view-stats .radar-axis-pill.is-selected {
+  background: rgba(var(--mint-accent-rgb), 0.18) !important;
+  border-color: rgba(var(--mint-accent-rgb), 0.42) !important;
+}
+
+body.theme-light #tab-view-stats .radar-axis-pill {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(24, 24, 27, 0.09) !important;
+  color: #18181B !important;
+}
+
+body.theme-light #tab-view-stats .radar-axis-pill.is-selected {
+  background: #18181B !important;
+  border-color: #18181B !important;
+  color: #FFFFFF !important;
+}
+
+#tab-view-stats #radar-insight-box {
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.035) !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+}
+
+body.theme-light #tab-view-stats #radar-insight-box {
+  background: #F6F5F2 !important;
+  border-color: rgba(24, 24, 27, 0.07) !important;
+}
+
+#tab-view-stats #radar-reset-axis-btn {
+  border-radius: 7px !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
+
+body.theme-light #tab-view-stats #radar-reset-axis-btn {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(24, 24, 27, 0.09) !important;
+  color: #18181B !important;
+}
+
+/* Folder breakdown interactive rows */
+#tab-view-stats .stats-folder-row {
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+body.theme-light #tab-view-stats .stats-folder-row {
+  background: #F6F5F2;
+  border-color: rgba(24, 24, 27, 0.065);
+}
+
+/* --- 2. Settings Toolbar, Profile Card, Studio Tiles & Groups (#tab-view-settings) --- */
+.settings-top-actions.settings-toolbar-bar {
+  height: 40px;
+  padding: 4px !important;
+  border-radius: 12px !important;
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14) !important;
+}
+
+body.theme-light .settings-top-actions.settings-toolbar-bar {
+  background: var(--glass-bg) !important;
+  border-color: var(--glass-border) !important;
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05) !important;
+}
+
+body.theme-light[data-glass-style="clear"] .settings-top-actions.settings-toolbar-bar,
+body.theme-light[data-glass-style="clear"] #settings-profile-hero-card,
+body.theme-light[data-glass-style="clear"] .settings-group-card,
+body.theme-light[data-glass-style="clear"] #tg-island-subpage .liquid-surface-fast {
+  background: var(--glass-clear-bg) !important;
+  border-color: var(--glass-clear-border) !important;
+  backdrop-filter: blur(12px) saturate(135%);
+  -webkit-backdrop-filter: blur(12px) saturate(135%);
+}
+
+body[data-reduce-transparency="true"] .settings-top-actions.settings-toolbar-bar,
+body[data-reduce-transparency="true"] #settings-profile-hero-card,
+body[data-reduce-transparency="true"] .settings-group-card,
+body[data-reduce-transparency="true"] #tg-island-subpage .liquid-surface-fast {
+  background: var(--glass-solid-bg) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Profile Card: Clean Atmospheric Glass Without Radial Glow Blotch */
+#settings-profile-hero-card.settings-profile-card {
+  border-radius: var(--card-radius);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+}
+
+body.theme-light #settings-profile-hero-card.settings-profile-card {
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05);
+}
+
+#settings-profile-hero-card .settings-profile-edit-btn {
+  border-radius: 8px !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  color: var(--text-main) !important;
+}
+
+#settings-profile-hero-card .settings-profile-edit-btn:hover {
+  background: rgba(255, 255, 255, 0.12) !important;
+}
+
+body.theme-light #settings-profile-hero-card .settings-profile-edit-btn {
+  background: #F4F3EE !important;
+  border: 1px solid rgba(24, 24, 27, 0.08) !important;
+  color: #18181B !important;
+}
+
+body.theme-light #settings-profile-hero-card .settings-profile-edit-btn:hover {
+  background: #EAE8E1 !important;
+}
+
+body.theme-light #settings-profile-hero-card .settings-mini-metric {
+  background: #F6F5F2;
+  border-color: rgba(24, 24, 27, 0.06);
+}
+
+/* Settings Subpage Header Back Buttons (Appearance & Island Parity) */
+#tg-appearance-back-btn,
+#tg-island-back-btn {
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  color: var(--text-main) !important;
+}
+
+body[data-reduce-transparency="true"] #tg-appearance-back-btn,
+body[data-reduce-transparency="true"] #tg-island-back-btn {
+  background: var(--glass-solid-bg) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Island Subpage Demo Button & Separation Cards: Calibrated Flat Radii */
+#tg-island-demo-btn {
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
+body.theme-light #tg-island-demo-btn {
+  background: #18181B !important;
+  color: #FFFFFF !important;
+}
+
+#tg-island-subpage .island-sep-card-btn {
+  border-radius: 12px !important;
+}
+
+#tg-island-subpage .island-sep-preview-box {
+  border-radius: 8px !important;
 }

@@ -1224,7 +1224,7 @@
                   <span>کارت تسک را بکش و اینجا رها کن</span>
                 </p>
               </div>
-              <span id="desktop-focus-clock" class="ltr font-mono text-xl font-black text-[#7fd5d8] shrink-0">25:00</span>
+              <span id="desktop-focus-clock" class="ltr text-xl font-semibold text-[#7fd5d8] tabular-nums shrink-0">۲۵:۰۰</span>
             </div>
 
             <div class="grid grid-cols-4 gap-1">
@@ -1316,20 +1316,20 @@
     </div>
 
     <div id="tab-view-focus" class="tab-view hidden is-tab-hidden max-w-lg mx-auto flex flex-col gap-3.5">
-      <section id="focus-sanctuary-card" class="focus-sanctuary-card liquid-surface-fast rounded-3xl p-4 sm:p-6 flex flex-col items-center text-center gap-4">
-        <!-- هدر اتاق تمرکز + دکمه حالت ذِن (Zen Mode) -->
+      <section id="focus-sanctuary-card" class="focus-sanctuary-card focus-room-shell liquid-surface-fast rounded-3xl p-4 sm:p-6 flex flex-col items-center text-center gap-4">
+        <!-- سرستون آرام اتاق تمرکز و دکمه حالت ذِن -->
         <div class="focus-sanctuary-topbar w-full flex items-center justify-between gap-2">
-          <span class="focus-sanctuary-badge inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-full bg-[#7fd5d8]/15 text-[#7fd5d8]">
+          <span class="focus-sanctuary-badge inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1.5 rounded-lg bg-[#7fd5d8]/15 text-[#7fd5d8]">
             <span id="focus-live-dot" class="w-1.5 h-1.5 rounded-full bg-[#7fd5d8] shrink-0"></span>
-            <span>اتاق تمرکز عمیق</span>
+            <span>اتاق تمرکز</span>
           </span>
 
           <button
             id="focus-zen-toggle-btn"
             type="button"
             aria-pressed="false"
-            title="فعال یا غیرفعال کردن حالت ذِن (خلوت‌سازی صفحه)"
-            class="focus-zen-toggle-btn spring-btn inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/15 border border-white/10 text-slate-200 cursor-pointer"
+            title="فعال یا غیرفعال کردن حالت ذِن"
+            class="focus-zen-toggle-btn spring-btn inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/15 border border-white/10 text-slate-200 cursor-pointer"
           >
             <svg class="sf-icon focus-zen-icon-enter w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-zen-enter" /></svg>
             <svg class="sf-icon focus-zen-icon-exit w-3.5 h-3.5 shrink-0 pointer-events-none hidden" aria-hidden="true"><use href="#sf-zen-exit" /></svg>
@@ -1337,17 +1337,15 @@
           </button>
         </div>
 
-        <!-- کارت مأموریت فعال با تعویض و تیک سریع -->
-        <div id="focus-mission-card" class="focus-mission-card w-full rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2.5 text-right">
+        <!-- نوار فشرده مأموریت فعال -->
+        <div id="focus-mission-card" class="focus-mission-card w-full rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2.5 text-right">
           <div class="flex items-center gap-2.5 min-w-0 flex-1">
-            <span class="ui-badge-icon w-8 h-8 rounded-xl bg-[#7fd5d8]/15 text-[#7fd5d8] inline-flex items-center justify-center shrink-0">
-              <svg class="sf-icon w-4 h-4 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-target" /></svg>
-            </span>
+            <span class="focus-mission-dot w-2 h-2 rounded-full bg-[#7fd5d8] shrink-0" aria-hidden="true"></span>
             <div class="min-w-0 flex-1">
-              <h2 id="focus-page-task-title" dir="auto" class="text-[13.5px] sm:text-sm font-extrabold text-white truncate leading-snug">
-                یک تسک را برای تمرکز انتخاب کن
+              <h2 id="focus-page-task-title" dir="auto" class="text-[13px] sm:text-sm font-semibold text-white truncate leading-snug">
+                یک کار را برای تمرکز انتخاب کن
               </h2>
-              <p id="focus-page-task-meta" dir="auto" class="text-[10.5px] text-[#93a3a5] truncate mt-0.5">
+              <p id="focus-page-task-meta" dir="auto" class="text-[11px] text-[#93a3a5] truncate mt-0.5">
                 همگام با داینامیک آیلند
               </p>
             </div>
@@ -1358,7 +1356,7 @@
               id="focus-quick-complete-btn"
               type="button"
               title="تیک زدن مرحله یا کار فعلی"
-              class="focus-mission-complete-btn spring-btn inline-flex items-center justify-center gap-1 h-8 px-2.5 rounded-full bg-emerald-400/15 hover:bg-emerald-400/25 text-emerald-300 border border-emerald-400/35 text-[11px] font-bold cursor-pointer"
+              class="focus-mission-complete-btn spring-btn inline-flex items-center justify-center gap-1 h-8 px-2.5 rounded-lg bg-emerald-400/15 hover:bg-emerald-400/25 text-emerald-300 border border-emerald-400/35 text-[11px] font-semibold cursor-pointer"
             >
               <svg class="sf-icon w-3 h-3 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-check" /></svg>
               <span id="focus-quick-complete-label">تکمیل</span>
@@ -1367,25 +1365,24 @@
               id="focus-next-task-btn"
               type="button"
               title="رفتن به کار بعدی"
-              class="spring-btn icon-circle-btn w-8 h-8 rounded-full bg-white/[0.08] hover:bg-white/15 text-[#7fd5d8] cursor-pointer"
+              class="focus-mission-switch-btn spring-btn w-8 h-8 rounded-lg inline-flex items-center justify-center bg-white/[0.08] hover:bg-white/15 text-[#7fd5d8] cursor-pointer"
             >
               <svg class="sf-icon w-3.5 h-3.5 pointer-events-none" aria-hidden="true"><use href="#sf-switch" /></svg>
             </button>
           </div>
         </div>
 
-        <!-- صفحه ساعت کالیبره‌شده (Precision Focus Dial + هاله تنفسی GPU) -->
-        <div id="focus-dial-stage" class="focus-dial-stage relative w-56 h-56 sm:w-60 sm:h-60 flex items-center justify-center my-0.5">
+        <!-- صفحه کرنومتر مینیمال با ۶۰ خط درجه‌بندی ظریف -->
+        <div id="focus-dial-stage" class="focus-dial-stage relative w-56 h-56 sm:w-60 sm:h-60 flex items-center justify-center my-1">
           <div id="focus-breathing-aura" class="focus-breathing-aura" aria-hidden="true"></div>
           <svg class="focus-dial-svg w-full h-full -rotate-90 overflow-visible" viewBox="0 0 132 132" aria-hidden="true">
-            <!-- ۶۰ خط درجه‌بندی ظریف دور صفحه ساعت -->
             <circle
               class="focus-dial-ticks-minor"
               cx="66"
               cy="66"
               r="61.0"
               fill="none"
-              stroke-width="1.6"
+              stroke-width="1.25"
               stroke-dasharray="0.75 5.6379"
             />
             <circle
@@ -1394,17 +1391,16 @@
               cy="66"
               r="61.0"
               fill="none"
-              stroke-width="2.8"
-              stroke-dasharray="1.2 30.7395"
+              stroke-width="2.2"
+              stroke-dasharray="1.1 30.8395"
             />
-            <!-- ریل پایه و حلقه پیشرفت (r=52، محیط دقیق 326.72) -->
             <circle
               class="focus-dial-track"
               cx="66"
               cy="66"
               r="52"
               fill="none"
-              stroke-width="3.5"
+              stroke-width="3"
             />
             <circle
               id="focus-ring-circle"
@@ -1414,43 +1410,43 @@
               r="52"
               fill="none"
               stroke="var(--mint-accent)"
-              stroke-width="3.5"
+              stroke-width="3"
               stroke-linecap="round"
               stroke-dasharray="326.72"
               stroke-dashoffset="0"
             />
           </svg>
           <div class="absolute inset-0 flex flex-col items-center justify-center px-4">
-            <span id="focus-page-clock" class="ltr font-mono text-4xl font-black text-white tabular-nums tracking-tight leading-none">25:00</span>
-            <span id="focus-page-status" class="text-[11px] font-bold text-[#93a3a5] mt-2">آماده شروع</span>
-            <span id="focus-page-end-eta" class="focus-page-end-eta text-[10px] font-bold text-[#7fd5d8] mt-1 tabular-nums opacity-0"></span>
+            <span id="focus-page-clock" class="focus-clock-digits ltr text-4xl font-semibold text-white tabular-nums leading-none">۲۵:۰۰</span>
+            <span id="focus-page-status" class="text-xs font-medium text-[#93a3a5] mt-2">آماده شروع</span>
+            <span id="focus-page-end-eta" class="focus-page-end-eta text-[11px] font-medium text-[#7fd5d8] mt-1 tabular-nums opacity-0"></span>
           </div>
         </div>
 
-        <!-- کپسول کشویی مدت‌زمان (15m • 25m • 45m • 60m) -->
+        <!-- انتخاب‌گر کشویی مدت تمرکز -->
         <div
           id="focus-duration-pill-bar"
           dir="ltr"
           data-liquid-scrub-bar
-          class="focus-duration-pill-bar focus-zen-secondary relative grid grid-cols-4 p-1 rounded-full w-full max-w-[272px]"
+          class="focus-duration-pill-bar focus-zen-secondary relative grid grid-cols-4 p-1 rounded-xl w-full max-w-[272px]"
           role="group"
           aria-label="مدت جلسه تمرکز"
         >
           <div id="focus-duration-indicator" class="focus-duration-indicator" style="transform: translate3d(100%, 0, 0);">
             <span id="focus-duration-blob" class="liquid-seg-blob"></span>
           </div>
-          <button type="button" data-focus-min="15" data-chip-size="page" class="focus-min-chip liquid-seg-btn spring-btn font-mono text-xs font-bold py-1.5 rounded-full text-slate-300 cursor-pointer">۱۵د</button>
-          <button type="button" data-focus-min="25" data-chip-size="page" class="focus-min-chip liquid-seg-btn is-active spring-btn font-mono text-xs font-bold py-1.5 rounded-full text-[#0b1617] cursor-pointer">۲۵د</button>
-          <button type="button" data-focus-min="45" data-chip-size="page" class="focus-min-chip liquid-seg-btn spring-btn font-mono text-xs font-bold py-1.5 rounded-full text-slate-300 cursor-pointer">۴۵د</button>
-          <button type="button" data-focus-min="60" data-chip-size="page" class="focus-min-chip liquid-seg-btn spring-btn font-mono text-xs font-bold py-1.5 rounded-full text-slate-300 cursor-pointer">۶۰د</button>
+          <button type="button" data-focus-min="15" data-chip-size="page" class="focus-min-chip liquid-seg-btn spring-btn text-xs font-medium py-1.5 rounded-lg text-slate-300 tabular-nums cursor-pointer">۱۵د</button>
+          <button type="button" data-focus-min="25" data-chip-size="page" class="focus-min-chip liquid-seg-btn is-active spring-btn text-xs font-semibold py-1.5 rounded-lg text-[#0b1617] tabular-nums cursor-pointer">۲۵د</button>
+          <button type="button" data-focus-min="45" data-chip-size="page" class="focus-min-chip liquid-seg-btn spring-btn text-xs font-medium py-1.5 rounded-lg text-slate-300 tabular-nums cursor-pointer">۴۵د</button>
+          <button type="button" data-focus-min="60" data-chip-size="page" class="focus-min-chip liquid-seg-btn spring-btn text-xs font-medium py-1.5 rounded-lg text-slate-300 tabular-nums cursor-pointer">۶۰د</button>
         </div>
 
-        <!-- دکمه‌های اصلی کنترل تایمر -->
+        <!-- دکمه‌های کنترل اصلی تایمر -->
         <div class="focus-primary-actions flex items-center gap-2.5 w-full max-w-xs">
           <button
             id="focus-page-toggle-btn"
             type="button"
-            class="focus-main-toggle-btn spring-btn flex-1 py-3 px-4 rounded-full bg-[#7fd5d8] text-[#0b1617] text-xs font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer"
+            class="focus-main-toggle-btn spring-btn flex-1 py-3 px-4 rounded-xl bg-[#7fd5d8] text-[#0b1617] text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
           >
             <svg id="focus-page-morph-svg" class="w-4 h-4 shrink-0 overflow-visible" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <polygon class="morph-play-shape" points="7,5 19,12 7,19" />
@@ -1465,27 +1461,27 @@
             id="focus-page-reset-btn"
             type="button"
             title="بازنشانی تایمر"
-            class="spring-btn px-4 py-3 rounded-full bg-white/10 hover:bg-white/15 text-slate-200 text-xs font-bold cursor-pointer shrink-0"
+            class="spring-btn px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 text-slate-200 text-xs font-medium cursor-pointer shrink-0"
           >
             بازنشانی
           </button>
         </div>
 
-        <!-- پنل صدای محیطی آفلاین + کنترل ولوم زنده -->
-        <div id="focus-ambient-panel" class="focus-ambient-panel focus-zen-secondary w-full rounded-2xl p-3 flex flex-col gap-2.5 text-right">
+        <!-- پنل یکپارچه صدای محیطی و کنترل صدا -->
+        <div id="focus-ambient-panel" class="focus-ambient-panel focus-zen-secondary w-full rounded-xl p-3 flex flex-col gap-2.5 text-right">
           <div class="flex items-center justify-between gap-2 px-0.5">
-            <span class="text-[11px] font-bold text-[#93a3a5]">صدای محیطی تمرکز (آفلاین)</span>
-            <span id="focus-ambient-active-badge" class="text-[10px] font-bold text-[#7fd5d8]">خاموش</span>
+            <span class="text-[11px] font-medium text-[#93a3a5]">صدای محیطی</span>
+            <span id="focus-ambient-active-badge" class="text-[11px] font-medium text-[#7fd5d8]">خاموش</span>
           </div>
 
           <div class="grid grid-cols-4 gap-1.5" role="group" aria-label="صدای پس‌زمینه">
-            <button type="button" data-ambient="off" class="ambient-chip is-active spring-btn inline-flex items-center justify-center gap-1 text-[11px] font-semibold py-2 rounded-xl bg-white/[0.06] border border-transparent text-slate-200 cursor-pointer"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-speaker-slash" /></svg><span>خاموش</span></button>
-            <button type="button" data-ambient="rain" class="ambient-chip spring-btn inline-flex items-center justify-center gap-1 text-[11px] font-semibold py-2 rounded-xl bg-white/[0.06] border border-transparent text-slate-200 cursor-pointer"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-cloud-rain" /></svg><span>باران</span></button>
-            <button type="button" data-ambient="brown" class="ambient-chip spring-btn inline-flex items-center justify-center gap-1 text-[11px] font-semibold py-2 rounded-xl bg-white/[0.06] border border-transparent text-slate-200 cursor-pointer"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-waves" /></svg><span>عمیق</span></button>
-            <button type="button" data-ambient="nature" class="ambient-chip spring-btn inline-flex items-center justify-center gap-1 text-[11px] font-semibold py-2 rounded-xl bg-white/[0.06] border border-transparent text-slate-200 cursor-pointer"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-leaf" /></svg><span>طبیعت</span></button>
+            <button type="button" data-ambient="off" class="ambient-chip is-active spring-btn inline-flex items-center justify-center gap-1 text-[11px] font-medium py-2 rounded-lg bg-white/[0.06] border border-transparent text-slate-200 cursor-pointer"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-speaker-slash" /></svg><span>خاموش</span></button>
+            <button type="button" data-ambient="rain" class="ambient-chip spring-btn inline-flex items-center justify-center gap-1 text-[11px] font-medium py-2 rounded-lg bg-white/[0.06] border border-transparent text-slate-200 cursor-pointer"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-cloud-rain" /></svg><span>باران</span></button>
+            <button type="button" data-ambient="brown" class="ambient-chip spring-btn inline-flex items-center justify-center gap-1 text-[11px] font-medium py-2 rounded-lg bg-white/[0.06] border border-transparent text-slate-200 cursor-pointer"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-waves" /></svg><span>عمیق</span></button>
+            <button type="button" data-ambient="nature" class="ambient-chip spring-btn inline-flex items-center justify-center gap-1 text-[11px] font-medium py-2 rounded-lg bg-white/[0.06] border border-transparent text-slate-200 cursor-pointer"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-leaf" /></svg><span>طبیعت</span></button>
           </div>
 
-          <div id="focus-ambient-volume-row" class="focus-ambient-volume-row hidden items-center gap-2.5 pt-1 border-t border-white/[0.07]">
+          <div id="focus-ambient-volume-row" class="focus-ambient-volume-row hidden items-center gap-2.5 pt-2 border-t border-white/[0.07]">
             <svg class="sf-icon w-3.5 h-3.5 text-[#7fd5d8] shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-volume" /></svg>
             <input
               id="focus-ambient-volume-slider"
@@ -1496,58 +1492,54 @@
               aria-label="شدت صدای محیطی"
               class="flex-1 accent-[#7fd5d8] cursor-pointer"
             />
-            <span id="focus-ambient-volume-val" class="ltr font-mono text-[10.5px] font-bold text-[#7fd5d8] w-8 text-left tabular-nums">45%</span>
+            <span id="focus-ambient-volume-val" class="text-[11px] font-medium text-[#7fd5d8] w-9 text-left tabular-nums">۴۵٪</span>
           </div>
         </div>
       </section>
 
-      <!-- نوار آمار زنده جلسات تمرکز امروز -->
-      <section id="focus-today-stats-strip" class="focus-today-stats-strip focus-zen-secondary grid grid-cols-2 gap-2.5" aria-label="آمار تمرکز امروز">
-        <div class="liquid-surface-fast rounded-2xl px-4 py-3 flex items-center justify-between gap-2">
+      <!-- نوار یکپارچه آمار تمرکز امروز (بدون کارت‌های جداگانه اضافی) -->
+      <section id="focus-today-stats-strip" class="focus-today-stats-strip focus-stats-unified focus-zen-secondary liquid-surface-fast grid grid-cols-2 overflow-hidden" aria-label="آمار تمرکز امروز">
+        <div class="focus-stats-cell px-4 py-3 flex items-center justify-between gap-2">
           <div class="flex flex-col text-right min-w-0">
-            <span class="text-[10.5px] font-semibold text-[#93a3a5]">جلسات کامل امروز</span>
-            <span id="focus-today-sessions-count" class="text-sm font-black text-white mt-0.5 tabular-nums">۰ جلسه</span>
+            <span class="text-[11px] font-medium text-[#93a3a5]">جلسات امروز</span>
+            <span id="focus-today-sessions-count" class="text-sm font-semibold text-white mt-0.5 tabular-nums">۰ جلسه</span>
           </div>
-          <span class="ui-badge-icon w-8 h-8 rounded-xl bg-[#7fd5d8]/15 text-[#7fd5d8] inline-flex items-center justify-center shrink-0">
-            <svg class="sf-icon w-4 h-4 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-check-circle" /></svg>
-          </span>
+          <svg class="sf-icon w-4 h-4 text-[#93a3a5] shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-check-circle" /></svg>
         </div>
 
-        <div class="liquid-surface-fast rounded-2xl px-4 py-3 flex items-center justify-between gap-2">
+        <div class="focus-stats-cell focus-stats-cell-divided px-4 py-3 flex items-center justify-between gap-2">
           <div class="flex flex-col text-right min-w-0">
-            <span class="text-[10.5px] font-semibold text-[#93a3a5]">مجموع تمرکز امروز</span>
-            <span id="focus-today-minutes-count" class="text-sm font-black text-[#7fd5d8] mt-0.5 tabular-nums">۰ دقیقه</span>
+            <span class="text-[11px] font-medium text-[#93a3a5]">زمان تمرکز</span>
+            <span id="focus-today-minutes-count" class="text-sm font-semibold text-[#7fd5d8] mt-0.5 tabular-nums">۰ دقیقه</span>
           </div>
-          <span class="ui-badge-icon w-8 h-8 rounded-xl bg-[#7fd5d8]/15 text-[#7fd5d8] inline-flex items-center justify-center shrink-0">
-            <svg class="sf-icon w-4 h-4 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-timer" /></svg>
-          </span>
+          <svg class="sf-icon w-4 h-4 text-[#93a3a5] shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-timer" /></svg>
         </div>
       </section>
     </div>
 
     <div id="tab-view-stats" class="tab-view hidden is-tab-hidden max-w-3xl mx-auto flex flex-col gap-3.5">
-      <!-- ==================== کارت امتیاز روزانه (Daily Flow Score Hero) ==================== -->
-      <section id="stats-flow-score-card" class="stats-flow-score-card liquid-surface-fast rounded-3xl p-4 sm:p-5 flex flex-col gap-3.5" aria-label="امتیاز بهره‌وری روزانه">
+      <!-- ==================== کارت امتیاز روزانه (Daily Flow Score Hero v4.0) ==================== -->
+      <section id="stats-flow-score-card" class="stats-flow-score-card stats-score-hero liquid-surface-fast rounded-2xl p-4 sm:p-5 flex flex-col gap-3.5" aria-label="امتیاز بهره‌وری روزانه">
         <div class="flex items-center justify-between gap-3.5">
           <div class="min-w-0 flex-1 flex flex-col gap-1.5 text-right">
             <div class="flex items-center gap-2 flex-wrap">
-              <span class="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#7fd5d8]">
+              <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#7fd5d8]">
                 <svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-sparkles" /></svg>
                 <span>امتیاز جریان روزانه</span>
               </span>
-              <span id="stats-flow-score-status" class="stats-score-status-pill text-[10.5px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#7fd5d8]/15 text-[#7fd5d8] border border-[#7fd5d8]/30">
-                شروع عالی
+              <span id="stats-flow-score-status" class="stats-score-status-pill text-[10.5px] font-medium px-2 py-0.5 rounded-lg bg-[#7fd5d8]/15 text-[#7fd5d8] border border-[#7fd5d8]/30">
+                آماده شروع
               </span>
             </div>
-            <h2 class="text-base sm:text-lg font-black text-white leading-snug">استودیوی تحلیل و رشد</h2>
+            <h2 class="text-base sm:text-lg font-bold text-white leading-snug">تحلیل روزانه</h2>
             <p id="stats-flow-score-summary" class="text-[11px] text-[#93a3a5] leading-relaxed">
-              برآیند تکمیل کارها، عادت‌های روزانه، زمان تمرکز و تداوم استریک امروز
+              برآیند تکمیل کارها، عادت‌ها، زمان تمرکز و استریک امروز
             </p>
           </div>
 
           <div class="stats-score-gauge relative w-[86px] h-[86px] sm:w-[92px] sm:h-[92px] shrink-0 flex items-center justify-center">
             <svg class="w-full h-full -rotate-90 overflow-visible" viewBox="0 0 100 100" aria-hidden="true">
-              <circle class="stats-score-track" cx="50" cy="50" r="42" fill="none" stroke-width="5.5" />
+              <circle class="stats-score-track" cx="50" cy="50" r="42" fill="none" stroke-width="4.5" />
               <circle
                 id="stats-flow-score-ring"
                 class="stats-score-ring"
@@ -1556,31 +1548,31 @@
                 r="42"
                 fill="none"
                 stroke="var(--mint-accent)"
-                stroke-width="5.5"
+                stroke-width="4.5"
                 stroke-linecap="round"
                 stroke-dasharray="263.89"
                 stroke-dashoffset="263.89"
               />
             </svg>
             <div class="absolute inset-0 flex flex-col items-center justify-center">
-              <span id="stats-flow-score-value" class="ltr font-mono text-2xl font-black text-white tabular-nums leading-none">0</span>
-              <span class="ltr font-mono text-[9px] font-bold text-[#93a3a5] mt-0.5">/100</span>
+              <span id="stats-flow-score-value" class="text-2xl font-bold text-white tabular-nums leading-none">۰</span>
+              <span class="text-[10px] font-medium text-[#93a3a5] mt-0.5 tabular-nums">از ۱۰۰</span>
             </div>
           </div>
         </div>
 
-        <div class="stats-score-breakdown grid grid-cols-3 gap-2 pt-2.5 border-t border-white/[0.07]">
-          <div class="stats-score-pill rounded-xl px-2.5 py-2 flex items-center justify-between gap-1.5">
-            <span class="text-[10.5px] font-semibold text-[#93a3a5] truncate">کارها</span>
-            <span id="stats-score-tasks-pct" class="ltr font-mono text-[11px] font-extrabold text-[#7fd5d8] tabular-nums">0%</span>
+        <div class="stats-score-breakdown grid grid-cols-3 gap-2 pt-3 border-t border-white/[0.07]">
+          <div class="stats-score-pill rounded-lg px-2.5 py-2 flex items-center justify-between gap-1.5">
+            <span class="text-[11px] font-medium text-[#93a3a5] truncate">کارها</span>
+            <span id="stats-score-tasks-pct" class="text-[11.5px] font-semibold text-[#7fd5d8] tabular-nums">۰٪</span>
           </div>
-          <div class="stats-score-pill rounded-xl px-2.5 py-2 flex items-center justify-between gap-1.5">
-            <span class="text-[10.5px] font-semibold text-[#93a3a5] truncate">عادت‌ها</span>
-            <span id="stats-score-habits-pct" class="ltr font-mono text-[11px] font-extrabold text-indigo-300 tabular-nums">0%</span>
+          <div class="stats-score-pill rounded-lg px-2.5 py-2 flex items-center justify-between gap-1.5">
+            <span class="text-[11px] font-medium text-[#93a3a5] truncate">عادت‌ها</span>
+            <span id="stats-score-habits-pct" class="text-[11.5px] font-semibold text-indigo-300 tabular-nums">۰٪</span>
           </div>
-          <div class="stats-score-pill rounded-xl px-2.5 py-2 flex items-center justify-between gap-1.5">
-            <span class="text-[10.5px] font-semibold text-[#93a3a5] truncate">تمرکز</span>
-            <span id="stats-score-focus-pct" class="ltr font-mono text-[11px] font-extrabold text-emerald-300 tabular-nums">0%</span>
+          <div class="stats-score-pill rounded-lg px-2.5 py-2 flex items-center justify-between gap-1.5">
+            <span class="text-[11px] font-medium text-[#93a3a5] truncate">تمرکز</span>
+            <span id="stats-score-focus-pct" class="text-[11.5px] font-semibold text-emerald-300 tabular-nums">۰٪</span>
           </div>
         </div>
       </section>
@@ -1589,22 +1581,22 @@
       <div class="stats-kpi-grid grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div class="stats-kpi-tile liquid-surface-fast rounded-2xl p-4 flex flex-col gap-1.5">
           <span class="text-xs font-medium text-[#93a3a5] truncate">تکمیل‌شده امروز</span>
-          <div id="stat-done-count" class="text-2xl font-bold text-[#7fd5d8] tabular-nums leading-none">۰</div>
+          <div id="stat-done-count" class="text-2xl font-semibold text-[#7fd5d8] tabular-nums leading-none">۰</div>
         </div>
 
         <div class="stats-kpi-tile liquid-surface-fast rounded-2xl p-4 flex flex-col gap-1.5">
           <span class="text-xs font-medium text-[#93a3a5] truncate">در جریان امروز</span>
-          <div id="stat-active-count" class="text-2xl font-bold text-white tabular-nums leading-none">۰</div>
+          <div id="stat-active-count" class="text-2xl font-semibold text-white tabular-nums leading-none">۰</div>
         </div>
 
         <div class="stats-kpi-tile liquid-surface-fast rounded-2xl p-4 flex flex-col gap-1.5">
           <span class="text-xs font-medium text-[#93a3a5] truncate">تمرکز امروز</span>
-          <div id="stat-focus-minutes" class="text-xl font-bold text-emerald-300 tabular-nums leading-none">۰ دقیقه</div>
+          <div id="stat-focus-minutes" class="text-xl font-semibold text-emerald-300 tabular-nums leading-none">۰ دقیقه</div>
         </div>
 
         <div class="stats-kpi-tile liquid-surface-fast rounded-2xl p-4 flex flex-col gap-1.5">
           <span class="text-xs font-medium text-[#93a3a5] truncate">استریک</span>
-          <div id="stat-streak-count" class="text-xl font-bold text-amber-300 tabular-nums leading-none">۱ روز</div>
+          <div id="stat-streak-count" class="text-xl font-semibold text-amber-300 tabular-nums leading-none">۱ روز</div>
         </div>
       </div>
 
@@ -1612,29 +1604,27 @@
       <section id="stats-heatmap-card" class="stats-heatmap-card liquid-surface-fast rounded-2xl p-4 flex flex-col gap-3" aria-label="نقشه حرارتی ۲۸ روز گذشته">
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="ui-badge-icon w-7 h-7 rounded-xl bg-[#7fd5d8]/15 text-[#7fd5d8] inline-flex items-center justify-center shrink-0">
-              <svg class="sf-icon w-4 h-4 pointer-events-none" aria-hidden="true"><use href="#sf-calendar-grid" /></svg>
-            </span>
+            <svg class="sf-icon w-4 h-4 text-[#7fd5d8] shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-calendar-grid" /></svg>
             <div class="min-w-0">
-              <h2 class="text-sm font-extrabold text-white truncate">نقشه تداوم ۲۸ روزه</h2>
-              <p id="stats-heatmap-summary" class="text-[10.5px] text-[#93a3a5] truncate">برای مشاهده جزئیات، روی هر روز لمس کن</p>
+              <h2 class="text-sm font-semibold text-white truncate">نقشه تداوم ۲۸ روزه</h2>
+              <p id="stats-heatmap-summary" class="text-[11px] text-[#93a3a5] truncate">برای مشاهده جزئیات، هر روز را لمس کن</p>
             </div>
           </div>
 
           <div class="stats-heatmap-legend flex items-center gap-1 shrink-0" aria-hidden="true">
-            <span class="text-[9.5px] text-[#93a3a5] ml-0.5">کم</span>
+            <span class="text-[10px] text-[#93a3a5] ml-0.5">کم</span>
             <span class="heatmap-legend-dot heatmap-lvl-0"></span>
             <span class="heatmap-legend-dot heatmap-lvl-1"></span>
             <span class="heatmap-legend-dot heatmap-lvl-2"></span>
             <span class="heatmap-legend-dot heatmap-lvl-3"></span>
             <span class="heatmap-legend-dot heatmap-lvl-4"></span>
-            <span class="text-[9.5px] text-[#93a3a5] mr-0.5">زیاد</span>
+            <span class="text-[10px] text-[#93a3a5] mr-0.5">زیاد</span>
           </div>
         </div>
 
         <div id="stats-heatmap-detail-bar" class="stats-heatmap-detail-bar rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
-          <span id="stats-heatmap-selected-date" class="font-bold text-white truncate">امروز</span>
-          <span id="stats-heatmap-selected-metrics" class="text-[11px] font-bold text-[#7fd5d8] shrink-0 tabular-nums">۰ کار • ۰ دقیقه تمرکز</span>
+          <span id="stats-heatmap-selected-date" class="font-medium text-white truncate">امروز</span>
+          <span id="stats-heatmap-selected-metrics" class="text-[11px] font-medium text-[#7fd5d8] shrink-0 tabular-nums">۰ کار · ۰ دقیقه تمرکز</span>
         </div>
 
         <div id="stats-heatmap-grid" class="stats-heatmap-grid grid grid-cols-7 gap-1.5" role="grid" aria-label="روزهای ۲۸ روز گذشته"></div>
@@ -1644,11 +1634,9 @@
       <section class="liquid-surface-fast rounded-2xl p-4 flex flex-col gap-3">
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div class="flex items-center gap-2 min-w-0">
-            <span class="ui-badge-icon w-7 h-7 rounded-xl bg-[#7fd5d8]/15 text-[#7fd5d8] inline-flex items-center justify-center shrink-0">
-              <svg class="sf-icon w-4 h-4 pointer-events-none" aria-hidden="true"><use href="#sf-chart-bar" /></svg>
-            </span>
+            <svg class="sf-icon w-4 h-4 text-[#7fd5d8] shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-chart-bar" /></svg>
             <div class="min-w-0">
-              <h2 class="text-sm font-extrabold text-white truncate">عملکرد ۷ روز گذشته</h2>
+              <h2 class="text-sm font-semibold text-white truncate">عملکرد ۷ روز گذشته</h2>
               <p id="weekly-chart-summary" class="text-[11px] text-[#93a3a5] mt-0.5 truncate">روند تکمیل کارهای روزانه</p>
             </div>
           </div>
@@ -1656,7 +1644,7 @@
           <div
             id="weekly-chart-mode-bar"
             data-liquid-scrub-bar
-            class="weekly-chart-mode-bar relative grid grid-cols-2 p-1 rounded-full shrink-0"
+            class="weekly-chart-mode-bar relative grid grid-cols-2 p-1 rounded-xl shrink-0"
             role="tablist"
             aria-label="نوع نمودار هفتگی"
           >
@@ -1668,7 +1656,7 @@
               role="tab"
               aria-selected="true"
               data-weekly-mode="tasks"
-              class="weekly-mode-btn liquid-seg-btn is-active spring-btn px-2.5 py-1 rounded-full text-[11px] font-bold text-[#0b1617] cursor-pointer"
+              class="weekly-mode-btn liquid-seg-btn is-active spring-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold text-[#0b1617] cursor-pointer"
             >
               کارها
             </button>
@@ -1677,7 +1665,7 @@
               role="tab"
               aria-selected="false"
               data-weekly-mode="focus"
-              class="weekly-mode-btn liquid-seg-btn spring-btn px-2.5 py-1 rounded-full text-[11px] font-bold text-[#93a3a5] cursor-pointer"
+              class="weekly-mode-btn liquid-seg-btn spring-btn px-2.5 py-1 rounded-lg text-[11px] font-medium text-[#93a3a5] cursor-pointer"
             >
               تمرکز
             </button>
@@ -1697,12 +1685,12 @@
         <div class="flex items-center justify-between gap-2">
           <div>
             <div class="flex items-center gap-1.5">
-              <span class="w-2 h-2 rounded-full bg-[#7fd5d8]"></span>
-              <h2 class="text-sm font-extrabold text-white">تحلیل هوشمند ابعاد رشد شخصی</h2>
+              <span class="w-1.5 h-1.5 rounded-full bg-[#7fd5d8]"></span>
+              <h2 class="text-sm font-semibold text-white">ابعاد رشد شخصی</h2>
             </div>
-            <p class="text-[11px] text-[#93a3a5] mt-0.5">تشخیص خودکار تأثیر کارها و زیرکارهای شما بر ۴ بُعد کلیدی</p>
+            <p class="text-[11px] text-[#93a3a5] mt-0.5">تأثیر خودکار کارها و زیرکارها بر ۴ بُعد کلیدی</p>
           </div>
-          <span id="radar-dominant-badge" class="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#7fd5d8]/15 text-[#7fd5d8] border border-[#7fd5d8]/30 shrink-0">
+          <span id="radar-dominant-badge" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-[#7fd5d8]/15 text-[#7fd5d8] border border-[#7fd5d8]/30 shrink-0">
             متعادل
           </span>
         </div>
@@ -1730,81 +1718,81 @@
                 points="170,95 210,135 170,175 130,135"
                 fill="url(#radarPolygonGrad)"
                 stroke="var(--mint-accent)"
-                stroke-width="2.5"
+                stroke-width="2.2"
                 stroke-linejoin="round"
               />
 
               <g id="radar-node-group-mind">
                 <circle id="radar-halo-mind" cx="170" cy="95" r="9.5" fill="var(--mint-accent)" fill-opacity="0.22" />
-                <circle id="radar-node-mind" cx="170" cy="95" r="5" class="radar-node-core" />
+                <circle id="radar-node-mind" cx="170" cy="95" r="4.5" class="radar-node-core" />
               </g>
               <g id="radar-node-group-efficiency">
                 <circle id="radar-halo-efficiency" cx="210" cy="135" r="9.5" fill="var(--mint-accent)" fill-opacity="0.22" />
-                <circle id="radar-node-efficiency" cx="210" cy="135" r="5" class="radar-node-core" />
+                <circle id="radar-node-efficiency" cx="210" cy="135" r="4.5" class="radar-node-core" />
               </g>
               <g id="radar-node-group-discipline">
                 <circle id="radar-halo-discipline" cx="170" cy="175" r="9.5" fill="var(--mint-accent)" fill-opacity="0.22" />
-                <circle id="radar-node-discipline" cx="170" cy="175" r="5" class="radar-node-core" />
+                <circle id="radar-node-discipline" cx="170" cy="175" r="4.5" class="radar-node-core" />
               </g>
               <g id="radar-node-group-body">
                 <circle id="radar-halo-body" cx="130" cy="135" r="9.5" fill="var(--mint-accent)" fill-opacity="0.22" />
-                <circle id="radar-node-body" cx="130" cy="135" r="5" class="radar-node-core" />
+                <circle id="radar-node-body" cx="130" cy="135" r="4.5" class="radar-node-core" />
               </g>
             </svg>
 
             <button
               type="button"
               data-radar-axis="mind"
-              class="radar-axis-pill spring-btn absolute top-1.5 left-1/2 -translate-x-1/2 flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.05] border border-transparent text-xs font-extrabold text-white cursor-pointer"
+              class="radar-axis-pill spring-btn absolute top-1.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.05] border border-transparent text-xs font-semibold text-white cursor-pointer"
             >
               <svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none text-[#7fd5d8]" aria-hidden="true"><use href="#sf-brain" /></svg>
               <span>ذهن</span>
-              <span id="radar-pct-mind" class="ltr font-mono text-[10px] text-[#7fd5d8]">0%</span>
+              <span id="radar-pct-mind" class="text-[10.5px] font-medium text-[#7fd5d8] tabular-nums">۰٪</span>
             </button>
 
             <button
               type="button"
               data-radar-axis="efficiency"
-              class="radar-axis-pill spring-btn absolute top-1/2 right-0 -translate-y-1/2 flex flex-col items-center gap-0.5 px-2 py-1 rounded-2xl bg-white/[0.05] border border-transparent text-xs font-extrabold text-white cursor-pointer"
+              class="radar-axis-pill spring-btn absolute top-1/2 right-0 -translate-y-1/2 flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg bg-white/[0.05] border border-transparent text-xs font-semibold text-white cursor-pointer"
             >
               <span class="flex items-center gap-1"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none text-[#7fd5d8]" aria-hidden="true"><use href="#sf-bolt" /></svg><span>کارایی</span></span>
-              <span id="radar-pct-efficiency" class="ltr font-mono text-[10px] text-[#7fd5d8]">0%</span>
+              <span id="radar-pct-efficiency" class="text-[10.5px] font-medium text-[#7fd5d8] tabular-nums">۰٪</span>
             </button>
 
             <button
               type="button"
               data-radar-axis="discipline"
-              class="radar-axis-pill spring-btn absolute bottom-1.5 left-1/2 -translate-x-1/2 flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.05] border border-transparent text-xs font-extrabold text-white cursor-pointer"
+              class="radar-axis-pill spring-btn absolute bottom-1.5 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.05] border border-transparent text-xs font-semibold text-white cursor-pointer"
             >
               <svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none text-[#7fd5d8]" aria-hidden="true"><use href="#sf-shield" /></svg>
               <span>انضباط</span>
-              <span id="radar-pct-discipline" class="ltr font-mono text-[10px] text-[#7fd5d8]">0%</span>
+              <span id="radar-pct-discipline" class="text-[10.5px] font-medium text-[#7fd5d8] tabular-nums">۰٪</span>
             </button>
 
             <button
               type="button"
               data-radar-axis="body"
-              class="radar-axis-pill spring-btn absolute top-1/2 left-0 -translate-y-1/2 flex flex-col items-center gap-0.5 px-2 py-1 rounded-2xl bg-white/[0.05] border border-transparent text-xs font-extrabold text-white cursor-pointer"
+              class="radar-axis-pill spring-btn absolute top-1/2 left-0 -translate-y-1/2 flex flex-col items-center gap-0.5 px-2 py-1 rounded-lg bg-white/[0.05] border border-transparent text-xs font-semibold text-white cursor-pointer"
             >
               <span class="flex items-center gap-1"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none text-[#7fd5d8]" aria-hidden="true"><use href="#sf-pulse" /></svg><span>جسم</span></span>
-              <span id="radar-pct-body" class="ltr font-mono text-[10px] text-[#7fd5d8]">0%</span>
+              <span id="radar-pct-body" class="text-[10.5px] font-medium text-[#7fd5d8] tabular-nums">۰٪</span>
             </button>
           </div>
         </div>
 
-        <div id="radar-insight-box" class="rounded-2xl bg-[#12191b]/90 border border-white/10 p-3 flex flex-col gap-2">
+        <div id="radar-insight-box" class="rounded-xl bg-[#12191b]/90 border border-white/10 p-3 flex flex-col gap-2">
           <div class="flex items-center justify-between gap-2">
-            <span id="radar-insight-title" class="text-xs font-bold text-[#7fd5d8]">تحلیل هوشمند الگوریتم</span>
+            <span id="radar-insight-title" class="text-xs font-semibold text-[#7fd5d8]">تحلیل هوشمند</span>
             <button
               id="radar-reset-axis-btn"
               type="button"
-              class="hidden spring-btn text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-slate-300 cursor-pointer"
+              class="hidden spring-btn text-[10.5px] font-medium px-2 py-0.5 rounded-lg bg-white/10 text-slate-300 cursor-pointer"
             >
               نمایش همه ابعاد
             </button>
           </div>
           <p id="radar-insight-desc" class="text-[11px] text-slate-300 leading-relaxed">
-            با ثبت و انجام کارها، الگوریتم هوشمند به‌طور خودکار سهم هر کار را در رشد ذهن، کارایی، انضباط و جسم محاسبه می‌کند.
+            با ثبت و انجام کارها، سهم هر کار در رشد ذهن، کارایی، انضباط و جسم محاسبه می‌شود.
           </p>
           <div id="radar-matched-tasks" class="flex items-center gap-1.5 flex-wrap"></div>
         </div>
@@ -1813,8 +1801,8 @@
       <!-- ==================== پیشرفت تعاملی بر اساس پوشه‌ها ==================== -->
       <section class="liquid-surface-fast rounded-2xl p-4 flex flex-col gap-3">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="text-sm font-extrabold text-white">پیشرفت بر اساس پوشه‌ها</h2>
-          <span class="text-[10.5px] text-[#93a3a5]">لمس برای فیلتر فوری ‹</span>
+          <h2 class="text-sm font-semibold text-white">پیشرفت بر اساس پوشه‌ها</h2>
+          <span class="text-[11px] text-[#93a3a5]">لمس برای فیلتر ‹</span>
         </div>
         <div id="category-breakdown-list" class="flex flex-col gap-2.5"></div>
       </section>
@@ -1822,19 +1810,19 @@
 
     <div id="tab-view-settings" class="tab-view hidden is-tab-hidden max-w-2xl mx-auto">
       <div id="tg-settings-main" class="settings-v3-stack flex flex-col gap-4">
-        <!-- ==================== هدر فضایی تنظیمات (HyperOS 4 × iOS 27 Large Title + نوار ابزار سریع) ==================== -->
+        <!-- ==================== هدر مینیمال تنظیمات و نوار ابزار سریع (v4.0) ==================== -->
         <div class="settings-hero-topbar flex items-center justify-between gap-3">
           <div class="min-w-0">
-            <h1 class="text-xl sm:text-[22px] font-black text-white leading-tight truncate">تنظیمات</h1>
-            <p class="text-[11px] text-[#93a3a5] mt-0.5 truncate">شخصی‌سازی، اعلان‌ها و مدیریت آفلاین</p>
+            <h1 class="text-lg sm:text-xl font-bold text-white leading-snug truncate">تنظیمات</h1>
+            <p class="text-xs text-[#93a3a5] mt-0.5 truncate">شخصی‌سازی، اعلان‌ها و مدیریت آفلاین</p>
           </div>
 
-          <div class="settings-top-actions lg-lens-floating flex items-center gap-1.5 rounded-full px-1.5 py-1 shrink-0">
+          <div class="settings-top-actions settings-toolbar-bar flex items-center gap-1 rounded-xl px-1.5 py-1 shrink-0">
             <button
               id="tg-top-mode-btn"
               type="button"
               title="تغییر حالت روز و شب"
-              class="spring-btn w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-white cursor-pointer"
+              class="spring-btn w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center text-white cursor-pointer"
             >
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
@@ -1844,7 +1832,7 @@
               id="tg-top-sync-btn"
               type="button"
               title="انتقال سریع بین دستگاه‌ها"
-              class="spring-btn w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-white cursor-pointer"
+              class="spring-btn w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center text-white cursor-pointer"
             >
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 013.75 9.375v-4.5zM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 01-1.125-1.125v-4.5zM13.5 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0113.5 9.375v-4.5z" />
@@ -1855,7 +1843,7 @@
               id="tg-top-export-btn"
               type="button"
               title="دانلود پشتیبان JSON"
-              class="spring-btn w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-white cursor-pointer"
+              class="spring-btn w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center text-white cursor-pointer"
             >
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
@@ -1865,7 +1853,7 @@
               id="tg-top-cleanup-btn"
               type="button"
               title="پاک‌سازی داده‌ها"
-              class="spring-btn w-8 h-8 rounded-full hover:bg-white/10 flex items-center justify-center text-white cursor-pointer"
+              class="spring-btn w-8 h-8 rounded-lg hover:bg-white/10 flex items-center justify-center text-white cursor-pointer"
             >
               <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
@@ -1874,7 +1862,7 @@
           </div>
         </div>
 
-        <!-- ==================== کارت پروفایل شیشه‌ای بزرگ (HyperOS 4 Spatial Profile Card) ==================== -->
+        <!-- ==================== کارت پروفایل شیشه‌ای (Profile Card v4.0) ==================== -->
         <section id="settings-profile-hero-card" class="settings-profile-card liquid-surface-fast p-4 flex flex-col gap-3.5" aria-label="کارت پروفایل کاربر">
           <div class="flex items-center justify-between gap-3">
             <div class="flex items-center gap-3.5 min-w-0 flex-1">
@@ -1884,10 +1872,12 @@
                 class="spring-btn relative group shrink-0 cursor-pointer"
                 aria-label="تغییر آواتار و پروفایل"
               >
-                <div class="settings-profile-avatar-ring avatar-surface w-[68px] h-[68px] rounded-full flex items-center justify-center text-3xl overflow-hidden">
-                  <span id="tg-profile-avatar-display" class="w-full h-full flex items-center justify-center">🧑‍💻</span>
+                <div class="settings-profile-avatar-ring avatar-surface w-14 h-14 rounded-full flex items-center justify-center text-2xl overflow-hidden">
+                  <span id="tg-profile-avatar-display" class="w-full h-full flex items-center justify-center">
+                    <svg class="sf-icon w-5 h-5 pointer-events-none" aria-hidden="true"><use href="#sf-user" /></svg>
+                  </span>
                 </div>
-                <span style="border-color: var(--glass-bg);" class="w-[24px] h-[24px] rounded-full bg-[#7fd5d8] text-[#0b1617] border-2 flex items-center justify-center absolute -bottom-0.5 -left-0.5 shadow-sm">
+                <span style="border-color: var(--glass-bg);" class="w-[22px] h-[22px] rounded-full bg-[#7fd5d8] text-[#0b1617] border-2 flex items-center justify-center absolute -bottom-0.5 -left-0.5 shadow-sm">
                   <svg class="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.1">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
                     <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
@@ -1896,7 +1886,7 @@
               </button>
 
               <div class="min-w-0 flex-1 text-right">
-                <h2 id="tg-profile-name-display" class="text-base sm:text-lg font-black text-white truncate leading-snug">دوست من</h2>
+                <h2 id="tg-profile-name-display" class="text-base font-bold text-white truncate leading-snug">دوست من</h2>
                 <p id="tg-profile-bio-display" class="text-xs text-[#93a3a5] mt-0.5 truncate">تمرکز عمیق و پیشرفت روزانه</p>
               </div>
             </div>
@@ -1904,30 +1894,30 @@
             <button
               id="tg-row-profile"
               type="button"
-              class="settings-profile-edit-btn spring-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-white/[0.07] hover:bg-white/15 border border-white/10 text-[11px] font-bold text-white shrink-0 cursor-pointer"
+              class="settings-profile-edit-btn spring-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.07] hover:bg-white/15 border border-white/10 text-xs font-medium text-white shrink-0 cursor-pointer"
             >
               <span>ویرایش</span>
               <span class="text-xs text-[#93a3a5]" aria-hidden="true">‹</span>
             </button>
           </div>
 
-          <div class="settings-profile-metrics grid grid-cols-3 gap-2 pt-2.5 border-t border-white/[0.07]">
-            <div class="settings-mini-metric rounded-xl px-2.5 py-2 flex flex-col items-center justify-center text-center gap-0.5">
-              <span class="text-[10px] font-semibold text-[#93a3a5]">استریک</span>
-              <span id="settings-profile-streak" class="inline-flex items-center gap-1 text-xs font-extrabold text-amber-300 tabular-nums">۱ روز</span>
+          <div class="settings-profile-metrics grid grid-cols-3 gap-2 pt-3 border-t border-white/[0.07]">
+            <div class="settings-mini-metric rounded-lg px-2.5 py-2 flex flex-col items-center justify-center text-center gap-0.5">
+              <span class="text-[10.5px] font-medium text-[#93a3a5]">استریک</span>
+              <span id="settings-profile-streak" class="inline-flex items-center gap-1 text-xs font-semibold text-amber-300 tabular-nums">۱ روز</span>
             </div>
-            <div class="settings-mini-metric rounded-xl px-2.5 py-2 flex flex-col items-center justify-center text-center gap-0.5">
-              <span class="text-[10px] font-semibold text-[#93a3a5]">انجام امروز</span>
-              <span id="settings-profile-tasks-count" class="text-xs font-extrabold text-[#7fd5d8] tabular-nums">۰/۰</span>
+            <div class="settings-mini-metric rounded-lg px-2.5 py-2 flex flex-col items-center justify-center text-center gap-0.5">
+              <span class="text-[10.5px] font-medium text-[#93a3a5]">انجام امروز</span>
+              <span id="settings-profile-tasks-count" class="text-xs font-semibold text-[#7fd5d8] tabular-nums">۰/۰</span>
             </div>
-            <div class="settings-mini-metric rounded-xl px-2.5 py-2 flex flex-col items-center justify-center text-center gap-0.5">
-              <span class="text-[10px] font-semibold text-[#93a3a5]">تمرکز امروز</span>
-              <span id="settings-profile-focus-mins" class="text-xs font-extrabold text-white tabular-nums">۰ دقیقه</span>
+            <div class="settings-mini-metric rounded-lg px-2.5 py-2 flex flex-col items-center justify-center text-center gap-0.5">
+              <span class="text-[10.5px] font-medium text-[#93a3a5]">تمرکز امروز</span>
+              <span id="settings-profile-focus-mins" class="text-xs font-semibold text-white tabular-nums">۰ دقیقه</span>
             </div>
           </div>
         </section>
 
-        <!-- ==================== کاشی‌های بنتو دوگانه شخصی‌سازی (HyperOS 4 Studio Tiles) ==================== -->
+        <!-- ==================== کاشی‌های دوگانه شخصی‌سازی (Studio Tiles v4.0) ==================== -->
         <section class="settings-studio-bento grid grid-cols-2 gap-2.5" aria-label="شخصی‌سازی ظاهری و داینامیک آیلند">
           <button id="tg-row-appearance" type="button" data-morph-target="tg-appearance-subpage" class="settings-bento-tile liquid-surface-fast p-3.5 text-right flex flex-col justify-between gap-3 cursor-pointer">
             <div class="flex items-center justify-between gap-2 w-full">
@@ -1943,8 +1933,8 @@
               </span>
             </div>
             <div class="min-w-0">
-              <div class="text-[13.5px] font-extrabold text-white truncate">ظاهر و تم‌ها</div>
-              <div id="tg-val-appearance-summary" class="text-[11px] font-bold text-[#7fd5d8] mt-0.5 truncate">سرامیک روز • نعنایی ‹</div>
+              <div class="text-[13.5px] font-semibold text-white truncate">ظاهر و تم‌ها</div>
+              <div id="tg-val-appearance-summary" class="text-[11px] font-medium text-[#7fd5d8] mt-0.5 truncate">سرامیک · کاج ‹</div>
             </div>
           </button>
 
@@ -1962,13 +1952,13 @@
               </span>
             </div>
             <div class="min-w-0">
-              <div class="text-[13.5px] font-extrabold text-white truncate">داینامیک آیلند</div>
-              <div id="tg-val-island-summary" class="text-[11px] font-bold text-[#7fd5d8] mt-0.5 truncate">قطره‌ای ‹</div>
+              <div class="text-[13.5px] font-semibold text-white truncate">داینامیک آیلند</div>
+              <div id="tg-val-island-summary" class="text-[11px] font-medium text-[#7fd5d8] mt-0.5 truncate">قطره‌ای ‹</div>
             </div>
           </button>
         </section>
 
-        <!-- ==================== کاشی‌های کنترلی سه‌تایی سریع (هدف روزانه • مدت تمرکز • پوشه پیش‌فرض) ==================== -->
+        <!-- ==================== کاشی‌های کنترلی سه‌تایی سریع (هدف روزانه · مدت تمرکز · پوشه پیش‌فرض) ==================== -->
         <section class="settings-quick-trio grid grid-cols-3 gap-2" aria-label="تنظیمات سریع روزانه">
           <button id="tg-row-daily-goal" type="button" class="settings-bento-tile settings-quick-chip liquid-surface-fast p-3 text-right flex flex-col items-start justify-between gap-2 cursor-pointer">
             <span class="tg-icon-circle bg-[#10b981]">
@@ -1977,8 +1967,8 @@
               </svg>
             </span>
             <div class="min-w-0">
-              <div class="text-[10.5px] font-semibold text-[#93a3a5] truncate">هدف روزانه</div>
-              <div id="tg-val-daily-goal" class="text-xs font-extrabold text-white mt-0.5 truncate">۵ کار</div>
+              <div class="text-[10.5px] font-medium text-[#93a3a5] truncate">هدف روزانه</div>
+              <div id="tg-val-daily-goal" class="text-xs font-semibold text-white mt-0.5 truncate tabular-nums">۵ کار</div>
             </div>
           </button>
 
@@ -1989,7 +1979,7 @@
               </svg>
             </span>
             <div class="min-w-0">
-              <div class="text-[10.5px] font-semibold text-[#93a3a5] truncate">تایمر تمرکز</div>
+              <div class="text-[10.5px] font-medium text-[#93a3a5] truncate">تایمر تمرکز</div>
               <div id="tg-val-focus-duration" class="text-xs font-semibold text-white mt-0.5 truncate tabular-nums">۲۵ دقیقه</div>
             </div>
           </button>
@@ -2001,7 +1991,7 @@
               </svg>
             </span>
             <div class="min-w-0">
-              <div class="text-[10.5px] font-semibold text-[#93a3a5] truncate">پوشه پیش‌فرض</div>
+              <div class="text-[10.5px] font-medium text-[#93a3a5] truncate">پوشه پیش‌فرض</div>
               <div id="tg-val-default-category" class="text-xs font-semibold text-white mt-0.5 truncate">شخصی</div>
             </div>
           </button>
@@ -2009,7 +1999,7 @@
 
         <!-- ==================== گروه ۱: اعلان‌ها و یادآورها ==================== -->
         <div class="settings-group-block flex flex-col gap-1.5">
-          <span class="settings-group-label text-[11px] font-bold text-[#7fd5d8] px-2">اعلان‌ها و یادآورها</span>
+          <span class="settings-group-label text-[11px] font-medium text-[#93a3a5] px-1">اعلان‌ها و یادآورها</span>
           <div class="settings-group-card liquid-surface-fast rounded-2xl overflow-hidden divide-y divide-white/[0.07]">
             <button id="tg-row-notif-permission" type="button" class="tg-settings-row">
               <div class="flex items-center gap-3 min-w-0">
@@ -2019,11 +2009,11 @@
                   </svg>
                 </span>
                 <div class="min-w-0">
-                  <div class="text-sm font-semibold text-white">مجوز اعلان‌های سیستم</div>
+                  <div class="text-[13.5px] font-medium text-white">مجوز اعلان‌های سیستم</div>
                   <div id="tg-notif-permission-subtext" class="text-[11px] text-[#93a3a5] truncate">نمایش نوتیفیکیشن یادآور کارها و پایان تمرکز</div>
                 </div>
               </div>
-              <span id="tg-val-notif-permission" class="text-xs font-bold text-[#7fd5d8] shrink-0">بررسی...</span>
+              <span id="tg-val-notif-permission" class="text-xs font-medium text-[#7fd5d8] shrink-0">بررسی...</span>
             </button>
 
             <div id="tg-row-daily-reminder" class="tg-settings-row">
@@ -2034,7 +2024,7 @@
                   </svg>
                 </span>
                 <div class="min-w-0">
-                  <div class="text-sm font-semibold text-white">یادآور هوشمند حفظ استریک</div>
+                  <div class="text-[13.5px] font-medium text-white">یادآور هوشمند حفظ استریک</div>
                   <div id="tg-daily-reminder-subtext" class="text-[11px] text-[#93a3a5] truncate">یادآوری روزانه اگر کار انجام‌نشده باقی مانده باشد</div>
                 </div>
               </div>
@@ -2044,7 +2034,7 @@
                   type="time"
                   value="21:00"
                   aria-label="ساعت یادآور روزانه"
-                  class="ltr font-mono text-xs font-extrabold text-[#7fd5d8] bg-white/10 border border-white/10 rounded-full px-2.5 py-1 outline-none cursor-pointer"
+                  class="ltr font-mono text-xs font-semibold text-[#7fd5d8] bg-white/10 border border-white/10 rounded-lg px-2.5 py-1 outline-none cursor-pointer"
                 />
                 <span id="tg-switch-daily-reminder" class="tg-switch"><span class="tg-switch-knob block"></span></span>
               </div>
@@ -2058,11 +2048,11 @@
                   </svg>
                 </span>
                 <div class="min-w-0">
-                  <div class="text-sm font-semibold text-white">آلارم دقیق در حالت قفل گوشی</div>
+                  <div class="text-[13.5px] font-medium text-white">آلارم دقیق در حالت قفل گوشی</div>
                   <div class="text-[11px] text-[#93a3a5] truncate">ارسال به‌موقع یادآور حتی هنگام بسته بودن برنامه</div>
                 </div>
               </div>
-              <span id="tg-val-exact-alarm" class="text-xs font-bold text-[#7fd5d8] shrink-0">دقیق ✓</span>
+              <span id="tg-val-exact-alarm" class="text-xs font-medium text-[#7fd5d8] shrink-0">دقیق ✓</span>
             </button>
 
             <button id="tg-row-test-notif" type="button" class="tg-settings-row">
@@ -2073,18 +2063,18 @@
                   </svg>
                 </span>
                 <div class="min-w-0">
-                  <div class="text-sm font-semibold text-white">تست فوری نوتیفیکیشن</div>
+                  <div class="text-[13.5px] font-medium text-white">تست فوری نوتیفیکیشن</div>
                   <div class="text-[11px] text-[#93a3a5] truncate">ارسال یک اعلان آزمایشی روی نوار اعلان گوشی</div>
                 </div>
               </div>
-              <span class="text-xs font-bold text-[#7fd5d8] shrink-0">ارسال تست ‹</span>
+              <span class="text-xs font-medium text-[#7fd5d8] shrink-0">ارسال تست ‹</span>
             </button>
           </div>
         </div>
 
         <!-- ==================== گروه ۲: رفتار هوشمند، پوشه‌ها و حریم خصوصی ==================== -->
         <div class="settings-group-block flex flex-col gap-1.5">
-          <span class="settings-group-label text-[11px] font-bold text-[#7fd5d8] px-2">رفتار هوشمند، پوشه‌ها و صدا</span>
+          <span class="settings-group-label text-[11px] font-medium text-[#93a3a5] px-1">رفتار هوشمند، پوشه‌ها و صدا</span>
           <div class="settings-group-card liquid-surface-fast rounded-2xl overflow-hidden divide-y divide-white/[0.07]">
             <button id="tg-row-manage-folders" type="button" class="tg-settings-row">
               <div class="flex items-center gap-3 min-w-0">
@@ -2094,11 +2084,11 @@
                   </svg>
                 </span>
                 <div class="min-w-0">
-                  <div class="text-sm font-semibold text-white">پوشه‌های سفارشی</div>
-                  <div class="text-[11px] text-[#93a3a5] truncate">ساخت و مدیریت دسته‌بندی‌های دلخواه با ایموجی</div>
+                  <div class="text-[13.5px] font-medium text-white">پوشه‌های سفارشی</div>
+                  <div class="text-[11px] text-[#93a3a5] truncate">ساخت و مدیریت دسته‌بندی‌های دلخواه</div>
                 </div>
               </div>
-              <span id="tg-val-folders-count" class="text-xs font-semibold text-[#7fd5d8] shrink-0">۴ پوشه ‹</span>
+              <span id="tg-val-folders-count" class="text-xs font-medium text-[#7fd5d8] shrink-0">۴ پوشه ‹</span>
             </button>
 
             <button id="tg-row-autosort" type="button" class="tg-settings-row">
@@ -2109,7 +2099,7 @@
                   </svg>
                 </span>
                 <div class="min-w-0">
-                  <div class="text-sm font-semibold text-white">انتقال انجام‌شده‌ها به پایین</div>
+                  <div class="text-[13.5px] font-medium text-white">انتقال انجام‌شده‌ها به پایین</div>
                   <div class="text-[11px] text-[#93a3a5] truncate">مرتب‌سازی خودکار کارهای تکمیل‌شده</div>
                 </div>
               </div>
@@ -2124,7 +2114,7 @@
                   </svg>
                 </span>
                 <div class="min-w-0">
-                  <div class="text-sm font-medium text-white">حالت حریم خصوصی</div>
+                  <div class="text-[13.5px] font-medium text-white">حالت حریم خصوصی</div>
                   <div class="text-[11px] text-[#93a3a5] truncate">تار کردن متن کارها و یادداشت‌ها در مکان‌های عمومی</div>
                 </div>
               </div>
@@ -2139,7 +2129,7 @@
                   </svg>
                 </span>
                 <div class="min-w-0">
-                  <div class="text-sm font-semibold text-white">جلوه‌های صوتی و بازخورد لمسی</div>
+                  <div class="text-[13.5px] font-medium text-white">جلوه‌های صوتی و بازخورد لمسی</div>
                   <div class="text-[11px] text-[#93a3a5] truncate">صدای تیک و ویبره هنگام انجام کارها</div>
                 </div>
               </div>
@@ -2150,7 +2140,7 @@
 
         <!-- ==================== گروه ۳: داده‌ها، پشتیبان و بروزرسانی ==================== -->
         <div class="settings-group-block flex flex-col gap-1.5">
-          <span class="settings-group-label text-[11px] font-bold text-[#7fd5d8] px-2">حافظه، پشتیبان و نسخه برنامه</span>
+          <span class="settings-group-label text-[11px] font-medium text-[#93a3a5] px-1">حافظه، پشتیبان و نسخه برنامه</span>
           <div class="settings-group-card liquid-surface-fast rounded-2xl overflow-hidden divide-y divide-white/[0.07]">
             <button id="tg-row-storage" type="button" class="tg-settings-row">
               <div class="flex items-center gap-3 min-w-0">
@@ -2160,11 +2150,11 @@
                   </svg>
                 </span>
                 <div class="min-w-0">
-                  <div class="text-sm font-semibold text-white">حافظه، پشتیبان و انتقال آفلاین</div>
+                  <div class="text-[13.5px] font-medium text-white">حافظه، پشتیبان و انتقال آفلاین</div>
                   <div class="text-[11px] text-[#93a3a5] truncate">خروجی JSON یا انتقال به دستگاه دیگر</div>
                 </div>
               </div>
-              <span id="tg-val-storage-size" class="ltr font-mono text-[11px] font-semibold text-[#7fd5d8] shrink-0">2 KB ‹</span>
+              <span id="tg-val-storage-size" class="text-[11px] font-medium text-[#7fd5d8] tabular-nums shrink-0">۲ کیلوبایت ‹</span>
             </button>
 
             <button id="tg-row-cleanup" type="button" class="tg-settings-row">
@@ -2175,7 +2165,7 @@
                   </svg>
                 </span>
                 <div class="min-w-0">
-                  <div class="text-sm font-semibold text-white">پاک‌سازی و بازنشانی داده‌ها</div>
+                  <div class="text-[13.5px] font-medium text-white">پاک‌سازی و بازنشانی داده‌ها</div>
                   <div class="text-[11px] text-[#93a3a5] truncate">حذف کارهای تکمیل‌شده یا بازگردانی نمونه</div>
                 </div>
               </div>
@@ -2190,17 +2180,17 @@
                   </svg>
                 </span>
                 <div class="min-w-0">
-                  <div class="text-sm font-semibold text-white">نسخه برنامه و بررسی بروزرسانی</div>
-                  <div id="tg-app-update-subtext" class="text-[11px] text-[#93a3a5] truncate">نسخه فعلی v3.3.0 • بررسی وضعیت آپدیت</div>
+                  <div class="text-[13.5px] font-medium text-white">نسخه برنامه و بررسی بروزرسانی</div>
+                  <div id="tg-app-update-subtext" class="text-[11px] text-[#93a3a5] truncate">نسخه فعلی v4.0.0 · بررسی وضعیت آپدیت</div>
                 </div>
               </div>
-              <span id="tg-val-app-update" class="ltr font-mono text-xs font-bold text-[#7fd5d8] shrink-0">v3.3.0 ✓</span>
+              <span id="tg-val-app-update" class="ltr font-mono text-xs font-medium text-[#7fd5d8] shrink-0">v4.0.0 ✓</span>
             </button>
           </div>
         </div>
 
         <p class="text-center text-[11px] text-[#7d8e90] pt-1">
-          Daily Flow · نسخه ۳.۳.۰
+          Daily Flow · نسخه ۴.۰.۰
         </p>
       </div>
 
@@ -2535,32 +2525,32 @@
       </div>
 
       <!-- ==================== زیرصفحه اختصاصی شخصی‌سازی و تست زنده داینامیک آیلند ==================== -->
-      <div id="tg-island-subpage" data-morph-subpage="island" class="settings-subpage-shell hidden flex-col gap-4">
+      <div id="tg-island-subpage" data-morph-subpage="island" class="settings-subpage-shell hidden flex-col gap-3.5">
         <div class="settings-subpage-header flex items-center justify-between gap-2">
           <button
             id="tg-island-back-btn"
             type="button"
-            class="spring-btn lg-lens-pill flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-bold text-white cursor-pointer"
+            class="spring-btn lg-lens-pill flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-white cursor-pointer"
           >
             <svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-arrow-right" /></svg>
             <span>بازگشت</span>
           </button>
-          <h2 class="text-sm font-extrabold text-white">تنظیمات داینامیک آیلند</h2>
+          <h2 class="text-sm font-bold text-white">تنظیمات داینامیک آیلند</h2>
           <span class="w-16"></span>
         </div>
 
         <div class="liquid-surface-fast rounded-2xl p-4 flex flex-col gap-3">
           <div class="flex items-center justify-between gap-3">
             <div class="min-w-0">
-              <div class="text-xs font-extrabold text-white">تست زنده داینامیک آیلند</div>
+              <div class="text-xs font-semibold text-white">تست زنده داینامیک آیلند</div>
               <p class="text-[11px] text-[#93a3a5] mt-0.5 leading-relaxed">
-                یک چرخه واقعی جدا شدن و بازگشت را همین الان بالای صفحه ببین
+                یک چرخه واقعی جدا شدن و بازگشت را بالای صفحه ببین
               </p>
             </div>
             <button
               id="tg-island-demo-btn"
               type="button"
-              class="spring-btn px-3.5 py-2 rounded-full bg-[#7fd5d8] text-[#0b1617] text-xs font-extrabold shrink-0 cursor-pointer"
+              class="spring-btn px-3.5 py-2 rounded-xl bg-[#7fd5d8] text-[#0b1617] text-xs font-semibold shrink-0 cursor-pointer"
             >
               تست زنده
             </button>
@@ -2575,8 +2565,8 @@
 
         <div class="liquid-surface-fast rounded-2xl p-4 flex flex-col gap-3">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-[#7fd5d8]">سبک جداسازی کپسول دوم</span>
-            <span class="text-[10px] text-[#93a3a5]">تایمر و صدای محیطی</span>
+            <span class="text-xs font-semibold text-white">سبک جداسازی کپسول دوم</span>
+            <span class="text-[11px] text-[#93a3a5]">تایمر و صدای محیطی</span>
           </div>
 
           <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="سبک جداسازی داینامیک آیلند">
@@ -2585,16 +2575,16 @@
               data-island-sep="teardrop"
               aria-checked="true"
               role="radio"
-              class="island-sep-card-btn is-selected spring-btn rounded-2xl p-2.5 border border-white/10 flex flex-col items-center gap-2 cursor-pointer"
+              class="island-sep-card-btn is-selected spring-btn rounded-xl p-2.5 border border-white/10 flex flex-col items-center gap-2 cursor-pointer"
             >
-              <span class="island-sep-preview-box w-full h-11 rounded-xl flex items-center justify-center">
+              <span class="island-sep-preview-box w-full h-11 rounded-lg flex items-center justify-center">
                 <svg class="w-14 h-7 overflow-visible" viewBox="0 0 64 28" fill="none" aria-hidden="true">
                   <path d="M22 7H50C53.866 7 57 10.134 57 14C57 17.866 53.866 21 50 21H22C19.2 21 17.6 17.8 14.5 17.8C11.4 17.8 10.5 20.5 7.5 20.5C4.462 20.5 2 17.59 2 14C2 10.41 4.462 7.5 7.5 7.5C10.5 7.5 11.4 10.2 14.5 10.2C17.6 10.2 19.2 7 22 7Z" fill="currentColor" fill-opacity="0.92" />
                   <circle cx="8" cy="14" r="2.2" fill="var(--mint-accent)" />
                 </svg>
               </span>
               <span class="flex flex-col items-center leading-tight">
-                <span class="text-xs font-extrabold text-white">قطره‌ای</span>
+                <span class="text-xs font-semibold text-white">قطره‌ای</span>
                 <span class="ltr font-mono text-[9.5px] text-[#93a3a5] mt-0.5">Teardrop</span>
               </span>
             </button>
@@ -2604,9 +2594,9 @@
               data-island-sep="pop"
               aria-checked="false"
               role="radio"
-              class="island-sep-card-btn spring-btn rounded-2xl p-2.5 border border-white/10 flex flex-col items-center gap-2 cursor-pointer"
+              class="island-sep-card-btn spring-btn rounded-xl p-2.5 border border-white/10 flex flex-col items-center gap-2 cursor-pointer"
             >
-              <span class="island-sep-preview-box w-full h-11 rounded-xl flex items-center justify-center">
+              <span class="island-sep-preview-box w-full h-11 rounded-lg flex items-center justify-center">
                 <svg class="w-14 h-7 overflow-visible" viewBox="0 0 64 28" fill="none" aria-hidden="true">
                   <rect x="24" y="7" width="34" height="14" rx="7" fill="currentColor" fill-opacity="0.92" />
                   <circle cx="11" cy="14" r="6.5" fill="currentColor" fill-opacity="0.92" />
@@ -2614,7 +2604,7 @@
                 </svg>
               </span>
               <span class="flex flex-col items-center leading-tight">
-                <span class="text-xs font-extrabold text-white">جهشی</span>
+                <span class="text-xs font-semibold text-white">جهشی</span>
                 <span class="ltr font-mono text-[9.5px] text-[#93a3a5] mt-0.5">Pop</span>
               </span>
             </button>
@@ -2624,9 +2614,9 @@
               data-island-sep="slide"
               aria-checked="false"
               role="radio"
-              class="island-sep-card-btn spring-btn rounded-2xl p-2.5 border border-white/10 flex flex-col items-center gap-2 cursor-pointer"
+              class="island-sep-card-btn spring-btn rounded-xl p-2.5 border border-white/10 flex flex-col items-center gap-2 cursor-pointer"
             >
-              <span class="island-sep-preview-box w-full h-11 rounded-xl flex items-center justify-center">
+              <span class="island-sep-preview-box w-full h-11 rounded-lg flex items-center justify-center">
                 <svg class="w-14 h-7 overflow-visible" viewBox="0 0 64 28" fill="none" aria-hidden="true">
                   <rect x="24" y="7" width="34" height="14" rx="7" fill="currentColor" fill-opacity="0.92" />
                   <circle cx="10" cy="14" r="6.5" fill="currentColor" fill-opacity="0.92" />
@@ -2634,7 +2624,7 @@
                 </svg>
               </span>
               <span class="flex flex-col items-center leading-tight">
-                <span class="text-xs font-extrabold text-white">لغزشی</span>
+                <span class="text-xs font-semibold text-white">لغزشی</span>
                 <span class="ltr font-mono text-[9.5px] text-[#93a3a5] mt-0.5">Slide</span>
               </span>
             </button>
@@ -2655,7 +2645,7 @@
                 </svg>
               </span>
               <div class="min-w-0">
-                <div class="text-sm font-semibold text-white">حلقه پیشرفت پیرامون دایره</div>
+                <div class="text-[13.5px] font-medium text-white">حلقه پیشرفت پیرامون دایره</div>
                 <div class="text-[11px] text-[#93a3a5] truncate">نمایش حلقه پیشرفت زنده دور کپسول تایمر و صدا</div>
               </div>
             </div>
@@ -2670,7 +2660,7 @@
                 </svg>
               </span>
               <div class="min-w-0">
-                <div class="text-sm font-semibold text-white">بلور نرم محتوا حین تغییر شکل</div>
+                <div class="text-[13.5px] font-medium text-white">بلور نرم محتوا حین تغییر شکل</div>
                 <div class="text-[11px] text-[#93a3a5] truncate">محو و واضح شدن لطیف متن هنگام تغییر وضعیت آیلند</div>
               </div>
             </div>
@@ -2685,7 +2675,7 @@
                 </svg>
               </span>
               <div class="min-w-0">
-                <div class="text-sm font-semibold text-white">لرزش لمسی تغییر شکل</div>
+                <div class="text-[13.5px] font-medium text-white">لرزش لمسی تغییر شکل</div>
                 <div class="text-[11px] text-[#93a3a5] truncate">ویبره ظریف هنگام جدا شدن، قطع و باز شدن آیلند</div>
               </div>
             </div>
@@ -3223,10 +3213,9 @@
     </div>
   </div>
 
-  <!-- ==================== شیت کرکره‌ای دوحالته ایجاد کار (Telegram iOS + iOS 27 Glass) ==================== -->
+  <!-- ==================== شیت کرکره‌ای دوحالته ایجاد کار (Composer v4.0) ==================== -->
   <div id="task-composer-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center">
     <div id="composer-shutter-sheet" class="liquid-glass sheet-animate rounded-3xl w-full max-w-md flex flex-col">
-      <div id="composer-specular-sweep" aria-hidden="true"></div>
       <div id="composer-grabber-zone" data-composer-drag-zone class="pt-2 pb-0.5 cursor-grab active:cursor-grabbing touch-none flex flex-col items-center shrink-0">
         <div class="w-9 h-1 rounded-full bg-slate-400/40"></div>
       </div>
@@ -3238,19 +3227,19 @@
           aria-label="بستن یا کوچک کردن"
           class="spring-btn icon-circle-btn w-[34px] h-[34px] rounded-full composer-glass-capsule text-white shrink-0 cursor-pointer"
         >
-          <svg width="15" height="15" class="icon-close w-3.5 h-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+          <svg width="15" height="15" class="icon-close w-3.5 h-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
           </svg>
-          <svg width="16" height="16" class="icon-chevron w-4 h-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
+          <svg width="16" height="16" class="icon-chevron w-4 h-4 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
           </svg>
         </button>
 
         <div id="composer-title-stack" class="flex flex-col items-center justify-center min-w-0 flex-1 px-1">
-          <span class="text-[15px] font-extrabold text-white leading-tight">کار جدید</span>
-          <div id="composer-subtitle-meta" class="flex items-center gap-1 text-[11px] font-medium text-[#8E8E93] mt-0.5 truncate max-w-full">
+          <span class="text-[15px] font-semibold text-white leading-tight">کار جدید</span>
+          <div id="composer-subtitle-meta" class="flex items-center gap-1.5 text-[11px] font-medium text-[#8E8E93] mt-0.5 truncate max-w-full">
             <span id="composer-fs-day-tag" class="whitespace-nowrap">امروز</span>
-            <span aria-hidden="true">•</span>
+            <span aria-hidden="true">·</span>
             <span id="composer-fs-folder-tag" class="composer-fs-folder-pill truncate">شخصی</span>
           </div>
         </div>
@@ -3260,9 +3249,9 @@
           type="submit"
           form="task-composer-form"
           disabled
-          class="composer-submit-pill spring-btn text-xs font-extrabold shrink-0 cursor-pointer"
+          class="composer-submit-pill spring-btn text-xs font-semibold shrink-0 cursor-pointer"
         >
-          <svg width="13" height="13" class="w-3.5 h-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.8">
+          <svg width="13" height="13" class="w-3.5 h-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
           </svg>
           <span>ایجاد</span>
@@ -3272,48 +3261,48 @@
       <div id="composer-scroll-body" class="relative flex-1 overflow-y-auto px-4 pt-1">
         <div id="composer-header-fade-scrim" aria-hidden="true"></div>
         <form id="task-composer-form" action="javascript:void(0)" class="flex flex-col gap-4">
-          <div class="rounded-2xl bg-[#12191b]/90 border border-white/10 overflow-hidden">
-            <div class="px-4 pt-2.5 pb-1.5">
+          <div class="composer-group-card rounded-2xl bg-[#12191b]/90 border border-white/10 overflow-hidden">
+            <div class="px-4 pt-3 pb-2">
               <input
                 id="composer-title-input"
                 type="text"
                 dir="auto"
                 maxlength="140"
-                placeholder="عنوان کار (مثلاً: برنامه ورزش امروز)..."
-                class="w-full bg-transparent py-1.5 text-sm font-bold text-white placeholder-[#8E8E93] outline-none"
+                placeholder="عنوان کار"
+                class="w-full bg-transparent py-1 text-sm font-semibold text-white placeholder-[#8E8E93] outline-none"
               />
             </div>
 
-            <div class="border-t border-white/[0.08] mr-4"></div>
+            <div class="composer-hairline-divider mx-4"></div>
 
-            <div class="px-4 py-2 flex items-center gap-2">
+            <div class="px-4 py-2.5 flex items-center gap-2">
               <input
                 id="composer-desc-input"
                 type="text"
                 dir="auto"
                 maxlength="180"
-                placeholder="توضیحات کوتاه (اختیاری)..."
+                placeholder="توضیحات کوتاه"
                 class="w-full bg-transparent py-1 text-xs text-slate-200 placeholder-[#8E8E93] outline-none"
               />
               <span class="text-[#8E8E93] shrink-0 inline-flex items-center"><svg class="sf-icon w-4 h-4 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-doc-text" /></svg></span>
             </div>
 
-            <div class="border-t border-white/[0.08] mr-4"></div>
+            <div class="composer-hairline-divider mx-4"></div>
 
-            <div class="px-4 py-2 flex items-center justify-between gap-2 bg-white/[0.02]">
-              <span class="text-[11px] text-[#8E8E93] shrink-0">تشخیص هوشمند رشد:</span>
-              <div id="composer-smart-detect-badges" class="flex items-center gap-1 flex-wrap justify-end">
-                <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#7fd5d8]/15 text-[#7fd5d8]"><svg class="sf-icon w-3 h-3 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-shield" /></svg><span>انضباط</span></span>
+            <div class="composer-detect-row px-4 py-2.5 flex items-center justify-between gap-2">
+              <span class="text-[11px] font-medium text-[#8E8E93] shrink-0">بُعد رشد:</span>
+              <div id="composer-smart-detect-badges" class="flex items-center gap-1.5 flex-wrap justify-end">
+                <span class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-lg bg-[#7fd5d8]/15 text-[#7fd5d8]"><svg class="sf-icon w-3 h-3 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-shield" /></svg><span>انضباط</span></span>
               </div>
             </div>
           </div>
 
           <div class="flex flex-col gap-1.5">
-            <div class="flex items-center justify-between px-2">
-              <span class="composer-section-label">زیرکارها (ریزکارها)</span>
-              <span id="composer-subtasks-badge" class="text-[11px] font-medium text-[#8E8E93]">۰ مورد</span>
+            <div class="flex items-center justify-between px-1">
+              <span class="composer-section-label">زیرکارها</span>
+              <span id="composer-subtasks-badge" class="text-[11px] font-medium text-[#8E8E93] tabular-nums">۰ مورد</span>
             </div>
-            <div class="rounded-2xl bg-[#12191b]/90 border border-white/10 overflow-hidden">
+            <div class="composer-group-card rounded-2xl bg-[#12191b]/90 border border-white/10 overflow-hidden">
               <div id="composer-subtasks-list" class="divide-y divide-white/[0.07]"></div>
 
               <button
@@ -3321,23 +3310,23 @@
                 type="button"
                 class="w-full flex items-center gap-3 px-4 py-3 text-right hover:bg-white/[0.04] transition-colors cursor-pointer"
               >
-                <span class="w-[26px] h-[26px] rounded-full bg-[#7fd5d8] text-[#0b1617] flex items-center justify-center shrink-0">
-                  <svg width="14" height="14" class="w-3.5 h-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.8">
+                <span class="composer-add-sub-icon w-6 h-6 rounded-lg bg-[#7fd5d8] text-[#0b1617] flex items-center justify-center shrink-0">
+                  <svg width="13" height="13" class="w-3.5 h-3.5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.6">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                   </svg>
                 </span>
-                <span class="text-xs font-bold text-[#7fd5d8]">افزودن زیرکار...</span>
+                <span class="text-xs font-semibold text-[#7fd5d8]">افزودن زیرکار</span>
               </button>
             </div>
-            <p id="composer-remaining-hint" class="text-[11px] text-[#8E8E93] px-2">
-              می‌توانی تا ۱۲ زیرکار اضافه کنی (مثلاً انواع تمرین‌های ورزشی).
+            <p id="composer-remaining-hint" class="text-[11px] text-[#8E8E93] px-1">
+              تا ۱۲ زیرکار می‌توانید اضافه کنید.
             </p>
           </div>
 
           <div class="flex flex-col gap-1.5">
-            <span class="composer-section-label px-2">تنظیمات کار</span>
-            <div class="rounded-2xl bg-[#12191b]/90 border border-white/10 overflow-hidden divide-y divide-white/[0.07]">
-              <!-- انتخاب‌گر جیوه‌ای روز اجرا: دیروز | امروز | فردا -->
+            <span class="composer-section-label px-1">تنظیمات کار</span>
+            <div class="composer-group-card rounded-2xl bg-[#12191b]/90 border border-white/10 overflow-hidden divide-y divide-white/[0.07]">
+              <!-- انتخاب‌گر روز اجرا -->
               <div id="composer-day-row" class="tg-settings-row cursor-default transition-opacity duration-200">
                 <div class="flex items-center gap-3 min-w-0">
                   <span class="tg-icon-circle bg-[#14b8a6]">
@@ -3346,18 +3335,18 @@
                     </svg>
                   </span>
                   <div class="min-w-0">
-                    <div class="text-[13px] font-semibold text-white">روز برنامه</div>
+                    <div class="text-[13px] font-medium text-white">روز برنامه</div>
                     <div id="composer-day-subtext" class="text-[11px] text-[#8E8E93] truncate">فقط در همان روز نمایش داده می‌شود</div>
                   </div>
                 </div>
 
-                <div id="composer-day-pill-group" data-liquid-scrub-bar class="relative grid grid-cols-3 bg-white/[0.06] p-1 rounded-full shrink-0" role="group" aria-label="انتخاب روز کار">
+                <div id="composer-day-pill-group" data-liquid-scrub-bar class="composer-day-seg relative grid grid-cols-3 bg-white/[0.06] p-1 rounded-xl shrink-0" role="group" aria-label="انتخاب روز کار">
                   <div id="composer-day-indicator" class="liquid-seg-indicator" style="top: 4px; bottom: 4px; right: 4px; width: calc((100% - 8px) / 3); transform: translate3d(-100%, 0, 0);">
                     <span id="composer-day-indicator-blob" class="liquid-seg-blob"></span>
                   </div>
-                  <button type="button" data-composer-day="yesterday" class="composer-day-chip liquid-seg-btn spring-btn text-[11px] font-bold px-2.5 py-1 rounded-full text-slate-300 cursor-pointer">دیروز</button>
-                  <button type="button" data-composer-day="today" class="composer-day-chip liquid-seg-btn is-active spring-btn text-[11px] font-extrabold px-2.5 py-1 rounded-full text-[#0b1617] cursor-pointer">امروز</button>
-                  <button type="button" data-composer-day="tomorrow" class="composer-day-chip liquid-seg-btn spring-btn text-[11px] font-bold px-2.5 py-1 rounded-full text-slate-300 cursor-pointer">فردا</button>
+                  <button type="button" data-composer-day="yesterday" class="composer-day-chip liquid-seg-btn spring-btn text-[11px] font-medium px-2.5 py-1 rounded-lg text-slate-300 cursor-pointer">دیروز</button>
+                  <button type="button" data-composer-day="today" class="composer-day-chip liquid-seg-btn is-active spring-btn text-[11px] font-semibold px-2.5 py-1 rounded-lg text-[#0b1617] cursor-pointer">امروز</button>
+                  <button type="button" data-composer-day="tomorrow" class="composer-day-chip liquid-seg-btn spring-btn text-[11px] font-medium px-2.5 py-1 rounded-lg text-slate-300 cursor-pointer">فردا</button>
                 </div>
               </div>
 
@@ -3369,11 +3358,11 @@
                     </svg>
                   </span>
                   <div class="min-w-0">
-                    <div class="text-[13px] font-semibold text-white">پوشه دسته‌بندی</div>
+                    <div class="text-[13px] font-medium text-white">پوشه دسته‌بندی</div>
                     <div class="text-[11px] text-[#8E8E93] truncate">برای تغییر پوشه لمس کن</div>
                   </div>
                 </div>
-                <span id="composer-val-category" class="text-xs font-semibold text-[#7fd5d8] shrink-0">شخصی</span>
+                <span id="composer-val-category" class="text-xs font-medium text-[#7fd5d8] shrink-0">شخصی</span>
               </button>
 
               <button id="composer-row-autocomplete" type="button" class="tg-settings-row">
@@ -3384,7 +3373,7 @@
                     </svg>
                   </span>
                   <div class="min-w-0">
-                    <div class="text-[13px] font-semibold text-white">تکمیل خودکار کار</div>
+                    <div class="text-[13px] font-medium text-white">تکمیل خودکار کار</div>
                     <div class="text-[11px] text-[#8E8E93] truncate">با انجام همه زیرکارها، کار اصلی تیک بخورد</div>
                   </div>
                 </div>
@@ -3399,7 +3388,7 @@
                     </svg>
                   </span>
                   <div class="min-w-0">
-                    <div class="text-[13px] font-semibold text-white">وضعیت فوری</div>
+                    <div class="text-[13px] font-medium text-white">وضعیت فوری</div>
                     <div class="text-[11px] text-[#8E8E93] truncate">نمایش برجسته در فیلتر کارهای فوری</div>
                   </div>
                 </div>
@@ -3414,8 +3403,8 @@
                     </svg>
                   </span>
                   <div class="min-w-0">
-                    <div class="text-[13px] font-semibold text-white">تکرار روزانه (عادت)</div>
-                    <div class="text-[11px] text-[#8E8E93] truncate">تکرار خودکار در هر روز جدید با حفظ سابقه دیروز</div>
+                    <div class="text-[13px] font-medium text-white">تکرار روزانه (عادت)</div>
+                    <div class="text-[11px] text-[#8E8E93] truncate">تکرار خودکار در هر روز با حفظ سابقه</div>
                   </div>
                 </div>
                 <span id="composer-switch-habit" class="tg-switch"><span class="tg-switch-knob block"></span></span>
@@ -3429,8 +3418,8 @@
                     </svg>
                   </span>
                   <div class="min-w-0">
-                    <div class="text-[13px] font-semibold text-white">ساعت یادآور</div>
-                    <div id="composer-reminder-subtext" class="text-[11px] text-[#8E8E93] truncate">اختیاری • ارسال اعلان سر ساعت مشخص</div>
+                    <div class="text-[13px] font-medium text-white">ساعت یادآور</div>
+                    <div id="composer-reminder-subtext" class="text-[11px] text-[#8E8E93] truncate">اختیاری · ارسال اعلان سر ساعت مشخص</div>
                   </div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
@@ -3438,7 +3427,7 @@
                     id="composer-reminder-time-input"
                     type="time"
                     aria-label="ساعت یادآور کار جدید"
-                    class="ltr font-mono text-xs font-extrabold text-[#7fd5d8] bg-white/10 border border-white/10 rounded-full px-2.5 py-1 outline-none cursor-pointer"
+                    class="ltr font-mono text-xs font-semibold text-[#7fd5d8] bg-white/10 border border-white/10 rounded-lg px-2.5 py-1 outline-none cursor-pointer"
                   />
                   <button
                     id="composer-clear-reminder-btn"
@@ -3446,7 +3435,7 @@
                     aria-label="حذف ساعت یادآور"
                     class="hidden spring-btn icon-circle-btn w-6 h-6 rounded-full bg-rose-500/15 text-rose-300 cursor-pointer"
                   >
-                    <svg width="12" height="12" class="w-3 h-3 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <svg width="12" height="12" class="w-3 h-3 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                     </svg>
                   </button>
@@ -3497,8 +3486,8 @@
       </div>
 
       <div class="flex flex-col items-center gap-1">
-        <span id="update-overlay-version" class="ltr font-mono text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#7fd5d8]/20 text-[#7fd5d8]">
-          v3.3.0
+        <span id="update-overlay-version" class="ltr font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-lg bg-[#7fd5d8]/20 text-[#7fd5d8]">
+          v4.0.0
         </span>
         <h2 id="update-overlay-title" class="text-base font-extrabold text-white mt-1">
           در حال آماده‌سازی بروزرسانی...
@@ -3513,7 +3502,7 @@
       <div class="w-full flex flex-col gap-1.5">
         <div class="flex items-center justify-between text-[11px]">
           <span id="update-overlay-step-label" class="text-[#93a3a5] font-semibold">در حال نصب تغییرات...</span>
-          <span id="update-overlay-percent" class="ltr font-mono font-extrabold text-[#7fd5d8]">0%</span>
+          <span id="update-overlay-percent" class="font-semibold text-[#7fd5d8] tabular-nums">۰٪</span>
         </div>
         <div class="liquid-bar-track h-2.5 w-full">
           <div id="update-overlay-progress-fill" class="liquid-bar-fill" style="transform: scaleX(0)"></div>
@@ -3538,7 +3527,7 @@
           if (titleEl) titleEl.textContent = 'در حال اعمال تغییرات...';
           if (statusEl) statusEl.textContent = 'نهایی‌سازی رابط کاربری نسخه جدید';
           if (fillEl) fillEl.style.transform = 'scaleX(0.85)';
-          if (pctEl) pctEl.textContent = '85%';
+          if (pctEl) pctEl.textContent = '۸۵٪';
         }
       } catch (e) {}
     })();

@@ -1,7 +1,7 @@
 'use strict';
 
-/* ==================== Daily Flow Glass Studio — Atomic Offline Service Worker ==================== */
-const SW_VERSION = '3.3.3';
+/* ==================== Daily Flow Glass Studio — Atomic Offline Service Worker (v4.0.0) ==================== */
+const SW_VERSION = '4.0.0';
 const CORE_CACHE = `daily-flow-core-v${SW_VERSION}`;
 const RUNTIME_CACHE = `daily-flow-runtime-v${SW_VERSION}`;
 
@@ -20,6 +20,12 @@ const OPTIONAL_ASSETS = [
   './icon-192.png',
   './icon-512.png',
 ];
+
+const RUNTIME_ALLOWED_HOSTS = new Set([
+  'fonts.googleapis.com',
+  'fonts.gstatic.com',
+  'cdn.tailwindcss.com',
+]);
 
 async function precacheAtomicBundle() {
   const cache = await caches.open(CORE_CACHE);
@@ -49,7 +55,7 @@ async function precacheAtomicBundle() {
 }
 
 self.addEventListener('install', (event) => {
-  /* عدم اجرای خودکار skipWaiting تا پنجره بروزرسانی اتمی در داینامیک آیلند به‌درستی کنترل شود */
+  /* عدم اجرای خودکار skipWaiting تا پنجره بروزرسانی اتمی در داینامیک آیلند کنترل تحویل نسخه را بر عهده بگیرد */
   event.waitUntil(precacheAtomicBundle());
 });
 
@@ -62,7 +68,7 @@ self.addEventListener('activate', (event) => {
           if (key !== CORE_CACHE && key !== RUNTIME_CACHE) {
             return caches.delete(key);
           }
-          return Promise.resolve(false);
+          return Promise.resolve();
         })
       );
       await self.clients.claim();
@@ -71,88 +77,21 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('message', (event) => {
-  const data = event && event.data;
-  if (!data || typeof data !== 'object') return;
+  const payload = event && event.data;
+  if (!payload || typeof payload !== 'object') return;
 
-  if (data.type === 'SKIP_WAITING') {
+  if (payload.type === 'SKIP_WAITING') {
     self.skipWaiting();
+    return;
+  }
+
+  if (payload.type === 'GET_VERSION' && event.ports && event.ports[0]) {
+    event.ports[0].postMessage({ version: SW_VERSION });
   }
 });
 
-function isExternalCacheableOrigin(urlObj) {
-  return (
-    urlObj.hostname === 'fonts.googleapis.com' ||
-    urlObj.hostname === 'fonts.gstatic.com' ||
-    urlObj.hostname === 'cdn.tailwindcss.com'
-  );
-}
-
-async function handleVersionMetadataRequest(request) {
-  try {
-    const networkRes = await fetch(request, { cache: 'no-store' });
-    if (networkRes && networkRes.ok) {
-      const runtime = await caches.open(RUNTIME_CACHE);
-      runtime.put('./version.json', networkRes.clone()).catch(() => {});
-      return networkRes;
-    }
-  } catch (e) {}
-
-  const fallback = await caches.match('./version.json');
-  if (fallback) return fallback;
-  return new Response(
-    JSON.stringify({ version: SW_VERSION, title: 'Daily Flow Glass Studio', notes: [] }),
-    { status: 200, headers: { 'Content-Type': 'application/json; charset=utf-8' } }
-  );
-}
-
-async function handleStaleWhileRevalidate(request) {
-  const cache = await caches.open(RUNTIME_CACHE);
-  const cached = await cache.match(request);
-
-  const networkPromise = fetch(request)
-    .then((res) => {
-      if (res && (res.ok || res.type === 'opaque')) {
-        cache.put(request, res.clone()).catch(() => {});
-      }
-      return res;
-    })
-    .catch(() => null);
-
-  if (cached) {
-    return cached;
-  }
-
-  const fresh = await networkPromise;
-  if (fresh) return fresh;
-  return new Response('', { status: 504, statusText: 'Offline' });
-}
-
-async function handleSameOriginRequest(request) {
-  const coreCache = await caches.open(CORE_CACHE);
-  const cachedCore = await coreCache.match(request, { ignoreSearch: true });
-  if (cachedCore) {
-    return cachedCore;
-  }
-
-  const runtimeCache = await caches.open(RUNTIME_CACHE);
-  const cachedRuntime = await runtimeCache.match(request);
-  if (cachedRuntime) {
-    return cachedRuntime;
-  }
-
-  try {
-    const networkRes = await fetch(request);
-    if (networkRes && networkRes.ok) {
-      runtimeCache.put(request, networkRes.clone()).catch(() => {});
-    }
-    return networkRes;
-  } catch (e) {
-    if (request.mode === 'navigate') {
-      const appShell = (await coreCache.match('./index.html')) || (await coreCache.match('./'));
-      if (appShell) return appShell;
-    }
-    return new Response('', { status: 503, statusText: 'Offline' });
-  }
+function isBypassCachePath(pathname) {
+  return pathname.endsWith('/version.json') || pathname.endsWith('/sw.js');
 }
 
 self.addEventListener('fetch', (event) => {
@@ -170,32 +109,104 @@ self.addEventListener('fetch', (event) => {
 
   const isSameOrigin = url.origin === self.location.origin;
 
-  if (isSameOrigin && url.pathname.endsWith('/version.json')) {
-    event.respondWith(handleVersionMetadataRequest(request));
+  /* فایل‌های بررسی نسخه و خود Service Worker همیشه مستقیم از شبکه خوانده می‌شوند */
+  if (isSameOrigin && isBypassCachePath(url.pathname)) {
+    event.respondWith(
+      fetch(new Request(request, { cache: 'no-store' })).catch(() => caches.match(request))
+    );
     return;
   }
 
+  /* ناوبری صفحه اصلی: تحویل یکدست از بسته اتمی CORE_CACHE برای جلوگیری از ترکیب فایل‌های دو نسخه متفاوت */
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      (async () => {
+        const coreCache = await caches.open(CORE_CACHE);
+        const cachedIndex =
+          (await coreCache.match('./index.html')) ||
+          (await coreCache.match('./')) ||
+          (await coreCache.match(request, { ignoreSearch: true }));
+        if (cachedIndex) return cachedIndex;
+
+        try {
+          const networkRes = await fetch(request);
+          if (networkRes && networkRes.ok) {
+            coreCache.put('./index.html', networkRes.clone()).catch(() => {});
+          }
+          return networkRes;
+        } catch (e) {
+          const fallback = await caches.match('./index.html');
+          if (fallback) return fallback;
+          throw e;
+        }
+      })()
+    );
+    return;
+  }
+
+  /* فایل‌های هم‌دامنه: Cache-First روی بسته اتمی نسخه فعلی، سپس fallback به شبکه و RUNTIME_CACHE */
   if (isSameOrigin) {
-    event.respondWith(handleSameOriginRequest(request));
+    event.respondWith(
+      (async () => {
+        const coreCache = await caches.open(CORE_CACHE);
+        const coreHit = await coreCache.match(request, { ignoreSearch: true });
+        if (coreHit) return coreHit;
+
+        const runtimeCache = await caches.open(RUNTIME_CACHE);
+        const runtimeHit = await runtimeCache.match(request);
+        if (runtimeHit) return runtimeHit;
+
+        const networkRes = await fetch(request);
+        if (networkRes && networkRes.ok) {
+          runtimeCache.put(request, networkRes.clone()).catch(() => {});
+        }
+        return networkRes;
+      })()
+    );
     return;
   }
 
-  if (isExternalCacheableOrigin(url)) {
-    event.respondWith(handleStaleWhileRevalidate(request));
+  /* فونت‌ها و منابع کمکی بیرونی: Stale-While-Revalidate برای سرعت فوری و کارکرد آفلاین */
+  if (RUNTIME_ALLOWED_HOSTS.has(url.hostname)) {
+    event.respondWith(
+      (async () => {
+        const runtimeCache = await caches.open(RUNTIME_CACHE);
+        const cached = await runtimeCache.match(request);
+
+        const networkPromise = fetch(request)
+          .then((res) => {
+            if (res && (res.ok || res.type === 'opaque')) {
+              runtimeCache.put(request, res.clone()).catch(() => {});
+            }
+            return res;
+          })
+          .catch(() => null);
+
+        if (cached) {
+          event.waitUntil(networkPromise);
+          return cached;
+        }
+
+        const fresh = await networkPromise;
+        if (fresh) return fresh;
+        return new Response('', { status: 504, statusText: 'Offline' });
+      })()
+    );
   }
 });
 
 self.addEventListener('notificationclick', (event) => {
-  event.notification.close();
+  if (event.notification) {
+    event.notification.close();
+  }
   event.waitUntil(
     (async () => {
-      const allClients = await self.clients.matchAll({
+      const clientList = await self.clients.matchAll({
         type: 'window',
         includeUncontrolled: true,
       });
-      for (let i = 0; i < allClients.length; i++) {
-        const client = allClients[i];
-        if ('focus' in client) {
+      for (const client of clientList) {
+        if (client.url && client.url.startsWith(self.location.origin) && 'focus' in client) {
           return client.focus();
         }
       }
