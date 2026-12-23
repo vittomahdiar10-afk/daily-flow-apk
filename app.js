@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '5.1.0';
+const APP_VERSION = '5.1.1';
 let lastIslandLayoutSig = '';
 let audioCtx = null;
 let bottomNavSettleTimer = null;
@@ -2496,6 +2496,7 @@ function syncDynamicIslandHiddenState(forceComposerFullscreen = null) {
     setIslandMode('idle', { skipMorph: true });
   }
   islandEl.classList.toggle('is-hidden-for-sheet', shouldHide);
+  document.body.classList.toggle('is-island-hidden', shouldHide);
   syncDynamicIslandSatellite();
 }
 
@@ -7569,7 +7570,7 @@ function switchTab(tabName, options = {}) {
   const mainStageEl = document.getElementById('app-main-stage');
   if (mainStageEl) {
     mainStageEl.style.paddingTop =
-      tabName === 'settings' ? 'calc(1rem + env(safe-area-inset-top, 0px))' : '';
+      tabName === 'settings' ? 'calc(1.5rem + env(safe-area-inset-top, 0px))' : '';
   }
   syncDynamicIslandHiddenState();
 
@@ -9168,6 +9169,7 @@ function initComposerShutterGesture() {
     if (scrollBody.scrollTop !== 0) {
       scrollBody.scrollTop = 0;
     }
+    scrollBody.classList.remove('is-scrolled');
 
     const metrics = computeHalfMetrics(true);
     const vh = metrics.vh;
@@ -9240,6 +9242,7 @@ function initComposerShutterGesture() {
     modal.style.transition = '';
     modal.style.opacity = '';
     scrollBody.style.maxHeight = '';
+    scrollBody.classList.remove('is-scrolled');
     sheet.style.removeProperty('--composer-sheet-h');
     sheet.classList.remove('is-fullscreen');
     sheet.style.transition = '';
@@ -9257,6 +9260,14 @@ function initComposerShutterGesture() {
       }
     },
     true
+  );
+
+  scrollBody.addEventListener(
+    'scroll',
+    () => {
+      scrollBody.classList.toggle('is-scrolled', scrollBody.scrollTop > 4);
+    },
+    { passive: true }
   );
 
   scrollBody.addEventListener('focusin', (e) => {
