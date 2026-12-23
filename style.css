@@ -1,3 +1,9 @@
+/* hallmark v2.0.0 | Daily Flow v5.0 — Liquid Ceramic x Smoked Dusk (iOS 27 x HyperOS 4) | RTL Persian
+ * Critique: Purged 2,619 lines of stacked override conflicts & hardcoded teal heatmap hexes;
+ * unified Liquid Ceramic (light) + Smoked Dusk (dark) material tokens, gated all :hover behind
+ * (hover: hover) and (pointer: fine), enforced compositor-only motion & 44px touch hitboxes.
+ * Waiver: Offline Tailwind utility preflight retained in lines 10-485 for zero-internet Android WebView.
+ */
 /* ==================== لایه کامل Preflight و Utility آفلاین (تضمین اجرا روی اندروید ۱۰، هواوی و حالت بدون اینترنت) ==================== */
 *, ::before, ::after {
   box-sizing: border-box;
@@ -200,7 +206,8 @@ svg, img {
 .h-\[34px\] { height: 34px; }
 .h-\[68px\] { height: 68px; }
 .h-\[86px\] { height: 86px; }
-.h-\[88vh\] { height: 88vh; }
+.h-\[88vh\] { height: 88dvh; }
+.h-\[88dvh\] { height: 88dvh; }
 .h-full { height: 100%; }
 .h-px { height: 1px; }
 .inline-flex { display: inline-flex; }
@@ -224,9 +231,9 @@ svg, img {
 .max-h-40 { max-height: 10rem; }
 .max-h-48 { max-height: 12rem; }
 .max-h-80 { max-height: 20rem; }
-.max-h-\[85vh\] { max-height: 85vh; }
-.max-h-\[88vh\] { max-height: 88vh; }
-.max-h-\[90vh\] { max-height: 90vh; }
+.max-h-\[85vh\], .max-h-\[85dvh\] { max-height: 85dvh; }
+.max-h-\[88vh\], .max-h-\[88dvh\] { max-height: 88dvh; }
+.max-h-\[90vh\], .max-h-\[90dvh\] { max-height: 90dvh; }
 .max-w-2xl { max-width: 42rem; }
 .max-w-3xl { max-width: 48rem; }
 .max-w-\[26px\] { max-width: 26px; }
@@ -419,23 +426,25 @@ svg, img {
 
 .active\:cursor-grabbing:active { cursor: grabbing; }
 .focus\:border-\[\#7fd5d8\]\/50:focus { border-color: rgba(127, 213, 216, 0.5); }
-.hover\:bg-\[\#7fd5d8\]\/20:hover { background-color: rgba(127, 213, 216, 0.2); }
-.hover\:bg-\[\#7fd5d8\]\/25:hover { background-color: rgba(127, 213, 216, 0.25); }
-.hover\:bg-\[\#7fd5d8\]\/30:hover { background-color: rgba(127, 213, 216, 0.3); }
-.hover\:bg-emerald-400\/25:hover { background-color: rgba(52, 211, 153, 0.25); }
-.hover\:bg-rose-500\/20:hover { background-color: rgba(244, 63, 94, 0.2); }
-.hover\:bg-rose-500\/25:hover { background-color: rgba(244, 63, 94, 0.25); }
-.hover\:bg-white\/10:hover { background-color: rgba(255, 255, 255, 0.1); }
-.hover\:bg-white\/15:hover { background-color: rgba(255, 255, 255, 0.15); }
-.hover\:bg-white\/\[0\.04\]:hover { background-color: rgba(255, 255, 255, 0.04); }
-.hover\:text-white:hover { color: rgb(255, 255, 255); }
+@media (hover: hover) and (pointer: fine) {
+  .hover\:bg-\[\#7fd5d8\]\/20:hover { background-color: rgba(127, 213, 216, 0.2); }
+  .hover\:bg-\[\#7fd5d8\]\/25:hover { background-color: rgba(127, 213, 216, 0.25); }
+  .hover\:bg-\[\#7fd5d8\]\/30:hover { background-color: rgba(127, 213, 216, 0.3); }
+  .hover\:bg-emerald-400\/25:hover { background-color: rgba(52, 211, 153, 0.25); }
+  .hover\:bg-rose-500\/20:hover { background-color: rgba(244, 63, 94, 0.2); }
+  .hover\:bg-rose-500\/25:hover { background-color: rgba(244, 63, 94, 0.25); }
+  .hover\:bg-white\/10:hover { background-color: rgba(255, 255, 255, 0.1); }
+  .hover\:bg-white\/15:hover { background-color: rgba(255, 255, 255, 0.15); }
+  .hover\:bg-white\/\[0\.04\]:hover { background-color: rgba(255, 255, 255, 0.04); }
+  .hover\:text-white:hover { color: rgb(255, 255, 255); }
+}
 .placeholder-\[\#7d8e90\]::placeholder { color: #7d8e90; }
 .placeholder-\[\#8E8E93\]::placeholder { color: #8E8E93; }
 
 @media (min-width: 640px) {
   .sm\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .sm\:h-60 { height: 15rem; }
-  .sm\:h-\[84vh\] { height: 84vh; }
+  .sm\:h-\[84vh\], .sm\:h-\[84dvh\] { height: 84dvh; }
   .sm\:h-\[92px\] { height: 92px; }
   .sm\:items-center { align-items: center; }
   .sm\:p-4 { padding: 1rem; }
@@ -493,7 +502,12 @@ svg, img {
 
 /* ==================== متغیرهای پویا و منحنی‌های حرکتی سراسری (فقط روی :root تا JS همیشه برنده باشد) ==================== */
 :root {
-  --app-viewport-height: 100lvh;
+  --app-viewport-height: 100dvh;
+  --font-sans: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --keyboard-offset: 0px;
   --mint-accent: #7fd5d8;
   --mint-accent-strong: #4ebec2;
@@ -933,12 +947,13 @@ body[data-alive-world="porcelain"].gpu-tier-performance {
 html {
   width: 100%;
   min-height: 100%;
-  min-height: 100lvh;
-  background-color: #F6F5F2 !important;
-  overflow-x: hidden;
+  min-height: 100svh;
+  background-color: #F4F3EF;
   overflow-x: clip;
   scroll-behavior: smooth;
-  overscroll-behavior-y: none;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
 }
 
 html:has(body[data-alive-world="graphite"]) {
@@ -971,19 +986,27 @@ html:has(body[data-alive-world="porcelain"]) {
 body {
   margin: 0;
   width: 100%;
-  min-height: 100vh;
-  min-height: 100lvh;
-  font-family: 'Vazirmatn', 'Tahoma', system-ui, -apple-system, sans-serif;
-  background-color: var(--bg-primary) !important;
+  min-height: 100svh;
+  min-height: 100dvh;
+  font-family: var(--font-sans);
+  background-color: var(--bg-primary);
   color: var(--text-main);
-  overflow-x: hidden;
   overflow-x: clip;
-  overscroll-behavior-y: none;
+  overscroll-behavior: none;
   touch-action: pan-y;
+  text-rendering: optimizeSpeed;
+  transition: background-color 220ms var(--ease-out), color 220ms var(--ease-out);
+}
+
+button,
+[role="button"],
+[role="tab"],
+[role="radio"],
+[data-sheet-handle],
+[data-composer-drag-zone] {
   user-select: none;
   -webkit-user-select: none;
-  text-rendering: optimizeSpeed;
-  transition: background-color 0.24s ease, color 0.24s ease;
+  -webkit-touch-callout: none;
 }
 
 input,
@@ -1020,8 +1043,10 @@ input[type="time"]::-webkit-calendar-picker-indicator {
   transition: opacity 0.18s ease;
 }
 
-input[type="time"]::-webkit-calendar-picker-indicator:hover {
-  opacity: 1;
+@media (hover: hover) and (pointer: fine) {
+  input[type="time"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+  }
 }
 
 body.theme-light input[type="time"] {
@@ -1036,9 +1061,9 @@ body.theme-light input[type="time"]::-webkit-calendar-picker-indicator {
 }
 
 .app-safe-main {
-  min-height: 100lvh;
-  padding-top: calc(4.15rem + env(safe-area-inset-top, 0px));
-  padding-bottom: calc(6.65rem + env(safe-area-inset-bottom, 0px) + var(--keyboard-offset));
+  min-height: 100dvh;
+  padding-top: calc(4.25rem + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(7.75rem + env(safe-area-inset-bottom, 0px) + var(--keyboard-offset));
   transform-origin: top center;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
@@ -1242,10 +1267,27 @@ body:has(.island-stage.is-sheet-hidden) .status-bar-scrim {
   bottom: 0;
   left: 0;
   right: 0;
-  height: calc(16px + env(safe-area-inset-bottom, 0px));
+  height: calc(96px + env(safe-area-inset-bottom, 0px));
   z-index: 38;
   pointer-events: none;
-  background: linear-gradient(to top, var(--scrim-bg) 38%, transparent 100%);
+  background: linear-gradient(
+    to top,
+    var(--bg-primary) 0%,
+    var(--scrim-bg) 42%,
+    transparent 100%
+  );
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  mask-image: linear-gradient(to top, #000 44%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to top, #000 44%, transparent 100%);
+}
+
+body.gpu-tier-performance .nav-bar-scrim,
+body[data-reduce-transparency="true"] .nav-bar-scrim {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  mask-image: none;
+  -webkit-mask-image: none;
 }
 
 /* ==================== متریال شیشه مایع عدسی‌دار و کارت‌های فضایی HyperOS 4 × iOS 27 ==================== */
@@ -1370,7 +1412,7 @@ body:not(.theme-light) .text-\[\#93a3a5\] {
   opacity: 0.72;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .lg-lens-circle:not(:disabled):hover,
   .lg-lens-pill:not(:disabled):hover {
     background: var(--lg-lens-bg-strong);
@@ -1573,12 +1615,13 @@ body:not(.theme-light) .home-more-trigger-btn {
     transform 0.12s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 
-.home-more-menu-item:hover {
-  background-color: rgba(15, 23, 42, 0.065);
-}
-
-body:not(.theme-light) .home-more-menu-item:hover {
-  background-color: rgba(255, 255, 255, 0.085);
+@media (hover: hover) and (pointer: fine) {
+  .home-more-menu-item:hover {
+    background-color: rgba(15, 23, 42, 0.065);
+  }
+  body:not(.theme-light) .home-more-menu-item:hover {
+    background-color: rgba(255, 255, 255, 0.085);
+  }
 }
 
 .home-more-menu-item:active {
@@ -1745,7 +1788,7 @@ body:not(.theme-light) #bento-streak-tile {
     0 12px 26px -14px rgba(0, 0, 0, 0.58);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   #bento-spotlight-tile:hover {
     border-color: rgba(var(--mint-accent-rgb), 0.26);
   }
@@ -2185,7 +2228,7 @@ body[data-alive-world="porcelain"] .liquid-seg-blob.is-scrubbing-blob {
     transform calc(0.28s * var(--motion-scale)) var(--spring-curve);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .liquid-seg-btn:not(.is-active):hover {
     color: var(--text-main) !important;
   }
@@ -2270,7 +2313,7 @@ body[data-alive-world="porcelain"] .liquid-seg-blob.is-scrubbing-blob {
     transform calc(0.28s * var(--motion-scale)) var(--spring-curve);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .day-tab-btn:not(.is-active):hover {
     color: var(--text-main);
   }
@@ -2459,7 +2502,7 @@ body.gpu-tier-performance .liquid-card::after {
   transition: transform 0.13s cubic-bezier(0.2, 0.9, 0.3, 1) !important;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .liquid-card:hover {
     border-color: rgba(var(--mint-accent-rgb), 0.30);
     transform: translate3d(0, -1px, 0);
@@ -2556,10 +2599,15 @@ body.theme-light .task-card .mt-2 > span.bg-sky-500\/15 .sf-icon {
   color: var(--text-muted) !important;
 }
 
-.task-card [data-action="delete-task"]:hover,
 .task-card [data-action="delete-task"]:active {
   background-color: rgba(244, 63, 94, 0.16) !important;
   color: #FB7185 !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  .task-card [data-action="delete-task"]:hover {
+    background-color: rgba(244, 63, 94, 0.16) !important;
+    color: #FB7185 !important;
+  }
 }
 
 body.theme-light .task-card [data-action="delete-task"] {
@@ -2567,10 +2615,15 @@ body.theme-light .task-card [data-action="delete-task"] {
   color: #64748B !important;
 }
 
-body.theme-light .task-card [data-action="delete-task"]:hover,
 body.theme-light .task-card [data-action="delete-task"]:active {
   background-color: rgba(244, 63, 94, 0.13) !important;
   color: #E11D48 !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  body.theme-light .task-card [data-action="delete-task"]:hover {
+    background-color: rgba(244, 63, 94, 0.13) !important;
+    color: #E11D48 !important;
+  }
 }
 
 .task-card h3 {
@@ -2785,7 +2838,7 @@ body.theme-light .timeline-now-line {
   transition: opacity 0.22s ease;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .task-card.is-completed-card:hover h3,
   .task-card.is-completed-card:hover p,
   .task-card.is-completed-card:hover .mt-2,
@@ -3304,9 +3357,11 @@ body.theme-light #quick-note-form button[type="submit"] {
   color: #111317 !important;
 }
 
-body.theme-light #quick-note-form button[type="submit"]:hover {
-  background-color: #111317 !important;
-  color: #FFFFFF !important;
+@media (hover: hover) and (pointer: fine) {
+  body.theme-light #quick-note-form button[type="submit"]:hover {
+    background-color: #111317 !important;
+    color: #FFFFFF !important;
+  }
 }
 
 body.theme-light #view-all-notes-footer-btn {
@@ -3315,7 +3370,7 @@ body.theme-light #view-all-notes-footer-btn {
   color: #111317 !important;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .notebook-entry-card:hover {
     border-color: rgba(var(--mint-accent-rgb), 0.32);
     transform: translate3d(0, -1px, 0);
@@ -3362,7 +3417,7 @@ body.theme-light #view-all-notes-footer-btn {
     border-color 0.2s ease;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .check-circle:not(.checked):hover {
     border-color: rgba(var(--mint-accent-rgb), 0.72);
     background-color: rgba(var(--mint-accent-rgb), 0.08);
@@ -4030,7 +4085,7 @@ body.theme-light #stats-flow-score-card #stats-score-focus-pct {
     border-color 0.22s ease;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .stats-kpi-tile:hover {
     border-color: rgba(var(--mint-accent-rgb), 0.26);
     transform: translate3d(0, -1px, 0);
@@ -4117,7 +4172,7 @@ body.theme-light #stats-heatmap-selected-metrics {
   transform: scale3d(0.92, 0.92, 1);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .heatmap-cell:hover {
     border-color: rgba(var(--mint-accent-rgb), 0.45);
     transform: translate3d(0, -1px, 0);
@@ -4347,7 +4402,7 @@ body.theme-light .stats-folder-row .liquid-bar-fill {
   background: linear-gradient(90deg, #272B36, #111317);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .stats-folder-row:hover {
     border-color: rgba(var(--mint-accent-rgb), 0.34);
     background: rgba(var(--mint-accent-rgb), 0.065);
@@ -4436,7 +4491,7 @@ body.gpu-tier-performance .radar-axis-pill {
   border-color: var(--lg-lens-solid-border) !important;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .radar-axis-pill:hover {
     border-color: rgba(var(--mint-accent-rgb), 0.35) !important;
   }
@@ -4623,14 +4678,16 @@ body.theme-light #radar-matched-tasks [data-radar-quick] strong {
 .focus\:border-\[\#7fd5d8\]\/50:focus {
   border-color: rgba(var(--mint-accent-rgb), 0.50) !important;
 }
-.hover\:bg-\[\#7fd5d8\]\/20:hover {
-  background-color: rgba(var(--mint-accent-rgb), 0.20) !important;
-}
-.hover\:bg-\[\#7fd5d8\]\/25:hover {
-  background-color: rgba(var(--mint-accent-rgb), 0.25) !important;
-}
-.hover\:bg-\[\#7fd5d8\]\/30:hover {
-  background-color: rgba(var(--mint-accent-rgb), 0.30) !important;
+@media (hover: hover) and (pointer: fine) {
+  .hover\:bg-\[\#7fd5d8\]\/20:hover {
+    background-color: rgba(var(--mint-accent-rgb), 0.20) !important;
+  }
+  .hover\:bg-\[\#7fd5d8\]\/25:hover {
+    background-color: rgba(var(--mint-accent-rgb), 0.25) !important;
+  }
+  .hover\:bg-\[\#7fd5d8\]\/30:hover {
+    background-color: rgba(var(--mint-accent-rgb), 0.30) !important;
+  }
 }
 
 /* ==================== نگاشت کامل رنگ‌های تم روز (Light Mode Overrides — مونوکروم سرامیکی بالغ) ==================== */
@@ -4708,9 +4765,11 @@ body.theme-light .bg-white\/\[0\.07\],
 body.theme-light .bg-white\/\[0\.08\] {
   background-color: rgba(118, 118, 128, 0.11) !important;
 }
-body.theme-light .hover\:bg-white\/15:hover,
-body.theme-light .hover\:bg-white\/10:hover {
-  background-color: rgba(118, 118, 128, 0.16) !important;
+@media (hover: hover) and (pointer: fine) {
+  body.theme-light .hover\:bg-white\/15:hover,
+  body.theme-light .hover\:bg-white\/10:hover {
+    background-color: rgba(118, 118, 128, 0.16) !important;
+  }
 }
 body.theme-light .tg-switch:not(.is-on) {
   background-color: rgba(120, 120, 128, 0.24);
@@ -4733,7 +4792,7 @@ body.theme-light .focus-min-chip.bg-\[\#7fd5d8\] {
     filter 0.2s ease;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .spring-btn:not(:disabled):hover {
     filter: brightness(1.06);
   }
@@ -6154,7 +6213,7 @@ body.theme-light .tg-fab-add {
   transition: transform 0.09s cubic-bezier(0.2, 0.9, 0.3, 1) !important;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .tg-fab-add:hover {
     transform: scale3d(1.05, 1.05, 1);
   }
@@ -6208,7 +6267,7 @@ body.theme-light .tg-fab-add {
   transition: transform 0.28s var(--spring-curve);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .avatar-surface:hover {
     transform: scale(1.02);
   }
@@ -6247,13 +6306,14 @@ body.theme-light .settings-top-actions button {
   color: #111317 !important;
 }
 
-body.theme-light .settings-top-actions button:hover {
-  background-color: rgba(17, 19, 23, 0.08) !important;
-}
-
-body.theme-light #tg-top-cleanup-btn:hover {
-  background-color: rgba(225, 29, 72, 0.10) !important;
-  color: #BE123C !important;
+@media (hover: hover) and (pointer: fine) {
+  body.theme-light .settings-top-actions button:hover {
+    background-color: rgba(17, 19, 23, 0.08) !important;
+  }
+  body.theme-light #tg-top-cleanup-btn:hover {
+    background-color: rgba(225, 29, 72, 0.10) !important;
+    color: #BE123C !important;
+  }
 }
 
 /* کارت پروفایل شیشه‌ای بزرگ */
@@ -6307,7 +6367,7 @@ body.gpu-tier-performance .settings-profile-edit-btn {
   border-color: var(--lg-lens-solid-border) !important;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .settings-profile-edit-btn:hover {
     background: var(--lg-lens-bg-strong) !important;
     border-color: rgba(var(--mint-accent-rgb), 0.34) !important;
@@ -6347,7 +6407,7 @@ body.theme-light #settings-profile-tasks-count {
   min-height: 92px;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .settings-bento-tile:hover {
     border-color: rgba(var(--mint-accent-rgb), 0.28);
     transform: translate3d(0, -1px, 0);
@@ -6619,8 +6679,10 @@ body.theme-light #composer-shutter-sheet .divide-y > .tg-settings-row + .tg-sett
   background-color: rgba(17, 19, 23, 0.065);
 }
 
-.tg-settings-row:hover {
-  background-color: rgba(142, 142, 147, 0.08);
+@media (hover: hover) and (pointer: fine) {
+  .tg-settings-row:hover {
+    background-color: rgba(142, 142, 147, 0.08);
+  }
 }
 
 .tg-settings-row:active {
@@ -6674,7 +6736,7 @@ body.theme-light #tab-view-settings #tg-row-cleanup .text-sm {
   color: #BE123C !important;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .tg-settings-row:hover .tg-icon-circle {
     transform: scale(1.06);
     filter: brightness(1.05);
@@ -7368,7 +7430,7 @@ body.theme-light #composer-smart-detect-badges > span {
     color 0.2s ease;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .composer-submit-pill:not(:disabled):hover {
     filter: brightness(1.06);
   }
@@ -7632,9 +7694,11 @@ body.theme-light #folders-modal .bg-white\/\[0\.04\] {
     transition: color 0.18s ease, background-color 0.18s ease, transform 0.28s var(--spring-curve);
   }
 
-  .rail-nav-btn:hover:not(.is-active) {
-    background: rgba(var(--mint-accent-rgb), 0.08);
-    color: var(--text-main);
+  @media (hover: hover) and (pointer: fine) {
+    .rail-nav-btn:hover:not(.is-active) {
+      background: rgba(var(--mint-accent-rgb), 0.08);
+      color: var(--text-main);
+    }
   }
 
   .rail-nav-btn.is-active {
@@ -7738,36 +7802,32 @@ body[data-reduce-transparency="true"] #app-update-overlay {
 
 
 /* ============================================================================================
-   UNSLOP 9-PASS CRAFT LAYER (v3.3.0 — Paper-Graphite Light & Calm Graphite Dark, RTL Native)
-   Direction: Exact, calm, a little warm · Paper planner beside a precision chronometer
+   DAILY FLOW v5.0 ARCHITECTURE — LIQUID CERAMIC (iOS 27) × SMOKED DUSK (HyperOS 4)
+   Single Authoritative Layer · Zero Hardcoded Accent Hexes · Compositor Motion · Mobile-Native
    ============================================================================================ */
 
-/* --- Pass 8 (Visuals): Silence decorative color blobs behind functional app screens --- */
+/* --- 1. Typography, RTL Hygiene, Focus Ring & Mobile-Native Touch Baseline --- */
 .alive-orb,
 .alive-horizon-sheen {
   display: none !important;
 }
 
-/* --- Pass 5 (Typography & Persian RTL): Zero tracking on Persian, calm hierarchy via size & tone --- */
 body,
 h1, h2, h3, h4, p, button, input, textarea, label, span {
   letter-spacing: 0;
-}
-
-.ltr.font-mono#focus-page-clock,
-.ltr.font-mono#island-timer-display {
-  letter-spacing: -0.03em;
+  font-style: normal;
 }
 
 body {
-  line-height: 1.6;
+  line-height: 1.62;
 }
 
 h1, h2, h3 {
-  line-height: 1.4;
+  line-height: 1.38;
+  overflow-wrap: break-word;
+  min-width: 0;
 }
 
-/* Tone down AI-shouting 800-900 font weights into deliberate 500-700 craft weights */
 #tab-view-tasks .font-black,
 #tab-view-focus .font-black,
 #tab-view-stats .font-black,
@@ -7782,349 +7842,58 @@ h1, h2, h3 {
   font-weight: 600;
 }
 
-/* Accessible focus ring across all interactive elements */
-button:focus-visible,
-input:focus-visible,
-textarea:focus-visible {
+/* Instant accessible focus ring (Hallmark Floor #6) */
+:where(button, a, input, textarea, select, [tabindex]):focus-visible {
   outline: 2px solid var(--mint-accent);
   outline-offset: 2px;
+  transition: none;
 }
 
-/* --- Pass 2 (Color) & Pass 7 (Details): Quiet Paper-Graphite Ceramic Surfaces in Light Mode --- */
-body.theme-light {
-  --bg-primary: #F6F5F2;
-  --glass-bg: #FFFFFF;
-  --glass-card-bg: #FFFFFF;
-  --glass-border: rgba(24, 24, 27, 0.08);
-  --text-main: #18181B;
-  --text-muted: #71717A;
-  --card-fresnel-shadow: 0 1px 2px rgba(24, 24, 27, 0.05);
-  --seg-track-bg: #ECEBE6;
-  --seg-track-border: rgba(24, 24, 27, 0.06);
-  --seg-active-bg: #FFFFFF;
-  --seg-active-text: #18181B;
-  --seg-active-shadow: 0 1px 3px rgba(24, 24, 27, 0.10);
-  --lg-droplet-bg: #FFFFFF;
-  --lg-droplet-border: rgba(24, 24, 27, 0.08);
-  --lg-droplet-shadow: 0 1px 3px rgba(24, 24, 27, 0.10);
-  --lg-droplet-text: #18181B;
-  --cta-primary-bg: #18181B;
-  --cta-primary-text: #FFFFFF;
-  --cta-primary-shadow: 0 2px 8px rgba(24, 24, 27, 0.16);
-  --bento-ring-track: rgba(24, 24, 27, 0.08);
-  --stats-ring-track: rgba(24, 24, 27, 0.08);
+/* Prevent iOS Safari input auto-zoom on coarse touch pointers without disabling pinch-zoom */
+@media (pointer: coarse) {
+  input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
 }
 
-/* Clear, intentional contrast on Home More (⋮) button in light mode */
-body.theme-light .home-more-trigger-btn {
-  background: #FFFFFF;
-  border: 1px solid rgba(24, 24, 27, 0.10);
-  box-shadow: 0 1px 3px rgba(24, 24, 27, 0.07);
-  color: #18181B;
+/* Expand touch hitboxes to at least 44x44px on compact icon controls via invisible ::before */
+.icon-circle-btn,
+.task-card-focus-btn,
+.tasks-icon-tool-btn,
+.settings-toolbar-bar button {
+  position: relative;
 }
 
-body.theme-light .home-more-morph-shell {
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid rgba(24, 24, 27, 0.10);
-  box-shadow: 0 8px 24px rgba(24, 24, 27, 0.10);
+.icon-circle-btn::before,
+.task-card-focus-btn::before,
+.tasks-icon-tool-btn::before,
+.settings-toolbar-bar button::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: inherit;
 }
 
-/* --- Pass 2 & 6: Replace Heavy Pitch-Black Hero Slabs with Calm Ceramic Cards in Light Mode --- */
-body.theme-light #bento-rings-tile,
-body.theme-light #bento-streak-tile {
-  background: #FFFFFF !important;
-  border: 1px solid rgba(24, 24, 27, 0.08) !important;
-  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05) !important;
-  color: #18181B !important;
+/* Crisp instant press feedback (Apple + Emil: 100-160ms ease-out, scale 0.97) */
+.spring-btn {
+  touch-action: manipulation;
+  transition:
+    transform 150ms var(--ease-out),
+    opacity 150ms var(--ease-out),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
 }
 
-body.theme-light #bento-rings-tile {
-  border-left: none !important;
-  border-radius: 0 16px 16px 0 !important;
+.spring-btn:not(:disabled):active {
+  transform: scale3d(0.965, 0.965, 1);
+  transition: transform 100ms var(--ease-out);
 }
 
-body.theme-light #bento-streak-tile {
-  border-right: none !important;
-  border-radius: 16px 0 0 16px !important;
-}
-
-body.theme-light #bento-rings-tile::after {
-  background: rgba(24, 24, 27, 0.07);
-}
-
-body.theme-light #bento-rings-tile .text-white,
-body.theme-light #bento-streak-tile .text-white,
-body.theme-light #bento-rings-tile #progress-percent {
-  color: #18181B !important;
-}
-
-body.theme-light #bento-rings-tile .text-\[\#93a3a5\],
-body.theme-light #bento-streak-tile .text-\[\#93a3a5\] {
-  color: #71717A !important;
-}
-
-body.theme-light #bento-rings-tile .bento-ring-tasks {
-  stroke: var(--mint-accent);
-}
-
-body.theme-light #bento-rings-tile .bento-dot-tasks {
-  background-color: var(--mint-accent);
-}
-
-body.theme-light #bento-streak-tile #bento-goal-pill {
-  background-color: #F4F3EE !important;
-  color: #52525B !important;
-  border-radius: 6px;
-}
-
-body.theme-light #bento-streak-tile #streak-badge {
-  background-color: #FEF3C7 !important;
-  border-color: rgba(180, 83, 9, 0.16) !important;
-  color: #B45309 !important;
-  border-radius: 8px;
-}
-
-body.theme-light #bento-streak-tile .liquid-bar-track {
-  background: rgba(24, 24, 27, 0.08);
-}
-
-body.theme-light #bento-streak-tile .liquid-bar-fill {
-  background: var(--mint-accent);
-}
-
-/* Spotlight Mission bar: crisp single-line card with Signature Active Flow Marker */
-body.theme-light #bento-spotlight-tile {
-  background: #FFFFFF;
-  border: 1px solid rgba(24, 24, 27, 0.08);
-  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05);
-  border-radius: 14px;
-}
-
-#bento-spotlight-tile::before {
-  width: 2.5px;
-  top: 10px;
-  bottom: 10px;
-  opacity: 0.9;
-  background: var(--mint-accent);
-}
-
-body.theme-light #bento-spotlight-tile::before {
-  opacity: 0.85;
-  background: var(--mint-accent);
-}
-
-body.theme-light #bento-spotlight-start-btn:not(.is-playing) {
-  background: #18181B !important;
-  color: #FFFFFF !important;
-  border-radius: 10px;
-  box-shadow: 0 1px 3px rgba(24, 24, 27, 0.16);
-}
-
-/* --- Pass 7 (Details — Nested Radii): Replace pill overload with calibrated 12px/8px controls --- */
-.day-switcher-bar,
-.task-view-mode-bar,
-#task-filter-pill-bar,
-#notebook-filter-pill-bar,
-.focus-duration-pill-bar,
-.weekly-chart-mode-bar {
-  border-radius: 12px !important;
-  padding: 4px !important;
-  background: var(--seg-track-bg) !important;
-  border: 1px solid var(--seg-track-border) !important;
-}
-
-.day-nav-indicator-blob,
-.liquid-seg-blob,
-.day-tab-btn,
-.task-view-mode-btn,
-#task-filter-pill-bar .filter-chip,
-#notebook-filter-pill-bar .notebook-filter-chip,
-.focus-duration-pill-bar .focus-min-chip,
-.weekly-mode-btn {
-  border-radius: 8px !important;
-}
-
-body.theme-light .day-nav-indicator-blob,
-body.theme-light .liquid-seg-blob {
-  background: #FFFFFF !important;
-  border: 1px solid rgba(24, 24, 27, 0.08) !important;
-  box-shadow: 0 1px 3px rgba(24, 24, 27, 0.08) !important;
-}
-
-body.theme-light .day-tab-btn.is-active,
-body.theme-light .day-tab-btn.is-active .sf-icon,
-body.theme-light .task-view-mode-btn.is-active,
-body.theme-light .task-view-mode-btn.is-active .sf-icon,
-body.theme-light #task-filter-pill-bar .filter-chip.is-active,
-body.theme-light #task-filter-pill-bar .filter-chip.is-active .sf-icon,
-body.theme-light #notebook-filter-pill-bar .notebook-filter-chip.is-active,
-body.theme-light #notebook-filter-pill-bar .notebook-filter-chip.is-active .sf-icon,
-body.theme-light .focus-duration-pill-bar .focus-min-chip.is-active,
-body.theme-light .weekly-mode-btn.is-active,
-body.theme-light #island-timer-pill-group .focus-min-chip.is-active,
-body.theme-light #composer-day-pill-group .composer-day-chip.is-active {
-  color: #18181B !important;
-  font-weight: 600;
-}
-
-body.theme-light .day-tab-btn .day-tab-badge {
-  background: transparent !important;
-  color: #71717A !important;
-  padding: 0 2px;
-  font-weight: 500;
-}
-
-body.theme-light .day-tab-btn.is-active .day-tab-badge {
-  background: transparent !important;
-  color: var(--mint-accent) !important;
-  font-weight: 600;
-}
-
-/* Search input: clean 12px radius matching sibling toolbar controls */
-#search-tasks-input {
-  border-radius: 12px !important;
-  height: 40px;
-}
-
-.task-view-mode-bar {
-  height: 40px;
-}
-
-/* Compact folder filter chips: quiet 8px tags with tiny 6px dots (no emojis) */
-#folder-filter-chips-container [data-folder-filter] {
-  border-radius: 8px !important;
-  padding: 5px 10px;
-  font-size: 11.5px;
-}
-
-body.theme-light #folder-filter-chips-container [data-folder-filter] {
-  background-color: #FFFFFF !important;
-  border: 1px solid rgba(24, 24, 27, 0.08) !important;
-  color: #52525B !important;
-  box-shadow: none !important;
-}
-
-body.theme-light #folder-filter-chips-container [data-folder-filter].is-folder-active {
-  background-color: #18181B !important;
-  border-color: #18181B !important;
-  color: #FFFFFF !important;
-}
-
-body.theme-light #folder-filter-chips-container [data-folder-filter].is-folder-active .sf-icon {
-  color: #FFFFFF !important;
-}
-
-/* --- Pass 6 & 7: Mature, De-cluttered Task Cards (Single Inline Metadata Strip + Active Flow Marker) --- */
-.task-card {
-  border-radius: 14px;
-  padding: 14px 16px;
-}
-
-body.theme-light .task-card {
-  background: #FFFFFF;
-  border: 1px solid rgba(24, 24, 27, 0.08);
-  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
-}
-
-.task-card.is-focused-card {
-  border-color: rgba(var(--mint-accent-rgb), 0.34) !important;
-}
-
-body.theme-light .task-card.is-focused-card {
-  background: #FFFFFF !important;
-  border-color: rgba(15, 118, 110, 0.28) !important;
-}
-
-.task-card.is-focused-card::before,
-body.theme-light .task-card.is-focused-card::before {
-  width: 3px;
-  top: 10px;
-  bottom: 10px;
-  background: var(--mint-accent) !important;
-}
-
-.task-card.is-urgent-card::before {
-  width: 2.5px;
-  top: 12px;
-  bottom: 12px;
-  background: #D97706;
-}
-
-/* Quiet single-line metadata row replacing 5 rainbow boxed pills */
-.task-meta-strip {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 6px;
-  font-size: 11.5px;
-  line-height: 1.35;
-  color: var(--text-muted);
-}
-
-.task-meta-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  white-space: nowrap;
-}
-
-.task-meta-sep {
-  opacity: 0.42;
-  user-select: none;
-}
-
-.task-meta-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  flex-shrink: 0;
-}
-
-.task-meta-urgent {
-  color: #D97706;
-  font-weight: 600;
-}
-
-body:not(.theme-light) .task-meta-urgent {
-  color: #FBBF24;
-}
-
-.task-meta-focused {
-  color: var(--mint-accent);
-  font-weight: 600;
-}
-
-.task-card-focus-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-muted);
-  background: transparent;
-  border: 1px solid transparent;
-  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1), border-color 150ms ease;
-}
-
-.task-card-focus-btn:hover {
-  background: rgba(24, 24, 27, 0.05);
-  color: var(--text-main);
-}
-
-body:not(.theme-light) .task-card-focus-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
-}
-
-.task-card-focus-btn.is-active {
-  background: rgba(var(--mint-accent-rgb), 0.12);
-  border-color: rgba(var(--mint-accent-rgb), 0.25);
-  color: var(--mint-accent);
-}
-
-/* Remove card hover lift (Unslop Motion pass: calm surface/border feedback only) */
-@media (hover: hover) {
+/* Remove decorative hover lift on cards (calm surface/border feedback only) */
+@media (hover: hover) and (pointer: fine) {
   .liquid-card:hover,
   .stats-kpi-tile:hover,
   .settings-bento-tile:hover,
@@ -8137,337 +7906,111 @@ body:not(.theme-light) .task-card-focus-btn:hover {
   display: none !important;
 }
 
-/* --- Pass 2 & 7: Focus Sanctuary Chronometer (Thin 3.5px Dial + Unified Primary CTA — Zero Teal/Black Clash) --- */
-body.theme-light .focus-sanctuary-card {
-  background: #FFFFFF;
-  border: 1px solid rgba(24, 24, 27, 0.08);
-  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05);
-  border-radius: 20px;
-}
-
-body.theme-light .focus-sanctuary-badge {
-  background: #F4F3EE !important;
-  color: #52525B !important;
-  border-radius: 8px;
-  font-weight: 500;
-}
-
-body.theme-light .focus-sanctuary-card.is-focus-running .focus-sanctuary-badge {
-  background: rgba(15, 118, 110, 0.10) !important;
-  color: var(--mint-accent) !important;
-}
-
-body.theme-light .focus-zen-toggle-btn {
-  background: #FFFFFF !important;
-  border: 1px solid rgba(24, 24, 27, 0.10) !important;
-  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05) !important;
-  border-radius: 8px !important;
-  color: #52525B !important;
-}
-
-body.theme-light .focus-mission-card {
-  background: #F6F5F2;
-  border: 1px solid rgba(24, 24, 27, 0.06);
-  border-radius: 12px;
-}
-
-/* Fix "black tire" idle ring: quiet muted stroke when idle, alive pine-teal sweep when running */
-body.theme-light .focus-dial-track {
-  stroke: rgba(24, 24, 27, 0.07);
-}
-
-body.theme-light .focus-dial-ticks-minor {
-  stroke: rgba(24, 24, 27, 0.11);
-}
-
-body.theme-light .focus-dial-ticks-major {
-  stroke: rgba(24, 24, 27, 0.26);
-}
-
-body.theme-light .focus-dial-progress {
-  stroke: rgba(24, 24, 27, 0.22);
-}
-
-body.theme-light .focus-sanctuary-card.is-focus-running .focus-dial-progress {
-  stroke: var(--mint-accent);
-}
-
-/* Primary Focus CTA: strictly unified ink #18181B on light (never clobbered by .bg-[#7fd5d8]!) */
-body.theme-light #focus-page-toggle-btn:not(.is-playing) {
-  background: #18181B !important;
-  color: #FFFFFF !important;
-  border-radius: 12px !important;
-  box-shadow: 0 2px 8px rgba(24, 24, 27, 0.16) !important;
-}
-
-body.theme-light #focus-page-toggle-btn.is-playing {
-  background: #F4F3EE !important;
-  color: #18181B !important;
-  border: 1px solid rgba(24, 24, 27, 0.14) !important;
-  border-radius: 12px !important;
-  box-shadow: none !important;
-}
-
-body.theme-light #focus-page-reset-btn {
-  background: #FFFFFF !important;
-  border: 1px solid rgba(24, 24, 27, 0.10) !important;
-  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05) !important;
-  border-radius: 12px !important;
-  color: #52525B !important;
-}
-
-body.theme-light .focus-ambient-panel {
-  background: #F6F5F2;
-  border: 1px solid rgba(24, 24, 27, 0.06);
-  border-radius: 12px;
-}
-
-body.theme-light .focus-ambient-panel .ambient-chip {
-  border-radius: 8px !important;
-  box-shadow: none !important;
-  border: 1px solid rgba(24, 24, 27, 0.07) !important;
-}
-
-body.theme-light .focus-ambient-panel .ambient-chip.is-active {
-  background: #18181B !important;
-  border-color: #18181B !important;
-  color: #FFFFFF !important;
-  box-shadow: none !important;
-}
-
-/* --- Pass 2 & 7: Analytics Studio (Calm Ceramic Score Card + Smooth 5-Step Pine-Teal Heatmap) --- */
-body.theme-light #stats-flow-score-card {
-  background: #FFFFFF !important;
-  border: 1px solid rgba(24, 24, 27, 0.08) !important;
-  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05) !important;
-  color: #18181B !important;
-  border-radius: 20px;
-}
-
-body.theme-light #stats-flow-score-card .text-white,
-body.theme-light #stats-flow-score-card #stats-flow-score-value {
-  color: #18181B !important;
-}
-
-body.theme-light #stats-flow-score-card .text-\[\#93a3a5\] {
-  color: #71717A !important;
-}
-
-body.theme-light #stats-flow-score-card .text-\[\#7fd5d8\] {
-  color: var(--mint-accent) !important;
-}
-
-body.theme-light #stats-flow-score-card #stats-flow-score-status {
-  background: #F4F3EE !important;
-  border-color: rgba(24, 24, 27, 0.08) !important;
-  color: #52525B !important;
-  border-radius: 6px;
-}
-
-body.theme-light #stats-flow-score-card .stats-score-track {
-  stroke: rgba(24, 24, 27, 0.08);
-}
-
-body.theme-light #stats-flow-score-card #stats-flow-score-ring {
-  stroke: var(--mint-accent);
-}
-
-body.theme-light #stats-flow-score-card .stats-score-breakdown {
-  border-color: rgba(24, 24, 27, 0.07) !important;
-}
-
-body.theme-light #stats-flow-score-card .stats-score-pill {
-  background: #F6F5F2 !important;
-  border-color: rgba(24, 24, 27, 0.06) !important;
-  border-radius: 10px;
-}
-
-body.theme-light #stats-flow-score-card #stats-score-tasks-pct {
-  color: var(--mint-accent) !important;
-}
-
-body.theme-light #stats-flow-score-card #stats-score-habits-pct {
-  color: #4F46E5 !important;
-}
-
-body.theme-light #stats-flow-score-card #stats-score-focus-pct {
-  color: #059669 !important;
-}
-
-/* Smooth 5-step Pine-Teal Heatmap Ramp (eliminates jarring jump to pitch black on level 4) */
-body.theme-light .heatmap-lvl-0 {
-  background: #F1F0EC;
-  border-color: rgba(24, 24, 27, 0.05);
-  color: #71717A;
-}
-
-body.theme-light .heatmap-lvl-1 {
-  background: #CCFBF1;
-  border-color: rgba(15, 118, 110, 0.14);
-  color: #115E59;
-}
-
-body.theme-light .heatmap-lvl-2 {
-  background: #5EEAD4;
-  border-color: rgba(15, 118, 110, 0.22);
-  color: #134E4A;
-}
-
-body.theme-light .heatmap-lvl-3 {
-  background: #14B8A6;
-  border-color: #0D9488;
-  color: #FFFFFF;
-}
-
-body.theme-light .heatmap-lvl-4 {
-  background: #0F766E;
-  border-color: #115E59;
-  color: #FFFFFF;
-}
-
-body.theme-light .heatmap-cell {
-  border-radius: 8px;
-}
-
-body.theme-light .heatmap-cell.is-selected {
-  border-color: #18181B !important;
-  box-shadow: 0 0 0 1.5px #18181B;
-}
-
-/* Weekly chart: quiet neutral bars with pine-teal accent on today */
-body.theme-light .chart-bar-fill {
-  background: #0F766E;
-}
-
-body.theme-light .chart-bar-fill.is-focus-mode {
-  background: #059669;
-}
-
-/* --- Pass 1 & 7: Settings Alignment Fix (All 3 Quick Tiles Start-Aligned & Balanced) --- */
-.settings-quick-trio .settings-quick-chip {
-  align-items: flex-start !important;
-  text-align: start !important;
-  border-radius: 14px;
-}
-
-.settings-quick-trio .settings-quick-chip > div {
-  width: 100%;
-  text-align: start;
-}
-
-body.theme-light .settings-bento-tile {
-  background: #FFFFFF;
-  border: 1px solid rgba(24, 24, 27, 0.08);
-  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
-  border-radius: 16px;
-}
-
-/* --- Pass 2 & 6: Refined Frosted Ceramic Bottom Navigation Dock (Airy Light Mode Harmony) --- */
-body.theme-light .tg-nav-pill[data-nav-style="expanding"] {
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(24, 24, 27, 0.09);
-  box-shadow: 0 8px 24px rgba(24, 24, 27, 0.09);
-}
-
-body.theme-light .tg-nav-pill[data-nav-style="expanding"] .tg-nav-indicator-blob {
-  background: #18181B;
-  border-color: #18181B;
-  box-shadow: 0 2px 6px rgba(24, 24, 27, 0.18);
-}
-
-body.theme-light .tg-nav-pill[data-nav-style="expanding"] .tg-nav-btn {
-  color: #52525B;
-}
-
-body.theme-light .tg-nav-pill[data-nav-style="expanding"] .tg-nav-btn.is-active {
-  color: #FFFFFF !important;
-}
-
-body.theme-light .tg-nav-pill[data-nav-style="expanding"]:not(.is-nav-measured) .tg-nav-btn.is-active {
-  background: #18181B;
-}
-
-body.theme-light .tg-nav-pill[data-nav-style="expanding"] .tg-nav-btn.is-scrub-target {
-  color: #18181B;
-}
-
-body.theme-light .tg-nav-pill[data-nav-style="expanding"] .tg-nav-btn.is-active.is-scrub-target {
-  color: #FFFFFF !important;
-}
-
-body.theme-light .tg-fab-add {
-  background: #18181B;
-  color: #FFFFFF;
-  border: 1px solid rgba(24, 24, 27, 0.12);
-  box-shadow: 0 8px 20px rgba(24, 24, 27, 0.20);
-}
-
-body.theme-light.gpu-tier-performance .tg-nav-pill[data-nav-style="expanding"] {
-  background: #FFFFFF;
-}
-
-
-/* ============================================================================================
-   STAGE 1 (v4.0 ARCHITECTURE): 6 STATIC ATMOSPHERIC WALLPAPERS, CLEAR/TINTED GLASS & APPEARANCE STUDIO
-   Zero-Lag 120Hz Architecture · Single-layer outer glass · Strict 4px/12px/8px Unslop craft
-   ============================================================================================ */
-
-/* --- Static Atmospheric Wallpaper Layer (Rendered Once on GPU — Zero Blur/Animation Cost) --- */
+/* --- 2. 6 Atmospheric Wallpapers + Liquid Ceramic (Light) & Smoked Dusk (Dark) Tokens --- */
 .alive-atmosphere-layer {
   position: absolute;
   inset: 0;
   pointer-events: none;
   background: var(--atmosphere-bg, var(--bg-primary));
-  transition: opacity 0.28s ease;
+  transition: opacity 260ms var(--ease-out);
 }
 
-/* 1) سرامیک گرم (Porcelain — Warm Paper-Ceramic Light) */
+/* 1) سرامیک گرم (Porcelain — Liquid Ceramic Light with subtle overhead daylight tint) */
 body[data-alive-world="porcelain"],
 body.theme-light {
-  --bg-primary: #F6F5F2;
+  color-scheme: light;
+  --bg-primary: #F3F2EE;
   --atmosphere-bg:
-    radial-gradient(115% 60% at 50% -12%, rgba(255, 255, 255, 0.88) 0%, rgba(246, 245, 242, 0) 62%),
-    linear-gradient(180deg, #F8F7F4 0%, #F4F2ED 100%);
-  --glass-tinted-bg: rgba(255, 255, 255, 0.88);
-  --glass-clear-bg: rgba(255, 255, 255, 0.68);
+    radial-gradient(125% 56% at 50% -10%, rgba(255, 255, 255, 0.96) 0%, rgba(var(--mint-accent-rgb), 0.055) 44%, rgba(243, 242, 238, 0) 76%),
+    linear-gradient(180deg, #F6F5F1 0%, #EFEEE9 100%);
+  --glass-tinted-bg: rgba(255, 255, 255, 0.86);
+  --glass-clear-bg: rgba(255, 255, 255, 0.64);
   --glass-solid-bg: #FFFFFF;
-  --glass-tinted-border: rgba(24, 24, 27, 0.08);
-  --glass-clear-border: rgba(24, 24, 27, 0.11);
-  --composer-sheet-solid: #F6F5F2;
-  --composer-sheet-bg: rgba(246, 245, 242, 0.96);
+  --glass-tinted-border: rgba(24, 24, 27, 0.075);
+  --glass-clear-border: rgba(255, 255, 255, 0.78);
+  --glass-bg: var(--glass-tinted-bg);
+  --glass-card-bg: var(--glass-tinted-bg);
+  --glass-border: var(--glass-tinted-border);
+  --glass-top-rim: inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  --glass-elev-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    0 1px 2px rgba(24, 24, 27, 0.04),
+    0 10px 28px -14px rgba(24, 24, 27, 0.11);
+  --surface-well-bg: rgba(24, 24, 27, 0.042);
+  --surface-well-border: rgba(24, 24, 27, 0.06);
+  --text-main: #18181B;
+  --text-secondary: #3F3F46;
+  --text-muted: #71717A;
+  --scrim-bg: rgba(243, 242, 238, 0.86);
+  --seg-track-bg: rgba(24, 24, 27, 0.055);
+  --seg-track-border: rgba(24, 24, 27, 0.065);
+  --seg-active-bg: #FFFFFF;
+  --seg-active-text: #18181B;
+  --seg-active-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 2px 8px -2px rgba(24, 24, 27, 0.12),
+    0 0 0 0.5px rgba(24, 24, 27, 0.05);
+  --lg-droplet-bg: var(--seg-active-bg);
+  --lg-droplet-border: rgba(24, 24, 27, 0.07);
+  --lg-droplet-shadow: var(--seg-active-shadow);
+  --lg-droplet-text: #18181B;
+  --cta-primary-bg: #18181B;
+  --cta-primary-text: #FFFFFF;
+  --cta-primary-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 8px 20px -8px rgba(24, 24, 27, 0.36);
+  --bento-ring-track: rgba(24, 24, 27, 0.075);
+  --stats-ring-track: rgba(24, 24, 27, 0.075);
+  --composer-sheet-solid: #F3F2EE;
+  --composer-sheet-bg: rgba(243, 242, 238, 0.96);
   --composer-card-bg: #FFFFFF;
 }
 
-/* 2) مه کوهستان (Misty Alpine — Snowline-inspired Calm Slate Twilight) */
+/* 2) مه کوهستان (Misty Alpine — Smoked Dusk Slate) */
 body[data-alive-world="misty"],
 body[data-alive-world="glacier"] {
   color-scheme: dark;
-  --bg-primary: #12171D;
-  --bg-elevated: #222B35;
-  --bg-input: #161D25;
-  --bg-chip: rgba(255, 255, 255, 0.06);
+  --bg-primary: #11161C;
+  --bg-elevated: #212A35;
+  --bg-input: #151C24;
+  --bg-chip: rgba(255, 255, 255, 0.065);
   --atmosphere-bg:
-    radial-gradient(120% 58% at 50% -10%, rgba(132, 168, 190, 0.26) 0%, rgba(18, 23, 29, 0) 62%),
-    radial-gradient(90% 48% at 15% 74%, rgba(72, 110, 130, 0.18) 0%, rgba(18, 23, 29, 0) 66%),
-    linear-gradient(180deg, #1C2630 0%, #141B22 48%, #0E1318 100%);
-  --glass-tinted-bg: rgba(24, 32, 40, 0.74);
-  --glass-clear-bg: rgba(26, 35, 44, 0.44);
-  --glass-solid-bg: #1A222B;
-  --glass-tinted-border: rgba(226, 238, 250, 0.09);
-  --glass-clear-border: rgba(226, 238, 250, 0.14);
+    radial-gradient(120% 56% at 50% -10%, rgba(132, 172, 198, 0.25) 0%, rgba(var(--mint-accent-rgb), 0.06) 44%, rgba(17, 22, 28, 0) 70%),
+    radial-gradient(90% 48% at 15% 78%, rgba(68, 108, 130, 0.16) 0%, rgba(17, 22, 28, 0) 64%),
+    linear-gradient(180deg, #1B2530 0%, #131A22 50%, #0D1218 100%);
+  --glass-tinted-bg: rgba(25, 34, 44, 0.72);
+  --glass-clear-bg: rgba(27, 37, 48, 0.44);
+  --glass-solid-bg: #1A232D;
+  --glass-tinted-border: rgba(226, 238, 250, 0.095);
+  --glass-clear-border: rgba(226, 238, 250, 0.15);
+  --glass-top-rim: inset 0 1px 0 rgba(255, 255, 255, 0.11);
+  --glass-elev-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.05),
+    0 18px 38px -22px rgba(2, 6, 14, 0.72);
+  --surface-well-bg: rgba(255, 255, 255, 0.048);
+  --surface-well-border: rgba(226, 238, 250, 0.08);
   --glass-bg: var(--glass-tinted-bg);
   --glass-card-bg: var(--glass-tinted-bg);
   --glass-border: var(--glass-tinted-border);
   --text-main: #F1F5F9;
+  --text-secondary: #CBD5E1;
   --text-muted: #94A3B4;
-  --scrim-bg: rgba(18, 23, 29, 0.84);
-  --seg-track-bg: rgba(14, 19, 25, 0.56);
+  --scrim-bg: rgba(17, 22, 28, 0.84);
+  --seg-track-bg: rgba(11, 16, 22, 0.56);
   --seg-track-border: rgba(226, 238, 250, 0.09);
   --seg-active-bg: rgba(255, 255, 255, 0.13);
   --seg-active-text: #F8FAFC;
-  --lg-droplet-bg: rgba(255, 255, 255, 0.13);
-  --lg-droplet-border: rgba(255, 255, 255, 0.14);
+  --seg-active-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 8px -2px rgba(0, 0, 0, 0.36);
+  --lg-droplet-bg: var(--seg-active-bg);
+  --lg-droplet-border: rgba(255, 255, 255, 0.13);
+  --lg-droplet-shadow: var(--seg-active-shadow);
   --lg-droplet-text: #F8FAFC;
+  --cta-primary-bg: #F4F5F7;
+  --cta-primary-text: #111317;
+  --cta-primary-shadow: inset 0 1px 0 #FFFFFF, 0 8px 20px -8px rgba(0, 0, 0, 0.45);
+  --bento-ring-track: rgba(255, 255, 255, 0.09);
+  --stats-ring-track: rgba(255, 255, 255, 0.09);
   --composer-sheet-solid: #141B22;
   --composer-sheet-bg: rgba(20, 27, 34, 0.94);
   --composer-card-bg: #1B242E;
@@ -8476,31 +8019,46 @@ body[data-alive-world="glacier"] {
 /* 3) خاکستر نرم (Graphite — Calm Neutral Dark Studio) */
 body[data-alive-world="graphite"] {
   color-scheme: dark;
-  --bg-primary: #141415;
-  --bg-elevated: #232326;
-  --bg-input: #18181A;
-  --bg-chip: rgba(255, 255, 255, 0.06);
+  --bg-primary: #131315;
+  --bg-elevated: #232327;
+  --bg-input: #17171A;
+  --bg-chip: rgba(255, 255, 255, 0.065);
   --atmosphere-bg:
-    radial-gradient(110% 52% at 50% -12%, rgba(255, 255, 255, 0.065) 0%, rgba(20, 20, 21, 0) 58%),
-    linear-gradient(180deg, #1A1A1D 0%, #141415 54%, #101012 100%);
-  --glass-tinted-bg: rgba(28, 28, 31, 0.78);
-  --glass-clear-bg: rgba(30, 30, 34, 0.48);
-  --glass-solid-bg: #1B1B1D;
-  --glass-tinted-border: rgba(255, 255, 255, 0.08);
-  --glass-clear-border: rgba(255, 255, 255, 0.13);
+    radial-gradient(115% 54% at 50% -12%, rgba(255, 255, 255, 0.075) 0%, rgba(var(--mint-accent-rgb), 0.04) 45%, rgba(19, 19, 21, 0) 68%),
+    linear-gradient(180deg, #1A1A1E 0%, #131315 54%, #0E0E10 100%);
+  --glass-tinted-bg: rgba(28, 28, 32, 0.78);
+  --glass-clear-bg: rgba(31, 31, 36, 0.48);
+  --glass-solid-bg: #1B1B1E;
+  --glass-tinted-border: rgba(255, 255, 255, 0.088);
+  --glass-clear-border: rgba(255, 255, 255, 0.14);
+  --glass-top-rim: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  --glass-elev-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.045),
+    0 18px 38px -22px rgba(0, 0, 0, 0.75);
+  --surface-well-bg: rgba(255, 255, 255, 0.045);
+  --surface-well-border: rgba(255, 255, 255, 0.075);
   --glass-bg: var(--glass-tinted-bg);
   --glass-card-bg: var(--glass-tinted-bg);
   --glass-border: var(--glass-tinted-border);
-  --text-main: #EDEDED;
+  --text-main: #F1F1F3;
+  --text-secondary: #D4D4D8;
   --text-muted: #98989F;
-  --scrim-bg: rgba(20, 20, 21, 0.86);
+  --scrim-bg: rgba(19, 19, 21, 0.86);
   --seg-track-bg: rgba(255, 255, 255, 0.055);
   --seg-track-border: rgba(255, 255, 255, 0.08);
   --seg-active-bg: rgba(255, 255, 255, 0.13);
   --seg-active-text: #FFFFFF;
-  --lg-droplet-bg: rgba(255, 255, 255, 0.13);
+  --seg-active-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 8px -2px rgba(0, 0, 0, 0.36);
+  --lg-droplet-bg: var(--seg-active-bg);
   --lg-droplet-border: rgba(255, 255, 255, 0.12);
+  --lg-droplet-shadow: var(--seg-active-shadow);
   --lg-droplet-text: #FFFFFF;
+  --cta-primary-bg: #F4F5F7;
+  --cta-primary-text: #111317;
+  --cta-primary-shadow: inset 0 1px 0 #FFFFFF, 0 8px 20px -8px rgba(0, 0, 0, 0.48);
+  --bento-ring-track: rgba(255, 255, 255, 0.09);
+  --stats-ring-track: rgba(255, 255, 255, 0.09);
   --composer-sheet-solid: #151517;
   --composer-sheet-bg: rgba(21, 21, 23, 0.95);
   --composer-card-bg: #1E1E21;
@@ -8509,32 +8067,46 @@ body[data-alive-world="graphite"] {
 /* 4) کاج شب (Pine — Deep Forest Night) */
 body[data-alive-world="pine"] {
   color-scheme: dark;
-  --bg-primary: #0E1514;
-  --bg-elevated: #1D2A28;
-  --bg-input: #131C1B;
-  --bg-chip: rgba(220, 248, 242, 0.06);
+  --bg-primary: #0D1514;
+  --bg-elevated: #1D2B29;
+  --bg-input: #121C1B;
+  --bg-chip: rgba(220, 248, 242, 0.065);
   --atmosphere-bg:
-    radial-gradient(115% 58% at 62% -10%, rgba(56, 134, 118, 0.24) 0%, rgba(14, 21, 20, 0) 60%),
-    radial-gradient(85% 50% at 15% 80%, rgba(28, 84, 74, 0.18) 0%, rgba(14, 21, 20, 0) 64%),
-    linear-gradient(180deg, #142220 0%, #0F1716 52%, #0A100F 100%);
-  --glass-tinted-bg: rgba(21, 32, 30, 0.74);
-  --glass-clear-bg: rgba(22, 35, 33, 0.44);
-  --glass-solid-bg: #162120;
-  --glass-tinted-border: rgba(210, 245, 238, 0.09);
-  --glass-clear-border: rgba(210, 245, 238, 0.14);
+    radial-gradient(115% 58% at 62% -10%, rgba(56, 140, 122, 0.25) 0%, rgba(13, 21, 20, 0) 62%),
+    radial-gradient(85% 50% at 15% 80%, rgba(28, 86, 76, 0.18) 0%, rgba(13, 21, 20, 0) 64%),
+    linear-gradient(180deg, #132220 0%, #0E1716 52%, #09100F 100%);
+  --glass-tinted-bg: rgba(21, 34, 32, 0.74);
+  --glass-clear-bg: rgba(23, 37, 35, 0.44);
+  --glass-solid-bg: #162220;
+  --glass-tinted-border: rgba(210, 245, 238, 0.095);
+  --glass-clear-border: rgba(210, 245, 238, 0.15);
+  --glass-top-rim: inset 0 1px 0 rgba(220, 252, 245, 0.11);
+  --glass-elev-shadow:
+    inset 0 1px 0 rgba(220, 252, 245, 0.11),
+    0 18px 38px -22px rgba(2, 10, 8, 0.74);
+  --surface-well-bg: rgba(210, 245, 238, 0.048);
+  --surface-well-border: rgba(210, 245, 238, 0.08);
   --glass-bg: var(--glass-tinted-bg);
   --glass-card-bg: var(--glass-tinted-bg);
   --glass-border: var(--glass-tinted-border);
   --text-main: #ECF6F4;
+  --text-secondary: #C6DDD8;
   --text-muted: #8FA8A3;
-  --scrim-bg: rgba(14, 21, 20, 0.85);
-  --seg-track-bg: rgba(10, 17, 16, 0.56);
+  --scrim-bg: rgba(13, 21, 20, 0.85);
+  --seg-track-bg: rgba(9, 16, 15, 0.56);
   --seg-track-border: rgba(210, 245, 238, 0.09);
-  --seg-active-bg: rgba(210, 245, 238, 0.13);
+  --seg-active-bg: rgba(210, 245, 238, 0.14);
   --seg-active-text: #F2FBF9;
-  --lg-droplet-bg: rgba(210, 245, 238, 0.13);
-  --lg-droplet-border: rgba(210, 245, 238, 0.13);
+  --seg-active-shadow: inset 0 1px 0 rgba(220, 252, 245, 0.14), 0 2px 8px -2px rgba(0, 0, 0, 0.36);
+  --lg-droplet-bg: var(--seg-active-bg);
+  --lg-droplet-border: rgba(210, 245, 238, 0.14);
+  --lg-droplet-shadow: var(--seg-active-shadow);
   --lg-droplet-text: #F2FBF9;
+  --cta-primary-bg: #F2FBF9;
+  --cta-primary-text: #0C1615;
+  --cta-primary-shadow: inset 0 1px 0 #FFFFFF, 0 8px 20px -8px rgba(0, 0, 0, 0.48);
+  --bento-ring-track: rgba(210, 245, 238, 0.09);
+  --stats-ring-track: rgba(210, 245, 238, 0.09);
   --composer-sheet-solid: #101918;
   --composer-sheet-bg: rgba(16, 25, 24, 0.94);
   --composer-card-bg: #182523;
@@ -8543,32 +8115,46 @@ body[data-alive-world="pine"] {
 /* 5) اقیانوس آرام (Tide — Deep Coastal Twilight) */
 body[data-alive-world="tide"] {
   color-scheme: dark;
-  --bg-primary: #0E151E;
-  --bg-elevated: #1D2938;
-  --bg-input: #131C28;
-  --bg-chip: rgba(218, 236, 255, 0.06);
+  --bg-primary: #0D151E;
+  --bg-elevated: #1D2A3A;
+  --bg-input: #121C28;
+  --bg-chip: rgba(218, 236, 255, 0.065);
   --atmosphere-bg:
-    radial-gradient(115% 60% at 44% -12%, rgba(76, 136, 184, 0.26) 0%, rgba(14, 21, 30, 0) 62%),
-    radial-gradient(85% 48% at 86% 78%, rgba(36, 88, 128, 0.18) 0%, rgba(14, 21, 30, 0) 64%),
-    linear-gradient(180deg, #152332 0%, #101A25 52%, #0B121A 100%);
-  --glass-tinted-bg: rgba(22, 33, 46, 0.74);
-  --glass-clear-bg: rgba(24, 36, 50, 0.44);
-  --glass-solid-bg: #17222F;
-  --glass-tinted-border: rgba(214, 234, 255, 0.09);
-  --glass-clear-border: rgba(214, 234, 255, 0.14);
+    radial-gradient(115% 60% at 44% -12%, rgba(76, 138, 188, 0.27) 0%, rgba(13, 21, 30, 0) 62%),
+    radial-gradient(85% 48% at 86% 78%, rgba(36, 88, 128, 0.18) 0%, rgba(13, 21, 30, 0) 64%),
+    linear-gradient(180deg, #142333 0%, #0F1A26 52%, #0A1119 100%);
+  --glass-tinted-bg: rgba(22, 34, 48, 0.74);
+  --glass-clear-bg: rgba(24, 38, 52, 0.44);
+  --glass-solid-bg: #172330;
+  --glass-tinted-border: rgba(214, 234, 255, 0.095);
+  --glass-clear-border: rgba(214, 234, 255, 0.15);
+  --glass-top-rim: inset 0 1px 0 rgba(224, 240, 255, 0.11);
+  --glass-elev-shadow:
+    inset 0 1px 0 rgba(224, 240, 255, 0.11),
+    0 18px 38px -22px rgba(2, 6, 14, 0.75);
+  --surface-well-bg: rgba(214, 234, 255, 0.048);
+  --surface-well-border: rgba(214, 234, 255, 0.08);
   --glass-bg: var(--glass-tinted-bg);
   --glass-card-bg: var(--glass-tinted-bg);
   --glass-border: var(--glass-tinted-border);
   --text-main: #EEF5FC;
+  --text-secondary: #C6D8EB;
   --text-muted: #90A4BA;
-  --scrim-bg: rgba(14, 21, 30, 0.85);
-  --seg-track-bg: rgba(11, 18, 26, 0.56);
+  --scrim-bg: rgba(13, 21, 30, 0.85);
+  --seg-track-bg: rgba(10, 17, 25, 0.56);
   --seg-track-border: rgba(214, 234, 255, 0.09);
-  --seg-active-bg: rgba(214, 234, 255, 0.13);
+  --seg-active-bg: rgba(214, 234, 255, 0.14);
   --seg-active-text: #F4F9FF;
-  --lg-droplet-bg: rgba(214, 234, 255, 0.13);
-  --lg-droplet-border: rgba(214, 234, 255, 0.13);
+  --seg-active-shadow: inset 0 1px 0 rgba(224, 240, 255, 0.14), 0 2px 8px -2px rgba(0, 0, 0, 0.36);
+  --lg-droplet-bg: var(--seg-active-bg);
+  --lg-droplet-border: rgba(214, 234, 255, 0.14);
+  --lg-droplet-shadow: var(--seg-active-shadow);
   --lg-droplet-text: #F4F9FF;
+  --cta-primary-bg: #F4F9FF;
+  --cta-primary-text: #0C1520;
+  --cta-primary-shadow: inset 0 1px 0 #FFFFFF, 0 8px 20px -8px rgba(0, 0, 0, 0.48);
+  --bento-ring-track: rgba(214, 234, 255, 0.09);
+  --stats-ring-track: rgba(214, 234, 255, 0.09);
   --composer-sheet-solid: #101924;
   --composer-sheet-bg: rgba(16, 25, 36, 0.94);
   --composer-card-bg: #182433;
@@ -8578,60 +8164,81 @@ body[data-alive-world="tide"] {
 body[data-alive-world="ember"],
 body[data-alive-world="aurora"] {
   color-scheme: dark;
-  --bg-primary: #171312;
+  --bg-primary: #161211;
   --bg-elevated: #2A2320;
-  --bg-input: #1E1917;
-  --bg-chip: rgba(255, 240, 228, 0.06);
+  --bg-input: #1D1816;
+  --bg-chip: rgba(255, 240, 228, 0.065);
   --atmosphere-bg:
-    radial-gradient(110% 56% at 50% 72%, rgba(180, 102, 64, 0.22) 0%, rgba(23, 19, 18, 0) 62%),
-    radial-gradient(95% 48% at 50% -12%, rgba(116, 86, 98, 0.15) 0%, rgba(23, 19, 18, 0) 58%),
-    linear-gradient(180deg, #211A19 0%, #181312 52%, #120E0D 100%);
+    radial-gradient(110% 56% at 50% 74%, rgba(186, 104, 64, 0.22) 0%, rgba(22, 18, 17, 0) 62%),
+    radial-gradient(95% 48% at 50% -12%, rgba(124, 90, 98, 0.16) 0%, rgba(22, 18, 17, 0) 58%),
+    linear-gradient(180deg, #211A19 0%, #171211 52%, #110D0C 100%);
   --glass-tinted-bg: rgba(34, 28, 26, 0.74);
   --glass-clear-bg: rgba(38, 31, 28, 0.44);
   --glass-solid-bg: #221C1A;
-  --glass-tinted-border: rgba(255, 238, 224, 0.09);
-  --glass-clear-border: rgba(255, 238, 224, 0.14);
+  --glass-tinted-border: rgba(255, 238, 224, 0.095);
+  --glass-clear-border: rgba(255, 238, 224, 0.15);
+  --glass-top-rim: inset 0 1px 0 rgba(255, 242, 232, 0.11);
+  --glass-elev-shadow:
+    inset 0 1px 0 rgba(255, 242, 232, 0.11),
+    0 18px 38px -22px rgba(8, 4, 2, 0.76);
+  --surface-well-bg: rgba(255, 238, 224, 0.048);
+  --surface-well-border: rgba(255, 238, 224, 0.08);
   --glass-bg: var(--glass-tinted-bg);
   --glass-card-bg: var(--glass-tinted-bg);
   --glass-border: var(--glass-tinted-border);
   --text-main: #F6F1EC;
+  --text-secondary: #DED4CC;
   --text-muted: #A49890;
-  --scrim-bg: rgba(23, 19, 18, 0.85);
-  --seg-track-bg: rgba(18, 14, 13, 0.56);
+  --scrim-bg: rgba(22, 18, 17, 0.85);
+  --seg-track-bg: rgba(17, 13, 12, 0.56);
   --seg-track-border: rgba(255, 238, 224, 0.09);
-  --seg-active-bg: rgba(255, 238, 224, 0.13);
+  --seg-active-bg: rgba(255, 238, 224, 0.14);
   --seg-active-text: #FAF6F2;
-  --lg-droplet-bg: rgba(255, 238, 224, 0.13);
-  --lg-droplet-border: rgba(255, 238, 224, 0.13);
+  --seg-active-shadow: inset 0 1px 0 rgba(255, 242, 232, 0.14), 0 2px 8px -2px rgba(0, 0, 0, 0.36);
+  --lg-droplet-bg: var(--seg-active-bg);
+  --lg-droplet-border: rgba(255, 238, 224, 0.14);
+  --lg-droplet-shadow: var(--seg-active-shadow);
   --lg-droplet-text: #FAF6F2;
+  --cta-primary-bg: #FAF6F2;
+  --cta-primary-text: #1A1412;
+  --cta-primary-shadow: inset 0 1px 0 #FFFFFF, 0 8px 20px -8px rgba(0, 0, 0, 0.48);
+  --bento-ring-track: rgba(255, 238, 224, 0.09);
+  --stats-ring-track: rgba(255, 238, 224, 0.09);
   --composer-sheet-solid: #181413;
   --composer-sheet-bg: rgba(24, 20, 19, 0.94);
   --composer-card-bg: #231D1B;
 }
 
-/* --- Glass Style Modes: Clear vs Tinted vs Reduce Transparency (Single-Layer Outer Glass Only) --- */
+/* --- 3. Single-Layer Outer Glass System (Clear | Tinted | Reduce Transparency) --- */
 body[data-glass-style="tinted"] {
   --glass-bg: var(--glass-tinted-bg);
   --glass-card-bg: var(--glass-tinted-bg);
   --glass-border: var(--glass-tinted-border);
-  --surface-backdrop-blur: blur(14px) saturate(145%);
+  --surface-backdrop-blur: blur(16px) saturate(150%);
 }
 
 body[data-glass-style="clear"] {
   --glass-bg: var(--glass-clear-bg);
   --glass-card-bg: var(--glass-clear-bg);
   --glass-border: var(--glass-clear-border);
-  --surface-backdrop-blur: blur(16px) saturate(165%);
+  --surface-backdrop-blur: blur(20px) saturate(175%);
 }
 
-/* Apply single-layer blur ONLY on outer surfaces when not in solid/performance mode */
-body:not([data-reduce-transparency="true"]):not(.gpu-tier-performance):not(.theme-light) .liquid-surface-fast,
-body:not([data-reduce-transparency="true"]):not(.gpu-tier-performance):not(.theme-light) .task-card {
+/* Unified elevated glass shell across all primary outer panels (never nested!) */
+.liquid-surface-fast {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-elev-shadow);
+  border-radius: var(--card-radius);
+}
+
+body:not([data-reduce-transparency="true"]):not(.gpu-tier-performance) .liquid-surface-fast,
+body:not([data-reduce-transparency="true"]):not(.gpu-tier-performance) .task-card {
   backdrop-filter: var(--surface-backdrop-blur);
   -webkit-backdrop-filter: var(--surface-backdrop-blur);
 }
 
-/* Never nest backdrop-filter inside cards or sub-containers (preserves 120Hz fluidity) */
+/* Never stack glass on glass (Apple Materials #9 + Hallmark Floor #11) */
 .liquid-surface-fast .liquid-surface-fast,
 .liquid-surface-fast .liquid-card,
 .liquid-glass .liquid-card,
@@ -8640,22 +8247,6 @@ body:not([data-reduce-transparency="true"]):not(.gpu-tier-performance):not(.them
   -webkit-backdrop-filter: none !important;
 }
 
-/* Light mode Clear vs Tinted subtle refinement */
-body.theme-light[data-glass-style="clear"] .liquid-surface-fast,
-body.theme-light[data-glass-style="clear"] .task-card,
-body.theme-light[data-glass-style="clear"] #bento-rings-tile,
-body.theme-light[data-glass-style="clear"] #bento-streak-tile,
-body.theme-light[data-glass-style="clear"] #bento-spotlight-tile,
-body.theme-light[data-glass-style="clear"] .focus-sanctuary-card,
-body.theme-light[data-glass-style="clear"] #stats-flow-score-card,
-body.theme-light[data-glass-style="clear"] .settings-bento-tile {
-  background: var(--glass-clear-bg) !important;
-  border-color: var(--glass-clear-border) !important;
-  backdrop-filter: blur(12px) saturate(135%);
-  -webkit-backdrop-filter: blur(12px) saturate(135%);
-}
-
-/* Reduce Transparency ON (Solid Opaque High-Performance Mode — Zero Blur Everywhere) */
 body[data-reduce-transparency="true"] {
   --glass-bg: var(--glass-solid-bg);
   --glass-card-bg: var(--glass-solid-bg);
@@ -8681,31 +8272,1484 @@ body[data-reduce-transparency="true"] .status-bar-scrim {
   -webkit-backdrop-filter: none !important;
 }
 
-body[data-reduce-transparency="true"]:not(.theme-light) .liquid-surface-fast,
-body[data-reduce-transparency="true"]:not(.theme-light) .task-card,
-body[data-reduce-transparency="true"]:not(.theme-light) .settings-bento-tile {
-  background: var(--glass-solid-bg) !important;
-}
-
 body[data-reduce-transparency="true"] #glass-style-pill-bar {
   opacity: 0.48;
   pointer-events: none;
 }
 
-/* Dark theme consistent subtle surfaces for Bento Hero & Stats Hero over atmospheric wallpapers */
-body:not(.theme-light) #bento-rings-tile,
-body:not(.theme-light) #bento-streak-tile,
-body:not(.theme-light) #stats-flow-score-card {
-  background: var(--glass-bg) !important;
-  border-color: var(--glass-border) !important;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.24) !important;
+/* --- 4. Obsidian Dynamic Island (Always Pure Obsidian in Light & Dark, Teardrop Safe) --- */
+#island-stage[data-island-theme="obsidian"],
+body.theme-light #island-stage[data-island-theme="obsidian"],
+body[data-alive-world="porcelain"] #island-stage[data-island-theme="obsidian"] {
+  --island-bg: linear-gradient(180deg, #16181C 0%, #101114 100%);
+  --island-border: rgba(255, 255, 255, 0.12);
+  --island-shadow: 0 10px 26px -6px rgba(0, 0, 0, 0.34);
+  --island-shadow-expanded:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 24px 52px -12px rgba(0, 0, 0, 0.56);
+  --island-drop-shadow: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.26)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.20));
+  --island-text: #F4F5F7;
+  --island-subtext: #9CA3AF;
+  --island-td-fill-top: #16181c;
+  --island-td-fill-top-alpha: 1;
+  --island-td-fill-bottom: #101114;
+  --island-td-fill-bottom-alpha: 1;
 }
 
-/* --- Live Appearance Preview Stage (reflects selected wallpaper & glass mode instantaneously) --- */
+body.gpu-tier-performance #island-stage[data-island-theme="obsidian"],
+body.theme-light.gpu-tier-performance #island-stage[data-island-theme="obsidian"] {
+  --island-bg: #121316;
+  --island-drop-shadow: none;
+}
+
+#island-stage[data-island-theme="obsidian"] .obsidian-shell.is-expanded .island-gpu-core,
+body.theme-light #island-stage[data-island-theme="obsidian"] .obsidian-shell.is-expanded .island-gpu-core {
+  background: linear-gradient(180deg, rgba(24, 26, 31, 0.96) 0%, rgba(16, 17, 21, 0.98) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+#island-stage[data-island-theme="obsidian"] .island-primary-text,
+body.theme-light #island-stage[data-island-theme="obsidian"] .island-primary-text,
+body.theme-light #island-stage[data-island-theme="obsidian"] .text-white {
+  color: #F4F5F7 !important;
+}
+
+#island-stage[data-island-theme="obsidian"] .island-secondary-text,
+body.theme-light #island-stage[data-island-theme="obsidian"] .island-secondary-text {
+  color: #9CA3AF !important;
+}
+
+#island-stage[data-island-theme="obsidian"] #island-idle-metric,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-idle-metric,
+#island-stage[data-island-theme="obsidian"] #island-satellite-clock,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-satellite-clock {
+  color: #F4F5F7 !important;
+}
+
+#island-stage[data-island-theme="obsidian"] #island-smart-badge,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-smart-badge {
+  color: #D4D4D8 !important;
+}
+
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-status-dot,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-expanded-dot,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-dot-ring-circle,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-satellite-ring-fill,
+body.theme-light #island-stage[data-island-theme="obsidian"] .audio-wave-bar {
+  filter: brightness(1.38) saturate(1.12);
+}
+
+#island-stage[data-island-theme="obsidian"] .island-sat-ring-track,
+body.theme-light #island-stage[data-island-theme="obsidian"] .island-sat-ring-track {
+  stroke: rgba(255, 255, 255, 0.16);
+}
+
+#island-stage[data-island-theme="obsidian"] .island-timer-capsule,
+body.theme-light #island-stage[data-island-theme="obsidian"] .island-timer-capsule {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 14px;
+}
+
+#island-stage[data-island-theme="obsidian"] #island-timer-pill-group,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-timer-pill-group {
+  background: rgba(255, 255, 255, 0.07) !important;
+  border-radius: 10px !important;
+}
+
+#island-stage[data-island-theme="obsidian"] #island-timer-indicator-blob,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-timer-indicator-blob {
+  background: #F4F5F7 !important;
+  border: none !important;
+  border-radius: 8px !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.24) !important;
+}
+
+#island-stage[data-island-theme="obsidian"] #island-timer-pill-group .focus-min-chip,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-timer-pill-group .focus-min-chip {
+  color: #A1A1AA !important;
+  border-radius: 8px !important;
+}
+
+#island-stage[data-island-theme="obsidian"] #island-timer-pill-group .focus-min-chip.is-active,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-timer-pill-group .focus-min-chip.is-active {
+  color: #111214 !important;
+  font-weight: 700;
+}
+
+#island-stage[data-island-theme="obsidian"] .island-primary-action-btn:not(.is-playing),
+body.theme-light #island-stage[data-island-theme="obsidian"] .island-primary-action-btn:not(.is-playing),
+#island-stage[data-island-theme="obsidian"] #island-undo-btn,
+#island-stage[data-island-theme="obsidian"] #island-expanded-undo-btn,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-undo-btn,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-expanded-undo-btn {
+  background: #F4F5F7 !important;
+  color: #111214 !important;
+  border: none !important;
+  border-radius: 10px !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24) !important;
+}
+
+#island-stage[data-island-theme="obsidian"] .island-primary-action-btn.is-playing,
+body.theme-light #island-stage[data-island-theme="obsidian"] .island-primary-action-btn.is-playing {
+  background: rgba(255, 255, 255, 0.12) !important;
+  color: #F4F5F7 !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
+#island-stage[data-island-theme="obsidian"] #island-quick-complete-btn,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-quick-complete-btn {
+  background: rgba(52, 211, 153, 0.16) !important;
+  border: 1px solid rgba(52, 211, 153, 0.30) !important;
+  color: #6EE7B7 !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
+#island-stage[data-island-theme="obsidian"] #island-next-task-btn,
+#island-stage[data-island-theme="obsidian"] #island-close-btn,
+#island-stage[data-island-theme="obsidian"] #island-reset-timer-btn,
+#island-stage[data-island-theme="obsidian"] #island-ambient-cycle-btn,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-next-task-btn,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-close-btn,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-reset-timer-btn,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-ambient-cycle-btn {
+  background: rgba(255, 255, 255, 0.09) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #E4E4E7 !important;
+  box-shadow: none !important;
+}
+
+#island-stage[data-island-theme="obsidian"] #island-idle-subbadge,
+#island-stage[data-island-theme="obsidian"] #island-timer-state-pill,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-idle-subbadge,
+body.theme-light #island-stage[data-island-theme="obsidian"] #island-timer-state-pill {
+  background: rgba(255, 255, 255, 0.11) !important;
+  color: #E4E4E7 !important;
+}
+
+#island-stage[data-island-theme="obsidian"] .island-expanded-toast-banner,
+body.theme-light #island-stage[data-island-theme="obsidian"] .island-expanded-toast-banner {
+  background: #1C1E23 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* --- 5. One-Line Header & Floating Profile Popover (iOS 27 Lens Morph) --- */
+.home-collapsing-header {
+  padding: 4px 2px 4px;
+}
+
+.profile-popover-wrap {
+  width: 40px;
+  height: 40px;
+  z-index: 30;
+}
+
+.profile-popover-wrap.is-menu-open {
+  z-index: 52;
+}
+
+.profile-popover-shell {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 256px;
+  height: var(--more-menu-h, 316px);
+  border-radius: 18px;
+  overflow: hidden;
+  pointer-events: none;
+  transform-origin: top left;
+  contain: layout style;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: rgba(24, 27, 34, 0.90);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(22px) saturate(175%);
+  -webkit-backdrop-filter: blur(22px) saturate(175%);
+  clip-path: inset(0px 216px calc(var(--more-menu-h, 316px) - 40px) 0px round 20px);
+  transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 14px 34px -8px rgba(0, 0, 0, 0.52);
+  transition:
+    clip-path calc(0.22s * var(--motion-scale)) var(--ease-out),
+    transform calc(0.22s * var(--motion-scale)) var(--ease-out);
+}
+
+.profile-popover-shell[data-menu-open="true"] {
+  pointer-events: auto;
+  clip-path: inset(0px 0px 0px 0px round 18px);
+  transition:
+    clip-path calc(0.28s * var(--motion-scale)) var(--ease-out),
+    transform calc(0.28s * var(--motion-scale)) var(--ease-out);
+}
+
+body.theme-light .profile-popover-shell {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(24, 24, 27, 0.09);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 18px 40px -12px rgba(24, 24, 27, 0.18),
+    0 2px 6px rgba(24, 24, 27, 0.05);
+}
+
+body[data-reduce-transparency="true"] .profile-popover-shell,
+body.gpu-tier-performance .profile-popover-shell {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: var(--glass-solid-bg) !important;
+}
+
+.profile-avatar-trigger {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow: 0 3px 10px -3px rgba(0, 0, 0, 0.24) !important;
+  color: var(--text-main);
+}
+
+body.theme-light .profile-avatar-trigger {
+  border: 1.5px solid rgba(255, 255, 255, 0.92) !important;
+  box-shadow: 0 0 0 1px rgba(24, 24, 27, 0.08), 0 4px 12px -4px rgba(24, 24, 27, 0.18) !important;
+  background: #FFFFFF;
+}
+
+.profile-popover-panel {
+  width: 256px;
+  padding: 8px;
+  gap: 2px;
+}
+
+.profile-popover-identity {
+  padding: 8px !important;
+  border-radius: 12px !important;
+  gap: 10px !important;
+}
+
+.profile-popover-panel .home-more-menu-item {
+  padding: 8px 10px;
+  border-radius: 10px;
+  gap: 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.profile-popover-panel .home-more-item-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .profile-popover-panel .home-more-menu-item:hover .home-more-item-icon {
+    color: var(--text-main);
+  }
+}
+
+.profile-popover-panel .home-more-menu-divider {
+  margin: 4px 8px;
+  height: 0.5px;
+  background-color: var(--glass-border);
+}
+
+.profile-popover-theme-row {
+  padding: 6px 10px;
+  border-radius: 10px;
+}
+
+.profile-theme-seg {
+  background: var(--seg-track-bg);
+  border: 1px solid var(--seg-track-border);
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.profile-theme-seg-btn {
+  min-width: 44px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  color: var(--text-muted);
+  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+}
+
+.profile-theme-seg-btn.is-active {
+  background: var(--seg-active-bg);
+  color: var(--seg-active-text);
+  box-shadow: var(--seg-active-shadow);
+  font-weight: 600;
+}
+
+.tg-switch.tg-switch-sm {
+  width: 34px;
+  height: 20px;
+  padding: 2px;
+}
+
+.tg-switch.tg-switch-sm .tg-switch-knob {
+  width: 16px;
+  height: 16px;
+}
+
+.tg-switch.tg-switch-sm.is-on .tg-switch-knob {
+  transform: translate3d(-14px, 0, 0) scale3d(1, 1, 1);
+}
+
+.profile-menu-kbd {
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 10px;
+  line-height: 1.2;
+  color: var(--text-muted);
+  background: var(--surface-well-bg);
+  border: 1px solid var(--surface-well-border);
+}
+
+/* --- 6. Unified Segmented Controls & Single-Accent Chip System (Zero Color Clash) --- */
+.day-switcher-bar,
+.task-view-mode-bar,
+#task-filter-pill-bar,
+#notebook-filter-pill-bar,
+.focus-duration-pill-bar,
+.weekly-chart-mode-bar,
+.glass-style-pill-bar {
+  border-radius: 14px !important;
+  padding: 4px !important;
+  background: var(--seg-track-bg) !important;
+  border: 1px solid var(--seg-track-border) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+}
+
+.day-nav-indicator-blob,
+.liquid-seg-blob,
+.day-tab-btn,
+.task-view-mode-btn,
+#task-filter-pill-bar .filter-chip,
+#notebook-filter-pill-bar .notebook-filter-chip,
+.focus-duration-pill-bar .focus-min-chip,
+.weekly-mode-btn,
+.glass-style-btn {
+  border-radius: 10px !important;
+}
+
+.day-nav-indicator-blob,
+.liquid-seg-blob {
+  background: var(--seg-active-bg) !important;
+  border: 1px solid var(--lg-droplet-border) !important;
+  box-shadow: var(--seg-active-shadow) !important;
+}
+
+.day-tab-btn.is-active,
+.task-view-mode-btn.is-active,
+#task-filter-pill-bar .filter-chip.is-active,
+#notebook-filter-pill-bar .notebook-filter-chip.is-active,
+.focus-duration-pill-bar .focus-min-chip.is-active,
+.weekly-mode-btn.is-active,
+.glass-style-btn.is-active,
+#composer-day-pill-group .composer-day-chip.is-active {
+  color: var(--seg-active-text) !important;
+  font-weight: 600;
+}
+
+.day-tab-btn.is-active .sf-icon,
+.task-view-mode-btn.is-active .sf-icon,
+#task-filter-pill-bar .filter-chip.is-active .sf-icon,
+#notebook-filter-pill-bar .notebook-filter-chip.is-active .sf-icon {
+  color: var(--mint-accent) !important;
+}
+
+.day-tab-btn .day-tab-badge {
+  background: transparent !important;
+  color: var(--text-muted) !important;
+  padding: 0 3px;
+  font-weight: 500;
+}
+
+.day-tab-btn.is-active .day-tab-badge {
+  background: rgba(var(--mint-accent-rgb), 0.14) !important;
+  color: var(--mint-accent) !important;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+/* Unified Accent Chip State (Folders, Ambient Sound, Quick Chips — NO more black vs white clash!) */
+.ambient-chip,
+#folder-filter-chips-container [data-folder-filter] {
+  border-radius: 10px !important;
+  background: var(--surface-well-bg) !important;
+  border: 1px solid var(--surface-well-border) !important;
+  color: var(--text-muted) !important;
+  box-shadow: none !important;
+  transition:
+    background-color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    color 160ms var(--ease-out),
+    transform 140ms var(--ease-out);
+}
+
+.ambient-chip.is-active,
+#folder-filter-chips-container [data-folder-filter].is-folder-active {
+  background: rgba(var(--mint-accent-rgb), 0.15) !important;
+  border-color: rgba(var(--mint-accent-rgb), 0.40) !important;
+  color: var(--mint-accent) !important;
+  font-weight: 600;
+  box-shadow: none !important;
+}
+
+.ambient-chip.is-active .sf-icon,
+#folder-filter-chips-container [data-folder-filter].is-folder-active .sf-icon {
+  color: var(--mint-accent) !important;
+}
+
+/* --- 7. Tab 1: Command Summary Hero + Unified "کارهای من" Panel --- */
+#home-bento-hero.tasks-summary-card {
+  display: flex !important;
+  flex-direction: column;
+  gap: 0 !important;
+  border-radius: calc(var(--card-radius) + 4px);
+  overflow: hidden;
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-elev-shadow) !important;
+}
+
+#home-bento-hero.tasks-summary-card #bento-rings-tile,
+#home-bento-hero.tasks-summary-card #bento-streak-tile,
+#home-bento-hero.tasks-summary-card #bento-spotlight-tile {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  color: var(--text-main) !important;
+}
+
+#home-bento-hero.tasks-summary-card #bento-rings-tile::after,
+#home-bento-hero.tasks-summary-card #bento-spotlight-tile::before {
+  display: none !important;
+}
+
+.tasks-summary-top {
+  padding: 14px 16px;
+}
+
+.tasks-summary-rings .bento-rings-stage {
+  width: 60px;
+  height: 60px;
+  border-radius: 9999px;
+  background: var(--surface-well-bg);
+  padding: 3px;
+}
+
+.tasks-summary-rings .bento-rings-center-pct {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-main) !important;
+}
+
+#home-bento-hero.tasks-summary-card .bento-ring-tasks {
+  stroke: var(--mint-accent) !important;
+}
+
+#home-bento-hero.tasks-summary-card .bento-dot-tasks {
+  background-color: var(--mint-accent) !important;
+}
+
+#home-bento-hero.tasks-summary-card #bento-streak-tile #streak-badge {
+  background: rgba(var(--mint-accent-rgb), 0.14) !important;
+  border: 1px solid rgba(var(--mint-accent-rgb), 0.28) !important;
+  color: var(--mint-accent) !important;
+  border-radius: 9px;
+  font-weight: 600;
+}
+
+#home-bento-hero.tasks-summary-card #bento-streak-tile #bento-goal-pill {
+  background: transparent !important;
+  color: var(--text-muted) !important;
+  padding: 0;
+}
+
+#home-bento-hero.tasks-summary-card .liquid-bar-track {
+  background: var(--bento-ring-track);
+}
+
+#home-bento-hero.tasks-summary-card .liquid-bar-fill {
+  background: var(--mint-accent);
+}
+
+.tasks-summary-divider {
+  height: 0.5px;
+  margin-inline: 16px;
+  background-color: var(--glass-border);
+}
+
+.tasks-summary-mission {
+  position: relative;
+  padding: 12px 16px;
+  transition: background-color 150ms ease;
+}
+
+.tasks-summary-mission.is-focus-running {
+  background-color: rgba(var(--mint-accent-rgb), 0.08) !important;
+}
+
+#home-bento-hero.tasks-summary-card .bento-spotlight-btn:not(.is-playing) {
+  min-height: 34px;
+  min-width: 70px;
+  border-radius: 10px !important;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--cta-primary-bg) !important;
+  color: var(--cta-primary-text) !important;
+  box-shadow: var(--cta-primary-shadow) !important;
+}
+
+#home-bento-hero.tasks-summary-card .bento-spotlight-btn.is-playing {
+  min-height: 34px;
+  min-width: 70px;
+  border-radius: 10px !important;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(var(--mint-accent-rgb), 0.16) !important;
+  color: var(--mint-accent) !important;
+  border: 1px solid rgba(var(--mint-accent-rgb), 0.34) !important;
+  box-shadow: none !important;
+}
+
+/* Unified Tasks Panel (#my-tasks-panel) */
+#my-tasks-panel.tasks-unified-panel {
+  border-radius: calc(var(--card-radius) + 4px);
+  overflow: hidden;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-elev-shadow);
+}
+
+.tasks-panel-header {
+  min-height: 52px;
+}
+
+.tasks-panel-count-pill {
+  padding: 2px 8px;
+  border-radius: 7px;
+  background: var(--surface-well-bg);
+  color: var(--text-muted);
+}
+
+.tasks-icon-tool-btn {
+  background: var(--surface-well-bg);
+  border: 1px solid var(--surface-well-border);
+  color: var(--text-muted);
+  border-radius: 10px;
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), border-color 150ms ease;
+}
+
+.tasks-icon-tool-btn.is-active {
+  background: rgba(var(--mint-accent-rgb), 0.16);
+  border-color: rgba(var(--mint-accent-rgb), 0.36);
+  color: var(--mint-accent);
+}
+
+/* Filter indicator dot when folder/status filter is active */
+.tasks-filter-badge-dot {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--mint-accent);
+}
+
+/* Compact view mode bar inside panel header */
+#my-tasks-panel .task-view-mode-bar {
+  height: 34px !important;
+  padding: 3px !important;
+  border-radius: 10px !important;
+}
+
+#my-tasks-panel .task-view-mode-indicator {
+  top: 3px;
+  right: 3px;
+  width: calc((100% - 6px) / 2);
+  height: calc(100% - 6px);
+}
+
+#my-tasks-panel .task-view-mode-bar .liquid-seg-blob,
+#my-tasks-panel .task-view-mode-btn {
+  border-radius: 7px !important;
+}
+
+#my-tasks-panel .task-view-mode-btn {
+  min-width: 52px;
+  padding: 0 8px;
+  font-size: 11px;
+}
+
+/* Inline Search & Collapsible Filter Drawer */
+.tasks-inline-search-input {
+  height: 40px;
+  border-radius: 12px !important;
+  background: var(--surface-well-bg);
+  border: 1px solid var(--surface-well-border);
+  color: var(--text-main);
+  transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+}
+
+.tasks-inline-search-input:focus {
+  border-color: rgba(var(--mint-accent-rgb), 0.48);
+  background: var(--glass-solid-bg);
+}
+
+.tasks-panel-filters {
+  border-bottom: 0.5px solid var(--glass-border);
+}
+
+.tasks-filter-drawer {
+  border-top: 0.5px solid var(--glass-border);
+  padding-top: 8px;
+}
+
+#my-tasks-panel #task-filter-pill-bar {
+  width: 100%;
+  justify-content: space-between;
+  border-radius: 12px !important;
+  padding: 3px !important;
+}
+
+#my-tasks-panel #task-filter-pill-bar .filter-chip {
+  flex: 1 0 auto;
+  justify-content: center;
+  text-align: center;
+  border-radius: 9px !important;
+  padding: 5px 9px;
+  font-size: 11.5px;
+}
+
+#my-tasks-panel .tasks-folder-rail [data-folder-filter] {
+  border-radius: 9px !important;
+  padding: 4px 10px;
+  font-size: 11.5px;
+}
+
+/* Hairline Unified Task Rows Inside #my-tasks-panel (List Mode) */
+#my-tasks-panel #task-list.tasks-unified-list {
+  min-height: 120px;
+}
+
+#my-tasks-panel #task-list[data-view-mode="list"] .day-channel-pane {
+  gap: 0 !important;
+}
+
+#my-tasks-panel #task-list[data-view-mode="list"] .task-swipe-slot {
+  border-radius: 0 !important;
+  border-bottom: 0.5px solid var(--glass-border);
+}
+
+#my-tasks-panel #task-list[data-view-mode="list"] .task-swipe-slot:last-child {
+  border-bottom: none;
+}
+
+#my-tasks-panel #task-list[data-view-mode="list"] .task-swipe-backdrop {
+  border-radius: 0 !important;
+}
+
+#my-tasks-panel #task-list[data-view-mode="list"] .task-card {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  padding: 14px 16px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #my-tasks-panel #task-list[data-view-mode="list"] .task-card:hover {
+    background: var(--surface-well-bg) !important;
+  }
+}
+
+#my-tasks-panel #task-list[data-view-mode="list"] .task-card.is-focused-card {
+  background: rgba(var(--mint-accent-rgb), 0.065) !important;
+}
+
+.task-card.is-focused-card::before,
+body.theme-light .task-card.is-focused-card::before {
+  width: 3px;
+  top: 12px;
+  bottom: 12px;
+  inset-inline-start: 0;
+  background: var(--mint-accent) !important;
+}
+
+.task-card.is-urgent-card::before {
+  width: 2.5px;
+  top: 14px;
+  bottom: 14px;
+  inset-inline-start: 0;
+  background: #D97706;
+}
+
+/* Clean Typographic Metadata Strip (NO middle dots touching numbers!) */
+.task-meta-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-top: 6px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+
+.task-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.task-meta-sep {
+  display: none;
+}
+
+.task-meta-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+}
+
+.task-meta-urgent {
+  color: #D97706;
+  font-weight: 600;
+}
+
+body:not(.theme-light) .task-meta-urgent {
+  color: #FBBF24;
+}
+
+.task-meta-focused {
+  color: var(--mint-accent);
+  font-weight: 600;
+}
+
+.task-card-focus-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  background: var(--surface-well-bg);
+  border: 1px solid transparent;
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), border-color 150ms ease, transform 120ms var(--ease-out);
+}
+
+.task-card-focus-btn.is-active {
+  background: rgba(var(--mint-accent-rgb), 0.16);
+  border-color: rgba(var(--mint-accent-rgb), 0.34);
+  color: var(--mint-accent);
+}
+
+.task-card-focus-btn:active {
+  transform: scale3d(0.93, 0.93, 1);
+}
+
+/* Check circles synchronized with single accent */
+body.theme-light .check-circle {
+  border-width: 1.75px;
+  border-color: rgba(24, 24, 27, 0.22);
+}
+
+body.theme-light .check-circle.checked,
+body.theme-light .subtask-check.checked {
+  background-color: var(--mint-accent);
+  border-color: var(--mint-accent);
+  box-shadow: 0 3px 10px -3px rgba(var(--mint-accent-rgb), 0.45);
+}
+
+body.theme-light .check-circle.checked svg,
+body.theme-light .subtask-check.checked svg {
+  color: #FFFFFF !important;
+}
+
+/* Empty state & Timeline inside Unified Panel */
+#my-tasks-panel #task-list .tasks-empty-state,
+#my-tasks-panel #task-list .day-channel-pane > .liquid-surface-fast {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-radius: 0 !important;
+  padding: 28px 20px;
+}
+
+#my-tasks-panel #task-list[data-view-mode="timeline"] .day-channel-pane {
+  padding: 12px 14px 14px;
+}
+
+#my-tasks-panel #task-list[data-view-mode="timeline"] .task-swipe-slot {
+  border-radius: 12px !important;
+}
+
+#my-tasks-panel #task-list[data-view-mode="timeline"] .task-card {
+  background: var(--surface-well-bg) !important;
+  border: 1px solid var(--surface-well-border) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* --- 8. Tab 2: Precision Two-Tier Chronometer Focus Room --- */
+#focus-sanctuary-card.focus-room-shell {
+  border-radius: calc(var(--card-radius) + 6px);
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-elev-shadow) !important;
+}
+
+#focus-sanctuary-card.focus-room-shell.is-focus-running {
+  border-color: rgba(var(--mint-accent-rgb), 0.36) !important;
+}
+
+.focus-sanctuary-badge {
+  background: var(--surface-well-bg) !important;
+  color: var(--text-muted) !important;
+  border-radius: 10px;
+  font-weight: 500;
+}
+
+#focus-sanctuary-card.is-focus-running .focus-sanctuary-badge {
+  background: rgba(var(--mint-accent-rgb), 0.14) !important;
+  color: var(--mint-accent) !important;
+}
+
+#focus-sanctuary-card.focus-room-shell .focus-zen-toggle-btn,
+#focus-sanctuary-card.focus-room-shell .focus-mission-switch-btn,
+#focus-sanctuary-card.focus-room-shell #focus-page-reset-btn {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  background: var(--surface-well-bg) !important;
+  border: 1px solid var(--surface-well-border) !important;
+  color: var(--text-secondary, var(--text-main)) !important;
+  border-radius: 10px !important;
+}
+
+#focus-sanctuary-card.focus-room-shell .focus-zen-toggle-btn.is-active {
+  background: rgba(var(--mint-accent-rgb), 0.16) !important;
+  border-color: rgba(var(--mint-accent-rgb), 0.36) !important;
+  color: var(--mint-accent) !important;
+}
+
+#focus-sanctuary-card.focus-room-shell .focus-mission-card {
+  border-radius: 14px;
+  background: var(--surface-well-bg);
+  border: 1px solid var(--surface-well-border);
+}
+
+#focus-sanctuary-card.focus-room-shell .focus-mission-complete-btn {
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  background: rgba(var(--mint-accent-rgb), 0.14) !important;
+  border: 1px solid rgba(var(--mint-accent-rgb), 0.30) !important;
+  color: var(--mint-accent) !important;
+}
+
+/* Two-Tier Precision Chronometer Dial (Outer Ceramic Bezel + Recessed Inner Face + Luminous Tip) */
+.focus-dial-stage {
+  position: relative;
+  border-radius: 9999px;
+}
+
+.focus-dial-bezel {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: var(--surface-well-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 2px 8px rgba(0, 0, 0, 0.05),
+    0 1px 0 rgba(255, 255, 255, 0.65);
+  pointer-events: none;
+}
+
+body:not(.theme-light) .focus-dial-bezel {
+  box-shadow:
+    inset 0 2px 12px rgba(0, 0, 0, 0.34),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.focus-dial-face {
+  position: absolute;
+  inset: 22px;
+  border-radius: 9999px;
+  background: var(--glass-solid-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 8px 24px -10px rgba(24, 24, 27, 0.14);
+  pointer-events: none;
+}
+
+body:not(.theme-light) .focus-dial-face {
+  background: radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.055) 0%, rgba(16, 18, 22, 0.92) 76%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.10),
+    0 10px 26px -10px rgba(0, 0, 0, 0.58);
+}
+
+.focus-dial-track {
+  stroke: var(--bento-ring-track);
+}
+
+.focus-dial-ticks-minor {
+  stroke: rgba(24, 24, 27, 0.12);
+}
+
+.focus-dial-ticks-major {
+  stroke: rgba(24, 24, 27, 0.28);
+}
+
+body:not(.theme-light) .focus-dial-ticks-minor {
+  stroke: rgba(255, 255, 255, 0.15);
+}
+
+body:not(.theme-light) .focus-dial-ticks-major {
+  stroke: rgba(255, 255, 255, 0.34);
+}
+
+.focus-dial-progress {
+  stroke: var(--mint-accent) !important;
+  opacity: 0.42;
+  transition: stroke-dashoffset 280ms var(--ease-out), opacity 220ms ease;
+}
+
+#focus-sanctuary-card.is-focus-running .focus-dial-progress {
+  opacity: 1;
+}
+
+.focus-dial-tip-group {
+  transform-origin: 66px 66px;
+  transition: transform 280ms var(--ease-out);
+}
+
+.focus-dial-tip-dot {
+  fill: var(--mint-accent);
+  stroke: var(--glass-solid-bg);
+  stroke-width: 2;
+}
+
+.focus-dial-tip-glow {
+  fill: var(--mint-accent);
+  opacity: 0.28;
+}
+
+/* Fix Persian Chronometer Digit Kerning (Removes ugly wide spacing in ۱۵:۰۰!) */
+.focus-clock-digits {
+  font-family: var(--font-sans) !important;
+  font-variant-numeric: proportional-nums !important;
+  font-feature-settings: "tnum" 0 !important;
+  font-weight: 700 !important;
+  letter-spacing: 0 !important;
+  font-size: 2.45rem;
+  line-height: 1.05;
+  color: var(--text-main) !important;
+}
+
+@media (max-width: 385px) {
+  .focus-clock-digits {
+    font-size: 2.1rem;
+  }
+}
+
+/* RTL-ready focus duration indicator */
+.focus-duration-pill-bar[dir="rtl"] .focus-duration-indicator {
+  left: auto;
+  right: 4px;
+}
+
+#focus-sanctuary-card.focus-room-shell #focus-page-toggle-btn:not(.is-playing) {
+  background: var(--cta-primary-bg) !important;
+  color: var(--cta-primary-text) !important;
+  border-radius: 12px !important;
+  box-shadow: var(--cta-primary-shadow) !important;
+}
+
+#focus-sanctuary-card.focus-room-shell #focus-page-toggle-btn.is-playing {
+  background: rgba(var(--mint-accent-rgb), 0.16) !important;
+  color: var(--mint-accent) !important;
+  border: 1px solid rgba(var(--mint-accent-rgb), 0.36) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+
+#focus-sanctuary-card.focus-room-shell #focus-page-reset-btn {
+  border-radius: 12px !important;
+}
+
+#focus-sanctuary-card.focus-room-shell .focus-ambient-panel {
+  background: var(--surface-well-bg);
+  border: 1px solid var(--surface-well-border);
+  border-radius: 14px;
+}
+
+#focus-today-stats-strip.focus-stats-unified {
+  border-radius: calc(var(--card-radius) + 2px);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-elev-shadow);
+}
+
+.focus-stats-cell-divided {
+  border-inline-start: 0.5px solid var(--glass-border);
+}
+
+/* --- 9. Tab 3: Analytics Studio (100% Dynamic Accent Heatmap + Ruled Tally KPI Strip) --- */
+#stats-flow-score-card.stats-score-hero {
+  border-radius: calc(var(--card-radius) + 4px);
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-elev-shadow) !important;
+  color: var(--text-main) !important;
+}
+
+#stats-flow-score-card.stats-score-hero .text-white,
+#stats-flow-score-card.stats-score-hero #stats-flow-score-value {
+  color: var(--text-main) !important;
+}
+
+#stats-flow-score-card.stats-score-hero .text-\[\#93a3a5\] {
+  color: var(--text-muted) !important;
+}
+
+#stats-flow-score-card.stats-score-hero .text-\[\#7fd5d8\],
+#stats-flow-score-card.stats-score-hero #stats-score-tasks-pct {
+  color: var(--mint-accent) !important;
+}
+
+#stats-flow-score-card.stats-score-hero .stats-score-track {
+  stroke: var(--stats-ring-track);
+}
+
+#stats-flow-score-card.stats-score-hero #stats-flow-score-ring {
+  stroke: var(--mint-accent) !important;
+  filter: none !important;
+}
+
+#stats-flow-score-card.stats-score-hero .stats-score-status-pill {
+  background: rgba(var(--mint-accent-rgb), 0.14) !important;
+  border: 1px solid rgba(var(--mint-accent-rgb), 0.28) !important;
+  color: var(--mint-accent) !important;
+  border-radius: 8px !important;
+}
+
+#stats-flow-score-card.stats-score-hero .stats-score-breakdown {
+  border-color: var(--glass-border) !important;
+}
+
+#stats-flow-score-card.stats-score-hero .stats-score-pill {
+  background: var(--surface-well-bg) !important;
+  border: 1px solid var(--surface-well-border) !important;
+  border-radius: 10px !important;
+}
+
+/* Architectural Ruled Tally Strip (Eliminates 4 giant empty white KPI boxes!) */
+.stats-tally-strip {
+  border-radius: calc(var(--card-radius) + 2px);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-elev-shadow);
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 640px) {
+  .stats-tally-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.stats-tally-cell {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-bottom: 0.5px solid var(--glass-border);
+  border-inline-end: 0.5px solid var(--glass-border);
+}
+
+.stats-tally-cell:nth-child(2n) {
+  border-inline-end: none;
+}
+
+.stats-tally-cell:nth-last-child(-n + 2) {
+  border-bottom: none;
+}
+
+@media (min-width: 640px) {
+  .stats-tally-cell {
+    border-bottom: none;
+    border-inline-end: 0.5px solid var(--glass-border);
+  }
+  .stats-tally-cell:nth-child(2n) {
+    border-inline-end: 0.5px solid var(--glass-border);
+  }
+  .stats-tally-cell:last-child {
+    border-inline-end: none;
+  }
+}
+
+/* 100% Dynamic Accent 5-Step 28-Day Heatmap (Matches Amber, Pine, Ocean, Violet, Emerald!) */
+.heatmap-lvl-0,
+body.theme-light .heatmap-lvl-0 {
+  background: var(--surface-well-bg) !important;
+  border-color: var(--surface-well-border) !important;
+  color: var(--text-muted) !important;
+}
+
+.heatmap-lvl-1,
+body.theme-light .heatmap-lvl-1 {
+  background: rgba(var(--mint-accent-rgb), 0.16) !important;
+  border-color: rgba(var(--mint-accent-rgb), 0.24) !important;
+  color: var(--text-main) !important;
+}
+
+.heatmap-lvl-2,
+body.theme-light .heatmap-lvl-2 {
+  background: rgba(var(--mint-accent-rgb), 0.34) !important;
+  border-color: rgba(var(--mint-accent-rgb), 0.44) !important;
+  color: var(--text-main) !important;
+}
+
+.heatmap-lvl-3,
+body.theme-light .heatmap-lvl-3 {
+  background: rgba(var(--mint-accent-rgb), 0.64) !important;
+  border-color: rgba(var(--mint-accent-rgb), 0.74) !important;
+  color: var(--mint-contrast-text) !important;
+}
+
+.heatmap-lvl-4,
+body.theme-light .heatmap-lvl-4 {
+  background: var(--mint-accent) !important;
+  border-color: var(--mint-accent) !important;
+  color: var(--mint-contrast-text) !important;
+}
+
+#stats-heatmap-detail-bar,
+body.theme-light #stats-heatmap-detail-bar {
+  background: var(--surface-well-bg);
+  border-color: var(--surface-well-border);
+  border-radius: 12px;
+}
+
+#stats-heatmap-selected-metrics,
+body.theme-light #stats-heatmap-selected-metrics {
+  color: var(--mint-accent) !important;
+}
+
+#stats-heatmap-grid .heatmap-cell {
+  border-radius: 9px;
+}
+
+.heatmap-cell.is-selected,
+body.theme-light .heatmap-cell.is-selected {
+  border-color: var(--text-main) !important;
+  box-shadow: 0 0 0 1.5px var(--text-main) !important;
+}
+
+/* Weekly Chart: Single-Accent Highlight */
+.chart-bar-fill,
+body.theme-light .chart-bar-fill {
+  background: var(--mint-accent) !important;
+}
+
+.chart-bar-fill.is-focus-mode,
+body.theme-light .chart-bar-fill.is-focus-mode {
+  background: var(--mint-accent-strong) !important;
+}
+
+.weekly-chart-goal-line {
+  border-top-color: rgba(var(--mint-accent-rgb), 0.42) !important;
+}
+
+.weekly-chart-goal-label,
+body.theme-light .weekly-chart-goal-label {
+  background: var(--glass-solid-bg) !important;
+  border: 1px solid rgba(var(--mint-accent-rgb), 0.35) !important;
+  color: var(--mint-accent) !important;
+  box-shadow: none !important;
+}
+
+/* Radar Stage & Interactive Folder Rows */
+#tab-view-stats .radar-stage-box,
+body.theme-light #tab-view-stats .radar-stage-box {
+  border-radius: 14px;
+  background: var(--surface-well-bg);
+  border: 1px solid var(--surface-well-border);
+}
+
+#tab-view-stats .radar-axis-pill,
+body.theme-light #tab-view-stats .radar-axis-pill {
+  border-radius: 10px !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: 0 2px 6px -2px rgba(0, 0, 0, 0.08) !important;
+  background: var(--glass-solid-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  color: var(--text-main) !important;
+}
+
+#tab-view-stats .radar-axis-pill.is-selected,
+body.theme-light #tab-view-stats .radar-axis-pill.is-selected {
+  background: rgba(var(--mint-accent-rgb), 0.16) !important;
+  border-color: rgba(var(--mint-accent-rgb), 0.42) !important;
+  color: var(--mint-accent) !important;
+}
+
+#tab-view-stats .radar-axis-pill.is-selected .sf-icon,
+#tab-view-stats .radar-axis-pill.is-selected span {
+  color: var(--mint-accent) !important;
+}
+
+#tab-view-stats #radar-dominant-badge,
+body.theme-light #tab-view-stats #radar-dominant-badge {
+  background: rgba(var(--mint-accent-rgb), 0.14) !important;
+  border-color: rgba(var(--mint-accent-rgb), 0.28) !important;
+  color: var(--mint-accent) !important;
+}
+
+#tab-view-stats #radar-dominant-badge .sf-icon {
+  color: var(--mint-accent) !important;
+}
+
+#tab-view-stats #radar-insight-box,
+body.theme-light #tab-view-stats #radar-insight-box {
+  border-radius: 12px;
+  background: var(--surface-well-bg) !important;
+  border: 1px solid var(--surface-well-border) !important;
+}
+
+#tab-view-stats .stats-folder-row,
+body.theme-light #tab-view-stats .stats-folder-row {
+  border-radius: 12px;
+  padding: 10px 12px;
+  background: var(--surface-well-bg);
+  border: 1px solid var(--surface-well-border);
+}
+
+#tab-view-stats .stats-folder-row .liquid-bar-fill,
+body.theme-light #tab-view-stats .stats-folder-row .liquid-bar-fill {
+  background: var(--mint-accent) !important;
+}
+
+/* --- 10. Tab 4: HyperOS 4 Visual Bento Settings + Persian 24h Time Capsule --- */
+.settings-top-actions.settings-toolbar-bar {
+  height: 42px;
+  padding: 4px !important;
+  border-radius: 14px !important;
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: var(--glass-elev-shadow) !important;
+}
+
+#settings-profile-hero-card.settings-profile-card {
+  border-radius: calc(var(--card-radius) + 4px);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-elev-shadow);
+}
+
+#settings-profile-hero-card .settings-profile-edit-btn {
+  border-radius: 10px !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+  background: var(--surface-well-bg) !important;
+  border: 1px solid var(--surface-well-border) !important;
+  color: var(--text-main) !important;
+}
+
+#settings-profile-hero-card .settings-mini-metric {
+  background: var(--surface-well-bg);
+  border: 1px solid var(--surface-well-border);
+  border-radius: 12px;
+}
+
+/* Rich HyperOS 4 Studio Showcase Tiles */
+.settings-bento-tile {
+  border-radius: calc(var(--card-radius) + 2px);
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-elev-shadow);
+  min-height: 112px;
+}
+
+.settings-bento-tile.settings-quick-chip {
+  min-height: 84px;
+  align-items: flex-start !important;
+  text-align: start !important;
+  border-radius: var(--card-radius);
+}
+
+.settings-bento-tile.settings-quick-chip > div {
+  width: 100%;
+  text-align: start;
+}
+
+.settings-bento-preview-appearance {
+  width: 52px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--atmosphere-bg);
+  border: 1px solid var(--glass-border);
+  padding: 4px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 3px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.settings-bento-preview-appearance > span {
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+}
+
+.settings-bento-preview-island {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.settings-bento-mini-pill {
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 9999px;
+  background: #111214;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: 0 4px 10px -3px rgba(0, 0, 0, 0.36);
+}
+
+.settings-bento-mini-sat {
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: #111214;
+  border: 1.5px solid var(--mint-accent);
+  box-shadow: 0 4px 10px -3px rgba(0, 0, 0, 0.36);
+}
+
+/* iOS 27 Tinted Glass Squircle Icons in Settings Light Mode */
+body.theme-light #tab-view-settings .tg-icon-circle {
+  background: rgba(var(--mint-accent-rgb), 0.12) !important;
+  color: var(--mint-accent) !important;
+  border: 1px solid rgba(var(--mint-accent-rgb), 0.20);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+body.theme-light #tab-view-settings #tg-row-cleanup .tg-icon-circle {
+  background: rgba(225, 29, 72, 0.10) !important;
+  color: #BE123C !important;
+  border-color: rgba(225, 29, 72, 0.18);
+}
+
+/* Persian 24-Hour Native-Backed Time Pill (Replaces ugly English 07:00 PM!) */
+.df-time-pill-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 66px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 9px;
+  background: var(--surface-well-bg);
+  border: 1px solid var(--surface-well-border);
+  color: var(--mint-accent);
+  font-size: 12px;
+  font-weight: 600;
+  overflow: hidden;
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+}
+
+.df-time-pill-wrap.has-time {
+  background: rgba(var(--mint-accent-rgb), 0.13);
+  border-color: rgba(var(--mint-accent-rgb), 0.32);
+  color: var(--mint-accent);
+}
+
+.df-time-pill-display {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.df-time-native-overlay {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  opacity: 0 !important;
+  cursor: pointer;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+/* Settings Subpages Back Buttons & Appearance Studio */
+#tg-appearance-back-btn,
+#tg-island-back-btn {
+  border-radius: 10px !important;
+  box-shadow: var(--glass-elev-shadow) !important;
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  color: var(--text-main) !important;
+}
+
+#tg-island-demo-btn {
+  border-radius: 10px !important;
+  background: var(--cta-primary-bg) !important;
+  color: var(--cta-primary-text) !important;
+  box-shadow: var(--cta-primary-shadow) !important;
+}
+
+#tg-island-subpage .island-sep-card-btn {
+  border-radius: 14px !important;
+}
+
+#tg-island-subpage .island-sep-preview-box {
+  border-radius: 9px !important;
+}
+
+/* Appearance Live Stage, 6 Swatches & 5 Accent Dots */
 .appearance-live-stage {
   background: var(--atmosphere-bg, var(--bg-primary));
   border-color: var(--glass-border);
-  transition: background 0.24s ease, border-color 0.24s ease;
+  transition: background 240ms var(--ease-out), border-color 240ms var(--ease-out);
 }
 
 .appearance-live-stage .appearance-island-preview {
@@ -8722,45 +9766,30 @@ body:not(.theme-light) #stats-flow-score-card {
   background: var(--glass-bg) !important;
   border: 1px solid var(--glass-border) !important;
   border-radius: calc(var(--card-radius) - 2px);
+  box-shadow: var(--glass-elev-shadow);
 }
 
-/* --- 6 Atmospheric Wallpaper Thumbnail Swatches (Compact 76px Unslop Grid) --- */
 #alive-worlds-gallery .alive-world-card {
-  width: 76px;
+  width: 78px;
   padding: 6px;
   border-radius: 12px;
   background: transparent !important;
   border: 1.5px solid transparent !important;
   box-shadow: none !important;
-  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease, background-color 180ms ease;
+  transition: transform 160ms var(--ease-out), border-color 180ms ease, background-color 180ms ease;
 }
 
 #alive-worlds-gallery .alive-world-card.is-selected {
   border-color: var(--mint-accent) !important;
   background: rgba(var(--mint-accent-rgb), 0.10) !important;
-  box-shadow: none !important;
-}
-
-body.theme-light #alive-worlds-gallery .alive-world-card {
-  background: transparent !important;
-  border-color: transparent !important;
-}
-
-body.theme-light #alive-worlds-gallery .alive-world-card.is-selected {
-  background: rgba(var(--mint-accent-rgb), 0.08) !important;
-  border-color: var(--mint-accent) !important;
 }
 
 #alive-worlds-gallery .alive-world-preview {
   width: 100%;
   height: 56px;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-}
-
-body.theme-light #alive-worlds-gallery .alive-world-preview {
-  border-color: rgba(24, 24, 27, 0.12);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
 .world-preview-porcelain {
@@ -8799,22 +9828,16 @@ body.theme-light #alive-worlds-gallery .alive-world-preview {
     linear-gradient(180deg, #2D2228 0%, #241918 54%, #120E0D 100%) !important;
 }
 
-/* --- 5 Flat Solid Accent Color Circles (Zero Gradients, Zero Icons) --- */
-.accent-dots-row {
-  padding: 2px 0;
-}
-
 .accent-dot-btn {
   width: 32px;
   height: 32px;
   padding: 0 !important;
   border-radius: 9999px !important;
   background-color: var(--dot-swatch, var(--mint-accent)) !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.16) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.18) !important;
   box-shadow: none !important;
-  position: relative;
   flex-shrink: 0;
-  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease;
+  transition: transform 150ms var(--ease-out), box-shadow 180ms ease;
 }
 
 body.theme-light .accent-dot-btn {
@@ -8826,17 +9849,8 @@ body.theme-light .accent-dot-btn {
   transform: scale3d(1.06, 1.06, 1);
 }
 
-body.theme-light .accent-dot-btn.is-selected {
-  box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px var(--dot-swatch, var(--mint-accent)) !important;
-}
-
-/* --- Glass Style Segmented Control (12px Outer / 8px Inner Nested Radii) --- */
 .glass-style-pill-bar {
   height: 38px;
-  border-radius: 12px !important;
-  padding: 4px !important;
-  background: var(--seg-track-bg) !important;
-  border: 1px solid var(--seg-track-border) !important;
   touch-action: pan-y;
 }
 
@@ -8848,1213 +9862,104 @@ body.theme-light .accent-dot-btn.is-selected {
   height: calc(100% - 8px);
   pointer-events: none;
   z-index: 0;
-  transition: transform calc(0.36s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform calc(0.32s * var(--motion-scale)) var(--ease-out);
 }
 
 .glass-style-indicator.is-scrubbing {
   transition: none !important;
 }
 
-.glass-style-btn {
-  border-radius: 8px !important;
-  color: var(--text-muted) !important;
-}
-
-.glass-style-btn.is-active {
-  color: var(--seg-active-text) !important;
-  font-weight: 600;
-}
-
-body.theme-light .glass-style-btn.is-active {
-  color: #18181B !important;
-}
-
-
-/* ============================================================================================
-   STAGE 2 (v4.0 ARCHITECTURE): OBSIDIAN DYNAMIC ISLAND (LIGHT & DARK) + FLOATING PROFILE POPOVER
-   Zero-Flicker Teardrop Parity · One-Line Header · Instant Light/Dark Switch · Strict 4px/16px/8px Grid
-   ============================================================================================ */
-
-/* --- 1. Obsidian Dynamic Island (Always Pure Obsidian #111214 in BOTH Light & Dark Modes) --- */
-#island-stage[data-island-theme="obsidian"],
-body.theme-light #island-stage[data-island-theme="obsidian"],
-body[data-alive-world="porcelain"] #island-stage[data-island-theme="obsidian"] {
-  --island-bg: linear-gradient(180deg, #16181C 0%, #101114 100%);
-  --island-border: rgba(255, 255, 255, 0.12);
-  --island-shadow: 0 10px 26px -6px rgba(0, 0, 0, 0.36);
-  --island-shadow-expanded:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
-    0 22px 48px -10px rgba(0, 0, 0, 0.56);
-  --island-drop-shadow: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.28)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.22));
-  --island-text: #F4F5F7;
-  --island-subtext: #9CA3AF;
-  /* 100% opaque SVG teardrop stops matching .island-gpu-core & .island-satellite-shell::before */
-  --island-td-fill-top: #16181c;
-  --island-td-fill-top-alpha: 1;
-  --island-td-fill-bottom: #101114;
-  --island-td-fill-bottom-alpha: 1;
-}
-
-body.gpu-tier-performance #island-stage[data-island-theme="obsidian"],
-body.theme-light.gpu-tier-performance #island-stage[data-island-theme="obsidian"] {
-  --island-bg: #121316;
-  --island-drop-shadow: none;
-}
-
-/* Guarantee crisp dark-obsidian surfaces & high-contrast typography inside Island even in Light Mode */
-body.theme-light #island-stage[data-island-theme="obsidian"] .obsidian-shell.is-expanded .island-gpu-rim {
-  background:
-    radial-gradient(164px circle at var(--island-specular-x, 50%) 0%, rgba(255, 255, 255, 0.26) 0%, transparent 76%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.08) 100%);
-}
-
-body.theme-light #island-stage[data-island-theme="obsidian"] .obsidian-shell.is-expanded .island-gpu-core,
-#island-stage[data-island-theme="obsidian"] .obsidian-shell.is-expanded .island-gpu-core {
-  background: linear-gradient(180deg, rgba(24, 26, 31, 0.96) 0%, rgba(16, 17, 21, 0.98) 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
-}
-
-#island-stage[data-island-theme="obsidian"] .island-primary-text,
-body.theme-light #island-stage[data-island-theme="obsidian"] .island-primary-text,
-body.theme-light #island-stage[data-island-theme="obsidian"] .text-white {
-  color: #F4F5F7 !important;
-}
-
-#island-stage[data-island-theme="obsidian"] .island-secondary-text,
-body.theme-light #island-stage[data-island-theme="obsidian"] .island-secondary-text {
-  color: #9CA3AF !important;
-}
-
-#island-stage[data-island-theme="obsidian"] #island-idle-metric,
-body.theme-light #island-stage[data-island-theme="obsidian"] #island-idle-metric {
-  color: #E4E4E7 !important;
-}
-
-#island-stage[data-island-theme="obsidian"] #island-smart-badge,
-body.theme-light #island-stage[data-island-theme="obsidian"] #island-smart-badge {
-  color: #D4D4D8 !important;
-}
-
-/* Luminous accent dot & rings inside Obsidian Island in Light Mode (high contrast on #111214) */
-body.theme-light #island-stage[data-island-theme="obsidian"] #island-status-dot,
-body.theme-light #island-stage[data-island-theme="obsidian"] #island-expanded-dot,
-body.theme-light #island-stage[data-island-theme="obsidian"] #island-dot-ring-circle,
-body.theme-light #island-stage[data-island-theme="obsidian"] #island-satellite-ring-fill,
-body.theme-light #island-stage[data-island-theme="obsidian"] .audio-wave-bar {
-  filter: brightness(1.42) saturate(1.12);
-}
-
-body.theme-light #island-stage[data-island-theme="obsidian"] #island-satellite-clock,
-#island-stage[data-island-theme="obsidian"] #island-satellite-clock {
-  color: #F4F5F7 !important;
-}
-
-#island-stage[data-island-theme="obsidian"] .island-sat-ring-track,
-body.theme-light #island-stage[data-island-theme="obsidian"] .island-sat-ring-track {
-  stroke: rgba(255, 255, 255, 0.16);
-}
-
-/* Expanded Obsidian Island inner controls: off-white primary CTA + quiet dark-surface secondary buttons */
-#island-stage[data-island-theme="obsidian"] .island-timer-capsule,
-body.theme-light #island-stage[data-island-theme="obsidian"] .island-timer-capsule {
-  background: rgba(255, 255, 255, 0.06) !important;
-  border: 1px solid rgba(255, 255, 255, 0.09) !important;
-  border-radius: 14px;
-}
-
-#island-stage[data-island-theme="obsidian"] #island-timer-pill-group,
-body.theme-light #island-stage[data-island-theme="obsidian"] #island-timer-pill-group {
-  background: rgba(255, 255, 255, 0.07) !important;
-  border-radius: 10px !important;
-}
-
-#island-stage[data-island-theme="obsidian"] #island-timer-indicator-blob,
-body.theme-light #island-stage[data-island-theme="obsidian"] #island-timer-indicator-blob {
-  background: #F4F5F7 !important;
-  border: none !important;
-  border-radius: 8px !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.24) !important;
-}
-
-#island-stage[data-island-theme="obsidian"] #island-timer-pill-group .focus-min-chip,
-body.theme-light #island-stage[data-island-theme="obsidian"] #island-timer-pill-group .focus-min-chip {
-  color: #A1A1AA !important;
-  border-radius: 8px !important;
-}
-
-#island-stage[data-island-theme="obsidian"] #island-timer-pill-group .focus-min-chip.is-active,
-body.theme-light #island-stage[data-island-theme="obsidian"] #island-timer-pill-group .focus-min-chip.is-active {
-  color: #111214 !important;
-  font-weight: 700;
-}
-
-#island-stage[data-island-theme="obsidian"] .island-primary-action-btn:not(.is-playing),
-body.theme-light #island-stage[data-island-theme="obsidian"] .island-primary-action-btn:not(.is-playing) {
-  background: #F4F5F7 !important;
-  color: #111214 !important;
-  border: none !important;
-  border-radius: 10px !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24) !important;
-}
-
-#island-stage[data-island-theme="obsidian"] .island-primary-action-btn.is-playing,
-body.theme-light #island-stage[data-island-theme="obsidian"] .island-primary-action-btn.is-playing {
-  background: rgba(255, 255, 255, 0.12) !important;
-  color: #F4F5F7 !important;
-  border: 1px solid rgba(255, 255, 255, 0.18) !important;
-  border-radius: 10px !important;
-  box-shadow: none !important;
-}
-
-#island-stage[data-island-theme="obsidian"] #island-undo-btn,
-#island-stage[data-island-theme="obsidian"] #island-expanded-undo-btn,
-body.theme-light #island-stage[data-island-theme="obsidian"] #island-undo-btn,
-body.theme-light #island-stage[data-island-theme="obsidian"] #island-expanded-undo-btn {
-  background: #F4F5F7 !important;
-  color: #111214 !important;
-  border-radius: 8px !important;
-  font-weight: 600;
-}
-
-#island-stage[data-island-theme="obsidian"] #island-quick-complete-btn,
-body.theme-light #island-stage[data-island-theme="obsidian"] #island-quick-complete-btn {
-  background: rgba(52, 211, 153, 0.16) !important;
-  border: 1px solid rgba(52, 211, 153, 0.30) !important;
-  color: #6EE7B7 !important;
-  border-radius: 10px !important;
-  box-shadow: none !important;
-}
-
-#island-stage[data-island-theme="obsidian"] #island-next-task-btn,
-#island-stage[data-island-theme="obsidian"] #island-close-btn,
-#island-stage[data-island-theme="obsidian"] #island-reset-timer-btn,
-#island-stage[data-island-theme="obsidian"] #island-ambient-cycle-btn,
-body.theme-light #island-stage[data-island-theme="obsidian"] #island-next-task-btn,
-body.theme-light #island-stage[data-island-theme="obsidian"] #island-close-btn,
-body.theme-light #island-stage[data-island-theme="obsidian"] #island-reset-timer-btn,
-body.theme-light #island-stage[data-island-theme="obsidian"] #island-ambient-cycle-btn {
-  background: rgba(255, 255, 255, 0.09) !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  color: #E4E4E7 !important;
-  box-shadow: none !important;
-}
-
-#island-stage[data-island-theme="obsidian"] #island-ambient-cycle-btn,
-body.theme-light #island-stage[data-island-theme="obsidian"] #island-ambient-cycle-btn {
-  border-radius: 10px !important;
-}
-
-#island-stage[data-island-theme="obsidian"] #island-idle-subbadge,
-#island-stage[data-island-theme="obsidian"] #island-timer-state-pill,
-body.theme-light #island-stage[data-island-theme="obsidian"] #island-idle-subbadge,
-body.theme-light #island-stage[data-island-theme="obsidian"] #island-timer-state-pill {
-  background: rgba(255, 255, 255, 0.10) !important;
-  color: #D4D4D8 !important;
-}
-
-#island-stage[data-island-theme="obsidian"] .island-expanded-toast-banner,
-body.theme-light #island-stage[data-island-theme="obsidian"] .island-expanded-toast-banner {
-  background: #1C1E23 !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.45) !important;
-}
-
-/* --- 2. One-Line Header & Floating Profile Popover Menu (Video 2 + Poster 4 Craft) --- */
-.home-collapsing-header {
-  padding: 4px 2px 6px;
-}
-
-.profile-popover-wrap {
-  width: 40px;
-  height: 40px;
-  z-index: 30;
-}
-
-.profile-popover-wrap.is-menu-open {
-  z-index: 52;
-}
-
-/* Precision GPU clip-path morph from 40x40 Avatar Circle -> 252px Floating Profile Card */
-.profile-popover-shell {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 252px;
-  height: var(--more-menu-h, 316px);
-  border-radius: 16px;
-  overflow: hidden;
-  pointer-events: none;
-  transform-origin: top left;
-  contain: layout style;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  background: rgba(26, 29, 35, 0.94);
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  backdrop-filter: blur(18px) saturate(165%);
-  -webkit-backdrop-filter: blur(18px) saturate(165%);
-  clip-path: inset(0px 212px calc(var(--more-menu-h, 316px) - 40px) 0px round 20px);
-  transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
-  filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.44));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  transition:
-    clip-path calc(0.26s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1),
-    transform calc(0.26s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.22s ease;
-}
-
-.profile-popover-shell[data-menu-open="true"] {
-  pointer-events: auto;
-  clip-path: inset(0px 0px 0px 0px round 16px);
-  transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
-  filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.56));
-  transition:
-    clip-path calc(0.32s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1),
-    transform calc(0.32s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.24s ease;
-}
-
-body.theme-light .profile-popover-shell {
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid rgba(24, 24, 27, 0.10);
-  filter: drop-shadow(0 8px 20px rgba(24, 24, 27, 0.10));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-}
-
-body.theme-light .profile-popover-shell[data-menu-open="true"] {
-  filter: drop-shadow(0 16px 34px rgba(24, 24, 27, 0.14));
-}
-
-body[data-reduce-transparency="true"] .profile-popover-shell,
-body.gpu-tier-performance .profile-popover-shell {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  background: #1B1D22 !important;
-  filter: none !important;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42) !important;
-}
-
-body.theme-light[data-reduce-transparency="true"] .profile-popover-shell,
-body.theme-light.gpu-tier-performance .profile-popover-shell {
-  background: #FFFFFF !important;
-  box-shadow: 0 12px 28px rgba(24, 24, 27, 0.12) !important;
-}
-
-/* Circular 40x40 Avatar Trigger sitting cleanly at top-left of header */
-.profile-avatar-trigger {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border-radius: 9999px;
-  border: 1.5px solid rgba(255, 255, 255, 0.18) !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22) !important;
-  color: var(--text-main);
-}
-
-body.theme-light .profile-avatar-trigger {
-  border: 1.5px solid rgba(24, 24, 27, 0.12) !important;
-  box-shadow: 0 2px 6px rgba(24, 24, 27, 0.08) !important;
-  background: #FFFFFF;
-}
-
-.profile-popover-panel {
-  width: 252px;
-  padding: 8px;
-  gap: 2px;
-}
-
-.profile-popover-identity {
-  padding: 8px !important;
-  border-radius: 10px !important;
-  gap: 10px !important;
-}
-
-.profile-popover-panel .home-more-menu-item {
-  padding: 8px 10px;
-  border-radius: 10px;
-  gap: 10px;
-  font-size: 12.5px;
-  font-weight: 500;
-}
-
-.profile-popover-panel .home-more-item-icon {
-  width: 18px;
-  height: 18px;
-  color: var(--text-muted);
-  opacity: 1;
-}
-
-.profile-popover-panel .home-more-menu-item:hover .home-more-item-icon {
-  color: var(--text-main);
-}
-
-.profile-popover-panel .home-more-menu-divider {
-  margin: 4px 8px;
-  height: 1px;
-  background-color: rgba(255, 255, 255, 0.08);
-}
-
-body.theme-light .profile-popover-panel .home-more-menu-divider {
-  background-color: rgba(24, 24, 27, 0.07);
-}
-
-/* Inline Light | Dark Segmented Control inside Profile Popover */
-.profile-popover-theme-row {
-  padding: 6px 10px;
-  border-radius: 10px;
-}
-
-.profile-theme-seg {
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
-  padding: 2px;
-  gap: 2px;
-}
-
-body.theme-light .profile-theme-seg {
-  background: #ECEBE6;
-  border-color: rgba(24, 24, 27, 0.06);
-}
-
-.profile-theme-seg-btn {
-  min-width: 42px;
-  padding: 4px 8px;
-  border-radius: 6px;
-  color: var(--text-muted);
-  transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
-}
-
-.profile-theme-seg-btn.is-active {
-  background: rgba(255, 255, 255, 0.16);
-  color: #FFFFFF;
-  font-weight: 600;
-}
-
-body.theme-light .profile-theme-seg-btn.is-active {
-  background: #FFFFFF;
-  color: #18181B;
-  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.10);
-  font-weight: 600;
-}
-
-/* Compact Switch inside Popover Rows (34x20px) */
-.tg-switch.tg-switch-sm {
-  width: 34px;
-  height: 20px;
-  padding: 2px;
-}
-
-.tg-switch.tg-switch-sm .tg-switch-knob {
-  width: 16px;
-  height: 16px;
-}
-
-.tg-switch.tg-switch-sm.is-on .tg-switch-knob {
-  transform: translate3d(-14px, 0, 0) scale3d(1, 1, 1);
-}
-
-/* Quiet Keyboard Shortcut Keycap (Unslop Pass 7) */
-.profile-menu-kbd {
-  padding: 2px 6px;
-  border-radius: 5px;
-  font-size: 10px;
-  line-height: 1.2;
-  color: var(--text-muted);
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.10);
-}
-
-body.theme-light .profile-menu-kbd {
-  background: #F4F3EE;
-  border-color: rgba(24, 24, 27, 0.09);
-  color: #52525B;
-}
-
-
-/* ============================================================================================
-   STAGE 3 (v4.0 ARCHITECTURE): COMPACT TODAY SUMMARY CARD + UNIFIED "کارهای من" PANEL
-   Single Outer Glass Shell · Zero Nested Blur · 0.5px Hairline Task Rows · Collapsible Search
-   ============================================================================================ */
-
-/* --- 1. Compact Unified Today Summary Card (#home-bento-hero.tasks-summary-card) --- */
-#home-bento-hero.tasks-summary-card {
-  display: flex !important;
-  flex-direction: column;
-  gap: 0 !important;
-  border-radius: var(--card-radius);
-  overflow: hidden;
-  contain: layout style;
-}
-
-body.theme-light #home-bento-hero.tasks-summary-card {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05);
-}
-
-body.theme-light[data-glass-style="clear"] #home-bento-hero.tasks-summary-card {
-  background: var(--glass-clear-bg) !important;
-  border-color: var(--glass-clear-border) !important;
-  backdrop-filter: blur(12px) saturate(135%);
-  -webkit-backdrop-filter: blur(12px) saturate(135%);
-}
-
-body[data-reduce-transparency="true"] #home-bento-hero.tasks-summary-card {
-  background: var(--glass-solid-bg) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-/* Neutralize legacy standalone-tile borders/backgrounds/shadows on inner summary slots */
-#home-bento-hero.tasks-summary-card #bento-rings-tile,
-#home-bento-hero.tasks-summary-card #bento-streak-tile,
-#home-bento-hero.tasks-summary-card #bento-spotlight-tile,
-body.theme-light #home-bento-hero.tasks-summary-card #bento-rings-tile,
-body.theme-light #home-bento-hero.tasks-summary-card #bento-streak-tile,
-body.theme-light #home-bento-hero.tasks-summary-card #bento-spotlight-tile,
-body.theme-light[data-glass-style="clear"] #home-bento-hero.tasks-summary-card #bento-rings-tile,
-body.theme-light[data-glass-style="clear"] #home-bento-hero.tasks-summary-card #bento-streak-tile,
-body.theme-light[data-glass-style="clear"] #home-bento-hero.tasks-summary-card #bento-spotlight-tile,
-body:not(.theme-light) #home-bento-hero.tasks-summary-card #bento-rings-tile,
-body:not(.theme-light) #home-bento-hero.tasks-summary-card #bento-streak-tile,
-body:not(.theme-light) #home-bento-hero.tasks-summary-card #bento-spotlight-tile {
-  background: transparent !important;
-  border: none !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-#home-bento-hero.tasks-summary-card #bento-rings-tile::after,
-#home-bento-hero.tasks-summary-card #bento-spotlight-tile::before {
-  display: none !important;
-}
-
-.tasks-summary-top {
-  padding: 12px 16px;
-}
-
-.tasks-summary-rings .bento-rings-stage {
-  width: 54px;
-  height: 54px;
-}
-
-.tasks-summary-rings .bento-rings-center-pct {
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.tasks-summary-metrics {
-  min-width: 0;
-}
-
-.tasks-summary-streak {
-  padding-right: 4px;
-}
-
-body.theme-light .tasks-summary-streak #bento-goal-pill {
-  background: transparent !important;
-  padding: 0;
-  color: #71717A !important;
-}
-
-body.theme-light .tasks-summary-streak #bento-goal-pill:hover {
-  color: #18181B !important;
-}
-
-.tasks-summary-divider {
-  height: 0.5px;
-  margin: 0 16px;
-  background-color: rgba(255, 255, 255, 0.08);
-}
-
-body.theme-light .tasks-summary-divider {
-  background-color: rgba(24, 24, 27, 0.07);
-}
-
-.tasks-summary-mission {
-  position: relative;
-  padding: 10px 16px;
-  transition: background-color 150ms ease;
-}
-
-@media (hover: hover) {
-  .tasks-summary-mission:hover {
-    background-color: rgba(255, 255, 255, 0.03) !important;
-  }
-  body.theme-light .tasks-summary-mission:hover {
-    background-color: rgba(24, 24, 27, 0.024) !important;
-  }
-}
-
-.tasks-summary-mission.is-focus-running {
-  background-color: rgba(var(--mint-accent-rgb), 0.08) !important;
-}
-
-body.theme-light .tasks-summary-mission.is-focus-running {
-  background-color: rgba(var(--mint-accent-rgb), 0.06) !important;
-}
-
-.tasks-mission-dot {
-  transition: transform 200ms ease, opacity 200ms ease;
-}
-
-.tasks-summary-mission.is-focus-running .tasks-mission-dot {
-  animation: islandDotPulse 1.8s ease-in-out infinite;
-}
-
-#home-bento-hero.tasks-summary-card .bento-spotlight-btn {
-  min-height: 30px;
-  min-width: 64px;
-  border-radius: 8px !important;
-  padding: 5px 12px;
-  font-size: 11.5px;
-  font-weight: 600;
-  box-shadow: none !important;
-}
-
-body.theme-light #home-bento-hero.tasks-summary-card #bento-spotlight-start-btn:not(.is-playing) {
-  background: #18181B !important;
-  color: #FFFFFF !important;
-}
-
-body.theme-light #home-bento-hero.tasks-summary-card #bento-spotlight-start-btn.is-playing {
-  background: rgba(var(--mint-accent-rgb), 0.12) !important;
-  color: var(--mint-accent) !important;
-  border: 1px solid rgba(var(--mint-accent-rgb), 0.28) !important;
-}
-
-/* --- 2. Unified "کارهای من" Panel (#my-tasks-panel.tasks-unified-panel) --- */
-#my-tasks-panel.tasks-unified-panel {
-  border-radius: var(--card-radius);
-  overflow: hidden;
-  contain: layout style;
-}
-
-body.theme-light #my-tasks-panel.tasks-unified-panel {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05);
-}
-
-body.theme-light[data-glass-style="clear"] #my-tasks-panel.tasks-unified-panel {
-  background: var(--glass-clear-bg) !important;
-  border-color: var(--glass-clear-border) !important;
-  backdrop-filter: blur(12px) saturate(135%);
-  -webkit-backdrop-filter: blur(12px) saturate(135%);
-}
-
-body[data-reduce-transparency="true"] #my-tasks-panel.tasks-unified-panel {
-  background: var(--glass-solid-bg) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-.tasks-panel-header {
-  min-height: 48px;
-}
-
-.tasks-panel-count-pill {
-  padding: 1px 7px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.07);
-  color: var(--text-muted);
-}
-
-body.theme-light .tasks-panel-count-pill {
-  background: #F4F3EE;
-  color: #52525B;
-}
-
-.tasks-clear-done-btn {
-  border-radius: 8px !important;
-}
-
-.tasks-icon-tool-btn {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: var(--text-muted);
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
-}
-
-.tasks-icon-tool-btn:hover {
-  background: rgba(255, 255, 255, 0.11);
-  color: var(--text-main);
-}
-
-.tasks-icon-tool-btn.is-active {
-  background: rgba(var(--mint-accent-rgb), 0.16);
-  border-color: rgba(var(--mint-accent-rgb), 0.34);
-  color: var(--mint-accent);
-}
-
-body.theme-light .tasks-icon-tool-btn {
-  background: #F4F3EE;
-  border-color: rgba(24, 24, 27, 0.07);
-  color: #52525B;
-}
-
-body.theme-light .tasks-icon-tool-btn:hover {
-  background: #EAE8E1;
-  color: #18181B;
-}
-
-body.theme-light .tasks-icon-tool-btn.is-active {
+/* --- 11. Floating iOS 27 Liquid Glass Bottom Navigation Dock & FAB --- */
+.tg-nav-pill[data-nav-style="expanding"] {
+  background: rgba(20, 23, 30, 0.80);
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.25),
+    0 16px 36px -10px rgba(0, 0, 0, 0.56);
+}
+
+body.theme-light .tg-nav-pill[data-nav-style="expanding"] {
+  background: rgba(255, 255, 255, 0.80);
+  backdrop-filter: blur(24px) saturate(195%);
+  -webkit-backdrop-filter: blur(24px) saturate(195%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(24, 24, 27, 0.06),
+    0 14px 34px -10px rgba(24, 24, 27, 0.18),
+    0 0 0 0.5px rgba(24, 24, 27, 0.08);
+}
+
+body.theme-light .tg-nav-pill[data-nav-style="expanding"] .tg-nav-indicator-blob {
   background: #18181B;
   border-color: #18181B;
-  color: #FFFFFF;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 12px -3px rgba(24, 24, 27, 0.28);
 }
 
-/* Compact View-Mode Switcher inside Panel Header (32px height, 8px/6px nested radii) */
-#my-tasks-panel .task-view-mode-bar {
-  height: 32px !important;
-  padding: 3px !important;
-  border-radius: 8px !important;
+body.theme-light .tg-nav-pill[data-nav-style="expanding"] .tg-nav-btn {
+  color: #52525B;
 }
 
-#my-tasks-panel .task-view-mode-indicator {
-  top: 3px;
-  right: 3px;
-  width: calc((100% - 6px) / 2);
-  height: calc(100% - 6px);
+body.theme-light .tg-nav-pill[data-nav-style="expanding"] .tg-nav-btn.is-active {
+  color: #FFFFFF !important;
 }
 
-#my-tasks-panel .task-view-mode-bar .liquid-seg-blob,
-#my-tasks-panel .task-view-mode-btn {
-  border-radius: 6px !important;
+body.theme-light .tg-nav-pill[data-nav-style="expanding"]:not(.is-nav-measured) .tg-nav-btn.is-active {
+  background: #18181B;
 }
 
-#my-tasks-panel .task-view-mode-btn {
-  min-width: 50px;
-  padding: 0 8px;
-  font-size: 11px;
-}
-
-/* Collapsible Inline Search Input inside Panel */
-@keyframes inlineSearchReveal {
-  from {
-    opacity: 0;
-    transform: translate3d(0, -4px, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-.tasks-search-bar-wrap:not(.hidden) {
-  animation: inlineSearchReveal 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.tasks-inline-search-input {
-  height: 36px;
-  border-radius: 10px !important;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  transition: border-color 160ms ease, background-color 160ms ease;
-}
-
-.tasks-inline-search-input:focus {
-  border-color: rgba(var(--mint-accent-rgb), 0.45);
-  background: rgba(255, 255, 255, 0.08);
-}
-
-body.theme-light .tasks-inline-search-input {
-  background: #F4F3EE;
-  border-color: rgba(24, 24, 27, 0.07);
+body.theme-light .tg-nav-pill[data-nav-style="expanding"] .tg-nav-btn.is-scrub-target {
   color: #18181B;
 }
 
-body.theme-light .tasks-inline-search-input:focus {
-  background: #FFFFFF;
-  border-color: rgba(24, 24, 27, 0.24);
-}
-
-/* Integrated Filters Inside Panel */
-.tasks-panel-filters {
-  border-bottom: 0.5px solid rgba(255, 255, 255, 0.08);
-}
-
-body.theme-light .tasks-panel-filters {
-  border-bottom-color: rgba(24, 24, 27, 0.07);
-}
-
-#my-tasks-panel #task-filter-pill-bar {
-  width: 100%;
-  justify-content: space-between;
-  border-radius: 10px !important;
-  padding: 3px !important;
-}
-
-#my-tasks-panel #task-filter-pill-bar .filter-chip {
-  flex: 1 0 auto;
-  justify-content: center;
-  text-align: center;
-  border-radius: 7px !important;
-  padding: 5px 10px;
-  font-size: 11.5px;
-}
-
-#my-tasks-panel .tasks-folder-rail [data-folder-filter] {
-  border-radius: 7px !important;
-  padding: 4px 9px;
-  font-size: 11px;
-  background: rgba(255, 255, 255, 0.045);
-  border-color: rgba(255, 255, 255, 0.07);
-}
-
-#my-tasks-panel .tasks-folder-rail [data-folder-filter].is-folder-active {
-  background: rgba(var(--mint-accent-rgb), 0.16) !important;
-  border-color: rgba(var(--mint-accent-rgb), 0.36) !important;
-  color: var(--mint-accent) !important;
-}
-
-body.theme-light #my-tasks-panel .tasks-folder-rail [data-folder-filter] {
-  background: #F4F3EE !important;
-  border-color: rgba(24, 24, 27, 0.06) !important;
-  color: #52525B !important;
-}
-
-body.theme-light #my-tasks-panel .tasks-folder-rail [data-folder-filter].is-folder-active {
-  background: #18181B !important;
-  border-color: #18181B !important;
+body.theme-light .tg-nav-pill[data-nav-style="expanding"] .tg-nav-btn.is-active.is-scrub-target {
   color: #FFFFFF !important;
 }
 
-/* --- 3. Hairline Unified Task Rows Inside #my-tasks-panel (List Mode) --- */
-#my-tasks-panel #task-list.tasks-unified-list {
-  min-height: 120px;
+.tg-fab-add {
+  background: var(--cta-primary-bg);
+  color: var(--cta-primary-text);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow: var(--cta-primary-shadow);
 }
 
-#my-tasks-panel #task-list[data-view-mode="list"] .day-channel-pane {
-  gap: 0 !important;
+body.theme-light .tg-fab-add {
+  background: #18181B;
+  color: #FFFFFF;
+  border-color: rgba(24, 24, 27, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 12px 28px -8px rgba(24, 24, 27, 0.36);
 }
 
-#my-tasks-panel #task-list[data-view-mode="list"] .task-swipe-slot {
-  border-radius: 0 !important;
-  border-bottom: 0.5px solid rgba(255, 255, 255, 0.075);
-}
-
-body.theme-light #my-tasks-panel #task-list[data-view-mode="list"] .task-swipe-slot {
-  border-bottom-color: rgba(24, 24, 27, 0.07);
-}
-
-#my-tasks-panel #task-list[data-view-mode="list"] .task-swipe-slot:last-child {
-  border-bottom: none;
-}
-
-#my-tasks-panel #task-list[data-view-mode="list"] .task-swipe-backdrop {
-  border-radius: 0 !important;
-}
-
-/* Flat, borderless, zero-nested-blur hairline rows in List Mode */
-#my-tasks-panel #task-list[data-view-mode="list"] .task-card,
-body.theme-light #my-tasks-panel #task-list[data-view-mode="list"] .task-card,
-body.theme-light[data-glass-style="clear"] #my-tasks-panel #task-list[data-view-mode="list"] .task-card,
-body[data-reduce-transparency="true"] #my-tasks-panel #task-list[data-view-mode="list"] .task-card,
-body[data-reduce-transparency="true"]:not(.theme-light) #my-tasks-panel #task-list[data-view-mode="list"] .task-card {
-  background: transparent !important;
-  border: none !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  padding: 13px 16px;
-}
-
-@media (hover: hover) {
-  #my-tasks-panel #task-list[data-view-mode="list"] .task-card:hover {
-    background: rgba(255, 255, 255, 0.03) !important;
-  }
-  body.theme-light #my-tasks-panel #task-list[data-view-mode="list"] .task-card:hover {
-    background: rgba(24, 24, 27, 0.022) !important;
-  }
-}
-
-#my-tasks-panel #task-list[data-view-mode="list"] .task-card.is-focused-card {
-  background: rgba(var(--mint-accent-rgb), 0.07) !important;
-}
-
-body.theme-light #my-tasks-panel #task-list[data-view-mode="list"] .task-card.is-focused-card {
-  background: rgba(var(--mint-accent-rgb), 0.055) !important;
-}
-
-#my-tasks-panel #task-list[data-view-mode="list"] .task-card.is-inspected {
-  background: rgba(var(--mint-accent-rgb), 0.11) !important;
-}
-
-#my-tasks-panel #task-list[data-view-mode="list"] .task-card.has-subprogress {
-  padding-bottom: 16px;
-}
-
-#my-tasks-panel #task-list[data-view-mode="list"] .task-subprogress-track {
-  left: 16px;
-  right: 16px;
-  bottom: 0;
-  height: 2px;
-}
-
-/* Empty state inside unified panel: clean flat layout without nested box */
-#my-tasks-panel #task-list .tasks-empty-state,
-#my-tasks-panel #task-list .day-channel-pane > .liquid-surface-fast {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  border-radius: 0 !important;
-  padding: 28px 20px;
-}
-
-/* --- 4. Timeline Mode Breathing Space Inside #my-tasks-panel --- */
-#my-tasks-panel #task-list[data-view-mode="timeline"] .day-channel-pane {
-  padding: 12px 14px 14px;
-}
-
-#my-tasks-panel #task-list[data-view-mode="timeline"] .task-swipe-slot {
-  border-radius: 12px !important;
-}
-
-#my-tasks-panel #task-list[data-view-mode="timeline"] .task-card,
-body[data-reduce-transparency="true"]:not(.theme-light) #my-tasks-panel #task-list[data-view-mode="timeline"] .task-card {
-  background: rgba(255, 255, 255, 0.045) !important;
-  border: 1px solid rgba(255, 255, 255, 0.075) !important;
-  border-radius: 12px !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-body.theme-light #my-tasks-panel #task-list[data-view-mode="timeline"] .task-card,
-body.theme-light[data-glass-style="clear"] #my-tasks-panel #task-list[data-view-mode="timeline"] .task-card {
-  background: #F6F5F2 !important;
-  border: 1px solid rgba(24, 24, 27, 0.07) !important;
-  border-radius: 12px !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-#my-tasks-panel #task-list[data-view-mode="timeline"] .timeline-no-timed-banner {
-  background: rgba(255, 255, 255, 0.035) !important;
-  border: 1px dashed rgba(255, 255, 255, 0.12) !important;
-  border-radius: 12px !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-body.theme-light #my-tasks-panel #task-list[data-view-mode="timeline"] .timeline-no-timed-banner {
-  background: #F6F5F2 !important;
-  border-color: rgba(24, 24, 27, 0.14) !important;
-}
-
-/* Mobile tightening for first-screen clarity */
-@media (max-width: 639px) {
-  .tasks-summary-top {
-    padding: 10px 14px;
-  }
-  .tasks-summary-mission {
-    padding: 9px 14px;
-  }
-  .tasks-panel-header {
-    padding-left: 14px;
-    padding-right: 14px;
-  }
-  .tasks-panel-filters,
-  .tasks-search-bar-wrap {
-    padding-left: 14px;
-    padding-right: 14px;
-  }
-  #my-tasks-panel #task-list[data-view-mode="list"] .task-card {
-    padding: 12px 14px;
-  }
-}
-
-
-/* ============================================================================================
-   STAGE 4 (v4.0 ARCHITECTURE): FOCUS ROOM CHRONOMETER + TASK COMPOSER SHEET HARMONY
-   Persian Chronometer Typography · Atmospheric Glass Parity · 0.5px Hairlines · 12px/8px Craft
-   ============================================================================================ */
-
-/* --- 1. Focus Room Shell (#focus-sanctuary-card.focus-room-shell) --- */
-#focus-sanctuary-card.focus-room-shell {
-  border-radius: var(--card-radius);
-  contain: layout style;
-}
-
-body.theme-light #focus-sanctuary-card.focus-room-shell {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05);
-}
-
-body.theme-light[data-glass-style="clear"] #focus-sanctuary-card.focus-room-shell {
-  background: var(--glass-clear-bg) !important;
-  border-color: var(--glass-clear-border) !important;
-  backdrop-filter: blur(12px) saturate(135%);
-  -webkit-backdrop-filter: blur(12px) saturate(135%);
-}
-
-body[data-reduce-transparency="true"] #focus-sanctuary-card.focus-room-shell {
-  background: var(--glass-solid-bg) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-body:not(.theme-light) #focus-sanctuary-card.focus-room-shell.is-focus-running {
-  background: var(--glass-bg);
-  border-color: rgba(var(--mint-accent-rgb), 0.28);
-}
-
-body.theme-light #focus-sanctuary-card.focus-room-shell.is-focus-running {
-  background: var(--glass-bg);
-  border-color: rgba(var(--mint-accent-rgb), 0.26);
-}
-
-/* Focus Topbar Controls: Flat Quiet Surfaces (Zero Nested Blur) */
-#focus-sanctuary-card.focus-room-shell .focus-zen-toggle-btn,
-#focus-sanctuary-card.focus-room-shell .focus-mission-switch-btn,
-#focus-sanctuary-card.focus-room-shell #focus-page-reset-btn {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  box-shadow: none !important;
-}
-
-body:not(.theme-light) #focus-sanctuary-card.focus-room-shell .focus-zen-toggle-btn {
-  background: rgba(255, 255, 255, 0.06) !important;
-  border: 1px solid rgba(255, 255, 255, 0.09) !important;
-  border-radius: 8px !important;
-  color: var(--text-muted) !important;
-}
-
-body:not(.theme-light) #focus-sanctuary-card.focus-room-shell .focus-zen-toggle-btn:hover {
-  background: rgba(255, 255, 255, 0.10) !important;
-  color: var(--text-main) !important;
-}
-
-body:not(.theme-light) #focus-sanctuary-card.focus-room-shell .focus-zen-toggle-btn.is-active {
-  background: rgba(var(--mint-accent-rgb), 0.16) !important;
-  border-color: rgba(var(--mint-accent-rgb), 0.34) !important;
-  color: var(--mint-accent) !important;
-}
-
-body.theme-light #focus-sanctuary-card.focus-room-shell .focus-zen-toggle-btn {
-  background: #F4F3EE !important;
-  border: 1px solid rgba(24, 24, 27, 0.08) !important;
-  border-radius: 8px !important;
-  color: #52525B !important;
-}
-
-body.theme-light #focus-sanctuary-card.focus-room-shell .focus-zen-toggle-btn.is-active {
-  background: #18181B !important;
-  border-color: #18181B !important;
-  color: #FFFFFF !important;
-}
-
-/* Compact Mission Row Inside Focus Room */
-#focus-sanctuary-card.focus-room-shell .focus-mission-card {
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.045);
-  border: 1px solid rgba(255, 255, 255, 0.075);
-}
-
-body.theme-light #focus-sanctuary-card.focus-room-shell .focus-mission-card {
-  background: #F6F5F2;
-  border: 1px solid rgba(24, 24, 27, 0.07);
-}
-
-.focus-mission-dot {
-  background-color: var(--mint-accent);
-  transition: opacity 200ms ease, transform 200ms ease;
-}
-
-#focus-sanctuary-card.is-focus-running .focus-mission-dot {
-  animation: islandDotPulse 1.8s ease-in-out infinite;
-}
-
-.focus-mission-switch-btn {
-  border-radius: 8px !important;
-  background: rgba(255, 255, 255, 0.07) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  color: var(--text-muted) !important;
-}
-
-.focus-mission-switch-btn:hover {
-  background: rgba(255, 255, 255, 0.12) !important;
-  color: var(--text-main) !important;
-}
-
-body.theme-light .focus-mission-switch-btn {
-  background: #FFFFFF !important;
-  border: 1px solid rgba(24, 24, 27, 0.08) !important;
-  color: #52525B !important;
-}
-
-body.theme-light .focus-mission-switch-btn:hover {
-  background: #ECEBE6 !important;
-  color: #18181B !important;
-}
-
-#focus-sanctuary-card.focus-room-shell .focus-mission-complete-btn {
-  border-radius: 8px !important;
-  box-shadow: none !important;
-}
-
-body.theme-light #focus-sanctuary-card.focus-room-shell .focus-mission-complete-btn {
-  background: rgba(5, 150, 105, 0.10) !important;
-  border: 1px solid rgba(5, 150, 105, 0.22) !important;
-  color: #047857 !important;
-}
-
-/* Precision Minimal Chronometer Digits (Vazirmatn Persian Numerals, Tabular, Calm Weight 600) */
-.focus-clock-digits {
-  font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif !important;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600 !important;
-  letter-spacing: 0 !important;
-  font-size: 2.35rem;
-}
-
-@media (max-width: 385px) {
-  .focus-clock-digits {
-    font-size: 2rem;
-  }
-}
-
-/* Calm Chronometer Dial Strokes (Idle & Running) */
-body:not(.theme-light) #focus-sanctuary-card.focus-room-shell .focus-dial-progress {
-  stroke: rgba(255, 255, 255, 0.26);
-  filter: none !important;
-}
-
-body:not(.theme-light) #focus-sanctuary-card.focus-room-shell.is-focus-running .focus-dial-progress {
-  stroke: var(--mint-accent);
-}
-
-/* Primary Focus Controls: Flat Calibrated 12px Radii (Zero Glow, Zero Gradient) */
-#focus-sanctuary-card.focus-room-shell #focus-page-toggle-btn {
-  border-radius: 12px !important;
-  box-shadow: none !important;
-}
-
-body:not(.theme-light) #focus-sanctuary-card.focus-room-shell #focus-page-toggle-btn:not(.is-playing) {
-  background: var(--mint-accent) !important;
-  color: var(--mint-contrast-text) !important;
-}
-
-body:not(.theme-light) #focus-sanctuary-card.focus-room-shell #focus-page-toggle-btn.is-playing {
-  background: rgba(var(--mint-accent-rgb), 0.15) !important;
-  color: var(--mint-accent) !important;
-  border: 1px solid rgba(var(--mint-accent-rgb), 0.34) !important;
-}
-
-body:not(.theme-light) #focus-sanctuary-card.focus-room-shell #focus-page-reset-btn {
-  background: rgba(255, 255, 255, 0.06) !important;
-  border: 1px solid rgba(255, 255, 255, 0.09) !important;
-  border-radius: 12px !important;
-  color: var(--text-muted) !important;
-}
-
-body:not(.theme-light) #focus-sanctuary-card.focus-room-shell #focus-page-reset-btn:hover {
-  background: rgba(255, 255, 255, 0.10) !important;
-  color: var(--text-main) !important;
-}
-
-/* Ambient Sound Panel Inside Focus Room */
-body:not(.theme-light) #focus-sanctuary-card.focus-room-shell .focus-ambient-panel {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.075);
-  border-radius: 12px;
-}
-
-#focus-sanctuary-card.focus-room-shell .focus-ambient-panel .ambient-chip {
-  border-radius: 8px !important;
-}
-
-/* --- 2. Unified Focus Today Stats Strip (#focus-today-stats-strip.focus-stats-unified) --- */
-#focus-today-stats-strip.focus-stats-unified {
-  border-radius: var(--card-radius);
-  contain: layout style;
-}
-
-body.theme-light #focus-today-stats-strip.focus-stats-unified {
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05);
-}
-
-body.theme-light[data-glass-style="clear"] #focus-today-stats-strip.focus-stats-unified {
-  background: var(--glass-clear-bg) !important;
-  border-color: var(--glass-clear-border) !important;
-  backdrop-filter: blur(12px) saturate(135%);
-  -webkit-backdrop-filter: blur(12px) saturate(135%);
-}
-
-body[data-reduce-transparency="true"] #focus-today-stats-strip.focus-stats-unified {
-  background: var(--glass-solid-bg) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-.focus-stats-cell {
-  min-width: 0;
-}
-
-.focus-stats-cell-divided {
-  border-right: 0.5px solid rgba(255, 255, 255, 0.08);
-}
-
-body.theme-light .focus-stats-cell-divided {
-  border-right-color: rgba(24, 24, 27, 0.08);
-}
-
-/* --- 3. Task Composer Sheet Polish (#task-composer-modal) --- */
+/* --- 12. Composer Sheet Harmony + Instant Command Palette (0ms — Emil Hard Rule) --- */
 .composer-group-card {
   background-color: var(--composer-card-bg) !important;
   border: 1px solid var(--glass-border) !important;
-  border-radius: 14px !important;
+  border-radius: 16px !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-}
-
-body.theme-light .composer-group-card {
-  background-color: #FFFFFF !important;
-  border-color: rgba(24, 24, 27, 0.08) !important;
 }
 
 .composer-hairline-divider {
   height: 0.5px;
-  background-color: rgba(255, 255, 255, 0.08);
-}
-
-body.theme-light .composer-hairline-divider {
-  background-color: rgba(24, 24, 27, 0.07);
+  background-color: var(--glass-border);
 }
 
 .composer-detect-row {
-  background: rgba(255, 255, 255, 0.02);
-}
-
-body.theme-light .composer-detect-row {
-  background: #FAF9F6;
+  background: var(--surface-well-bg);
 }
 
 .composer-add-sub-icon {
   border-radius: 7px !important;
+  background-color: var(--cta-primary-bg) !important;
+  color: var(--cta-primary-text) !important;
 }
 
-body.theme-light .composer-add-sub-icon {
-  background-color: #18181B !important;
-  color: #FFFFFF !important;
-}
-
-/* Calibrated 10px / 7px Nested Radii on Composer Day Segmented Control */
 .composer-day-seg {
   border-radius: 10px !important;
   padding: 3px !important;
@@ -10074,286 +9979,88 @@ body.theme-light .composer-add-sub-icon {
   border-radius: 7px !important;
 }
 
-/* Flat Calibrated Composer Submit Pill (No Gradient, Matches Stage 2-4 CTA System) */
-#composer-submit-btn.composer-submit-pill {
+#composer-submit-btn.composer-submit-pill:not(:disabled) {
   border-radius: 10px !important;
-  box-shadow: none !important;
+  background: var(--cta-primary-bg) !important;
+  color: var(--cta-primary-text) !important;
+  box-shadow: var(--cta-primary-shadow) !important;
 }
 
-body:not(.theme-light) #composer-submit-btn.composer-submit-pill:not(:disabled) {
-  background: var(--mint-accent) !important;
-  color: var(--mint-contrast-text) !important;
-}
-
-body.theme-light #composer-submit-btn.composer-submit-pill:not(:disabled) {
-  background: #18181B !important;
-  color: #FFFFFF !important;
-}
-
-/* Quiet Composer Glass Close Button */
 #composer-leading-btn.composer-glass-capsule {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   box-shadow: none !important;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: var(--surface-well-bg);
+  border: 1px solid var(--surface-well-border);
+  color: var(--text-main);
 }
 
-body.theme-light #composer-leading-btn.composer-glass-capsule {
-  background: #FFFFFF;
-  border: 1px solid rgba(24, 24, 27, 0.10);
-  color: #18181B;
+/* Keyboard-initiated Command Palette opens instantaneously (0ms) */
+#command-palette-modal,
+#command-palette-modal.is-closing,
+#command-palette-modal .sheet-animate,
+#command-palette-modal.is-closing .sheet-animate,
+#command-palette-modal[data-instant="true"],
+#command-palette-modal[data-instant="true"] .sheet-animate {
+  animation: none !important;
+  transition: none !important;
 }
 
+/* --- 13. Complete Accessibility Media Queries (Apple Design #10 + Hallmark Floor #7) --- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
 
-/* ============================================================================================
-   STAGE 5 (v4.0 ARCHITECTURE): ANALYTICS STUDIO + SETTINGS & ISLAND SUBPAGE HARMONY
-   Atmospheric Glass Parity · Flat 12px/8px Craft · Zero Nested Blur · Calm Persian Hierarchy
-   ============================================================================================ */
-
-/* --- 1. Analytics Studio (#tab-view-stats) --- */
-#stats-flow-score-card.stats-score-hero {
-  border-radius: var(--card-radius);
-  contain: layout style;
+  .tab-view,
+  .day-channel-pane,
+  .task-swipe-slot,
+  .sheet-animate,
+  .obsidian-shell,
+  .island-satellite-shell {
+    transition-property: opacity !important;
+    transition-duration: 160ms !important;
+  }
 }
 
-body:not(.theme-light) #stats-flow-score-card.stats-score-hero {
-  background: var(--glass-bg) !important;
-  border: 1px solid var(--glass-border) !important;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22) !important;
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  body,
+  body.theme-light {
+    --glass-bg: var(--glass-solid-bg);
+    --glass-card-bg: var(--glass-solid-bg);
+    --surface-backdrop-blur: none;
+    --lg-blur: none;
+    --lg-lens-blur: none;
+  }
+
+  .liquid-surface-fast,
+  .liquid-card,
+  .liquid-glass,
+  .tg-nav-pill,
+  .desktop-glass-rail,
+  .profile-popover-shell,
+  .status-bar-scrim,
+  .nav-bar-scrim {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
 }
 
-body.theme-light #stats-flow-score-card.stats-score-hero {
-  background: var(--glass-bg) !important;
-  border: 1px solid var(--glass-border) !important;
-  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05) !important;
-}
+@media (prefers-contrast: more) {
+  :root,
+  body,
+  body.theme-light {
+    --glass-bg: var(--glass-solid-bg);
+    --glass-card-bg: var(--glass-solid-bg);
+    --glass-border: rgba(255, 255, 255, 0.28);
+  }
 
-body.theme-light[data-glass-style="clear"] #stats-flow-score-card.stats-score-hero,
-body.theme-light[data-glass-style="clear"] #tab-view-stats .stats-kpi-tile,
-body.theme-light[data-glass-style="clear"] #tab-view-stats section.liquid-surface-fast {
-  background: var(--glass-clear-bg) !important;
-  border-color: var(--glass-clear-border) !important;
-  backdrop-filter: blur(12px) saturate(135%);
-  -webkit-backdrop-filter: blur(12px) saturate(135%);
-}
-
-body[data-reduce-transparency="true"] #stats-flow-score-card.stats-score-hero,
-body[data-reduce-transparency="true"] #tab-view-stats .stats-kpi-tile,
-body[data-reduce-transparency="true"] #tab-view-stats section.liquid-surface-fast {
-  background: var(--glass-solid-bg) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-/* Remove neon glow on score ring for crisp chronometer-like precision */
-#stats-flow-score-card.stats-score-hero .stats-score-ring {
-  filter: none !important;
-}
-
-#stats-flow-score-card.stats-score-hero .stats-score-status-pill {
-  border-radius: 7px !important;
-}
-
-#stats-flow-score-card.stats-score-hero .stats-score-pill {
-  border-radius: 10px !important;
-}
-
-/* Heatmap detail strip & cells inside #stats-heatmap-card */
-body:not(.theme-light) #stats-heatmap-detail-bar {
-  background: rgba(255, 255, 255, 0.045);
-  border-color: rgba(255, 255, 255, 0.075);
-}
-
-body.theme-light #stats-heatmap-detail-bar {
-  background: #F6F5F2;
-  border-color: rgba(24, 24, 27, 0.07);
-}
-
-#stats-heatmap-grid .heatmap-cell {
-  border-radius: 8px;
-}
-
-/* Radar stage & flat axis buttons (zero nested backdrop-filter or heavy floating shadow) */
-#tab-view-stats .radar-stage-box {
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.065);
-}
-
-body.theme-light #tab-view-stats .radar-stage-box {
-  background: #F6F5F2;
-  border-color: rgba(24, 24, 27, 0.065);
-}
-
-#tab-view-stats .radar-axis-pill {
-  border-radius: 8px !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  box-shadow: none !important;
-  background: rgba(255, 255, 255, 0.07) !important;
-  border: 1px solid rgba(255, 255, 255, 0.09) !important;
-}
-
-#tab-view-stats .radar-axis-pill.is-selected {
-  background: rgba(var(--mint-accent-rgb), 0.18) !important;
-  border-color: rgba(var(--mint-accent-rgb), 0.42) !important;
-}
-
-body.theme-light #tab-view-stats .radar-axis-pill {
-  background: #FFFFFF !important;
-  border: 1px solid rgba(24, 24, 27, 0.09) !important;
-  color: #18181B !important;
-}
-
-body.theme-light #tab-view-stats .radar-axis-pill.is-selected {
-  background: #18181B !important;
-  border-color: #18181B !important;
-  color: #FFFFFF !important;
-}
-
-#tab-view-stats #radar-insight-box {
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.035) !important;
-  border: 1px solid rgba(255, 255, 255, 0.07) !important;
-}
-
-body.theme-light #tab-view-stats #radar-insight-box {
-  background: #F6F5F2 !important;
-  border-color: rgba(24, 24, 27, 0.07) !important;
-}
-
-#tab-view-stats #radar-reset-axis-btn {
-  border-radius: 7px !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  box-shadow: none !important;
-}
-
-body.theme-light #tab-view-stats #radar-reset-axis-btn {
-  background: #FFFFFF !important;
-  border: 1px solid rgba(24, 24, 27, 0.09) !important;
-  color: #18181B !important;
-}
-
-/* Folder breakdown interactive rows */
-#tab-view-stats .stats-folder-row {
-  border-radius: 12px;
-  padding: 10px 12px;
-}
-
-body.theme-light #tab-view-stats .stats-folder-row {
-  background: #F6F5F2;
-  border-color: rgba(24, 24, 27, 0.065);
-}
-
-/* --- 2. Settings Toolbar, Profile Card, Studio Tiles & Groups (#tab-view-settings) --- */
-.settings-top-actions.settings-toolbar-bar {
-  height: 40px;
-  padding: 4px !important;
-  border-radius: 12px !important;
-  background: var(--glass-bg) !important;
-  border: 1px solid var(--glass-border) !important;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14) !important;
-}
-
-body.theme-light .settings-top-actions.settings-toolbar-bar {
-  background: var(--glass-bg) !important;
-  border-color: var(--glass-border) !important;
-  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05) !important;
-}
-
-body.theme-light[data-glass-style="clear"] .settings-top-actions.settings-toolbar-bar,
-body.theme-light[data-glass-style="clear"] #settings-profile-hero-card,
-body.theme-light[data-glass-style="clear"] .settings-group-card,
-body.theme-light[data-glass-style="clear"] #tg-island-subpage .liquid-surface-fast {
-  background: var(--glass-clear-bg) !important;
-  border-color: var(--glass-clear-border) !important;
-  backdrop-filter: blur(12px) saturate(135%);
-  -webkit-backdrop-filter: blur(12px) saturate(135%);
-}
-
-body[data-reduce-transparency="true"] .settings-top-actions.settings-toolbar-bar,
-body[data-reduce-transparency="true"] #settings-profile-hero-card,
-body[data-reduce-transparency="true"] .settings-group-card,
-body[data-reduce-transparency="true"] #tg-island-subpage .liquid-surface-fast {
-  background: var(--glass-solid-bg) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-/* Profile Card: Clean Atmospheric Glass Without Radial Glow Blotch */
-#settings-profile-hero-card.settings-profile-card {
-  border-radius: var(--card-radius);
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-}
-
-body.theme-light #settings-profile-hero-card.settings-profile-card {
-  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05);
-}
-
-#settings-profile-hero-card .settings-profile-edit-btn {
-  border-radius: 8px !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  box-shadow: none !important;
-  background: rgba(255, 255, 255, 0.07) !important;
-  border: 1px solid rgba(255, 255, 255, 0.09) !important;
-  color: var(--text-main) !important;
-}
-
-#settings-profile-hero-card .settings-profile-edit-btn:hover {
-  background: rgba(255, 255, 255, 0.12) !important;
-}
-
-body.theme-light #settings-profile-hero-card .settings-profile-edit-btn {
-  background: #F4F3EE !important;
-  border: 1px solid rgba(24, 24, 27, 0.08) !important;
-  color: #18181B !important;
-}
-
-body.theme-light #settings-profile-hero-card .settings-profile-edit-btn:hover {
-  background: #EAE8E1 !important;
-}
-
-body.theme-light #settings-profile-hero-card .settings-mini-metric {
-  background: #F6F5F2;
-  border-color: rgba(24, 24, 27, 0.06);
-}
-
-/* Settings Subpage Header Back Buttons (Appearance & Island Parity) */
-#tg-appearance-back-btn,
-#tg-island-back-btn {
-  border-radius: 10px !important;
-  box-shadow: none !important;
-  background: var(--glass-bg) !important;
-  border: 1px solid var(--glass-border) !important;
-  color: var(--text-main) !important;
-}
-
-body[data-reduce-transparency="true"] #tg-appearance-back-btn,
-body[data-reduce-transparency="true"] #tg-island-back-btn {
-  background: var(--glass-solid-bg) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-/* Island Subpage Demo Button & Separation Cards: Calibrated Flat Radii */
-#tg-island-demo-btn {
-  border-radius: 10px !important;
-  box-shadow: none !important;
-}
-
-body.theme-light #tg-island-demo-btn {
-  background: #18181B !important;
-  color: #FFFFFF !important;
-}
-
-#tg-island-subpage .island-sep-card-btn {
-  border-radius: 12px !important;
-}
-
-#tg-island-subpage .island-sep-preview-box {
-  border-radius: 8px !important;
+  body.theme-light {
+    --glass-border: rgba(24, 24, 27, 0.28);
+  }
 }

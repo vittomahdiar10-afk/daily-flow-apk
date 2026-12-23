@@ -2,9 +2,10 @@
 <html lang="fa" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="color-scheme" content="light dark" />
-  <meta name="theme-color" id="meta-theme-color" content="#F6F5F2" />
+  <meta name="theme-color" id="meta-theme-color" media="(prefers-color-scheme: light)" content="#F3F2EE" />
+  <meta name="theme-color" id="meta-theme-color-dark" media="(prefers-color-scheme: dark)" content="#11161C" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -261,6 +262,12 @@
       <symbol id="sf-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
         <path d="M4.5 5.2A2.2 2.2 0 0 1 6.7 3h11.8v15.5H6.7a2.2 2.2 0 0 0-2.2 2.2V5.2Z" />
         <path d="M4.5 18.5a2.2 2.2 0 0 1 2.2-2h11.8M8.5 7.5h6" />
+      </symbol>
+      <symbol id="sf-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 7h10M18 7h2M4 12h4M12 12h8M4 17h12M20 17h0" />
+        <circle cx="16" cy="7" r="2" />
+        <circle cx="10" cy="12" r="2" />
+        <circle cx="18" cy="17" r="2" />
       </symbol>
     </defs>
   </svg>
@@ -894,9 +901,8 @@
             <div class="flex items-center gap-2.5 min-w-0 flex-1">
               <span class="tasks-mission-dot w-2 h-2 rounded-full bg-[#7fd5d8] shrink-0" aria-hidden="true"></span>
               <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-1.5 min-w-0">
+                <div class="flex items-center gap-2 min-w-0">
                   <span id="bento-spotlight-badge" class="text-[11px] font-semibold text-[#7fd5d8] shrink-0">مأموریت الان</span>
-                  <span class="text-[10px] text-[#93a3a5] opacity-50 shrink-0" aria-hidden="true">·</span>
                   <span id="bento-spotlight-meta" class="text-[11px] text-[#93a3a5] truncate">آماده برای شروع جلسه تمرکز</span>
                 </div>
                 <p id="bento-spotlight-title" dir="auto" class="text-[13px] font-semibold text-white truncate mt-0.5 leading-snug">
@@ -961,6 +967,18 @@
               </button>
 
               <button
+                id="tasks-filter-toggle-btn"
+                type="button"
+                aria-expanded="false"
+                aria-controls="tasks-filter-drawer-wrap"
+                title="فیلتر و پوشه‌ها"
+                class="tasks-icon-tool-btn spring-btn w-8 h-8 rounded-lg flex items-center justify-center text-[#93a3a5] cursor-pointer"
+              >
+                <svg class="sf-icon w-4 h-4 pointer-events-none" aria-hidden="true"><use href="#sf-sliders" /></svg>
+                <span id="tasks-filter-active-dot" class="tasks-filter-badge-dot hidden" aria-hidden="true"></span>
+              </button>
+
+              <button
                 id="tasks-search-toggle-btn"
                 type="button"
                 aria-expanded="false"
@@ -1012,9 +1030,10 @@
             <div class="relative flex-1 min-w-0">
               <input
                 id="search-tasks-input"
-                type="text"
+                type="search"
+                enterkeyhint="search"
                 dir="auto"
-                placeholder="جستجو در عنوان، توضیحات یا پوشه‌ها"
+                placeholder="جستجو در کارها"
                 class="tasks-inline-search-input w-full rounded-xl py-2 pr-9 pl-9 text-xs text-white placeholder-[#7d8e90] outline-none"
               />
               <svg class="sf-icon w-3.5 h-3.5 text-[#93a3a5] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"><use href="#sf-search" /></svg>
@@ -1031,8 +1050,8 @@
             </div>
           </div>
 
-          <!-- نوار فیلتر وضعیت و پوشه‌ها درون پنل یکپارچه -->
-          <div class="tasks-panel-filters flex flex-col gap-2 px-4 pb-3">
+          <!-- کشوی جمع‌شونده فیلتر وضعیت و پوشه‌ها (کاهش کروم بالای لیست کارها) -->
+          <div id="tasks-filter-drawer-wrap" class="tasks-panel-filters tasks-filter-drawer hidden flex-col gap-2 px-4 pb-3">
             <div id="task-filter-pill-bar" data-liquid-scrub-bar class="relative flex items-center gap-1 overflow-x-auto no-scrollbar p-1 rounded-xl bg-[#1a2224] border border-white/10">
               <div id="task-filter-indicator" class="liquid-dynamic-indicator">
                 <span id="task-filter-indicator-blob" class="liquid-seg-blob"></span>
@@ -1148,12 +1167,18 @@
             <div class="rounded-2xl bg-white/[0.04] border border-white/10 px-3 py-2 flex items-center justify-between gap-2">
               <span class="inline-flex items-center gap-1.5 text-xs font-bold text-white"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none text-[#7fd5d8]" aria-hidden="true"><use href="#sf-alarm" /></svg><span>ساعت یادآور</span></span>
               <div class="flex items-center gap-1.5 shrink-0">
-                <input
-                  id="inspector-reminder-time-input"
-                  type="time"
-                  aria-label="ساعت یادآور کار"
-                  class="ltr font-mono text-xs font-extrabold text-[#7fd5d8] bg-white/10 border border-white/10 rounded-full px-2.5 py-1 outline-none cursor-pointer"
-                />
+                <div id="inspector-reminder-time-pill" class="df-time-pill-wrap">
+                  <span class="df-time-pill-display">
+                    <svg class="sf-icon w-3.5 h-3.5 shrink-0" aria-hidden="true"><use href="#sf-alarm" /></svg>
+                    <span id="inspector-reminder-time-display">تنظیم ساعت</span>
+                  </span>
+                  <input
+                    id="inspector-reminder-time-input"
+                    type="time"
+                    aria-label="ساعت یادآور کار"
+                    class="df-time-native-overlay"
+                  />
+                </div>
                 <button
                   id="inspector-clear-reminder-btn"
                   type="button"
@@ -1288,6 +1313,7 @@
               <input
                 id="quick-note-input"
                 type="text"
+                enterkeyhint="send"
                 dir="auto"
                 maxlength="240"
                 placeholder="یادداشت جدید"
@@ -1372,27 +1398,29 @@
           </div>
         </div>
 
-        <!-- صفحه کرنومتر مینیمال با ۶۰ خط درجه‌بندی ظریف -->
+        <!-- صفحه کرنومتر دوطبقه شیشه‌ای با ۶۰ خط درجه‌بندی و نشانگر زنده -->
         <div id="focus-dial-stage" class="focus-dial-stage relative w-56 h-56 sm:w-60 sm:h-60 flex items-center justify-center my-1">
           <div id="focus-breathing-aura" class="focus-breathing-aura" aria-hidden="true"></div>
+          <div class="focus-dial-bezel" aria-hidden="true"></div>
+          <div class="focus-dial-face" aria-hidden="true"></div>
           <svg class="focus-dial-svg w-full h-full -rotate-90 overflow-visible" viewBox="0 0 132 132" aria-hidden="true">
             <circle
               class="focus-dial-ticks-minor"
               cx="66"
               cy="66"
-              r="61.0"
+              r="60.5"
               fill="none"
-              stroke-width="1.25"
-              stroke-dasharray="0.75 5.6379"
+              stroke-width="1.2"
+              stroke-dasharray="0.75 5.5855"
             />
             <circle
               class="focus-dial-ticks-major"
               cx="66"
               cy="66"
-              r="61.0"
+              r="60.5"
               fill="none"
-              stroke-width="2.2"
-              stroke-dasharray="1.1 30.8395"
+              stroke-width="2.1"
+              stroke-dasharray="1.1 30.5778"
             />
             <circle
               class="focus-dial-track"
@@ -1400,7 +1428,7 @@
               cy="66"
               r="52"
               fill="none"
-              stroke-width="3"
+              stroke-width="3.5"
             />
             <circle
               id="focus-ring-circle"
@@ -1410,29 +1438,33 @@
               r="52"
               fill="none"
               stroke="var(--mint-accent)"
-              stroke-width="3"
+              stroke-width="3.5"
               stroke-linecap="round"
               stroke-dasharray="326.72"
               stroke-dashoffset="0"
             />
+            <g id="focus-dial-tip-group" class="focus-dial-tip-group" style="transform: rotate(0deg);">
+              <circle class="focus-dial-tip-glow" cx="118" cy="66" r="6" />
+              <circle class="focus-dial-tip-dot" cx="118" cy="66" r="3.4" />
+            </g>
           </svg>
-          <div class="absolute inset-0 flex flex-col items-center justify-center px-4">
-            <span id="focus-page-clock" class="focus-clock-digits ltr text-4xl font-semibold text-white tabular-nums leading-none">۲۵:۰۰</span>
+          <div class="absolute inset-0 z-[2] flex flex-col items-center justify-center px-4">
+            <span id="focus-page-clock" class="focus-clock-digits ltr text-4xl font-bold text-white leading-none">۲۵:۰۰</span>
             <span id="focus-page-status" class="text-xs font-medium text-[#93a3a5] mt-2">آماده شروع</span>
             <span id="focus-page-end-eta" class="focus-page-end-eta text-[11px] font-medium text-[#7fd5d8] mt-1 tabular-nums opacity-0"></span>
           </div>
         </div>
 
-        <!-- انتخاب‌گر کشویی مدت تمرکز -->
+        <!-- انتخاب‌گر کشویی مدت تمرکز (ترتیب طبیعی راست‌به‌چپ فارسی) -->
         <div
           id="focus-duration-pill-bar"
-          dir="ltr"
+          dir="rtl"
           data-liquid-scrub-bar
           class="focus-duration-pill-bar focus-zen-secondary relative grid grid-cols-4 p-1 rounded-xl w-full max-w-[272px]"
           role="group"
           aria-label="مدت جلسه تمرکز"
         >
-          <div id="focus-duration-indicator" class="focus-duration-indicator" style="transform: translate3d(100%, 0, 0);">
+          <div id="focus-duration-indicator" class="focus-duration-indicator" style="transform: translate3d(-100%, 0, 0);">
             <span id="focus-duration-blob" class="liquid-seg-blob"></span>
           </div>
           <button type="button" data-focus-min="15" data-chip-size="page" class="focus-min-chip liquid-seg-btn spring-btn text-xs font-medium py-1.5 rounded-lg text-slate-300 tabular-nums cursor-pointer">۱۵د</button>
@@ -1577,28 +1609,28 @@
         </div>
       </section>
 
-      <!-- ==================== کاشی‌های شاخص کلیدی روزانه (KPI Bento Grid) ==================== -->
-      <div class="stats-kpi-grid grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="stats-kpi-tile liquid-surface-fast rounded-2xl p-4 flex flex-col gap-1.5">
-          <span class="text-xs font-medium text-[#93a3a5] truncate">تکمیل‌شده امروز</span>
-          <div id="stat-done-count" class="text-2xl font-semibold text-[#7fd5d8] tabular-nums leading-none">۰</div>
+      <!-- ==================== نوار یکپارچه شاخص‌های کلیدی (Ruled Tally Strip v5.0) ==================== -->
+      <section class="stats-tally-strip liquid-surface-fast" aria-label="شاخص‌های کلیدی امروز">
+        <div class="stats-tally-cell">
+          <span class="text-[11px] font-medium text-[#93a3a5] truncate">تکمیل‌شده امروز</span>
+          <div id="stat-done-count" class="text-xl font-semibold text-[#7fd5d8] tabular-nums leading-none">۰</div>
         </div>
 
-        <div class="stats-kpi-tile liquid-surface-fast rounded-2xl p-4 flex flex-col gap-1.5">
-          <span class="text-xs font-medium text-[#93a3a5] truncate">در جریان امروز</span>
-          <div id="stat-active-count" class="text-2xl font-semibold text-white tabular-nums leading-none">۰</div>
+        <div class="stats-tally-cell">
+          <span class="text-[11px] font-medium text-[#93a3a5] truncate">در جریان امروز</span>
+          <div id="stat-active-count" class="text-xl font-semibold text-white tabular-nums leading-none">۰</div>
         </div>
 
-        <div class="stats-kpi-tile liquid-surface-fast rounded-2xl p-4 flex flex-col gap-1.5">
-          <span class="text-xs font-medium text-[#93a3a5] truncate">تمرکز امروز</span>
-          <div id="stat-focus-minutes" class="text-xl font-semibold text-emerald-300 tabular-nums leading-none">۰ دقیقه</div>
+        <div class="stats-tally-cell">
+          <span class="text-[11px] font-medium text-[#93a3a5] truncate">تمرکز امروز</span>
+          <div id="stat-focus-minutes" class="text-lg font-semibold text-white tabular-nums leading-none">۰ دقیقه</div>
         </div>
 
-        <div class="stats-kpi-tile liquid-surface-fast rounded-2xl p-4 flex flex-col gap-1.5">
-          <span class="text-xs font-medium text-[#93a3a5] truncate">استریک</span>
-          <div id="stat-streak-count" class="text-xl font-semibold text-amber-300 tabular-nums leading-none">۱ روز</div>
+        <div class="stats-tally-cell">
+          <span class="text-[11px] font-medium text-[#93a3a5] truncate">استریک</span>
+          <div id="stat-streak-count" class="text-lg font-semibold text-[#7fd5d8] tabular-nums leading-none">۱ روز</div>
         </div>
-      </div>
+      </section>
 
       <!-- ==================== نقشه حرارتی ۲۸ روزه تعاملی (Interactive 28-Day Activity Heatmap) ==================== -->
       <section id="stats-heatmap-card" class="stats-heatmap-card liquid-surface-fast rounded-2xl p-4 flex flex-col gap-3" aria-label="نقشه حرارتی ۲۸ روز گذشته">
@@ -1624,7 +1656,7 @@
 
         <div id="stats-heatmap-detail-bar" class="stats-heatmap-detail-bar rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
           <span id="stats-heatmap-selected-date" class="font-medium text-white truncate">امروز</span>
-          <span id="stats-heatmap-selected-metrics" class="text-[11px] font-medium text-[#7fd5d8] shrink-0 tabular-nums">۰ کار · ۰ دقیقه تمرکز</span>
+          <span id="stats-heatmap-selected-metrics" class="text-[11px] font-medium text-[#7fd5d8] shrink-0 tabular-nums">۰ کار، ۰ دقیقه تمرکز</span>
         </div>
 
         <div id="stats-heatmap-grid" class="stats-heatmap-grid grid grid-cols-7 gap-1.5" role="grid" aria-label="روزهای ۲۸ روز گذشته"></div>
@@ -1917,7 +1949,7 @@
           </div>
         </section>
 
-        <!-- ==================== کاشی‌های دوگانه شخصی‌سازی (Studio Tiles v4.0) ==================== -->
+        <!-- ==================== کاشی‌های بصری شخصی‌سازی (HyperOS 4 Studio Tiles v5.0) ==================== -->
         <section class="settings-studio-bento grid grid-cols-2 gap-2.5" aria-label="شخصی‌سازی ظاهری و داینامیک آیلند">
           <button id="tg-row-appearance" type="button" data-morph-target="tg-appearance-subpage" class="settings-bento-tile liquid-surface-fast p-3.5 text-right flex flex-col justify-between gap-3 cursor-pointer">
             <div class="flex items-center justify-between gap-2 w-full">
@@ -1926,15 +1958,15 @@
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4.098 19.902a3.75 3.75 0 005.304 0l6.401-6.402M6.75 21A3.75 3.75 0 013 17.25V4.125C3 3.504 3.504 3 4.125 3h5.25c.621 0 1.125.504 1.125 1.125v4.072M6.75 21a3.75 3.75 0 003.75-3.75V8.197M6.75 21h13.125c.621 0 1.125-.504 1.125-1.125v-5.25c0-.621-.504-1.125-1.125-1.125h-4.072M10.5 8.197l2.88-2.88c.438-.439 1.15-.439 1.59 0l3.712 3.713c.44.44.44 1.152 0 1.59l-2.879 2.88M6.75 17.25h.008v.008H6.75v-.008z" />
                 </svg>
               </span>
-              <span class="settings-tile-swatches inline-flex items-center gap-1" aria-hidden="true">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#7fd5d8]"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-[#60a5fa]"></span>
-                <span class="w-2.5 h-2.5 rounded-full bg-[#fbbf24]"></span>
+              <span class="settings-bento-preview-appearance" aria-hidden="true">
+                <span style="background-color: var(--mint-accent);"></span>
+                <span style="background-color: #2563EB;"></span>
+                <span style="background-color: #D97706;"></span>
               </span>
             </div>
             <div class="min-w-0">
               <div class="text-[13.5px] font-semibold text-white truncate">ظاهر و تم‌ها</div>
-              <div id="tg-val-appearance-summary" class="text-[11px] font-medium text-[#7fd5d8] mt-0.5 truncate">سرامیک · کاج ‹</div>
+              <div id="tg-val-appearance-summary" class="text-[11px] font-medium text-[#7fd5d8] mt-0.5 truncate">سرامیک، کاج ‹</div>
             </div>
           </button>
 
@@ -1946,9 +1978,12 @@
                   <circle cx="4.5" cy="12" r="2.5" />
                 </svg>
               </span>
-              <span class="settings-island-mini-badge inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/10" aria-hidden="true">
-                <span class="w-1.5 h-1.5 rounded-full bg-[#7fd5d8]"></span>
-                <span class="w-4 h-1.5 rounded-full bg-white/35"></span>
+              <span class="settings-bento-preview-island" aria-hidden="true">
+                <span class="settings-bento-mini-pill">
+                  <span class="w-1.5 h-1.5 rounded-full bg-[#7fd5d8]"></span>
+                  <span class="w-4 h-1.5 rounded-full bg-white/35"></span>
+                </span>
+                <span class="settings-bento-mini-sat"></span>
               </span>
             </div>
             <div class="min-w-0">
@@ -2029,13 +2064,19 @@
                 </div>
               </div>
               <div class="flex items-center gap-2 shrink-0">
-                <input
-                  id="daily-reminder-time-input"
-                  type="time"
-                  value="21:00"
-                  aria-label="ساعت یادآور روزانه"
-                  class="ltr font-mono text-xs font-semibold text-[#7fd5d8] bg-white/10 border border-white/10 rounded-lg px-2.5 py-1 outline-none cursor-pointer"
-                />
+                <div id="daily-reminder-time-pill" class="df-time-pill-wrap has-time">
+                  <span class="df-time-pill-display">
+                    <svg class="sf-icon w-3.5 h-3.5 shrink-0" aria-hidden="true"><use href="#sf-alarm" /></svg>
+                    <span id="daily-reminder-time-display">۲۱:۰۰</span>
+                  </span>
+                  <input
+                    id="daily-reminder-time-input"
+                    type="time"
+                    value="21:00"
+                    aria-label="ساعت یادآور روزانه"
+                    class="df-time-native-overlay"
+                  />
+                </div>
                 <span id="tg-switch-daily-reminder" class="tg-switch"><span class="tg-switch-knob block"></span></span>
               </div>
             </div>
@@ -2181,16 +2222,16 @@
                 </span>
                 <div class="min-w-0">
                   <div class="text-[13.5px] font-medium text-white">نسخه برنامه و بررسی بروزرسانی</div>
-                  <div id="tg-app-update-subtext" class="text-[11px] text-[#93a3a5] truncate">نسخه فعلی v4.0.0 · بررسی وضعیت آپدیت</div>
+                  <div id="tg-app-update-subtext" class="text-[11px] text-[#93a3a5] truncate">نسخه فعلی v5.0.0 — بررسی وضعیت آپدیت</div>
                 </div>
               </div>
-              <span id="tg-val-app-update" class="ltr font-mono text-xs font-medium text-[#7fd5d8] shrink-0">v4.0.0 ✓</span>
+              <span id="tg-val-app-update" class="ltr font-mono text-xs font-medium text-[#7fd5d8] shrink-0">v5.0.0 ✓</span>
             </button>
           </div>
         </div>
 
         <p class="text-center text-[11px] text-[#7d8e90] pt-1">
-          Daily Flow · نسخه ۴.۰.۰
+          Daily Flow — نسخه ۵.۰.۰
         </p>
       </div>
 
@@ -2231,7 +2272,7 @@
                 </span>
                 <div class="min-w-0">
                   <div class="text-xs font-semibold text-white truncate">مرور برنامه امروز</div>
-                  <div class="text-[10.5px] text-[#93a3a5] truncate">شخصی · ۱۳:۰۰</div>
+                  <div class="text-[10.5px] text-[#93a3a5] truncate">شخصی — ساعت ۱۳:۰۰</div>
                 </div>
               </div>
               <span class="task-meta-dot shrink-0" style="background-color: var(--mint-accent);"></span>
@@ -2452,7 +2493,7 @@
                 <div id="tg-gpu-subtext" class="text-[11px] text-[#93a3a5] truncate">تشخیص خودکار نمایشگر</div>
               </div>
             </div>
-            <span id="tg-val-gpu-mode" class="text-xs font-semibold text-[#7fd5d8] shrink-0">خودکار · ۱۲۰ هرتز</span>
+            <span id="tg-val-gpu-mode" class="text-xs font-semibold text-[#7fd5d8] shrink-0">خودکار (۱۲۰ هرتز)</span>
           </button>
         </div>
 
@@ -2770,7 +2811,8 @@
         <div class="relative">
           <input
             id="notebook-search-input"
-            type="text"
+            type="search"
+            enterkeyhint="search"
             dir="auto"
             placeholder="جستجو در یادداشت‌ها"
             class="w-full bg-[#12191b] border border-white/10 focus:border-[#7fd5d8]/50 rounded-2xl py-2.5 pr-9 pl-9 text-xs text-white placeholder-[#7d8e90] outline-none"
@@ -3114,12 +3156,18 @@
             <span id="edit-task-reminder-subtext" class="block text-[10px] text-[#93a3a5]">ارسال نوتیفیکیشن سر ساعت انتخاب‌شده</span>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <input
-              id="edit-task-reminder-time-input"
-              type="time"
-              aria-label="ساعت یادآور کار"
-              class="ltr font-mono text-xs font-extrabold text-[#7fd5d8] bg-white/10 border border-white/10 rounded-full px-2.5 py-1 outline-none cursor-pointer"
-            />
+            <div id="edit-task-reminder-time-pill" class="df-time-pill-wrap">
+              <span class="df-time-pill-display">
+                <svg class="sf-icon w-3.5 h-3.5 shrink-0" aria-hidden="true"><use href="#sf-alarm" /></svg>
+                <span id="edit-task-reminder-time-display">تنظیم ساعت</span>
+              </span>
+              <input
+                id="edit-task-reminder-time-input"
+                type="time"
+                aria-label="ساعت یادآور کار"
+                class="df-time-native-overlay"
+              />
+            </div>
             <button
               id="edit-task-clear-reminder-btn"
               type="button"
@@ -3237,9 +3285,8 @@
 
         <div id="composer-title-stack" class="flex flex-col items-center justify-center min-w-0 flex-1 px-1">
           <span class="text-[15px] font-semibold text-white leading-tight">کار جدید</span>
-          <div id="composer-subtitle-meta" class="flex items-center gap-1.5 text-[11px] font-medium text-[#8E8E93] mt-0.5 truncate max-w-full">
+          <div id="composer-subtitle-meta" class="flex items-center gap-2 text-[11px] font-medium text-[#8E8E93] mt-0.5 truncate max-w-full">
             <span id="composer-fs-day-tag" class="whitespace-nowrap">امروز</span>
-            <span aria-hidden="true">·</span>
             <span id="composer-fs-folder-tag" class="composer-fs-folder-pill truncate">شخصی</span>
           </div>
         </div>
@@ -3266,6 +3313,7 @@
               <input
                 id="composer-title-input"
                 type="text"
+                enterkeyhint="next"
                 dir="auto"
                 maxlength="140"
                 placeholder="عنوان کار"
@@ -3419,16 +3467,22 @@
                   </span>
                   <div class="min-w-0">
                     <div class="text-[13px] font-medium text-white">ساعت یادآور</div>
-                    <div id="composer-reminder-subtext" class="text-[11px] text-[#8E8E93] truncate">اختیاری · ارسال اعلان سر ساعت مشخص</div>
+                    <div id="composer-reminder-subtext" class="text-[11px] text-[#8E8E93] truncate">اختیاری — ارسال اعلان سر ساعت مشخص</div>
                   </div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <input
-                    id="composer-reminder-time-input"
-                    type="time"
-                    aria-label="ساعت یادآور کار جدید"
-                    class="ltr font-mono text-xs font-semibold text-[#7fd5d8] bg-white/10 border border-white/10 rounded-lg px-2.5 py-1 outline-none cursor-pointer"
-                  />
+                  <div id="composer-reminder-time-pill" class="df-time-pill-wrap">
+                    <span class="df-time-pill-display">
+                      <svg class="sf-icon w-3.5 h-3.5 shrink-0" aria-hidden="true"><use href="#sf-alarm" /></svg>
+                      <span id="composer-reminder-time-display">تنظیم ساعت</span>
+                    </span>
+                    <input
+                      id="composer-reminder-time-input"
+                      type="time"
+                      aria-label="ساعت یادآور کار جدید"
+                      class="df-time-native-overlay"
+                    />
+                  </div>
                   <button
                     id="composer-clear-reminder-btn"
                     type="button"
@@ -3448,7 +3502,7 @@
     </div>
   </div>
 
-  <div id="command-palette-modal" data-morph-engine="glass" class="fixed inset-0 z-50 hidden items-start justify-center pt-16 sm:pt-24 p-4">
+  <div id="command-palette-modal" data-instant="true" class="fixed inset-0 z-50 hidden items-start justify-center pt-16 sm:pt-24 p-4">
     <div class="liquid-glass sheet-animate rounded-3xl w-full max-w-lg overflow-hidden border border-white/15 shadow-2xl">
       <div class="flex items-center gap-2.5 px-4 py-3.5 border-b border-white/10">
         <span class="text-[#7fd5d8] inline-flex items-center shrink-0"><svg class="sf-icon w-4 h-4 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-command" /></svg></span>
@@ -3465,7 +3519,7 @@
       <div id="command-palette-list" class="max-h-80 overflow-y-auto p-2 flex flex-col gap-1"></div>
 
       <div class="px-4 py-2 border-t border-white/[0.08] bg-white/[0.02] flex items-center justify-between text-[10px] text-[#93a3a5]">
-        <span>↑↓ جابه‌جایی • Enter اجرا</span>
+        <span>↑↓ جابه‌جایی — Enter اجرا</span>
         <span class="ltr font-mono">Ctrl + K</span>
       </div>
     </div>
@@ -3487,7 +3541,7 @@
 
       <div class="flex flex-col items-center gap-1">
         <span id="update-overlay-version" class="ltr font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-lg bg-[#7fd5d8]/20 text-[#7fd5d8]">
-          v4.0.0
+          v5.0.0
         </span>
         <h2 id="update-overlay-title" class="text-base font-extrabold text-white mt-1">
           در حال آماده‌سازی بروزرسانی...

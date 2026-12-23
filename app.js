@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '4.0.0';
+const APP_VERSION = '5.0.0';
 let audioCtx = null;
 let bottomNavSettleTimer = null;
 let homeMoreMenuCloseTimer = null;
@@ -629,6 +629,18 @@ function syncDailyStreakReminderNotification(silent = true, fromStartup = false)
   return ok;
 }
 
+function syncPersianTimePill(pillId, displayId, rawTime, emptyLabel = 'تنظیم ساعت') {
+  const pillEl = document.getElementById(pillId);
+  const displayEl = document.getElementById(displayId);
+  const norm = normalizeReminderTime(rawTime);
+  if (displayEl) {
+    displayEl.textContent = norm ? toPersianDigits(norm) : emptyLabel;
+  }
+  if (pillEl) {
+    pillEl.classList.toggle('has-time', Boolean(norm));
+  }
+}
+
 function updateNotificationSettingsUI() {
   const permStatus = getNotificationPermissionStatus();
   const permValEl = document.getElementById('tg-val-notif-permission');
@@ -639,7 +651,7 @@ function updateNotificationSettingsUI() {
     } else if (permStatus === 'needs_apk_update') {
       permValEl.textContent = 'نیاز به APK جدید';
     } else if (permStatus === 'denied') {
-      permValEl.textContent = 'غیرفعال · فعال‌سازی ‹';
+      permValEl.textContent = 'غیرفعال — فعال‌سازی ‹';
     } else {
       permValEl.textContent = 'نیاز به مجوز ‹';
     }
@@ -654,14 +666,16 @@ function updateNotificationSettingsUI() {
   const dailySwitch = document.getElementById('tg-switch-daily-reminder');
   const dailyInput = document.getElementById('daily-reminder-time-input');
   const dailySub = document.getElementById('tg-daily-reminder-subtext');
+  const dailyNormTime = normalizeReminderTime(state.dailyReminderTime) || '21:00';
   setTgSwitchState(dailySwitch, Boolean(state.dailyReminderEnabled), false);
   if (dailyInput && document.activeElement !== dailyInput) {
-    dailyInput.value = normalizeReminderTime(state.dailyReminderTime) || '21:00';
+    dailyInput.value = dailyNormTime;
   }
+  syncPersianTimePill('daily-reminder-time-pill', 'daily-reminder-time-display', dailyNormTime, '۲۱:۰۰');
   if (dailySub) {
-    const fmtTime = toPersianDigits(normalizeReminderTime(state.dailyReminderTime) || '21:00');
+    const fmtTime = toPersianDigits(dailyNormTime);
     dailySub.textContent = state.dailyReminderEnabled
-      ? `فعال · یادآوری روزانه ساعت ${fmtTime}`
+      ? `فعال — یادآوری روزانه ساعت ${fmtTime}`
       : 'یادآوری روزانه اگر کار انجام‌نشده باقی مانده باشد';
   }
 
@@ -1025,7 +1039,7 @@ function updateGpuSettingsLabels() {
     performance: 'فوق‌سریع',
   };
   if (valEl) {
-    valEl.textContent = `${modeNames[state.gpuQualityMode] || 'خودکار'} · ${toPersianDigits(state.detectedHz)} هرتز`;
+    valEl.textContent = `${modeNames[state.gpuQualityMode] || 'خودکار'} (${toPersianDigits(state.detectedHz)} هرتز)`;
   }
   if (subEl) {
     const tierLabel =
@@ -1370,7 +1384,7 @@ function formatJalaliDateTime(timestamp) {
     d.getDate() === now.getDate();
 
   if (isSameDay) {
-    return `امروز • ${timeStr}`;
+    return `امروز، ساعت ${timeStr}`;
   }
 
   const yesterday = new Date(now);
@@ -1381,11 +1395,11 @@ function formatJalaliDateTime(timestamp) {
     d.getDate() === yesterday.getDate();
 
   if (isYesterday) {
-    return `دیروز • ${timeStr}`;
+    return `دیروز، ساعت ${timeStr}`;
   }
 
   const [, jm, jd] = gregorianToJalali(d.getFullYear(), d.getMonth() + 1, d.getDate());
-  return `${toPersianDigits(jd)} ${months[jm - 1]} • ${timeStr}`;
+  return `${toPersianDigits(jd)} ${months[jm - 1]}، ساعت ${timeStr}`;
 }
 
 function normalizeNoteEntry(rawNote, fallbackIndex = 0) {
@@ -2113,8 +2127,12 @@ function applyThemePreferences() {
   document.body.style.backgroundColor = activeBg;
 
   const themeMeta = document.getElementById('meta-theme-color');
+  const themeMetaDark = document.getElementById('meta-theme-color-dark');
   if (themeMeta) {
     themeMeta.setAttribute('content', activeBg);
+  }
+  if (themeMetaDark) {
+    themeMetaDark.setAttribute('content', activeBg);
   }
 
   try {
@@ -2137,7 +2155,7 @@ function applyThemePreferences() {
 
   const summaryEl = document.getElementById('tg-val-appearance-summary');
   if (summaryEl) {
-    summaryEl.textContent = `${world.shortLabel || (isLight ? 'روز' : 'شب')} · ${palette.label} ‹`;
+    summaryEl.textContent = `${world.shortLabel || (isLight ? 'روز' : 'شب')}، ${palette.label} ‹`;
   }
 
   const worldValEl = document.getElementById('tg-val-alive-world');
@@ -4007,7 +4025,7 @@ function updateFocusUI() {
       } else if (focusedTask.completed) {
         pageTaskMetaEl.textContent = 'این کار تکمیل شده است ✓';
       } else {
-        pageTaskMetaEl.textContent = `${getFolderDisplay(focusedTask.category)} · همگام با داینامیک آیلند`;
+        pageTaskMetaEl.textContent = `${getFolderDisplay(focusedTask.category)} — همگام با داینامیک آیلند`;
       }
     }
   }
@@ -4055,6 +4073,11 @@ function updateFocusUI() {
   if (ringEl) {
     ringEl.style.strokeDashoffset = (326.72 * elapsedRatio).toFixed(2);
   }
+  const dialTipGroup = document.getElementById('focus-dial-tip-group');
+  if (dialTipGroup) {
+    const tipAngleDeg = elapsedRatio * 360;
+    dialTipGroup.style.transform = `rotate(${tipAngleDeg.toFixed(2)}deg)`;
+  }
 
   const todayFocusRec = (state.focusHistory && state.focusHistory[getTodayKey()]) || { sessions: 0, minutes: 0 };
   const todaySessionsEl = document.getElementById('focus-today-sessions-count');
@@ -4098,7 +4121,7 @@ function updateFocusUI() {
   }
   const pageDurInd = document.getElementById('focus-duration-indicator');
   if (pageDurInd && pillIdx >= 0 && !pageDurInd.classList.contains('is-scrubbing')) {
-    pageDurInd.style.transform = `translate3d(${pillIdx * 100}%, 0, 0)`;
+    pageDurInd.style.transform = `translate3d(${-pillIdx * 100}%, 0, 0)`;
   }
 
   updateHeaderAndProgress();
@@ -4129,7 +4152,7 @@ function setFocusDuration(minutes, options = {}) {
   }
   const pageDurIndicator = document.getElementById('focus-duration-indicator');
   if (pageDurIndicator && !fromScrub && newIdx >= 0) {
-    pageDurIndicator.style.transform = `translate3d(${newIdx * 100}%, 0, 0)`;
+    pageDurIndicator.style.transform = `translate3d(${-newIdx * 100}%, 0, 0)`;
     if (oldIdx >= 0 && oldIdx !== newIdx) {
       triggerBlobStretch(document.getElementById('focus-duration-blob'), Math.abs(newIdx - oldIdx));
     }
@@ -4374,7 +4397,7 @@ function updateHomeBentoDashboard(activeViewTasks, doneCount, totalCount) {
       } else if (focusedTask.completed) {
         spotlightMeta.textContent = 'این کار تکمیل شده است ✓';
       } else {
-        spotlightMeta.textContent = `${getFolderDisplay(focusedTask.category)} • ${toPersianDigits(state.focusDurationMinutes || 25)} دقیقه`;
+        spotlightMeta.textContent = `${getFolderDisplay(focusedTask.category)} — ${toPersianDigits(state.focusDurationMinutes || 25)} دقیقه`;
       }
     }
   }
@@ -4411,7 +4434,7 @@ function updateHeaderAndProgress() {
         : activeHeaderRemaining === 0
         ? 'همه کارها انجام شد'
         : `${toPersianDigits(activeHeaderRemaining)} کار باقی‌مانده`;
-    dateEl.textContent = `${ownerName} · ${statusSummary}`;
+    dateEl.textContent = `${ownerName} — ${statusSummary}`;
   }
   if (streakEl) {
     const nextStreakKey = String(state.streak.count || 1);
@@ -4919,6 +4942,7 @@ function renderFolderFilterChips() {
     btn.addEventListener('click', () => {
       state.folderFilter = btn.dataset.folderFilter || 'all';
       renderFolderFilterChips();
+      syncTasksFilterActiveBadge();
       renderTasks({ cascade: true });
       playTactileSound('pop');
     });
@@ -4936,7 +4960,7 @@ function buildTaskCardHtml(task, dayView, staggerIndex = -1, cardOptions = {}) {
   const privacyClass = state.privacyBlur ? 'privacy-blur-text' : '';
   const reminderTime = normalizeReminderTime(task.reminderTime);
   const showReminderChip = Boolean(reminderTime) && !cardOptions.hideReminderChip;
-  const useCascade = staggerIndex >= 0 && staggerIndex < 12;
+  const useCascade = staggerIndex >= 0 && staggerIndex < 5;
   const cascadeClass = useCascade ? 'is-cascade-enter' : '';
   const cascadeStyle = useCascade ? `style="--stagger-idx: ${staggerIndex};"` : '';
   const urgentCardClass = task.urgent && !task.completed ? 'is-urgent-card' : '';
@@ -5039,29 +5063,29 @@ function buildTaskCardHtml(task, dayView, staggerIndex = -1, cardOptions = {}) {
                 </span>
                 ${
                   task.urgent
-                    ? `<span class="task-meta-sep" aria-hidden="true">·</span><span class="task-meta-item task-meta-urgent">فوری</span>`
+                    ? `<span class="task-meta-item task-meta-urgent">فوری</span>`
                     : ''
                 }
                 ${
                   task.isHabit
-                    ? `<span class="task-meta-sep" aria-hidden="true">·</span><span class="task-meta-item">${renderSfIconHtml('repeat', 'w-3 h-3')}<span>عادت</span></span>`
+                    ? `<span class="task-meta-item">${renderSfIconHtml('repeat', 'w-3 h-3')}<span>عادت</span></span>`
                     : ''
                 }
                 ${
                   showReminderChip
-                    ? `<span class="task-meta-sep" aria-hidden="true">·</span><span class="task-meta-item tabular-nums ${
+                    ? `<span class="task-meta-item tabular-nums ${
                         task.completed ? 'opacity-55 line-through' : ''
                       }">${renderSfIconHtml('alarm', 'w-3 h-3')}<bdi dir="ltr">${toPersianDigits(reminderTime)}</bdi></span>`
                     : ''
                 }
                 ${
                   subs.length > 0
-                    ? `<span class="task-meta-sep" aria-hidden="true">·</span><span class="task-meta-item tabular-nums">${toPersianDigits(doneSubs)}/${toPersianDigits(subs.length)}</span>`
+                    ? `<span class="task-meta-item tabular-nums">${toPersianDigits(doneSubs)}/${toPersianDigits(subs.length)}</span>`
                     : ''
                 }
                 ${
                   isFocused
-                    ? `<span class="task-meta-sep" aria-hidden="true">·</span><span class="task-meta-item task-meta-focused">تمرکز فعال</span>`
+                    ? `<span class="task-meta-item task-meta-focused">تمرکز فعال</span>`
                     : ''
                 }
               </div>
@@ -5332,6 +5356,43 @@ function setTasksSearchOpen(isOpen, options = {}) {
     clearBtn?.classList.add('hidden');
     clearBtn?.classList.remove('flex');
     toggleBtn?.classList.remove('is-active');
+  }
+}
+
+function syncTasksFilterActiveBadge() {
+  const drawer = document.getElementById('tasks-filter-drawer-wrap');
+  const toggleBtn = document.getElementById('tasks-filter-toggle-btn');
+  const dot = document.getElementById('tasks-filter-active-dot');
+  const hasActiveFilter = state.filter !== 'all' || state.folderFilter !== 'all';
+  const isOpen = Boolean(drawer && !drawer.classList.contains('hidden'));
+  if (dot) dot.classList.toggle('hidden', !hasActiveFilter);
+  if (toggleBtn) {
+    toggleBtn.classList.toggle('is-active', isOpen || hasActiveFilter);
+    toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  }
+}
+
+function setTasksFilterDrawerOpen(isOpen) {
+  const drawer = document.getElementById('tasks-filter-drawer-wrap');
+  if (!drawer) return;
+  const open = Boolean(isOpen);
+  drawer.classList.toggle('hidden', !open);
+  drawer.classList.toggle('flex', open);
+  syncTasksFilterActiveBadge();
+
+  if (open) {
+    requestAnimationFrame(() => {
+      syncDynamicPillIndicator({
+        barId: 'task-filter-pill-bar',
+        indicatorId: 'task-filter-indicator',
+        blobId: 'task-filter-indicator-blob',
+        btnSelector: '.filter-chip',
+        activeValue: state.filter,
+        dataAttr: 'filter',
+        animateStretch: false,
+        fromScrub: true,
+      });
+    });
   }
 }
 
@@ -5617,89 +5678,184 @@ function setupTaskListDelegation() {
     }
   });
 
-  /* پشتیبانی از سوایپ افقی روی کارت کار برای تکمیل یا حذف */
+  /* سوایپ فیزیکی ۱:۱ روی کارت کار (Pointer Capture + Velocity Dismissal + Rubber-Band + Interruptible Spring) */
+  let swipePointerId = null;
   let swipeSlot = null;
   let swipeCard = null;
   let swipeStartX = 0;
   let swipeStartY = 0;
+  let swipeBaseOffsetX = 0;
   let swipeDx = 0;
+  let swipeSamples = [];
   let isSwiping = false;
+  let swipeDetentCrossed = false;
+
+  const computeSwipeVelocityPxPerSec = () => {
+    if (swipeSamples.length < 2) return 0;
+    const newest = swipeSamples[swipeSamples.length - 1];
+    let oldest = swipeSamples[0];
+    for (let i = swipeSamples.length - 2; i >= 0; i--) {
+      if (newest.t - swipeSamples[i].t >= 40) {
+        oldest = swipeSamples[i];
+        break;
+      }
+    }
+    const dt = Math.max(8, newest.t - oldest.t);
+    return ((newest.x - oldest.x) / dt) * 1000;
+  };
+
+  const snapCardBackToRest = (card) => {
+    if (!card) return;
+    const reduced =
+      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      card.style.transition = '';
+      card.style.transform = '';
+      return;
+    }
+    card.style.transition = 'transform 260ms cubic-bezier(0.23, 1, 0.32, 1)';
+    card.style.transform = 'translate3d(0, 0, 0)';
+    setTimeout(() => {
+      if (swipeCard !== card) {
+        card.style.transition = '';
+        card.style.transform = '';
+      }
+    }, 270);
+  };
 
   taskListEl.addEventListener(
-    'touchstart',
+    'pointerdown',
     (e) => {
-      if (e.touches.length !== 1) return;
-      const t = e.touches[0];
-      if (t.clientX <= 34 || t.clientX >= window.innerWidth - 34) return;
+      if (e.pointerType === 'mouse' || swipePointerId !== null) return;
+      if (e.clientX <= 34 || e.clientX >= window.innerWidth - 34) return;
+      if (e.target.closest('button, input, a')) return;
       const slot = e.target.closest('.task-swipe-slot');
       const card = slot?.querySelector('.task-card');
       if (!slot || !card) return;
+
+      /* Interruptible grab: read current live X if card was still snapping back */
+      let liveX = 0;
+      try {
+        const mat = new DOMMatrixReadOnly(getComputedStyle(card).transform);
+        if (Number.isFinite(mat.m41)) liveX = mat.m41;
+      } catch (err) {}
+      card.style.transition = 'none';
+
+      swipePointerId = e.pointerId;
       swipeSlot = slot;
       swipeCard = card;
-      swipeStartX = t.clientX;
-      swipeStartY = t.clientY;
-      swipeDx = 0;
-      isSwiping = false;
+      swipeStartX = e.clientX;
+      swipeStartY = e.clientY;
+      swipeBaseOffsetX = liveX;
+      swipeDx = liveX;
+      swipeSamples = [{ x: e.clientX, t: performance.now() }];
+      isSwiping = Math.abs(liveX) > 4;
+      swipeDetentCrossed = false;
     },
     { passive: true }
   );
 
   taskListEl.addEventListener(
-    'touchmove',
+    'pointermove',
     (e) => {
-      if (!swipeCard || e.touches.length !== 1) return;
-      const dx = e.touches[0].clientX - swipeStartX;
-      const dy = e.touches[0].clientY - swipeStartY;
+      if (!swipeCard || e.pointerId !== swipePointerId) return;
+      const rawDx = e.clientX - swipeStartX + swipeBaseOffsetX;
+      const dy = e.clientY - swipeStartY;
 
       if (!isSwiping) {
-        if (Math.abs(dy) > Math.abs(dx) * 1.15 && Math.abs(dy) > 8) {
+        if (Math.abs(dy) > Math.abs(rawDx) * 1.15 && Math.abs(dy) > 8) {
+          swipePointerId = null;
           swipeCard = null;
           swipeSlot = null;
           return;
         }
-        if (Math.abs(dx) < 12) return;
+        if (Math.abs(rawDx) < 10) return;
         isSwiping = true;
         suppressNextCardClick = true;
         swipeSlot.classList.add('is-actively-swiping');
+        try {
+          swipeCard.setPointerCapture(e.pointerId);
+        } catch (err) {}
       }
 
-      if (e.cancelable) e.preventDefault();
-      swipeDx = Math.max(-130, Math.min(130, dx));
-      swipeCard.style.transform = `translate3d(${swipeDx}px, 0, 0)`;
+      const now = performance.now();
+      swipeSamples.push({ x: e.clientX, t: now });
+      if (swipeSamples.length > 6) swipeSamples.shift();
+
+      /* 1:1 tracking inside 104px, progressive rubber-band past boundary */
+      const maxDirect = 104;
+      if (Math.abs(rawDx) <= maxDirect) {
+        swipeDx = rawDx;
+      } else {
+        const sign = rawDx < 0 ? -1 : 1;
+        swipeDx = sign * (maxDirect + computeIosRubberBand(Math.abs(rawDx) - maxDirect, 42));
+      }
+
+      swipeCard.style.transform = `translate3d(${swipeDx.toFixed(1)}px, 0, 0)`;
+      const crossed = Math.abs(swipeDx) > 54;
+      if (crossed !== swipeDetentCrossed) {
+        swipeDetentCrossed = crossed;
+        if (crossed) triggerHaptic(6);
+      }
       swipeSlot.classList.toggle('is-swiping-complete', swipeDx > 48);
       swipeSlot.classList.toggle('is-swiping-delete', swipeDx < -48);
     },
-    { passive: false }
+    { passive: true }
   );
 
-  const finishCardSwipe = () => {
+  const finishCardSwipe = (e) => {
     if (!swipeCard || !swipeSlot) return;
+    if (e && e.pointerId !== undefined && e.pointerId !== swipePointerId) return;
+
     const card = swipeCard;
     const slot = swipeSlot;
     const taskId = card.dataset.taskId;
     const dayView = card.dataset.dayView || state.selectedDayView;
     const dx = swipeDx;
+    const velX = computeSwipeVelocityPxPerSec();
+    const pointerIdToRelease = swipePointerId;
+    const wasSwiping = isSwiping;
 
+    swipePointerId = null;
     swipeCard = null;
     swipeSlot = null;
-    slot.classList.remove('is-actively-swiping', 'is-swiping-complete', 'is-swiping-delete');
-    card.style.transform = '';
+    swipeSamples = [];
+    isSwiping = false;
 
-    if (isSwiping) {
-      if (dx > 76 && taskId) {
+    try {
+      if (pointerIdToRelease !== null && card.hasPointerCapture(pointerIdToRelease)) {
+        card.releasePointerCapture(pointerIdToRelease);
+      }
+    } catch (err) {}
+
+    slot.classList.remove('is-actively-swiping', 'is-swiping-complete', 'is-swiping-delete');
+
+    if (wasSwiping) {
+      const triggerComplete = (dx > 76 || (velX > 480 && dx > 28)) && taskId;
+      const triggerDelete = (dx < -76 || (velX < -480 && dx < -28)) && taskId;
+
+      if (triggerComplete) {
+        card.style.transition = '';
+        card.style.transform = '';
         toggleTask(taskId, false, dayView);
-      } else if (dx < -76 && taskId) {
+      } else if (triggerDelete) {
+        card.style.transition = '';
+        card.style.transform = '';
         deleteTask(taskId);
+      } else {
+        snapCardBackToRest(card);
       }
       setTimeout(() => {
         suppressNextCardClick = false;
-      }, 80);
+      }, 90);
+    } else {
+      card.style.transition = '';
+      card.style.transform = '';
     }
-    isSwiping = false;
   };
 
-  taskListEl.addEventListener('touchend', finishCardSwipe);
-  taskListEl.addEventListener('touchcancel', finishCardSwipe);
+  taskListEl.addEventListener('pointerup', finishCardSwipe);
+  taskListEl.addEventListener('pointercancel', finishCardSwipe);
 
   /* پشتیبانی از Drag & Drop برای مرتب‌سازی کارها در دسکتاپ */
   taskListEl.addEventListener('dragstart', (e) => {
@@ -6550,6 +6706,7 @@ function renderDesktopInspector() {
   if (inspectorRemInp && document.activeElement !== inspectorRemInp) {
     inspectorRemInp.value = normRem;
   }
+  syncPersianTimePill('inspector-reminder-time-pill', 'inspector-reminder-time-display', normRem);
   if (inspectorClearRemBtn) {
     inspectorClearRemBtn.classList.toggle('hidden', !normRem);
     inspectorClearRemBtn.classList.toggle('inline-flex', Boolean(normRem));
@@ -6839,7 +6996,7 @@ function renderSmartRadarChart() {
               ? 'bg-[#7fd5d8]/20 border-[#7fd5d8]/40 text-[#7fd5d8] font-semibold'
               : 'bg-white/[0.06] border-white/10 text-slate-300'
           }">
-            ${item.completed ? renderSfIconHtml('check', 'w-3 h-3') : '<span>·</span>'}<span>${escapeHtml(item.title)}</span>
+            ${item.completed ? renderSfIconHtml('check', 'w-3 h-3') : '<span class="task-meta-dot" style="background-color: currentColor; opacity: 0.45;"></span>'}<span>${escapeHtml(item.title)}</span>
           </span>
         `
         )
@@ -6955,10 +7112,10 @@ function updateHeatmapDetailBar(dayItem) {
   const dateEl = document.getElementById('stats-heatmap-selected-date');
   const metricsEl = document.getElementById('stats-heatmap-selected-metrics');
   if (dateEl) {
-    dateEl.textContent = dayItem.isToday ? `امروز · ${dayItem.jalaliFull}` : dayItem.jalaliFull;
+    dateEl.textContent = dayItem.isToday ? `امروز، ${dayItem.jalaliFull}` : dayItem.jalaliFull;
   }
   if (metricsEl) {
-    metricsEl.textContent = `${toPersianDigits(dayItem.tasksDone)} کار · ${toPersianDigits(dayItem.focusMinutes)} دقیقه تمرکز`;
+    metricsEl.textContent = `${toPersianDigits(dayItem.tasksDone)} کار، ${toPersianDigits(dayItem.focusMinutes)} دقیقه تمرکز`;
   }
 }
 
@@ -6970,7 +7127,7 @@ function renderStatsHeatmap() {
   const days = getRecent28DaysMeta();
   const activeDaysCount = days.filter((d) => d.level > 0).length;
   if (summaryEl) {
-    summaryEl.textContent = `${toPersianDigits(activeDaysCount)} روز فعال در ۴ هفته گذشته · برای جزئیات لمس کن`;
+    summaryEl.textContent = `${toPersianDigits(activeDaysCount)} روز فعال در ۴ هفته گذشته — برای جزئیات لمس کن`;
   }
 
   let selectedDay = days.find((d) => d.key === state.selectedHeatmapDayKey);
@@ -7246,6 +7403,7 @@ function setTaskFilter(nextFilter, options = {}) {
     fromScrub,
   });
 
+  syncTasksFilterActiveBadge();
   renderTasks({ cascade: !fromScrub });
 }
 
@@ -7264,8 +7422,10 @@ function handleSmartTabReTap(tabName) {
       state.folderFilter = 'all';
       state.searchQuery = '';
       setTasksSearchOpen(false, { clearOnClose: true });
+      setTasksFilterDrawerOpen(false);
       setTaskFilter('all', { fromScrub: false });
       renderFolderFilterChips();
+      syncTasksFilterActiveBadge();
       updateHeaderAndProgress();
       playTactileSound('pop');
       triggerIslandToast('✨', 'نمایش همه کارهای امروز');
@@ -7357,7 +7517,7 @@ function switchTab(tabName, options = {}) {
 
   if (tabName === 'tasks') {
     syncTaskViewModeUI({ fromScrub: true });
-    renderTasks({ cascade: !fromScrub });
+    renderTasks({ cascade: false });
     requestAnimationFrame(() => {
       syncDynamicPillIndicator({
         barId: 'task-filter-pill-bar',
@@ -8489,6 +8649,15 @@ function openModal(id, sourceEl = null) {
     clearTimeout(modalCloseTimers.get(id));
     modalCloseTimers.delete(id);
   }
+  if (el.dataset.instant === 'true') {
+    resetSheetInlineStyles(el);
+    el.classList.remove('hidden', 'is-closing');
+    el.classList.add('flex');
+    if (typeof syncBackLayerCallback === 'function') {
+      syncBackLayerCallback();
+    }
+    return;
+  }
   const isMobileComposer = id === 'task-composer-modal' && window.innerWidth < 640 && composerShutterController;
   const useGlassMorph = !isMobileComposer && GlassMorphEngine.isEnabledForModal(el);
 
@@ -8524,6 +8693,16 @@ function openModal(id, sourceEl = null) {
 function closeModal(id, fromDrag = false) {
   const el = document.getElementById(id);
   if (!el || el.classList.contains('hidden') || el.classList.contains('is-closing')) return;
+
+  if (el.dataset.instant === 'true') {
+    el.classList.add('hidden');
+    el.classList.remove('flex', 'is-closing', 'is-drag-closing', 'is-prewarming');
+    resetSheetInlineStyles(el);
+    if (typeof syncBackLayerCallback === 'function') {
+      syncBackLayerCallback();
+    }
+    return;
+  }
 
   const isMobileComposer = id === 'task-composer-modal' && window.innerWidth < 640 && composerShutterController;
   const useGlassMorph = !isMobileComposer && GlassMorphEngine.isEnabledForModal(el);
@@ -9614,6 +9793,7 @@ function renderTaskEditModalControls() {
   if (editReminderInp && document.activeElement !== editReminderInp) {
     editReminderInp.value = state.draftEditReminderTime || '';
   }
+  syncPersianTimePill('edit-task-reminder-time-pill', 'edit-task-reminder-time-display', state.draftEditReminderTime);
   if (editClearReminderBtn) {
     editClearReminderBtn.classList.toggle('hidden', !state.draftEditReminderTime);
     editClearReminderBtn.classList.toggle('inline-flex', Boolean(state.draftEditReminderTime));
@@ -9622,7 +9802,7 @@ function renderTaskEditModalControls() {
     if (!state.draftEditReminderTime) {
       editRemSub.textContent = 'ارسال نوتیفیکیشن سر ساعت انتخاب‌شده';
     } else if (!state.draftEditHabit && state.draftEditDay === 'today' && hasTodayTimePassed(state.draftEditReminderTime)) {
-      editRemSub.textContent = `ساعت ${toPersianDigits(state.draftEditReminderTime)} امروز گذشته • برای فردا تنظیم می‌شود 🌅`;
+      editRemSub.textContent = `ساعت ${toPersianDigits(state.draftEditReminderTime)} امروز گذشته — برای فردا تنظیم می‌شود`;
     } else {
       editRemSub.textContent = `یادآور روی ساعت ${toPersianDigits(state.draftEditReminderTime)} تنظیم شد`;
     }
@@ -9972,15 +10152,16 @@ function updateComposerTogglesUI(options = {}) {
   if (remInp && document.activeElement !== remInp) {
     remInp.value = state.composerReminderTime || '';
   }
+  syncPersianTimePill('composer-reminder-time-pill', 'composer-reminder-time-display', state.composerReminderTime);
   if (remClearBtn) {
     remClearBtn.classList.toggle('hidden', !state.composerReminderTime);
     remClearBtn.classList.toggle('inline-flex', Boolean(state.composerReminderTime));
   }
   if (remSubtext) {
     if (!state.composerReminderTime) {
-      remSubtext.textContent = 'اختیاری · ارسال اعلان سر ساعت مشخص';
+      remSubtext.textContent = 'اختیاری — ارسال اعلان سر ساعت مشخص';
     } else if (!state.composerHabit && state.composerDay === 'today' && hasTodayTimePassed(state.composerReminderTime)) {
-      remSubtext.textContent = `ساعت ${toPersianDigits(state.composerReminderTime)} امروز گذشته · برای فردا تنظیم می‌شود`;
+      remSubtext.textContent = `ساعت ${toPersianDigits(state.composerReminderTime)} امروز گذشته — برای فردا تنظیم می‌شود`;
     } else {
       remSubtext.textContent = `یادآور روی ساعت ${toPersianDigits(state.composerReminderTime)} تنظیم شد`;
     }
@@ -10239,7 +10420,7 @@ function openCommandPalette(sourceEl = null) {
   if (input) input.value = '';
   renderCommandPaletteList('');
   openModal('command-palette-modal', sourceEl instanceof Element ? sourceEl : null);
-  setTimeout(() => input?.focus(), 60);
+  input?.focus();
 }
 
 /* ==================== مدیریت دکمه بازگشت اندروید و نمایشگر تمام‌صفحه ==================== */
@@ -10472,7 +10653,7 @@ function renderUpdateOverlayNotes(notesList) {
     .map(
       (item) => `
       <li class="flex items-start gap-2 leading-relaxed">
-        <span class="text-[#7fd5d8] font-bold shrink-0">•</span>
+        <span class="task-meta-dot mt-1.5 shrink-0" style="background-color: var(--mint-accent);"></span>
         <span>${escapeHtml(item)}</span>
       </li>
     `
@@ -10638,10 +10819,10 @@ function updateAppVersionSettingsUI() {
       ? `v${String(state.pendingUpdateVersionMeta.version).replace(/^v/i, '')}`
       : 'جدید';
     if (valEl) valEl.textContent = `نصب ${remoteVer} ‹`;
-    if (subEl) subEl.textContent = 'بروزرسانی آماده است · برای نصب لمس کنید';
+    if (subEl) subEl.textContent = 'بروزرسانی آماده است — برای نصب لمس کنید';
   } else {
     if (valEl) valEl.textContent = `v${APP_VERSION} ✓`;
-    if (subEl) subEl.textContent = `نسخه فعلی v${APP_VERSION} · لمس برای بررسی بروزرسانی`;
+    if (subEl) subEl.textContent = `نسخه فعلی v${APP_VERSION} — لمس برای بررسی بروزرسانی`;
   }
 }
 
@@ -10853,6 +11034,7 @@ function initApp() {
   setupTaskListDelegation();
   syncTaskViewModeUI({ fromScrub: false });
   renderFolderFilterChips();
+  syncTasksFilterActiveBadge();
   renderTasks({ cascade: true });
   renderQuickNotes();
   syncIslandAmbientButtonUI();
@@ -11057,7 +11239,7 @@ function initApp() {
       const targetMin = islandTimerMinsList[idx];
       if (targetMin) setFocusDuration(targetMin, { fromScrub });
     },
-    direction: 'ltr',
+    direction: 'rtl',
     edgeInset: 4,
   });
 
@@ -11729,6 +11911,15 @@ function initApp() {
   const searchInput = document.getElementById('search-tasks-input');
   const clearSearchBtn = document.getElementById('clear-search-btn');
   const searchToggleBtn = document.getElementById('tasks-search-toggle-btn');
+  const filterToggleBtn = document.getElementById('tasks-filter-toggle-btn');
+
+  filterToggleBtn?.addEventListener('click', () => {
+    const drawer = document.getElementById('tasks-filter-drawer-wrap');
+    const isCurrentlyOpen = Boolean(drawer && !drawer.classList.contains('hidden'));
+    setTasksFilterDrawerOpen(!isCurrentlyOpen);
+    playTactileSound('pop');
+    triggerHaptic(6);
+  });
 
   searchToggleBtn?.addEventListener('click', () => {
     const wrap = document.getElementById('tasks-search-bar-wrap');
@@ -12060,7 +12251,7 @@ function initApp() {
     if (!titleVal && !bodyVal) return;
     const lines = bodyVal.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
     const taskTitle = titleVal || lines[0] || bodyVal;
-    const taskDesc = titleVal ? bodyVal : lines.slice(1).join(' • ');
+    const taskDesc = titleVal ? bodyVal : lines.slice(1).join(' — ');
     closeModal('note-editor-modal');
     addTask(taskTitle.slice(0, 140), { description: taskDesc.slice(0, 180), dayView: 'today' });
   });
