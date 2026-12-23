@@ -1,8 +1,13 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '5.1.1';
+const APP_VERSION = '5.1.2';
 let lastIslandLayoutSig = '';
+let pendingNativeNotifPermResolver = null;
+let pendingNativeNotifPermTimer = null;
+let syncViewportCallback = null;
+const nativeViewportInsets = { top: 0, bottom: 0, ime: 0 };
+let nativeInsetsRafPending = false;
 let audioCtx = null;
 let bottomNavSettleTimer = null;
 let homeMoreMenuCloseTimer = null;
@@ -423,10 +428,47 @@ function getNotificationPermissionStatus() {
 
 async function requestAppNotificationPermission() {
   if (window.AndroidNative) {
+    if (getNotificationPermissionStatus() === 'granted') {
+      updateNotificationSettingsUI();
+      return true;
+    }
     if (typeof window.AndroidNative.requestNotificationPermission === 'function') {
-      try {
-        window.AndroidNative.requestNotificationPermission();
-      } catch (e) {}
+      return new Promise((resolve) => {
+        if (pendingNativeNotifPermTimer) {
+          clearTimeout(pendingNativeNotifPermTimer);
+          pendingNativeNotifPermTimer = null;
+        }
+        if (typeof pendingNativeNotifPermResolver === 'function') {
+          try {
+            pendingNativeNotifPermResolver(getNotificationPermissionStatus() === 'granted');
+          } catch (e) {}
+        }
+        pendingNativeNotifPermResolver = (granted) => {
+          if (pendingNativeNotifPermTimer) {
+            clearTimeout(pendingNativeNotifPermTimer);
+            pendingNativeNotifPermTimer = null;
+          }
+          pendingNativeNotifPermResolver = null;
+          resolve(Boolean(granted));
+        };
+        pendingNativeNotifPermTimer = setTimeout(() => {
+          pendingNativeNotifPermTimer = null;
+          if (pendingNativeNotifPermResolver) {
+            const done = pendingNativeNotifPermResolver;
+            pendingNativeNotifPermResolver = null;
+            done(getNotificationPermissionStatus() === 'granted');
+          }
+        }, 12000);
+        try {
+          window.AndroidNative.requestNotificationPermission();
+        } catch (e) {
+          if (pendingNativeNotifPermResolver) {
+            const done = pendingNativeNotifPermResolver;
+            pendingNativeNotifPermResolver = null;
+            done(false);
+          }
+        }
+      });
     }
     updateNotificationSettingsUI();
     return getNotificationPermissionStatus() === 'granted';
@@ -2072,8 +2114,12 @@ function applyThemePreferences() {
   }
 
   try {
-    if (window.AndroidNative && typeof window.AndroidNative.setSystemBarTheme === 'function') {
-      window.AndroidNative.setSystemBarTheme(isLight);
+    if (window.AndroidNative) {
+      if (typeof window.AndroidNative.setSystemBarThemeWithColor === 'function') {
+        window.AndroidNative.setSystemBarThemeWithColor(isLight, activeBg);
+      } else if (typeof window.AndroidNative.setSystemBarTheme === 'function') {
+        window.AndroidNative.setSystemBarTheme(isLight);
+      }
     }
   } catch (e) {}
 
@@ -7570,7 +7616,7 @@ function switchTab(tabName, options = {}) {
   const mainStageEl = document.getElementById('app-main-stage');
   if (mainStageEl) {
     mainStageEl.style.paddingTop =
-      tabName === 'settings' ? 'calc(1.5rem + env(safe-area-inset-top, 0px))' : '';
+      tabName === 'settings' ? 'calc(1.5rem + var(--safe-top))' : '';
   }
   syncDynamicIslandHiddenState();
 
@@ -8832,10 +8878,7 @@ function initComposerShutterGesture() {
   const isMobileShutter = () => window.innerWidth < 640;
   const supportsWAAPI = () => typeof sheet.animate === 'function';
 
-  const getViewportH = () => {
-    const vv = window.visualViewport;
-    return vv ? Math.round(vv.height) : window.innerHeight;
-  };
+  const getViewportH = () => getEffectiveAppViewportMetrics().height;
 
   const clampNum = (v, min, max) => Math.max(min, Math.min(max, v));
 
@@ -10595,12 +10638,63 @@ function setupAndroidBackButtonHandler() {
   });
 }
 
+function getEffectiveAppViewportMetrics() {
+  const vv = window.visualViewport;
+  const vvHeight = vv ? Math.round(vv.height) : window.innerHeight;
+  const vvKeyboard = vv
+    ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop))
+    : 0;
+  const nativeIme = Math.max(0, Math.round(nativeViewportInsets.ime || 0));
+  /* در WebView Edge-to-Edge برخی رام‌ها (مانند MIUI/اندروید ۱۳) visualViewport هنگام باز شدن کیبورد کوچک نمی‌شود */
+  const vvDidNotShrink = nativeIme > 40 && vvKeyboard < nativeIme * 0.5;
+  const effectiveHeight = vvDidNotShrink
+    ? Math.max(260, vvHeight - nativeIme)
+    : vvHeight;
+  const effectiveKeyboard = vvDidNotShrink ? nativeIme : vvKeyboard;
+  return {
+    height: effectiveHeight,
+    keyboardHeight: effectiveKeyboard,
+  };
+}
+
+function applyNativeInsetsToDom(topPx, bottomPx, imePx) {
+  const nextTop = Math.max(0, Math.round(Number(topPx) || 0));
+  const nextBottom = Math.max(0, Math.round(Number(bottomPx) || 0));
+  const nextIme = Math.max(0, Math.round(Number(imePx) || 0));
+  if (
+    nativeViewportInsets.top === nextTop &&
+    nativeViewportInsets.bottom === nextBottom &&
+    nativeViewportInsets.ime === nextIme
+  ) {
+    return;
+  }
+  nativeViewportInsets.top = nextTop;
+  nativeViewportInsets.bottom = nextBottom;
+  nativeViewportInsets.ime = nextIme;
+
+  if (!nativeInsetsRafPending) {
+    nativeInsetsRafPending = true;
+    requestAnimationFrame(() => {
+      nativeInsetsRafPending = false;
+      const root = document.documentElement;
+      root.style.setProperty('--native-inset-top', `${nativeViewportInsets.top}px`);
+      root.style.setProperty(
+        '--native-inset-bottom',
+        `${nativeViewportInsets.ime > 40 ? 0 : nativeViewportInsets.bottom}px`
+      );
+      if (typeof syncViewportCallback === 'function') {
+        syncViewportCallback();
+      }
+    });
+  }
+}
+
+window.__applyNativeInsets = applyNativeInsetsToDom;
+
 function setupFullScreenViewportSync() {
   const root = document.documentElement;
   const syncViewport = () => {
-    const vv = window.visualViewport;
-    const height = vv ? Math.round(vv.height) : window.innerHeight;
-    const keyboardHeight = vv ? Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) : 0;
+    const { height, keyboardHeight } = getEffectiveAppViewportMetrics();
     root.style.setProperty('--app-viewport-height', `${height}px`);
     root.style.setProperty('--keyboard-offset', `${keyboardHeight}px`);
 
@@ -10643,6 +10737,11 @@ function setupFullScreenViewportSync() {
     }
   };
 
+  syncViewportCallback = syncViewport;
+  if (window.__dfInitialNativeInsets && typeof window.__dfInitialNativeInsets === 'object') {
+    const initIns = window.__dfInitialNativeInsets;
+    applyNativeInsetsToDom(initIns.top, initIns.bottom, initIns.ime);
+  }
   syncViewport();
   window.addEventListener('resize', syncViewport, { passive: true });
   window.addEventListener('orientationchange', () => setTimeout(syncViewport, 120), { passive: true });
@@ -11165,20 +11264,37 @@ function initApp() {
   }
 
   window.__onNativeNotificationPermission = (granted) => {
+    const isGranted = Boolean(granted);
     updateNotificationSettingsUI();
-    if (granted && state.dailyReminderEnabled) {
+    if (isGranted && state.dailyReminderEnabled) {
       syncDailyStreakReminderNotification(true, false);
     }
-    if (granted) {
+    if (isGranted) {
       syncAllTaskReminderNotifications();
+    }
+    if (typeof pendingNativeNotifPermResolver === 'function') {
+      const done = pendingNativeNotifPermResolver;
+      pendingNativeNotifPermResolver = null;
+      done(isGranted);
     }
   };
 
   window.__onNativeNotificationOpen = (channel) => {
     if (channel === 'focus') {
       switchTab('focus');
+    } else if (channel === 'tasks' || channel === 'daily') {
+      switchTab('tasks');
+      if (state.selectedDayView !== 'today') {
+        setSelectedDayView('today');
+      }
     }
   };
+
+  if (window.__dfPendingNotificationChannel) {
+    const pendingCh = window.__dfPendingNotificationChannel;
+    window.__dfPendingNotificationChannel = null;
+    window.__onNativeNotificationOpen(pendingCh);
+  }
 
   if (state.dailyReminderEnabled) {
     syncDailyStreakReminderNotification(true, true);
@@ -12408,12 +12524,18 @@ function initApp() {
       }
       return;
     }
+    const promptStartedAt = Date.now();
     const granted = await requestAppNotificationPermission();
-    if (!granted && window.AndroidNative && typeof window.AndroidNative.openNotificationSettings === 'function') {
-      window.AndroidNative.openNotificationSettings();
-    } else if (granted) {
+    const promptElapsedMs = Date.now() - promptStartedAt;
+    if (granted) {
       triggerIslandToast('🔔', 'مجوز اعلان‌ها فعال شد');
       playTactileSound('complete');
+    } else if (
+      promptElapsedMs < 350 &&
+      window.AndroidNative &&
+      typeof window.AndroidNative.openNotificationSettings === 'function'
+    ) {
+      window.AndroidNative.openNotificationSettings();
     }
   });
 
