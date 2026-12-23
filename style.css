@@ -1,4 +1,4 @@
-/* hallmark v2.0.0 | Daily Flow v5.1.4 — Zero-Visual-Change 120Hz Compositor & Event Performance Release | RTL Persian
+/* hallmark v2.0.0 | Daily Flow v5.2.0 — Zero-Visual-Change 120Hz Compositor & Event Performance Release | RTL Persian
  * Critique: Paused offscreen infinite wavePulse & hidden update-icon animations, removed global html scroll-behavior: smooth
  * to eliminate WebView keyboard scrollIntoView latency; paired with rAF-gated viewport sync, lazy day-channel DOM rendering,
  * cached touchstart rects, and debounced slider/inspector persistence in app.js with 0px visual change.
@@ -10117,6 +10117,350 @@ body.theme-light [data-sheet-handle] > div {
 body[data-lite-mode="true"] .audio-wave-bar,
 #app-update-overlay.hidden #update-overlay-icon {
   animation: none !important;
+}
+
+
+/* --- 12e. v5.2.0 Bespoke Theme Wallpaper Architecture (120Hz GPU Crossfade + SnowLine Smoked Glass & Ceramic Frost) --- */
+.df-wallpaper-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  contain: strict;
+  transition:
+    opacity 280ms var(--ease-out),
+    visibility 0s linear 280ms;
+}
+
+body[data-wallpaper-enabled="true"] .df-wallpaper-layer {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 280ms var(--ease-out),
+    visibility 0s;
+}
+
+.df-wallpaper-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 44%;
+  opacity: 0;
+  transform: scale3d(1.04, 1.04, 1);
+  filter: blur(6px);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition:
+    opacity 320ms var(--ease-out),
+    filter 260ms var(--ease-out),
+    transform 280ms var(--ease-out);
+}
+
+.df-wallpaper-img.is-active {
+  opacity: 1;
+}
+
+/* 3-Mode Wallpaper Depth (Blur cached ONCE on static fixed layer = 0ms scroll cost) */
+body[data-wallpaper-depth="sharp"] .df-wallpaper-img {
+  filter: none;
+  transform: scale3d(1, 1, 1);
+}
+
+body[data-wallpaper-depth="soft"] .df-wallpaper-img {
+  filter: blur(6px);
+  transform: scale3d(1.04, 1.04, 1);
+}
+
+body[data-wallpaper-depth="mist"] .df-wallpaper-img {
+  filter: blur(16px);
+  transform: scale3d(1.08, 1.08, 1);
+}
+
+/* Zen Focus Mode: let the calm landscape breathe slightly clearer behind the chronometer */
+body[data-wallpaper-enabled="true"].is-zen-mode[data-wallpaper-depth="soft"] .df-wallpaper-img {
+  filter: blur(2px);
+  transform: scale3d(1.02, 1.02, 1);
+}
+
+body[data-wallpaper-enabled="true"].is-zen-mode[data-wallpaper-depth="mist"] .df-wallpaper-img {
+  filter: blur(8px);
+  transform: scale3d(1.05, 1.05, 1);
+}
+
+/* Gentle atmospheric vignette scrim (protects header & dock legibility without muddying center) */
+.df-wallpaper-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 14, 20, 0.36) 0%,
+    rgba(10, 14, 20, 0.12) 24%,
+    rgba(10, 14, 20, 0.10) 68%,
+    rgba(10, 14, 20, 0.44) 100%
+  );
+  transition: opacity 280ms var(--ease-out), background 280ms var(--ease-out);
+}
+
+body.theme-light .df-wallpaper-scrim,
+body[data-alive-world="porcelain"] .df-wallpaper-scrim {
+  background: linear-gradient(
+    180deg,
+    rgba(246, 245, 242, 0.38) 0%,
+    rgba(246, 245, 242, 0.12) 26%,
+    rgba(246, 245, 242, 0.08) 70%,
+    rgba(246, 245, 242, 0.40) 100%
+  );
+}
+
+body[data-wallpaper-enabled="true"].is-zen-mode .df-wallpaper-scrim {
+  opacity: 0.72;
+}
+
+/* Edge-to-edge top & bottom scrims become soft transparent fades when wallpaper is active */
+body[data-wallpaper-enabled="true"] .status-bar-scrim {
+  background: linear-gradient(
+    to bottom,
+    rgba(10, 14, 20, 0.46) 0%,
+    rgba(10, 14, 20, 0.20) 56%,
+    transparent 100%
+  );
+}
+
+body[data-wallpaper-enabled="true"].theme-light .status-bar-scrim {
+  background: linear-gradient(
+    to bottom,
+    rgba(246, 245, 242, 0.54) 0%,
+    rgba(246, 245, 242, 0.22) 56%,
+    transparent 100%
+  );
+}
+
+body[data-wallpaper-enabled="true"] .nav-bar-scrim {
+  background: linear-gradient(
+    to top,
+    rgba(10, 14, 20, 0.50) 0%,
+    rgba(10, 14, 20, 0.20) 54%,
+    transparent 100%
+  );
+}
+
+body[data-wallpaper-enabled="true"].theme-light .nav-bar-scrim {
+  background: linear-gradient(
+    to top,
+    rgba(246, 245, 242, 0.56) 0%,
+    rgba(246, 245, 242, 0.22) 54%,
+    transparent 100%
+  );
+}
+
+/* Crisp header text legibility over any photography (including custom gallery images) */
+body[data-wallpaper-enabled="true"]:not(.theme-light) #greeting-title,
+body[data-wallpaper-enabled="true"]:not(.theme-light) #jalali-date-label,
+body[data-wallpaper-enabled="true"]:not(.theme-light) .settings-hero-topbar h1,
+body[data-wallpaper-enabled="true"]:not(.theme-light) .settings-hero-topbar p {
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.42);
+}
+
+body[data-wallpaper-enabled="true"].theme-light #greeting-title,
+body[data-wallpaper-enabled="true"].theme-light #jalali-date-label,
+body[data-wallpaper-enabled="true"].theme-light .settings-hero-topbar h1,
+body[data-wallpaper-enabled="true"].theme-light .settings-hero-topbar p {
+  text-shadow: 0 1px 8px rgba(255, 255, 255, 0.68);
+}
+
+/* SnowLine Smoked Glass & Ceramic Frost Calibration — ONLY when Wallpaper is ON */
+body[data-wallpaper-enabled="true"][data-alive-world="porcelain"],
+body[data-wallpaper-enabled="true"].theme-light {
+  --glass-tinted-bg: rgba(255, 255, 255, 0.78);
+  --glass-clear-bg: rgba(255, 255, 255, 0.58);
+  --glass-tinted-border: rgba(255, 255, 255, 0.76);
+  --glass-clear-border: rgba(255, 255, 255, 0.84);
+  --seg-track-bg: rgba(255, 255, 255, 0.56);
+  --seg-track-border: rgba(255, 255, 255, 0.72);
+}
+
+body[data-wallpaper-enabled="true"][data-alive-world="misty"] {
+  --glass-tinted-bg: rgba(18, 25, 34, 0.72);
+  --glass-clear-bg: rgba(16, 23, 32, 0.52);
+  --glass-tinted-border: rgba(220, 235, 252, 0.14);
+  --glass-clear-border: rgba(220, 235, 252, 0.18);
+  --seg-track-bg: rgba(13, 19, 27, 0.62);
+}
+
+body[data-wallpaper-enabled="true"][data-alive-world="graphite"] {
+  --glass-tinted-bg: rgba(22, 22, 26, 0.74);
+  --glass-clear-bg: rgba(20, 20, 24, 0.54);
+  --glass-tinted-border: rgba(255, 255, 255, 0.13);
+  --glass-clear-border: rgba(255, 255, 255, 0.17);
+  --seg-track-bg: rgba(16, 16, 19, 0.62);
+}
+
+body[data-wallpaper-enabled="true"][data-alive-world="pine"] {
+  --glass-tinted-bg: rgba(15, 26, 25, 0.72);
+  --glass-clear-bg: rgba(13, 24, 23, 0.52);
+  --glass-tinted-border: rgba(205, 242, 234, 0.14);
+  --glass-clear-border: rgba(205, 242, 234, 0.18);
+  --seg-track-bg: rgba(11, 19, 18, 0.62);
+}
+
+body[data-wallpaper-enabled="true"][data-alive-world="tide"] {
+  --glass-tinted-bg: rgba(15, 24, 36, 0.72);
+  --glass-clear-bg: rgba(13, 22, 34, 0.52);
+  --glass-tinted-border: rgba(210, 232, 255, 0.14);
+  --glass-clear-border: rgba(210, 232, 255, 0.18);
+  --seg-track-bg: rgba(11, 18, 28, 0.62);
+}
+
+body[data-wallpaper-enabled="true"][data-alive-world="ember"] {
+  --glass-tinted-bg: rgba(28, 22, 20, 0.73);
+  --glass-clear-bg: rgba(25, 20, 18, 0.53);
+  --glass-tinted-border: rgba(255, 234, 218, 0.14);
+  --glass-clear-border: rgba(255, 234, 218, 0.18);
+  --seg-track-bg: rgba(20, 15, 14, 0.62);
+}
+
+/* Apply outer panel frost blur ONLY when Wallpaper is ON and Lite/Reduce-Transparency is OFF (Never stack glass on glass!) */
+body[data-wallpaper-enabled="true"][data-reduce-transparency="false"][data-lite-mode="false"] .liquid-surface-fast,
+body[data-wallpaper-enabled="true"][data-reduce-transparency="false"][data-lite-mode="false"] .day-switcher-bar {
+  backdrop-filter: blur(12px) saturate(145%);
+  -webkit-backdrop-filter: blur(12px) saturate(145%);
+}
+
+body[data-wallpaper-enabled="true"][data-glass-style="clear"][data-reduce-transparency="false"][data-lite-mode="false"] .liquid-surface-fast,
+body[data-wallpaper-enabled="true"][data-glass-style="clear"][data-reduce-transparency="false"][data-lite-mode="false"] .day-switcher-bar {
+  backdrop-filter: blur(15px) saturate(165%);
+  -webkit-backdrop-filter: blur(15px) saturate(165%);
+}
+
+/* Keep Lite Mode / Battery Saver crisp & 120Hz-locked while still enjoying the wallpaper */
+body[data-wallpaper-enabled="true"][data-lite-mode="true"],
+body[data-wallpaper-enabled="true"][data-reduce-transparency="true"] {
+  --glass-bg: rgba(20, 24, 30, 0.86);
+  --glass-card-bg: rgba(20, 24, 30, 0.86);
+}
+
+body[data-wallpaper-enabled="true"][data-lite-mode="true"].theme-light,
+body[data-wallpaper-enabled="true"][data-reduce-transparency="true"].theme-light {
+  --glass-bg: rgba(255, 255, 255, 0.90);
+  --glass-card-bg: rgba(255, 255, 255, 0.90);
+}
+
+/* Appearance Studio: Wallpaper Depth Scrubber, Live Preview Stage & Swatch Thumbnails */
+.wallpaper-depth-pill-bar {
+  height: 38px;
+  border-radius: 14px !important;
+  padding: 4px !important;
+  background: var(--seg-track-bg) !important;
+  border: 1px solid var(--seg-track-border) !important;
+  touch-action: pan-y;
+}
+
+.wallpaper-depth-indicator {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: calc((100% - 8px) / 3);
+  height: calc(100% - 8px);
+  pointer-events: none;
+  z-index: 0;
+  transition: transform calc(0.32s * var(--motion-scale)) var(--ease-out);
+}
+
+.wallpaper-depth-indicator.is-scrubbing {
+  transition: none !important;
+}
+
+.wallpaper-depth-btn {
+  border-radius: 10px !important;
+}
+
+.wallpaper-depth-btn.is-active {
+  color: var(--seg-active-text) !important;
+  font-weight: 600;
+}
+
+.wallpaper-gallery-btn {
+  background: var(--surface-well-bg);
+  border: 1px solid var(--surface-well-border);
+  color: var(--text-main);
+  transition: background-color 150ms var(--ease-out), border-color 150ms ease;
+}
+
+.appearance-live-stage > :not(.appearance-live-wallpaper-bg) {
+  position: relative;
+  z-index: 1;
+}
+
+.appearance-live-wallpaper-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center 44%;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms var(--ease-out), filter 240ms var(--ease-out), transform 240ms var(--ease-out);
+}
+
+body[data-wallpaper-enabled="true"] .appearance-live-wallpaper-bg {
+  opacity: 1;
+}
+
+body[data-wallpaper-enabled="true"][data-wallpaper-depth="sharp"] .appearance-live-wallpaper-bg {
+  filter: none;
+  transform: scale3d(1, 1, 1);
+}
+
+body[data-wallpaper-enabled="true"][data-wallpaper-depth="soft"] .appearance-live-wallpaper-bg {
+  filter: blur(4px);
+  transform: scale3d(1.04, 1.04, 1);
+}
+
+body[data-wallpaper-enabled="true"][data-wallpaper-depth="mist"] .appearance-live-wallpaper-bg {
+  filter: blur(11px);
+  transform: scale3d(1.08, 1.08, 1);
+}
+
+/* Show actual theme wallpaper miniatures on the 6 swatches when Wallpaper Mode is active */
+body[data-wallpaper-enabled="true"] .world-preview-porcelain {
+  background-image: url('./wallpapers/porcelain.webp') !important;
+  background-size: cover !important;
+  background-position: center 45% !important;
+}
+
+body[data-wallpaper-enabled="true"] .world-preview-misty {
+  background-image: url('./wallpapers/misty.webp') !important;
+  background-size: cover !important;
+  background-position: center 45% !important;
+}
+
+body[data-wallpaper-enabled="true"] .world-preview-graphite {
+  background-image: url('./wallpapers/graphite.webp') !important;
+  background-size: cover !important;
+  background-position: center 45% !important;
+}
+
+body[data-wallpaper-enabled="true"] .world-preview-pine {
+  background-image: url('./wallpapers/pine.webp') !important;
+  background-size: cover !important;
+  background-position: center 45% !important;
+}
+
+body[data-wallpaper-enabled="true"] .world-preview-tide {
+  background-image: url('./wallpapers/tide.webp') !important;
+  background-size: cover !important;
+  background-position: center 45% !important;
+}
+
+body[data-wallpaper-enabled="true"] .world-preview-ember {
+  background-image: url('./wallpapers/ember.webp') !important;
+  background-size: cover !important;
+  background-position: center 45% !important;
 }
 
 /* --- 13. Complete Accessibility Media Queries (Apple Design #10 + Hallmark Floor #7) --- */

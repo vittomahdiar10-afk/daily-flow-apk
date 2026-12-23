@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '5.1.4';
+const APP_VERSION = '5.2.0';
 const dirtyDayChannels = new Set(['yesterday', 'today', 'tomorrow']);
 let lastIslandLayoutSig = '';
 let pendingNativeNotifPermResolver = null;
@@ -219,6 +219,15 @@ function normalizeAliveWorldId(rawId) {
   return ALIVE_WORLDS[mapped] ? mapped : null;
 }
 
+const WORLD_WALLPAPER_FILES = {
+  porcelain: './wallpapers/porcelain.webp',
+  misty: './wallpapers/misty.webp',
+  graphite: './wallpapers/graphite.webp',
+  pine: './wallpapers/pine.webp',
+  tide: './wallpapers/tide.webp',
+  ember: './wallpapers/ember.webp',
+};
+
 const RADAR_AXES = {
   mind: {
     key: 'mind',
@@ -287,6 +296,7 @@ const TOAST_ICON_SF_MAP = {
   '🔕': { name: 'bell-off', cls: 'text-[#93a3a5]' },
   '📲': { name: 'mobile', cls: 'text-[#7fd5d8]' },
   '📁': { name: 'folder', cls: 'text-[#7fd5d8]' },
+  '🖼️': { name: 'photo', cls: 'text-[#7fd5d8]' },
 };
 
 function renderSfIconHtml(name, sizeClass = 'w-3.5 h-3.5', extraClass = '') {
@@ -357,6 +367,9 @@ const state = {
   lastDarkWorld: 'misty',
   glassStyle: 'tinted',
   reduceTransparency: false,
+  wallpaperEnabled: false,
+  wallpaperDepth: 'soft',
+  wallpaperSource: 'theme',
   cardRadius: 16,
   customFolders: [],
   quickNotes: [],
@@ -1623,6 +1636,9 @@ function saveState() {
     lastDarkWorld: state.lastDarkWorld,
     glassStyle: state.glassStyle,
     reduceTransparency: state.reduceTransparency,
+    wallpaperEnabled: state.wallpaperEnabled,
+    wallpaperDepth: state.wallpaperDepth,
+    wallpaperSource: state.wallpaperSource,
     cardRadius: state.cardRadius,
     customFolders: state.customFolders,
     quickNotes: state.quickNotes,
@@ -1784,6 +1800,15 @@ function loadState() {
       }
       if (typeof parsed.reduceTransparency === 'boolean') {
         state.reduceTransparency = parsed.reduceTransparency;
+      }
+      if (typeof parsed.wallpaperEnabled === 'boolean') {
+        state.wallpaperEnabled = parsed.wallpaperEnabled;
+      }
+      if (['sharp', 'soft', 'mist'].includes(parsed.wallpaperDepth)) {
+        state.wallpaperDepth = parsed.wallpaperDepth;
+      }
+      if (parsed.wallpaperSource === 'custom' || parsed.wallpaperSource === 'theme') {
+        state.wallpaperSource = parsed.wallpaperSource;
       }
       if (typeof parsed.cardRadius === 'number') {
         state.cardRadius = Math.max(12, Math.min(24, parsed.cardRadius));
@@ -2090,6 +2115,381 @@ function toggleColorMode() {
   setColorMode(state.colorMode !== 'light' ? 'light' : 'dark');
 }
 
+/* ==================== موتور والپیپر اختصاصی تم‌ها و ذخیره تصویر دلخواه (IndexedDB + 120Hz GPU Crossfade) ==================== */
+const WallpaperEngine = (() => {
+  const DB_NAME = 'daily_flow_media_v1';
+  const STORE_NAME = 'media';
+  const CUSTOM_KEY = 'custom_wallpaper';
+
+  let activeSlot = 'a';
+  let currentUrl = '';
+  let loadGen = 0;
+  let customBlobUrl = '';
+  let customHydrated = false;
+
+  const openMediaDb = () =>
+    new Promise((resolve, reject) => {
+      if (typeof indexedDB === 'undefined') {
+        reject(new Error('NO_INDEXEDDB'));
+        return;
+      }
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          db.createObjectStore(STORE_NAME);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error('IDB_OPEN_FAILED'));
+    });
+
+  const saveCustomBlob = async (blob) => {
+    const db = await openMediaDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      tx.objectStore(STORE_NAME).put(blob, CUSTOM_KEY);
+      tx.oncomplete = () => {
+        db.close();
+        resolve(true);
+      };
+      tx.onerror = () => {
+        db.close();
+        reject(tx.error || new Error('IDB_PUT_FAILED'));
+      };
+    });
+  };
+
+  const loadCustomBlob = async () => {
+    try {
+      const db = await openMediaDb();
+      return await new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, 'readonly');
+        const req = tx.objectStore(STORE_NAME).get(CUSTOM_KEY);
+        req.onsuccess = () => {
+          db.close();
+          resolve(req.result || null);
+        };
+        req.onerror = () => {
+          db.close();
+          resolve(null);
+        };
+      });
+    } catch (e) {
+      return null;
+    }
+  };
+
+  const deleteCustomBlob = async () => {
+    try {
+      const db = await openMediaDb();
+      await new Promise((resolve) => {
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(CUSTOM_KEY);
+        tx.oncomplete = () => {
+          db.close();
+          resolve();
+        };
+        tx.onerror = () => {
+          db.close();
+          resolve();
+        };
+      });
+    } catch (e) {}
+  };
+
+  const compressImageFileToBlob = (file) =>
+    new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const maxW = 1080;
+            const maxH = 1920;
+            let tw = img.width || 1080;
+            let th = img.height || 1920;
+            const scale = Math.min(1, maxW / tw, maxH / th);
+            tw = Math.max(1, Math.round(tw * scale));
+            th = Math.max(1, Math.round(th * scale));
+            const canvas = document.createElement('canvas');
+            canvas.width = tw;
+            canvas.height = th;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, tw, th);
+            canvas.toBlob(
+              (webpBlob) => {
+                if (webpBlob && webpBlob.size > 0) {
+                  resolve(webpBlob);
+                } else {
+                  canvas.toBlob(
+                    (jpgBlob) => {
+                      if (jpgBlob && jpgBlob.size > 0) resolve(jpgBlob);
+                      else reject(new Error('BLOB_ENCODE_FAILED'));
+                    },
+                    'image/jpeg',
+                    0.86
+                  );
+                }
+              },
+              'image/webp',
+              0.86
+            );
+          } catch (err) {
+            reject(err);
+          }
+        };
+        img.onerror = () => reject(new Error('IMG_DECODE_FAILED'));
+        img.src = reader.result;
+      };
+      reader.onerror = () => reject(new Error('FILE_READ_FAILED'));
+      reader.readAsDataURL(file);
+    });
+
+  const getActiveUrl = () => {
+    if (!state.wallpaperEnabled) return '';
+    if (state.wallpaperSource === 'custom' && customBlobUrl) {
+      return customBlobUrl;
+    }
+    const worldId = normalizeAliveWorldId(state.aliveWorld) || 'porcelain';
+    return WORLD_WALLPAPER_FILES[worldId] || WORLD_WALLPAPER_FILES.porcelain;
+  };
+
+  const crossfadeToUrl = (url) => {
+    const imgA = document.getElementById('df-wallpaper-img-a');
+    const imgB = document.getElementById('df-wallpaper-img-b');
+    const previewBg = document.getElementById('appearance-live-wallpaper-bg');
+
+    if (previewBg) {
+      previewBg.style.backgroundImage = url ? `url("${url}")` : '';
+    }
+    if (!imgA || !imgB) return;
+
+    if (!url) {
+      currentUrl = '';
+      imgA.classList.remove('is-active');
+      imgB.classList.remove('is-active');
+      return;
+    }
+
+    // If boot script already painted this exact image into slot A, keep it cleanly
+    if (
+      !currentUrl &&
+      imgA.classList.contains('is-active') &&
+      imgA.getAttribute('src') === url
+    ) {
+      activeSlot = 'a';
+      currentUrl = url;
+      return;
+    }
+
+    if (url === currentUrl) return;
+
+    const myGen = ++loadGen;
+    const nextSlot = activeSlot === 'a' ? 'b' : 'a';
+    const nextEl = nextSlot === 'a' ? imgA : imgB;
+    const prevEl = activeSlot === 'a' ? imgA : imgB;
+
+    const commitSwap = () => {
+      if (myGen !== loadGen) return;
+      currentUrl = url;
+      activeSlot = nextSlot;
+      nextEl.classList.add('is-active');
+      prevEl.classList.remove('is-active');
+    };
+
+    nextEl.onload = () => {
+      if (typeof nextEl.decode === 'function') {
+        nextEl.decode().then(commitSwap).catch(commitSwap);
+      } else {
+        commitSwap();
+      }
+    };
+    nextEl.onerror = () => {
+      if (myGen !== loadGen) return;
+      if (state.wallpaperSource === 'custom') {
+        state.wallpaperSource = 'theme';
+        syncUI({ fromScrub: false, animateSwitch: false });
+      }
+    };
+    nextEl.src = url;
+    if (nextEl.complete && nextEl.naturalWidth > 0) {
+      if (typeof nextEl.decode === 'function') {
+        nextEl.decode().then(commitSwap).catch(commitSwap);
+      } else {
+        commitSwap();
+      }
+    }
+  };
+
+  const syncUI = (options = {}) => {
+    const fromScrub = Boolean(options.fromScrub);
+    const animateSwitch = Boolean(options.animateSwitch);
+    const enabled = Boolean(state.wallpaperEnabled);
+    const depth = ['sharp', 'soft', 'mist'].includes(state.wallpaperDepth)
+      ? state.wallpaperDepth
+      : 'soft';
+    const source = state.wallpaperSource === 'custom' && customBlobUrl ? 'custom' : 'theme';
+
+    state.wallpaperDepth = depth;
+    document.body.dataset.wallpaperEnabled = enabled ? 'true' : 'false';
+    document.body.dataset.wallpaperDepth = depth;
+    document.body.dataset.wallpaperSource = source;
+
+    setTgSwitchState(document.getElementById('tg-switch-wallpaper'), enabled, animateSwitch);
+
+    const optionsWrap = document.getElementById('tg-wallpaper-options-wrap');
+    if (optionsWrap) {
+      optionsWrap.classList.toggle('hidden', !enabled);
+      optionsWrap.classList.toggle('flex', enabled);
+    }
+
+    const subEl = document.getElementById('tg-wallpaper-subtext');
+    if (subEl) {
+      if (!enabled) {
+        subEl.textContent = 'خاموش — پس‌زمینه ساده اتمسفریک';
+      } else if (source === 'custom') {
+        subEl.textContent = 'فعال — تصویر دلخواه از گالری دستگاه';
+      } else {
+        const wMeta = getAliveWorldMeta(state.aliveWorld);
+        subEl.textContent = `فعال — والپیپر اختصاصی «${wMeta.label}»`;
+      }
+    }
+
+    const depthLabels = { sharp: 'واضح', soft: 'نرم', mist: 'محو' };
+    const depthValEl = document.getElementById('tg-val-wallpaper-depth');
+    if (depthValEl) {
+      depthValEl.textContent = depthLabels[depth] || 'نرم';
+    }
+
+    const depthOrder = ['sharp', 'soft', 'mist'];
+    const depthIdx = Math.max(0, depthOrder.indexOf(depth));
+    const depthInd = document.getElementById('wallpaper-depth-indicator');
+    if (depthInd && !fromScrub) {
+      depthInd.style.transform = `translate3d(${-depthIdx * 100}%, 0, 0)`;
+    }
+
+    document.querySelectorAll('[data-wallpaper-depth-btn]').forEach((btn) => {
+      const isAct = btn.dataset.wallpaperDepthBtn === depth;
+      btn.classList.toggle('is-active', isAct);
+      btn.setAttribute('aria-checked', isAct ? 'true' : 'false');
+    });
+
+    const resetBtn = document.getElementById('wallpaper-reset-custom-btn');
+    if (resetBtn) {
+      resetBtn.classList.toggle('hidden', source !== 'custom');
+    }
+
+    crossfadeToUrl(getActiveUrl());
+  };
+
+  const hydrateCustomFromStorage = async () => {
+    if (customHydrated) return;
+    customHydrated = true;
+    const blob = await loadCustomBlob();
+    if (blob instanceof Blob && blob.size > 0) {
+      if (customBlobUrl) {
+        try {
+          URL.revokeObjectURL(customBlobUrl);
+        } catch (e) {}
+      }
+      customBlobUrl = URL.createObjectURL(blob);
+      if (state.wallpaperEnabled && state.wallpaperSource === 'custom') {
+        syncUI({ fromScrub: false, animateSwitch: false });
+      }
+    } else if (state.wallpaperSource === 'custom') {
+      state.wallpaperSource = 'theme';
+      if (state.wallpaperEnabled) {
+        syncUI({ fromScrub: false, animateSwitch: false });
+      }
+    }
+  };
+
+  const applyCustomFile = async (file) => {
+    if (!file || !file.type || !file.type.startsWith('image/')) {
+      triggerIslandToast('⚠️', 'لطفاً یک فایل تصویری معتبر انتخاب کن');
+      return false;
+    }
+    try {
+      const blob = await compressImageFileToBlob(file);
+      await saveCustomBlob(blob);
+      if (customBlobUrl) {
+        try {
+          URL.revokeObjectURL(customBlobUrl);
+        } catch (e) {}
+      }
+      customBlobUrl = URL.createObjectURL(blob);
+      customHydrated = true;
+      state.wallpaperEnabled = true;
+      state.wallpaperSource = 'custom';
+      syncUI({ fromScrub: false, animateSwitch: true });
+      saveState();
+      playTactileSound('complete');
+      triggerHaptic(8);
+      triggerIslandToast('🖼️', 'والپیپر دلخواه با موفقیت اعمال شد');
+      return true;
+    } catch (err) {
+      triggerIslandToast('⚠️', 'پردازش یا ذخیره تصویر ناموفق بود');
+      return false;
+    }
+  };
+
+  const resetCustomToTheme = async () => {
+    await deleteCustomBlob();
+    if (customBlobUrl) {
+      try {
+        URL.revokeObjectURL(customBlobUrl);
+      } catch (e) {}
+      customBlobUrl = '';
+    }
+    state.wallpaperSource = 'theme';
+    syncUI({ fromScrub: false, animateSwitch: false });
+    saveState();
+    playTactileSound('pop');
+    triggerHaptic(6);
+    triggerIslandToast('✨', 'والپیپر اختصاصی تم فعال شد');
+  };
+
+  return {
+    syncUI,
+    hydrateCustomFromStorage,
+    applyCustomFile,
+    resetCustomToTheme,
+  };
+})();
+
+function setWallpaperEnabled(enabled, options = {}) {
+  const nextVal = Boolean(enabled);
+  const changed = nextVal !== state.wallpaperEnabled;
+  state.wallpaperEnabled = nextVal;
+  WallpaperEngine.syncUI({ fromScrub: false, animateSwitch: options.animate !== false });
+  if (changed) {
+    saveState();
+    playTactileSound('pop');
+    triggerHaptic(7);
+  }
+}
+
+function setWallpaperDepth(depth, options = {}) {
+  const fromScrub = Boolean(options.fromScrub);
+  const resolved = ['sharp', 'soft', 'mist'].includes(depth) ? depth : 'soft';
+  const depthOrder = ['sharp', 'soft', 'mist'];
+  const oldIdx = depthOrder.indexOf(state.wallpaperDepth);
+  const newIdx = depthOrder.indexOf(resolved);
+  const changed = resolved !== state.wallpaperDepth;
+
+  state.wallpaperDepth = resolved;
+  WallpaperEngine.syncUI({ fromScrub, animateSwitch: false });
+  if (changed) {
+    saveState();
+    if (!fromScrub) {
+      triggerBlobStretch(document.getElementById('wallpaper-depth-blob'), Math.max(1, Math.abs(newIdx - oldIdx)));
+      playTactileSound('nav-step', newIdx - oldIdx);
+      triggerHaptic(6);
+    }
+  }
+}
+
 function applyThemePreferences() {
   const world = getAliveWorldMeta(state.aliveWorld);
   state.aliveWorld = world.id;
@@ -2135,6 +2535,7 @@ function applyThemePreferences() {
   root.style.setProperty('--card-radius', `${clampedRadius}px`);
 
   syncGlassStyleUI({ fromScrub: false, animateSwitch: false });
+  WallpaperEngine.syncUI({ fromScrub: false, animateSwitch: false });
 
   const summaryEl = document.getElementById('tg-val-appearance-summary');
   if (summaryEl) {
@@ -9795,6 +10196,8 @@ function openSyncModal(sourceEl = null) {
         lastDarkWorld: state.lastDarkWorld,
         glassStyle: state.glassStyle,
         reduceTransparency: state.reduceTransparency,
+        wallpaperEnabled: state.wallpaperEnabled,
+        wallpaperDepth: state.wallpaperDepth,
         cardRadius: state.cardRadius,
         motionProfile: state.motionProfile,
         islandSeparation: state.islandSeparation,
@@ -10476,6 +10879,15 @@ function renderCommandPaletteList(queryText = '') {
       action: () => {
         closeModal('command-palette-modal');
         toggleColorMode();
+      },
+    },
+    {
+      icon: 'photo',
+      title: state.wallpaperEnabled ? 'خاموش کردن والپیپر پس‌زمینه' : 'فعال کردن والپیپر اختصاصی تم',
+      sub: 'تغییر سریع بین پس‌زمینه والپیپر و حالت ساده اتمسفریک',
+      action: () => {
+        closeModal('command-palette-modal');
+        setWallpaperEnabled(!state.wallpaperEnabled, { animate: true });
       },
     },
     {
@@ -11583,6 +11995,22 @@ function initApp() {
     direction: 'rtl',
     edgeInset: 4,
   });
+
+  const wallpaperDepthModesList = ['sharp', 'soft', 'mist'];
+  setupLiquidBarScrubbing({
+    barEl: document.getElementById('wallpaper-depth-pill-bar'),
+    indicatorId: 'wallpaper-depth-indicator',
+    blobId: 'wallpaper-depth-blob',
+    items: wallpaperDepthModesList,
+    getCurrentIndex: () => Math.max(0, wallpaperDepthModesList.indexOf(state.wallpaperDepth)),
+    onSelectIndex: (idx, fromScrub) => {
+      const targetDepth = wallpaperDepthModesList[idx];
+      if (targetDepth) setWallpaperDepth(targetDepth, { fromScrub });
+    },
+    direction: 'rtl',
+    edgeInset: 4,
+  });
+  WallpaperEngine.hydrateCustomFromStorage();
 
   setupDynamicPillScrubbing({
     barEl: document.getElementById('task-filter-pill-bar'),
@@ -12907,6 +13335,31 @@ function initApp() {
     });
   });
 
+  document.getElementById('tg-row-wallpaper-enabled')?.addEventListener('click', () => {
+    setWallpaperEnabled(!state.wallpaperEnabled, { animate: true });
+  });
+
+  document.querySelectorAll('[data-wallpaper-depth-btn]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const targetDepth = btn.dataset.wallpaperDepthBtn;
+      if (['sharp', 'soft', 'mist'].includes(targetDepth)) {
+        setWallpaperDepth(targetDepth, { fromScrub: false });
+      }
+    });
+  });
+
+  document.getElementById('wallpaper-custom-file-input')?.addEventListener('change', async (e) => {
+    const inputEl = e.target;
+    const file = inputEl.files?.[0];
+    if (!file) return;
+    await WallpaperEngine.applyCustomFile(file);
+    inputEl.value = '';
+  });
+
+  document.getElementById('wallpaper-reset-custom-btn')?.addEventListener('click', () => {
+    WallpaperEngine.resetCustomToTheme();
+  });
+
   document.getElementById('tg-row-reduce-transparency')?.addEventListener('click', () => {
     setReduceTransparency(!state.reduceTransparency, { animate: true });
   });
@@ -13215,6 +13668,12 @@ function initApp() {
     }
     if (typeof imported.reduceTransparency === 'boolean') {
       state.reduceTransparency = imported.reduceTransparency;
+    }
+    if (typeof imported.wallpaperEnabled === 'boolean') {
+      state.wallpaperEnabled = imported.wallpaperEnabled;
+    }
+    if (['sharp', 'soft', 'mist'].includes(imported.wallpaperDepth)) {
+      state.wallpaperDepth = imported.wallpaperDepth;
     }
     if (typeof imported.cardRadius === 'number' && Number.isFinite(imported.cardRadius)) {
       state.cardRadius = Math.max(12, Math.min(24, Math.round(imported.cardRadius)));

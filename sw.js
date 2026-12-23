@@ -1,9 +1,10 @@
 'use strict';
 
-/* ==================== Daily Flow Glass Studio — Atomic Offline Service Worker (v5.1.4) ==================== */
-const SW_VERSION = '5.1.4';
+/* ==================== Daily Flow Glass Studio — Atomic Offline Service Worker (v5.2.0) ==================== */
+const SW_VERSION = '5.2.0';
 const CORE_CACHE = `daily-flow-core-v${SW_VERSION}`;
 const RUNTIME_CACHE = `daily-flow-runtime-v${SW_VERSION}`;
+const WALLPAPER_CACHE = 'daily-flow-wallpapers-v1';
 
 const CORE_ASSETS = [
   './',
@@ -64,7 +65,7 @@ self.addEventListener('activate', (event) => {
       const keys = await caches.keys();
       await Promise.all(
         keys.map((key) => {
-          if (key !== CORE_CACHE && key !== RUNTIME_CACHE) {
+          if (key !== CORE_CACHE && key !== RUNTIME_CACHE && key !== WALLPAPER_CACHE) {
             return caches.delete(key);
           }
           return Promise.resolve();
@@ -138,6 +139,24 @@ self.addEventListener('fetch', (event) => {
           if (fallback) return fallback;
           throw e;
         }
+      })()
+    );
+    return;
+  }
+
+  /* والپیپرهای اختصاصی تم‌ها: کش ماندگار On-Demand Cache-First برای کارکرد ۱۰۰٪ آفلاین بدون سنگین کردن نصب اولیه */
+  if (isSameOrigin && url.pathname.includes('/wallpapers/')) {
+    event.respondWith(
+      (async () => {
+        const wpCache = await caches.open(WALLPAPER_CACHE);
+        const wpHit = await wpCache.match(request, { ignoreSearch: true });
+        if (wpHit) return wpHit;
+
+        const networkRes = await fetch(request);
+        if (networkRes && networkRes.ok) {
+          wpCache.put(request, networkRes.clone()).catch(() => {});
+        }
+        return networkRes;
       })()
     );
     return;

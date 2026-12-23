@@ -26,7 +26,7 @@
   </noscript>
   <link rel="stylesheet" href="./style.css" />
 </head>
-<body data-alive-world="porcelain" data-glass-style="tinted" data-reduce-transparency="false" data-lite-mode="false" class="theme-light">
+<body data-alive-world="porcelain" data-glass-style="tinted" data-reduce-transparency="false" data-lite-mode="false" data-wallpaper-enabled="false" data-wallpaper-depth="soft" data-wallpaper-source="theme" class="theme-light">
   <script>
     (function () {
       try {
@@ -75,6 +75,13 @@
           var cr = Math.max(12, Math.min(24, Math.round(st.cardRadius)));
           rootStyle.setProperty('--card-radius', cr + 'px');
         }
+        var wpEnabled = st.wallpaperEnabled === true;
+        var wpDepth = (st.wallpaperDepth === 'sharp' || st.wallpaperDepth === 'mist' || st.wallpaperDepth === 'soft') ? st.wallpaperDepth : 'soft';
+        var wpSource = st.wallpaperSource === 'custom' ? 'custom' : 'theme';
+        document.body.dataset.wallpaperEnabled = wpEnabled ? 'true' : 'false';
+        document.body.dataset.wallpaperDepth = wpDepth;
+        document.body.dataset.wallpaperSource = wpSource;
+        window.__dfBootWallpaper = wpEnabled && wpSource !== 'custom' ? ('./wallpapers/' + world + '.webp') : '';
         var m1 = document.getElementById('meta-theme-color');
         var m2 = document.getElementById('meta-theme-color-dark');
         if (m1) m1.setAttribute('content', bg);
@@ -294,16 +301,39 @@
         <circle cx="10" cy="12" r="2" />
         <circle cx="18" cy="17" r="2" />
       </symbol>
+      <symbol id="sf-photo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3.5" y="4.5" width="17" height="15" rx="2.6" />
+        <circle cx="8.8" cy="9.5" r="1.5" />
+        <path d="m4.5 17 4.6-4.4a1.4 1.4 0 0 1 2 0l2.6 2.6 2.1-2a1.4 1.4 0 0 1 2 0L20.5 16" />
+      </symbol>
     </defs>
   </svg>
   <!-- ==================== بوم اتمسفریک استاتیک ۶ والپیپر (Zero-Lag 120Hz Atmosphere Canvas) ==================== -->
   <div id="df-alive-canvas" class="ambient-backdrop df-alive-canvas" aria-hidden="true">
     <div class="alive-atmosphere-layer"></div>
+    <div id="df-wallpaper-layer" class="df-wallpaper-layer" aria-hidden="true">
+      <img id="df-wallpaper-img-a" class="df-wallpaper-img" alt="" decoding="async" fetchpriority="low" />
+      <img id="df-wallpaper-img-b" class="df-wallpaper-img" alt="" decoding="async" fetchpriority="low" />
+      <div class="df-wallpaper-scrim"></div>
+    </div>
     <div class="alive-orb alive-orb-primary"></div>
     <div class="alive-orb alive-orb-secondary"></div>
     <div class="alive-orb alive-orb-accent"></div>
     <div class="alive-horizon-sheen"></div>
   </div>
+  <script>
+    (function () {
+      try {
+        if (window.__dfBootWallpaper) {
+          var imgA = document.getElementById('df-wallpaper-img-a');
+          if (imgA) {
+            imgA.src = window.__dfBootWallpaper;
+            imgA.classList.add('is-active');
+          }
+        }
+      } catch (e) {}
+    })();
+  </script>
   <div class="status-bar-scrim" aria-hidden="true"></div>
   <div class="nav-bar-scrim" aria-hidden="true"></div>
 
@@ -2247,16 +2277,16 @@
                 </span>
                 <div class="min-w-0">
                   <div class="text-[13.5px] font-medium text-white">نسخه برنامه و بررسی بروزرسانی</div>
-                  <div id="tg-app-update-subtext" class="text-[11px] text-[#93a3a5] truncate">نسخه فعلی v5.1.4 — بررسی وضعیت آپدیت</div>
+                  <div id="tg-app-update-subtext" class="text-[11px] text-[#93a3a5] truncate">نسخه فعلی v5.2.0 — بررسی وضعیت آپدیت</div>
                 </div>
               </div>
-              <span id="tg-val-app-update" class="ltr font-mono text-xs font-medium text-[#7fd5d8] shrink-0">v5.1.4 ✓</span>
+              <span id="tg-val-app-update" class="ltr font-mono text-xs font-medium text-[#7fd5d8] shrink-0">v5.2.0 ✓</span>
             </button>
           </div>
         </div>
 
         <p class="text-center text-[11px] text-[#7d8e90] pt-1">
-          Daily Flow — نسخه ۵.۱.۴
+          Daily Flow — نسخه ۵.۲.۰
         </p>
       </div>
 
@@ -2281,7 +2311,8 @@
             <span class="text-xs font-semibold text-[#93a3a5]">پیش‌نمایش زنده</span>
             <span id="tg-preview-glass-badge" class="text-[11px] font-medium text-[#93a3a5]">شیشه مات</span>
           </div>
-          <div id="appearance-live-stage" class="appearance-live-stage rounded-xl p-3 border border-white/10 flex flex-col gap-2.5">
+          <div id="appearance-live-stage" class="appearance-live-stage relative overflow-hidden rounded-xl p-3 border border-white/10 flex flex-col gap-2.5">
+            <div id="appearance-live-wallpaper-bg" class="appearance-live-wallpaper-bg" aria-hidden="true"></div>
             <div class="appearance-island-preview mx-auto w-44 h-8 rounded-full px-3 flex items-center justify-between">
               <span class="flex items-center gap-1.5 min-w-0">
                 <span class="w-2 h-2 rounded-full bg-[#7fd5d8] shrink-0"></span>
@@ -2439,6 +2470,84 @@
                 class="accent-card-btn accent-dot-btn spring-btn cursor-pointer"
                 style="--dot-swatch: #059669;"
               ></button>
+            </div>
+          </div>
+
+          <!-- کنترل والپیپر اختصاصی هر تم + عمق محوشدگی + تصویر دلخواه از گالری -->
+          <button id="tg-row-wallpaper-enabled" type="button" class="tg-settings-row">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="tg-icon-circle bg-[#0ea5e9]">
+                <svg class="sf-icon w-4 h-4 pointer-events-none" aria-hidden="true"><use href="#sf-photo" /></svg>
+              </span>
+              <div class="min-w-0">
+                <div class="text-sm font-medium text-white">والپیپر پس‌زمینه</div>
+                <div id="tg-wallpaper-subtext" class="text-[11px] text-[#93a3a5] truncate">خاموش — پس‌زمینه ساده اتمسفریک</div>
+              </div>
+            </div>
+            <span id="tg-switch-wallpaper" class="tg-switch"><span class="tg-switch-knob block"></span></span>
+          </button>
+
+          <div id="tg-wallpaper-options-wrap" class="hidden p-4 flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-white">عمق و وضوح والپیپر</span>
+              <span id="tg-val-wallpaper-depth" class="text-xs font-medium text-[#93a3a5]">نرم</span>
+            </div>
+
+            <div
+              id="wallpaper-depth-pill-bar"
+              data-liquid-scrub-bar
+              class="wallpaper-depth-pill-bar relative grid grid-cols-3 p-1 rounded-xl"
+              role="radiogroup"
+              aria-label="عمق و محوشدگی والپیپر"
+            >
+              <div id="wallpaper-depth-indicator" class="wallpaper-depth-indicator" style="transform: translate3d(-100%, 0, 0);">
+                <span id="wallpaper-depth-blob" class="liquid-seg-blob"></span>
+              </div>
+              <button
+                type="button"
+                role="radio"
+                aria-checked="false"
+                data-wallpaper-depth-btn="sharp"
+                class="wallpaper-depth-btn liquid-seg-btn spring-btn py-1.5 rounded-lg text-xs font-medium text-[#93a3a5] cursor-pointer"
+              >
+                واضح
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked="true"
+                data-wallpaper-depth-btn="soft"
+                class="wallpaper-depth-btn liquid-seg-btn is-active spring-btn py-1.5 rounded-lg text-xs font-semibold text-white cursor-pointer"
+              >
+                نرم
+              </button>
+              <button
+                type="button"
+                role="radio"
+                aria-checked="false"
+                data-wallpaper-depth-btn="mist"
+                class="wallpaper-depth-btn liquid-seg-btn spring-btn py-1.5 rounded-lg text-xs font-medium text-[#93a3a5] cursor-pointer"
+              >
+                محو
+              </button>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <label
+                for="wallpaper-custom-file-input"
+                class="wallpaper-gallery-btn spring-btn flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-medium cursor-pointer"
+              >
+                <svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-photo" /></svg>
+                <span>انتخاب تصویر دلخواه از گالری</span>
+              </label>
+              <input id="wallpaper-custom-file-input" type="file" accept="image/*" class="hidden" />
+              <button
+                id="wallpaper-reset-custom-btn"
+                type="button"
+                class="hidden spring-btn py-2 px-3 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-400/25 text-xs font-medium shrink-0 cursor-pointer"
+              >
+                والپیپر تم
+              </button>
             </div>
           </div>
 
@@ -3501,7 +3610,7 @@
 
       <div class="flex flex-col items-center gap-1">
         <span id="update-overlay-version" class="ltr font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-lg bg-[#7fd5d8]/20 text-[#7fd5d8]">
-          v5.1.4
+          v5.2.0
         </span>
         <h2 id="update-overlay-title" class="text-base font-extrabold text-white mt-1">
           در حال آماده‌سازی بروزرسانی...
