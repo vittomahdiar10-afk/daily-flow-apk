@@ -11,9 +11,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Daily Flow" />
   <meta name="application-name" content="Daily Flow" />
+  <meta name="format-detection" content="telephone=no" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
   <title>Daily Flow — برنامه‌ریز روزانه شیشه‌ای</title>
   <!-- استایل‌های Utility به‌صورت ۱۰۰٪ بومی و آفلاین درون style.css تجمیع شده‌اند (حذف کامل MutationObserver سنگین Tailwind CDN) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -26,6 +27,44 @@
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body data-alive-world="porcelain" data-glass-style="tinted" data-reduce-transparency="false" data-lite-mode="false" class="theme-light">
+  <script>
+    (function () {
+      try {
+        var raw = localStorage.getItem('daily_flow_liquid_glass_v2');
+        if (!raw) return;
+        var st = JSON.parse(raw);
+        var alias = { glacier: 'misty', aurora: 'ember' };
+        var bgMap = {
+          porcelain: '#F6F5F2',
+          misty: '#12171D',
+          graphite: '#141415',
+          pine: '#0E1514',
+          tide: '#0E151E',
+          ember: '#171312'
+        };
+        var rawWorld = alias[st.aliveWorld] || st.aliveWorld;
+        var world = bgMap[rawWorld] ? rawWorld : (st.colorMode === 'dark' ? 'misty' : 'porcelain');
+        var isLight = world === 'porcelain';
+        var bg = bgMap[world];
+        document.documentElement.style.backgroundColor = bg;
+        document.body.style.backgroundColor = bg;
+        document.body.dataset.aliveWorld = world;
+        document.body.classList.toggle('theme-light', isLight);
+        if (st.glassStyle === 'clear' || st.glassStyle === 'tinted') {
+          document.body.dataset.glassStyle = st.glassStyle;
+        }
+        if (typeof st.reduceTransparency === 'boolean') {
+          var rt = st.reduceTransparency ? 'true' : 'false';
+          document.body.dataset.reduceTransparency = rt;
+          document.body.dataset.liteMode = rt;
+        }
+        var m1 = document.getElementById('meta-theme-color');
+        var m2 = document.getElementById('meta-theme-color-dark');
+        if (m1) m1.setAttribute('content', bg);
+        if (m2) m2.setAttribute('content', bg);
+      } catch (e) {}
+    })();
+  </script>
   <!-- ==================== ست آیکون برداری یکدست (SF Symbols / Telegram Minimal SVG Sprite) ==================== -->
   <svg
     id="df-sf-icon-sprite"
@@ -2191,10 +2230,10 @@
                 </span>
                 <div class="min-w-0">
                   <div class="text-[13.5px] font-medium text-white">نسخه برنامه و بررسی بروزرسانی</div>
-                  <div id="tg-app-update-subtext" class="text-[11px] text-[#93a3a5] truncate">نسخه فعلی v5.1.1 — بررسی وضعیت آپدیت</div>
+                  <div id="tg-app-update-subtext" class="text-[11px] text-[#93a3a5] truncate">نسخه فعلی v5.1.2 — بررسی وضعیت آپدیت</div>
                 </div>
               </div>
-              <span id="tg-val-app-update" class="ltr font-mono text-xs font-medium text-[#7fd5d8] shrink-0">v5.1.1 ✓</span>
+              <span id="tg-val-app-update" class="ltr font-mono text-xs font-medium text-[#7fd5d8] shrink-0">v5.1.2 ✓</span>
             </button>
           </div>
         </div>
@@ -3443,7 +3482,7 @@
 
       <div class="flex flex-col items-center gap-1">
         <span id="update-overlay-version" class="ltr font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-lg bg-[#7fd5d8]/20 text-[#7fd5d8]">
-          v5.1.1
+          v5.1.2
         </span>
         <h2 id="update-overlay-title" class="text-base font-extrabold text-white mt-1">
           در حال آماده‌سازی بروزرسانی...

@@ -5,14 +5,20 @@
   "description": "برنامه‌ریز روزانه شیشه‌ای و تایمر تمرکز هوشمند با داینامیک آیلند — ۱۰۰٪ آفلاین",
   "start_url": "./index.html",
   "scope": "./",
-  "display": "fullscreen",
-  "display_override": ["fullscreen", "standalone", "minimal-ui"],
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "orientation": "portrait",
   "dir": "rtl",
   "lang": "fa",
-  "background_color": "#0b1012",
-  "theme_color": "#0b1012",
-  "categories": ["productivity", "utilities"],
+  "background_color": "#F3F2EE",
+  "theme_color": "#F3F2EE",
+  "categories": [
+    "productivity",
+    "utilities"
+  ],
   "icons": [
     {
       "src": "./icon-192.png",
