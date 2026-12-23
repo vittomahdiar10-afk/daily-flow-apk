@@ -1,7 +1,7 @@
-/* hallmark v2.0.0 | Daily Flow v5.1.2 — Unified Native/Web Safe-Area & 120Hz Glass Budget | RTL Persian
- * Critique: Unified --safe-top / --safe-bottom tokens using max(var(--native-inset-*), env(safe-area-inset-*))
- * for zero double-padding across Android WebView Edge-to-Edge, iOS Safari & PWAs; added global touch-action
- * manipulation on controls, overscroll-behavior-y: contain on inner scrollers, and fullscreen composer bottom safety.
+/* hallmark v2.0.0 | Daily Flow v5.1.3 — Visual Polish, RTL Contrast & Modal Overflow Fixes | RTL Persian
+ * Critique: Eliminated white-on-white active icons in light segmented controls, resolved focused+urgent timeline
+ * pill contrast, preserved bg-transparent on note/command inputs, excluded readonly textareas from 16px zoom lock,
+ * added min-w-0 flex overflow guards, light-mode sheet drag handles, and accent-unified focus dot.
  * Waiver: Offline Tailwind utility preflight retained in lines 10-490 so cdn.tailwindcss.com is fully removed.
  */
 /* ==================== لایه کامل Preflight و Utility آفلاین (تضمین اجرا روی اندروید ۱۰، هواوی و حالت بدون اینترنت) ==================== */
@@ -2087,10 +2087,7 @@ body.theme-light #bento-spotlight-start-btn:not(.is-playing) {
   -webkit-overflow-scrolling: touch;
 }
 
-body.theme-light #task-filter-pill-bar .filter-chip.is-active .sf-icon,
-body.theme-light #notebook-filter-pill-bar .notebook-filter-chip.is-active .sf-icon {
-  color: #FFFFFF !important;
-}
+/* آیکون‌های فعال نوار فیلترها از قانون یکپارچه v5 (--mint-accent) پیروی می‌کنند */
 
 /* چیپ‌های پوشه‌ها در صفحه برنامه: سرامیکی تمیز در حالت عادی و مشکی پرکنتراست در حالت فعال */
 body.theme-light #folder-filter-chips-container [data-folder-filter] {
@@ -2694,9 +2691,7 @@ body.theme-light #search-tasks-input:focus {
   color: var(--mint-accent);
 }
 
-body.theme-light .task-view-mode-btn.is-active .sf-icon {
-  color: #FFFFFF !important;
-}
+/* آیکون فعال سوییچر لیست/زمانی از توکن یکپارچه v5 (--mint-accent) پیروی می‌کند */
 
 @media (max-width: 355px) {
   .task-view-mode-btn {
@@ -2761,39 +2756,27 @@ body.theme-light #task-list .ui-badge-icon {
 /* پالایش نمای خط زمانی (Timeline) در تم روز */
 body.theme-light .timeline-time-pill {
   background: #FFFFFF;
-  border-color: rgba(17, 19, 23, 0.08);
-  color: #111317;
+  border-color: rgba(24, 24, 27, 0.09);
+  color: #18181B;
   box-shadow: 0 2px 6px -2px rgba(15, 23, 42, 0.08);
 }
 
-body.theme-light .timeline-row.is-focused-slot .timeline-time-pill {
-  background: #111317;
-  border-color: #111317;
-  color: #FFFFFF;
-}
-
-body.theme-light .timeline-row.is-focused-slot .timeline-node {
-  border-color: #111317;
-  background: #111317;
-  box-shadow: 0 0 0 4px rgba(17, 19, 23, 0.14);
-}
-
 body.theme-light .timeline-now-badge {
-  background: #111317;
-  border-color: #111317;
+  background: #18181B;
+  border-color: #18181B;
   color: #FFFFFF;
 }
 
 body.theme-light .timeline-now-dot {
-  background: #34D399;
+  background: var(--mint-accent);
 }
 
 body.theme-light .timeline-now-label {
-  color: #111317;
+  color: #18181B;
 }
 
 body.theme-light .timeline-now-line {
-  background: linear-gradient(to left, rgba(17, 19, 23, 0.45) 0%, rgba(17, 19, 23, 0.12) 65%, transparent 100%);
+  background: linear-gradient(to left, rgba(var(--mint-accent-rgb), 0.55) 0%, rgba(var(--mint-accent-rgb), 0.16) 65%, transparent 100%);
 }
 
 .task-swipe-slot.is-flip-moving {
@@ -2996,19 +2979,29 @@ body.theme-light .timeline-axis::before {
   opacity: 0.78;
 }
 
-.timeline-row.is-focused-slot .timeline-time-pill {
-  border-color: rgba(var(--mint-accent-rgb), 0.42);
-  color: var(--mint-accent);
-  background: rgba(var(--mint-accent-rgb), 0.10);
-}
-
 .timeline-row.is-urgent-slot .timeline-time-pill {
   border-color: rgba(245, 158, 11, 0.34);
   color: #eab354;
 }
 
 body.theme-light .timeline-row.is-urgent-slot .timeline-time-pill {
+  border-color: rgba(217, 119, 6, 0.28);
   color: #b45309;
+}
+
+/* اولویت مطلق نمایش ساعت کار در حال تمرکز (همواره پرکنتراست و خوانا حتی اگر فوری یا گذشته باشد) */
+.timeline-row.is-focused-slot .timeline-time-pill {
+  opacity: 1;
+  border-color: rgba(var(--mint-accent-rgb), 0.48);
+  color: var(--mint-accent);
+  background: rgba(var(--mint-accent-rgb), 0.14);
+}
+
+body.theme-light .timeline-row.is-focused-slot .timeline-time-pill {
+  opacity: 1;
+  background: #18181B;
+  border-color: #18181B;
+  color: #FFFFFF;
 }
 
 .timeline-node {
@@ -3027,15 +3020,21 @@ body.theme-light .timeline-row.is-urgent-slot .timeline-time-pill {
     box-shadow 0.2s ease;
 }
 
+.timeline-row.is-urgent-slot .timeline-node {
+  border-color: #f59e0b;
+  background: rgba(245, 158, 11, 0.28);
+}
+
 .timeline-row.is-focused-slot .timeline-node {
   border-color: var(--mint-accent);
   background: var(--mint-accent);
   box-shadow: 0 0 0 4px rgba(var(--mint-accent-rgb), 0.22);
 }
 
-.timeline-row.is-urgent-slot .timeline-node {
-  border-color: #f59e0b;
-  background: rgba(245, 158, 11, 0.28);
+body.theme-light .timeline-row.is-focused-slot .timeline-node {
+  border-color: var(--mint-accent);
+  background: var(--mint-accent);
+  box-shadow: 0 0 0 4px rgba(var(--mint-accent-rgb), 0.22);
 }
 
 .timeline-row.is-completed-slot .timeline-node {
@@ -3531,11 +3530,11 @@ body.theme-light .focus-sanctuary-badge {
 }
 
 body.theme-light #focus-live-dot {
-  background-color: #111317 !important;
+  background-color: var(--mint-accent) !important;
 }
 
 body.theme-light #focus-live-dot.is-running {
-  background-color: #10B981 !important;
+  background-color: var(--mint-accent) !important;
 }
 
 #focus-live-dot.is-running {
@@ -7521,18 +7520,24 @@ body.theme-light #apply-import-code-btn {
   box-shadow: 0 6px 16px -6px rgba(17, 19, 23, 0.32);
 }
 
-/* فیلدهای ورودی یکدست و خوانا در مودال‌های تم روز */
-body.theme-light div[id$="-modal"]:not(#task-composer-modal) input[type="text"],
-body.theme-light div[id$="-modal"]:not(#task-composer-modal) textarea {
+/* فیلدهای ورودی یکدست و خوانا در مودال‌های تم روز (حفظ شفافیت فیلدهای داخلی ویرایشگر یادداشت و فرمان سریع) */
+body.theme-light div[id$="-modal"]:not(#task-composer-modal) input[type="text"]:not(.bg-transparent),
+body.theme-light div[id$="-modal"]:not(#task-composer-modal) textarea:not(.bg-transparent) {
   background-color: #F6F5F2 !important;
-  border-color: rgba(17, 19, 23, 0.08) !important;
-  color: #111317 !important;
+  border-color: rgba(24, 24, 27, 0.08) !important;
+  color: #18181B !important;
 }
 
-body.theme-light div[id$="-modal"]:not(#task-composer-modal) input[type="text"]:focus,
-body.theme-light div[id$="-modal"]:not(#task-composer-modal) textarea:focus {
+body.theme-light div[id$="-modal"]:not(#task-composer-modal) input[type="text"]:not(.bg-transparent):focus,
+body.theme-light div[id$="-modal"]:not(#task-composer-modal) textarea:not(.bg-transparent):focus {
   background-color: #FFFFFF !important;
-  border-color: rgba(17, 19, 23, 0.28) !important;
+  border-color: rgba(24, 24, 27, 0.28) !important;
+}
+
+body.theme-light div[id$="-modal"]:not(#task-composer-modal) input.bg-transparent,
+body.theme-light div[id$="-modal"]:not(#task-composer-modal) textarea.bg-transparent {
+  background-color: transparent !important;
+  color: #18181B !important;
 }
 
 body.theme-light .folder-emoji-chip.border-\[\#7fd5d8\]\/45,
@@ -7835,10 +7840,10 @@ h1, h2, h3 {
   transition: none;
 }
 
-/* Prevent iOS Safari input auto-zoom on coarse touch pointers without disabling pinch-zoom */
+/* Prevent iOS Safari input auto-zoom on editable coarse-pointer inputs without breaking readonly code boxes */
 @media (pointer: coarse) {
-  input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]),
-  textarea,
+  input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([readonly]),
+  textarea:not([readonly]),
   select {
     font-size: 16px !important;
   }
@@ -10055,6 +10060,57 @@ body[data-lite-mode="true"] #focus-live-dot.is-running {
 body[data-lite-mode="true"] #glass-style-pill-bar {
   opacity: 0.48;
   pointer-events: none;
+}
+
+/* --- 12c. v5.1.3 Modal Overflow Safety, RTL Field Polish, Sheet Handles & Timeline Persian Digits --- */
+[data-sheet-handle] > div {
+  background-color: rgba(255, 255, 255, 0.24);
+}
+
+body.theme-light [data-sheet-handle] > div {
+  background-color: rgba(24, 24, 27, 0.20) !important;
+}
+
+#sync-modal > .liquid-glass {
+  overflow: hidden;
+}
+
+#sync-code-box {
+  resize: none;
+  font-size: 11.5px !important;
+  line-height: 1.55;
+  word-break: break-all;
+  overflow-wrap: anywhere;
+  min-height: 76px;
+}
+
+#import-code-input {
+  min-width: 0;
+  width: 100%;
+}
+
+#import-code-input:placeholder-shown {
+  direction: rtl;
+  text-align: right;
+  font-family: var(--font-sans);
+}
+
+#note-editor-title-input,
+#note-editor-body-input {
+  resize: none;
+  padding-inline: 2px;
+}
+
+#note-editor-title-input:focus-visible,
+#note-editor-body-input:focus-visible,
+#command-palette-input:focus-visible {
+  outline: none;
+}
+
+.timeline-time-pill,
+.timeline-now-badge {
+  font-family: var(--font-sans) !important;
+  font-variant-numeric: tabular-nums;
 }
 
 /* --- 13. Complete Accessibility Media Queries (Apple Design #10 + Hallmark Floor #7) --- */

@@ -1213,8 +1213,8 @@
                 type="text"
                 dir="auto"
                 maxlength="90"
-                placeholder="افزودن زیرکار جدید..."
-                class="flex-1 bg-[#12191b] border border-white/10 focus:border-[#7fd5d8]/50 rounded-2xl px-3 py-2 text-xs text-white placeholder-[#7d8e90] outline-none"
+                placeholder="افزودن زیرکار جدید"
+                class="flex-1 min-w-0 bg-[#12191b] border border-white/10 focus:border-[#7fd5d8]/50 rounded-2xl px-3 py-2 text-xs text-white placeholder-[#7d8e90] outline-none"
               />
               <button
                 id="inspector-add-subtask-btn"
@@ -1325,7 +1325,7 @@
                 dir="auto"
                 maxlength="240"
                 placeholder="یادداشت جدید"
-                class="flex-1 bg-[#12191b] border border-white/10 focus:border-[#7fd5d8]/50 rounded-2xl px-3 py-2 text-xs text-white placeholder-[#7d8e90] outline-none transition-colors"
+                class="flex-1 min-w-0 bg-[#12191b] border border-white/10 focus:border-[#7fd5d8]/50 rounded-2xl px-3 py-2 text-xs text-white placeholder-[#7d8e90] outline-none transition-colors"
               />
               <button
                 type="submit"
@@ -1530,7 +1530,7 @@
               max="100"
               value="45"
               aria-label="شدت صدای محیطی"
-              class="flex-1 accent-[#7fd5d8] cursor-pointer"
+              class="flex-1 min-w-0 accent-[#7fd5d8] cursor-pointer"
             />
             <span id="focus-ambient-volume-val" class="text-[11px] font-medium text-[#7fd5d8] w-9 text-left tabular-nums">۴۵٪</span>
           </div>
@@ -2230,16 +2230,16 @@
                 </span>
                 <div class="min-w-0">
                   <div class="text-[13.5px] font-medium text-white">نسخه برنامه و بررسی بروزرسانی</div>
-                  <div id="tg-app-update-subtext" class="text-[11px] text-[#93a3a5] truncate">نسخه فعلی v5.1.2 — بررسی وضعیت آپدیت</div>
+                  <div id="tg-app-update-subtext" class="text-[11px] text-[#93a3a5] truncate">نسخه فعلی v5.1.3 — بررسی وضعیت آپدیت</div>
                 </div>
               </div>
-              <span id="tg-val-app-update" class="ltr font-mono text-xs font-medium text-[#7fd5d8] shrink-0">v5.1.2 ✓</span>
+              <span id="tg-val-app-update" class="ltr font-mono text-xs font-medium text-[#7fd5d8] shrink-0">v5.1.3 ✓</span>
             </button>
           </div>
         </div>
 
         <p class="text-center text-[11px] text-[#7d8e90] pt-1">
-          Daily Flow — نسخه ۵.۱.۱
+          Daily Flow — نسخه ۵.۱.۳
         </p>
       </div>
 
@@ -2716,7 +2716,7 @@
   <div id="notebook-modal" data-morph-engine="glass" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-2.5 sm:p-4">
     <div class="liquid-glass sheet-animate rounded-3xl w-full max-w-2xl p-4 sm:p-5 flex flex-col gap-3.5 h-[88vh] sm:h-[84vh]">
       <div data-sheet-handle class="sm:hidden pt-0.5 pb-1 -mt-1.5 cursor-grab active:cursor-grabbing touch-none flex justify-center shrink-0">
-        <div class="w-10 h-1 rounded-full bg-white/25"></div>
+        <div class="w-10 h-1 rounded-full bg-slate-400/40"></div>
       </div>
 
       <div class="flex items-center justify-between gap-2 shrink-0">
@@ -2780,7 +2780,7 @@
           <button type="button" data-note-filter="all" class="notebook-filter-chip liquid-seg-btn is-active spring-btn whitespace-nowrap text-[11px] px-3 py-1 rounded-full text-[#0b1617] font-bold cursor-pointer">همه</button>
           <button type="button" data-note-filter="pinned" class="notebook-filter-chip liquid-seg-btn spring-btn inline-flex items-center gap-1 whitespace-nowrap text-[11px] px-3 py-1 rounded-full text-[#93a3a5] cursor-pointer"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-pin" /></svg><span>سنجاق‌شده</span></button>
           <button type="button" data-note-filter="idea" class="notebook-filter-chip liquid-seg-btn spring-btn inline-flex items-center gap-1 whitespace-nowrap text-[11px] px-3 py-1 rounded-full text-[#93a3a5] cursor-pointer"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-lightbulb" /></svg><span>ایده</span></button>
-          <button type="button" data-note-filter="quote" class="notebook-filter-chip liquid-seg-btn spring-btn inline-flex items-center gap-1 whitespace-nowrap text-[11px] px-3 py-1 rounded-full text-[#93a3a5] cursor-pointer"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-quote" /></svg><span>نقل‌قول / گفته مهم</span></button>
+          <button type="button" data-note-filter="quote" class="notebook-filter-chip liquid-seg-btn spring-btn inline-flex items-center gap-1 whitespace-nowrap text-[11px] px-3 py-1 rounded-full text-[#93a3a5] cursor-pointer"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-quote" /></svg><span>نقل‌قول</span></button>
           <button type="button" data-note-filter="later" class="notebook-filter-chip liquid-seg-btn spring-btn inline-flex items-center gap-1 whitespace-nowrap text-[11px] px-3 py-1 rounded-full text-[#93a3a5] cursor-pointer"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-bookmark" /></svg><span>مراجعه بعدی</span></button>
           <button type="button" data-note-filter="general" class="notebook-filter-chip liquid-seg-btn spring-btn inline-flex items-center gap-1 whitespace-nowrap text-[11px] px-3 py-1 rounded-full text-[#93a3a5] cursor-pointer"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-doc-text" /></svg><span>عمومی</span></button>
         </div>
@@ -2794,7 +2794,7 @@
   <div id="note-editor-modal" data-morph-engine="glass" class="fixed inset-0 z-[55] hidden items-end sm:items-center justify-center p-2.5 sm:p-4">
     <div class="liquid-glass sheet-animate rounded-3xl w-full max-w-lg p-5 flex flex-col gap-3.5 max-h-[90vh] overflow-y-auto">
       <div data-sheet-handle class="sm:hidden pt-0.5 pb-1 -mt-2 cursor-grab active:cursor-grabbing touch-none flex justify-center shrink-0">
-        <div class="w-10 h-1 rounded-full bg-white/25"></div>
+        <div class="w-10 h-1 rounded-full bg-slate-400/40"></div>
       </div>
 
       <div class="flex items-center justify-between gap-2">
@@ -2823,10 +2823,10 @@
 
       <form id="note-editor-form" action="javascript:void(0)" class="flex flex-col gap-3">
         <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-          <button type="button" data-editor-tag="general" class="note-tag-choice-btn spring-btn inline-flex items-center gap-1 whitespace-nowrap text-[11px] px-3 py-1.5 rounded-full bg-[#7fd5d8] text-[#0b1617] font-bold cursor-pointer"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-doc-text" /></svg><span>عمومی</span></button>
-          <button type="button" data-editor-tag="idea" class="note-tag-choice-btn spring-btn inline-flex items-center gap-1 whitespace-nowrap text-[11px] px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/10 text-slate-300 cursor-pointer"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-lightbulb" /></svg><span>ایده</span></button>
-          <button type="button" data-editor-tag="quote" class="note-tag-choice-btn spring-btn inline-flex items-center gap-1 whitespace-nowrap text-[11px] px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/10 text-slate-300 cursor-pointer"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-quote" /></svg><span>نقل‌قول / گفته مهم</span></button>
-          <button type="button" data-editor-tag="later" class="note-tag-choice-btn spring-btn inline-flex items-center gap-1 whitespace-nowrap text-[11px] px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/10 text-slate-300 cursor-pointer"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-bookmark" /></svg><span>مراجعه بعدی</span></button>
+          <button type="button" data-editor-tag="general" class="note-tag-choice-btn spring-btn inline-flex items-center gap-1 whitespace-nowrap text-[11px] px-2.5 py-1.5 rounded-full bg-[#7fd5d8] text-[#0b1617] font-bold cursor-pointer"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-doc-text" /></svg><span>عمومی</span></button>
+          <button type="button" data-editor-tag="idea" class="note-tag-choice-btn spring-btn inline-flex items-center gap-1 whitespace-nowrap text-[11px] px-2.5 py-1.5 rounded-full bg-white/[0.06] border border-white/10 text-slate-300 cursor-pointer"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-lightbulb" /></svg><span>ایده</span></button>
+          <button type="button" data-editor-tag="quote" class="note-tag-choice-btn spring-btn inline-flex items-center gap-1 whitespace-nowrap text-[11px] px-2.5 py-1.5 rounded-full bg-white/[0.06] border border-white/10 text-slate-300 cursor-pointer"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-quote" /></svg><span>نقل‌قول</span></button>
+          <button type="button" data-editor-tag="later" class="note-tag-choice-btn spring-btn inline-flex items-center gap-1 whitespace-nowrap text-[11px] px-2.5 py-1.5 rounded-full bg-white/[0.06] border border-white/10 text-slate-300 cursor-pointer"><svg class="sf-icon w-3.5 h-3.5 shrink-0 pointer-events-none" aria-hidden="true"><use href="#sf-bookmark" /></svg><span>مراجعه بعدی</span></button>
         </div>
 
         <div class="rounded-2xl bg-[#12191b] border border-white/10 overflow-hidden">
@@ -2836,8 +2836,8 @@
               type="text"
               dir="auto"
               maxlength="120"
-              placeholder="عنوان یادداشت (مثلاً: پیشنهاد علی درباره پروژه)..."
-              class="w-full bg-transparent text-sm font-extrabold text-white placeholder-[#7d8e90] outline-none"
+              placeholder="عنوان یادداشت"
+              class="w-full bg-transparent text-sm font-bold text-white placeholder-[#7d8e90] outline-none"
             />
           </div>
 
@@ -2846,10 +2846,10 @@
           <div class="px-4 py-3">
             <textarea
               id="note-editor-body-input"
-              rows="7"
+              rows="6"
               dir="auto"
-              placeholder="متن کامل یادداشت، ایده یا حرفی که می‌خواهی بعداً یادت بماند را اینجا بنویس..."
-              class="w-full bg-transparent text-xs sm:text-sm leading-relaxed text-slate-200 placeholder-[#7d8e90] outline-none resize-y min-h-[150px]"
+              placeholder="متن یادداشت، ایده یا نکته مهم را اینجا بنویس"
+              class="w-full bg-transparent text-xs sm:text-sm leading-relaxed text-slate-200 placeholder-[#7d8e90] outline-none min-h-[150px]"
             ></textarea>
           </div>
 
@@ -2951,7 +2951,7 @@
   </div>
 
   <div id="sync-modal" data-morph-engine="glass" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
-    <div class="liquid-glass sheet-animate rounded-3xl w-full max-w-md p-5 flex flex-col gap-3.5">
+    <div class="liquid-glass sheet-animate rounded-3xl w-full max-w-md p-5 flex flex-col gap-3.5 max-h-[88dvh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-extrabold text-white">انتقال و پشتیبان‌گیری آفلاین</h3>
         <button id="close-sync-modal" type="button" aria-label="بستن" class="spring-btn icon-circle-btn w-8 h-8 rounded-full bg-white/10 text-slate-300 cursor-pointer">
@@ -2986,14 +2986,16 @@
           <input id="import-json-file-input" type="file" accept=".json,application/json,text/plain" class="hidden" />
         </div>
 
-        <div class="flex items-center gap-2">
-          <input id="import-code-input" type="text" placeholder="کد انتقال یا متن JSON را اینجا بچسبان..." class="ltr font-mono flex-1 bg-[#12191b] border border-white/10 rounded-2xl px-3 py-2 text-xs text-white outline-none" />
-          <button id="paste-import-code-btn" type="button" title="چسباندن از حافظه" class="spring-btn px-2.5 py-2 rounded-2xl bg-white/10 hover:bg-white/15 text-slate-200 text-xs font-bold shrink-0 cursor-pointer">
-            چسباندن
-          </button>
-          <button id="apply-import-code-btn" type="button" class="spring-btn px-3.5 py-2 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold shrink-0 cursor-pointer">
-            بازیابی
-          </button>
+        <div class="flex flex-col gap-2">
+          <input id="import-code-input" type="text" dir="ltr" placeholder="کد انتقال یا متن JSON را اینجا وارد کن" class="ltr font-mono w-full min-w-0 bg-[#12191b] border border-white/10 rounded-2xl px-3.5 py-2.5 text-xs text-white outline-none" />
+          <div class="grid grid-cols-2 gap-2">
+            <button id="paste-import-code-btn" type="button" title="چسباندن از حافظه" class="spring-btn py-2.5 rounded-2xl bg-white/10 hover:bg-white/15 text-slate-200 text-xs font-bold cursor-pointer">
+              چسباندن از حافظه
+            </button>
+            <button id="apply-import-code-btn" type="button" class="spring-btn py-2.5 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold cursor-pointer">
+              بازیابی اطلاعات
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -3023,7 +3025,7 @@
   <div id="task-edit-modal" data-morph-engine="glass" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-3 sm:p-4">
     <div class="liquid-glass sheet-animate rounded-3xl w-full max-w-md p-5 flex flex-col gap-4 max-h-[88vh] overflow-y-auto">
       <div data-sheet-handle class="sm:hidden pt-0.5 pb-1.5 -mt-2 cursor-grab active:cursor-grabbing touch-none flex justify-center">
-        <div class="w-10 h-1 rounded-full bg-white/25"></div>
+        <div class="w-10 h-1 rounded-full bg-slate-400/40"></div>
       </div>
       <div class="flex items-center justify-between">
         <h3 class="text-base font-extrabold text-white">ویرایش کار و مراحل فرعی</h3>
@@ -3134,8 +3136,8 @@
               type="text"
               dir="auto"
               maxlength="90"
-              placeholder="افزودن مرحله فرعی..."
-              class="flex-1 bg-[#12191b] border border-white/10 focus:border-[#7fd5d8]/50 rounded-2xl px-3 py-2 text-xs text-white placeholder-[#7d8e90] outline-none"
+              placeholder="افزودن مرحله فرعی"
+              class="flex-1 min-w-0 bg-[#12191b] border border-white/10 focus:border-[#7fd5d8]/50 rounded-2xl px-3 py-2 text-xs text-white placeholder-[#7d8e90] outline-none"
             />
             <button
               id="add-subtask-btn"
@@ -3189,8 +3191,8 @@
             type="text"
             dir="auto"
             maxlength="24"
-            placeholder="نام پوشه جدید (مثلاً: دانشگاه)..."
-            class="flex-1 bg-[#12191b] border border-white/10 focus:border-[#7fd5d8]/50 rounded-2xl px-3.5 py-2.5 text-xs text-white placeholder-[#7d8e90] outline-none"
+            placeholder="نام پوشه جدید (مثلاً: دانشگاه)"
+            class="flex-1 min-w-0 bg-[#12191b] border border-white/10 focus:border-[#7fd5d8]/50 rounded-2xl px-3.5 py-2.5 text-xs text-white placeholder-[#7d8e90] outline-none"
           />
           <button type="submit" class="spring-btn px-4 py-2.5 rounded-2xl bg-[#7fd5d8] text-[#0b1617] text-xs font-extrabold shrink-0 cursor-pointer">
             ساخت پوشه
@@ -3451,8 +3453,8 @@
           id="command-palette-input"
           type="text"
           dir="auto"
-          placeholder="جستجوی دستور، پوشه، تسک یا تایپ کار جدید..."
-          class="flex-1 bg-transparent text-sm text-white placeholder-[#7d8e90] outline-none"
+          placeholder="جستجوی دستور، پوشه یا کار جدید"
+          class="flex-1 min-w-0 bg-transparent text-sm text-white placeholder-[#7d8e90] outline-none"
         />
         <kbd class="ltr font-mono text-[10px] px-2 py-0.5 rounded-md bg-white/10 text-slate-300">ESC</kbd>
       </div>
@@ -3482,7 +3484,7 @@
 
       <div class="flex flex-col items-center gap-1">
         <span id="update-overlay-version" class="ltr font-mono text-[11px] font-semibold px-2.5 py-0.5 rounded-lg bg-[#7fd5d8]/20 text-[#7fd5d8]">
-          v5.1.2
+          v5.1.3
         </span>
         <h2 id="update-overlay-title" class="text-base font-extrabold text-white mt-1">
           در حال آماده‌سازی بروزرسانی...

@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '5.1.2';
+const APP_VERSION = '5.1.3';
 let lastIslandLayoutSig = '';
 let pendingNativeNotifPermResolver = null;
 let pendingNativeNotifPermTimer = null;
@@ -83,7 +83,7 @@ const NOTE_TAGS = {
   },
   quote: {
     key: 'quote',
-    label: 'نقل‌قول / گفته مهم',
+    label: 'نقل‌قول',
     emoji: '💬',
     icon: 'quote',
     badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-400/30',
@@ -5213,9 +5213,9 @@ function getCurrentClockMeta() {
 function buildTimelineNowRowHtml(clockStr) {
   return `
     <div class="timeline-now-row" data-timeline-now-row aria-label="زمان فعلی">
-      <span class="timeline-now-badge ltr font-mono">
+      <span class="timeline-now-badge ltr">
         <span class="timeline-now-dot" aria-hidden="true"></span>
-        <span data-timeline-now-time>${escapeHtml(clockStr)}</span>
+        <span data-timeline-now-time>${escapeHtml(toPersianDigits(clockStr))}</span>
       </span>
       <div class="timeline-now-track">
         <span class="timeline-now-label">الان</span>
@@ -5284,7 +5284,7 @@ function buildTimelineViewHtml(list, viewKey, useCssCascade) {
       rowsHtml.push(`
         <div class="${rowClasses}" data-timeline-task-id="${escapeHtml(task.id)}">
           <div class="timeline-axis" aria-hidden="true">
-            <span class="timeline-time-pill ltr font-mono">${escapeHtml(timeLabel)}</span>
+            <span class="timeline-time-pill ltr">${escapeHtml(toPersianDigits(timeLabel))}</span>
             <span class="timeline-node"></span>
           </div>
           <div class="timeline-card-col">
@@ -5313,7 +5313,7 @@ function buildTimelineViewHtml(list, viewKey, useCssCascade) {
         </div>
         ${
           isToday
-            ? `<span class="timeline-now-badge ltr font-mono shrink-0"><span class="timeline-now-dot" aria-hidden="true"></span><span>${escapeHtml(clockMeta.clockStr)}</span></span>`
+            ? `<span class="timeline-now-badge ltr shrink-0"><span class="timeline-now-dot" aria-hidden="true"></span><span>${escapeHtml(toPersianDigits(clockMeta.clockStr))}</span></span>`
             : ''
         }
       </div>
