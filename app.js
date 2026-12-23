@@ -1,7 +1,8 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '5.0.0';
+const APP_VERSION = '5.1.0';
+let lastIslandLayoutSig = '';
 let audioCtx = null;
 let bottomNavSettleTimer = null;
 let homeMoreMenuCloseTimer = null;
@@ -881,31 +882,7 @@ function syncFlowMotionRuntime() {
 }
 
 function updateMotionProfileSettingsUI() {
-  const profile = ['hyper', 'balanced', 'calm'].includes(state.motionProfile)
-    ? state.motionProfile
-    : 'hyper';
-  const labels = {
-    hyper: 'پویا',
-    balanced: 'متعادل',
-    calm: 'آرام',
-  };
-  const descriptions = {
-    hyper: 'انیمیشن‌های فنری کامل، ورود پله‌ای کارت‌ها و ذرات جشن روی ۱۲۰ فریم.',
-    balanced: 'حرکت‌های چابک و متعادل با فنر کنترل‌شده و مصرف بهینه باتری.',
-    calm: 'انتقال‌های کوتاه، آرام و مینیمال بدون ذرات اضافه برای تمرکز عمیق.',
-  };
-
-  const valEl = document.getElementById('tg-val-motion-profile');
-  if (valEl) valEl.textContent = labels[profile] || 'پویا';
-
-  const descEl = document.getElementById('tg-motion-profile-desc');
-  if (descEl) descEl.textContent = descriptions[profile] || descriptions.hyper;
-
-  document.querySelectorAll('.motion-profile-card-btn').forEach((btn) => {
-    const active = btn.dataset.motionProfile === profile;
-    btn.classList.toggle('is-selected', active);
-    btn.setAttribute('aria-checked', active ? 'true' : 'false');
-  });
+  /* کنترل انیمیشن به‌صورت یکپارچه از طریق «حالت سبک و ذخیره باتری» و تنظیمات سیستم‌عامل انجام می‌شود */
 }
 
 function applyMotionProfilePreferences() {
@@ -982,34 +959,38 @@ function syncDynamicPillIndicator({ barId, indicatorId, blobId, btnSelector, act
   }
 }
 
-/* ==================== موتور رندر گرافیکی تطبیقی برای نرخ فریم‌های مختلف ==================== */
-function snapToStandardHz(rawHz) {
-  if (rawHz >= 134) return 144;
-  if (rawHz >= 106) return 120;
-  if (rawHz >= 78) return 90;
-  return 60;
+/* ==================== نگهبان تطبیقی نامرئی عملکرد برای همه گوشی‌ها (۶۰ / ۹۰ / ۱۲۰ هرتز — Frame-Rate Agnostic) ==================== */
+function getDevicePerformanceBaseline() {
+  const prefersReducedMotion = Boolean(
+    window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+  const prefersReducedTransparency = Boolean(
+    window.matchMedia && window.matchMedia('(prefers-reduced-transparency: reduce)').matches
+  );
+  const cores = Number(navigator.hardwareConcurrency) || 6;
+  const memGb = Number(navigator.deviceMemory) || 6;
+  const isLowEndHardware = cores <= 4 || memGb <= 3;
+  return {
+    prefersReducedMotion,
+    prefersReducedTransparency,
+    isLowEndHardware,
+  };
 }
 
 function applyAdaptiveRenderCalibration(forcedTier = null) {
-  const hz = state.detectedHz || 120;
   const root = document.documentElement;
   const body = document.body;
+  const hw = getDevicePerformanceBaseline();
+  const isLiteMode = Boolean(state.reduceTransparency);
 
-  if (hz <= 60) {
-    root.style.setProperty('--motion-scale', '0.9');
-  } else if (hz <= 90) {
-    root.style.setProperty('--motion-scale', '0.96');
-  } else if (hz <= 120) {
-    root.style.setProperty('--motion-scale', '1');
-  } else {
-    root.style.setProperty('--motion-scale', '1.03');
-  }
+  /* زمان‌بندی انیمیشن‌ها بر پایه زمان واقعی ثابت می‌ماند تا روی ۶۰، ۹۰ و ۱۲۰ هرتز بدون اعوجاج نرخ فریم روان باشد */
+  root.style.setProperty('--motion-scale', '1');
 
   let tier = forcedTier;
   if (!tier) {
-    if (state.gpuQualityMode !== 'auto') {
-      tier = state.gpuQualityMode;
-    } else if (hz <= 60) {
+    if (isLiteMode || hw.prefersReducedTransparency || hw.prefersReducedMotion) {
+      tier = 'performance';
+    } else if (hw.isLowEndHardware) {
       tier = 'balanced';
     } else {
       tier = 'ultra';
@@ -1017,8 +998,12 @@ function applyAdaptiveRenderCalibration(forcedTier = null) {
   }
 
   state.activeGpuTier = tier;
+  state.motionProfile = isLiteMode || hw.prefersReducedMotion ? 'calm' : 'hyper';
+  root.dataset.motionProfile = state.motionProfile;
+  body.dataset.liteMode = isLiteMode ? 'true' : 'false';
   body.classList.remove('gpu-tier-ultra', 'gpu-tier-balanced', 'gpu-tier-performance');
   body.classList.add(`gpu-tier-${tier}`);
+
   if (tier === 'performance') {
     if (typeof stopIslandTeardropAnimation === 'function') {
       stopIslandTeardropAnimation();
@@ -1030,26 +1015,6 @@ function applyAdaptiveRenderCalibration(forcedTier = null) {
 }
 
 function updateGpuSettingsLabels() {
-  const valEl = document.getElementById('tg-val-gpu-mode');
-  const subEl = document.getElementById('tg-gpu-subtext');
-  const modeNames = {
-    auto: 'خودکار',
-    ultra: 'حداکثر گرافیک',
-    balanced: 'متعادل',
-    performance: 'فوق‌سریع',
-  };
-  if (valEl) {
-    valEl.textContent = `${modeNames[state.gpuQualityMode] || 'خودکار'} (${toPersianDigits(state.detectedHz)} هرتز)`;
-  }
-  if (subEl) {
-    const tierLabel =
-      state.activeGpuTier === 'performance'
-        ? 'حالت بدون لگ و مصرف پایین GPU فعال است'
-        : state.activeGpuTier === 'balanced'
-        ? 'شیدینگ شیشه‌ای بهینه برای ۹۰ و ۶۰ هرتز'
-        : 'رندر شیشه‌ای کامل برای ۱۲۰ و ۱۴۴ هرتز';
-    subEl.textContent = tierLabel;
-  }
   const demoNotice = document.getElementById('tg-island-demo-notice');
   if (demoNotice) {
     demoNotice.classList.toggle('hidden', state.activeGpuTier !== 'performance');
@@ -1057,50 +1022,19 @@ function updateGpuSettingsLabels() {
 }
 
 function initAdaptiveRenderEngine() {
-  let frameDeltas = [];
-  let lastTs = 0;
-  let sampleCount = 0;
-  const maxInitialSamples = 26;
+  applyAdaptiveRenderCalibration();
+  if (!window.matchMedia) return;
 
-  function measureLoop(now) {
-    if (lastTs > 0) {
-      const dt = now - lastTs;
-      if (dt >= 4.5 && dt <= 40) {
-        frameDeltas.push(dt);
+  const recalibrate = () => applyAdaptiveRenderCalibration();
+  ['(prefers-reduced-motion: reduce)', '(prefers-reduced-transparency: reduce)'].forEach((q) => {
+    try {
+      const mql = window.matchMedia(q);
+      if (typeof mql.addEventListener === 'function') {
+        mql.addEventListener('change', recalibrate);
+      } else if (typeof mql.addListener === 'function') {
+        mql.addListener(recalibrate);
       }
-    }
-    lastTs = now;
-    sampleCount += 1;
-
-    if (sampleCount < maxInitialSamples) {
-      requestAnimationFrame(measureLoop);
-    } else if (frameDeltas.length >= 8) {
-      frameDeltas.sort((a, b) => a - b);
-      const p25Delta = frameDeltas[Math.floor(frameDeltas.length * 0.25)];
-      const estimatedHz = snapToStandardHz(1000 / p25Delta);
-      state.detectedHz = estimatedHz;
-
-      const medianDelta = frameDeltas[Math.floor(frameDeltas.length * 0.5)];
-      const frameBudget = 1000 / estimatedHz;
-      const hasGpuPressure = medianDelta > frameBudget * 1.35;
-
-      if (state.gpuQualityMode === 'auto' && hasGpuPressure) {
-        applyAdaptiveRenderCalibration(estimatedHz <= 60 ? 'performance' : 'balanced');
-      } else {
-        applyAdaptiveRenderCalibration();
-      }
-    }
-  }
-
-  requestAnimationFrame(measureLoop);
-
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) {
-      frameDeltas = [];
-      lastTs = 0;
-      sampleCount = 0;
-      requestAnimationFrame(measureLoop);
-    }
+    } catch (e) {}
   });
 }
 
@@ -2027,16 +1961,17 @@ function syncGlassStyleUI(options = {}) {
 
   document.body.dataset.glassStyle = style;
   document.body.dataset.reduceTransparency = reduced ? 'true' : 'false';
+  document.body.dataset.liteMode = reduced ? 'true' : 'false';
 
   const valEl = document.getElementById('tg-val-glass-style');
   if (valEl) {
-    valEl.textContent = reduced ? 'ماتِ یکپارچه' : style === 'clear' ? 'شفاف' : 'مات';
+    valEl.textContent = reduced ? 'حالت سبک' : style === 'clear' ? 'شفاف' : 'مات';
   }
 
   const previewBadge = document.getElementById('tg-preview-glass-badge');
   if (previewBadge) {
     previewBadge.textContent = reduced
-      ? 'کاهش شفافیت فعال'
+      ? 'حالت سبک فعال'
       : style === 'clear'
       ? 'شیشه شفاف'
       : 'شیشه مات';
@@ -2086,6 +2021,7 @@ function setReduceTransparency(enabled, options = {}) {
   const changed = nextVal !== state.reduceTransparency;
   state.reduceTransparency = nextVal;
   syncGlassStyleUI({ fromScrub: false, animateSwitch: options.animate !== false });
+  applyAdaptiveRenderCalibration();
   if (changed) {
     saveState();
     playTactileSound('pop');
@@ -3559,10 +3495,20 @@ function applyIslandVisualState(mode) {
 
 function renderAvatarInto(containerEl) {
   if (!containerEl) return;
-  if (state.profile && state.profile.photoDataUrl) {
-    containerEl.innerHTML = `<img src="${state.profile.photoDataUrl}" alt="پروفایل" class="w-full h-full object-cover" />`;
-  } else if (state.profile && state.profile.avatar && state.profile.avatar !== '🧑‍💻') {
-    containerEl.textContent = state.profile.avatar;
+  const photoUrl = (state.profile && state.profile.photoDataUrl) || '';
+  const avatarText = (state.profile && state.profile.avatar) || '';
+  const nextSig = photoUrl
+    ? `img:${photoUrl.length}:${photoUrl.slice(-24)}`
+    : avatarText && avatarText !== '🧑‍💻'
+    ? `txt:${avatarText}`
+    : 'icon:user';
+  if (containerEl.dataset.avatarSig === nextSig) return;
+  containerEl.dataset.avatarSig = nextSig;
+
+  if (photoUrl) {
+    containerEl.innerHTML = `<img src="${photoUrl}" alt="پروفایل" class="w-full h-full object-cover" />`;
+  } else if (avatarText && avatarText !== '🧑‍💻') {
+    containerEl.textContent = avatarText;
   } else {
     containerEl.innerHTML = renderSfIconHtml('user', 'w-5 h-5');
   }
@@ -3622,6 +3568,9 @@ function syncDynamicIslandExpandedHeight() {
   const vw = Math.max(320, window.innerWidth || (stage && stage.clientWidth) || 390);
   const measured = Math.max(168, Math.ceil(expandedLayer.scrollHeight || expandedLayer.offsetHeight || 168));
   const shellWidth = shell.offsetWidth || Math.min(vw * 0.92, 344);
+  const layoutSig = `${vw}|${measured}|${shellWidth}`;
+  if (layoutSig === lastIslandLayoutSig) return;
+  lastIslandLayoutSig = layoutSig;
   const satW = 44;
   const satGap = 12;
 
@@ -4075,7 +4024,8 @@ function updateFocusUI() {
   }
   const dialTipGroup = document.getElementById('focus-dial-tip-group');
   if (dialTipGroup) {
-    const tipAngleDeg = elapsedRatio * 360;
+    const remainingRatio = Math.max(0, Math.min(1, remSec / totalSec));
+    const tipAngleDeg = remainingRatio * 360;
     dialTipGroup.style.transform = `rotate(${tipAngleDeg.toFixed(2)}deg)`;
   }
 
@@ -4205,9 +4155,84 @@ function syncFocusTimerTick(forceRender = false) {
     return;
   }
 
-  if (forceRender || nextSec !== state.focusLastRenderedSecond) {
+  if (forceRender) {
     state.focusLastRenderedSecond = nextSec;
     updateFocusUI();
+  } else if (nextSec !== state.focusLastRenderedSecond) {
+    state.focusLastRenderedSecond = nextSec;
+    updateFocusClockTickOnly();
+  }
+}
+
+/* به‌روزرسانی فوق‌سبک تیک ثانیه‌ای تایمر (صفر Reflow، صفر بازرندر آواتار و صفر اسکن لیست کارها برای ۱۲۰ هرتز واقعی) */
+function updateFocusClockTickOnly() {
+  const totalSec = Math.max(1, (state.focusDurationMinutes || 25) * 60);
+  const remSec = Math.max(0, Math.min(totalSec, Number.isFinite(state.focusSeconds) ? state.focusSeconds : totalSec));
+  const remainingRatio = Math.max(0, Math.min(1, remSec / totalSec));
+  const elapsedRatio = 1 - remainingRatio;
+  const clockText = `${String(Math.floor(remSec / 60)).padStart(2, '0')}:${String(remSec % 60).padStart(2, '0')}`;
+  const persianClockText = toPersianDigits(clockText);
+
+  const satClock = document.getElementById('island-satellite-clock');
+  if (satClock) satClock.textContent = clockText;
+
+  const satRingFill = document.getElementById('island-satellite-ring-fill');
+  if (satRingFill) {
+    const ringRatio = Math.max(0.04, elapsedRatio);
+    satRingFill.style.strokeDashoffset = (125.66 * (1 - ringRatio)).toFixed(2);
+  }
+
+  const ringCircle = document.getElementById('island-dot-ring-circle');
+  if (ringCircle) {
+    ringCircle.style.strokeDashoffset = (43.98 * (1 - elapsedRatio)).toFixed(2);
+  }
+
+  const hairlineFill = document.getElementById('island-progress-hairline-fill');
+  if (hairlineFill) {
+    hairlineFill.style.transform = `scaleX(${elapsedRatio.toFixed(4)})`;
+  }
+
+  if (state.islandMode === 'expanded') {
+    const islandTimerEl = document.getElementById('island-timer-display');
+    if (islandTimerEl) islandTimerEl.textContent = clockText;
+  }
+
+  if (state.activeTab === 'focus') {
+    const pageClockEl = document.getElementById('focus-page-clock');
+    if (pageClockEl) pageClockEl.textContent = persianClockText;
+    const ringEl = document.getElementById('focus-ring-circle');
+    if (ringEl) ringEl.style.strokeDashoffset = (326.72 * elapsedRatio).toFixed(2);
+    const dialTipGroup = document.getElementById('focus-dial-tip-group');
+    if (dialTipGroup) {
+      dialTipGroup.style.transform = `rotate(${(remainingRatio * 360).toFixed(2)}deg)`;
+    }
+  } else if (state.activeTab === 'tasks') {
+    const spotlightLabel = document.getElementById('bento-spotlight-start-label');
+    if (spotlightLabel) spotlightLabel.textContent = persianClockText;
+
+    const activeDayKey = getDayKeyForView(state.selectedDayView);
+    if (activeDayKey === getTodayKey()) {
+      const recordedMins = Number(state.focusHistory?.[activeDayKey]?.minutes || 0);
+      const liveElapsedMinsExact = Math.max(0, totalSec - remSec) / 60;
+      const focusTargetMins = Math.max(25, (state.focusDurationMinutes || 25) * 2);
+      const focusRatio = Math.max(0, Math.min(1, (recordedMins + liveElapsedMinsExact) / focusTargetMins));
+      const ringFocusEl = document.getElementById('bento-ring-focus');
+      if (ringFocusEl) {
+        ringFocusEl.style.strokeDashoffset = (150.8 * (1 - focusRatio)).toFixed(2);
+      }
+      const statFocusEl = document.getElementById('bento-stat-focus');
+      if (statFocusEl) {
+        const nextFocusLabel = `${toPersianDigits(recordedMins + Math.floor(liveElapsedMinsExact))}د`;
+        if (statFocusEl.textContent !== nextFocusLabel) {
+          statFocusEl.textContent = nextFocusLabel;
+        }
+      }
+    }
+  }
+
+  if (window.innerWidth >= 1024) {
+    const deskClockEl = document.getElementById('desktop-focus-clock');
+    if (deskClockEl) deskClockEl.textContent = persianClockText;
   }
 }
 
@@ -6887,7 +6912,7 @@ function animateRadarPolygon(targetScores) {
 
   const startScores = { ...state.radarCurrentScores };
   const startTime = performance.now();
-  const duration = state.detectedHz <= 60 ? 320 : 400;
+  const duration = state.activeGpuTier === 'performance' ? 240 : 380;
   const cx = 170;
   const cy = 135;
   const maxRadius = 84;
@@ -12455,13 +12480,7 @@ function initApp() {
   document.getElementById('tg-top-mode-btn')?.addEventListener('click', toggleColorMode);
   document.getElementById('tg-switch-day-night-btn')?.addEventListener('click', toggleColorMode);
 
-  document.getElementById('tg-row-gpu-mode')?.addEventListener('click', () => {
-    const modes = ['auto', 'ultra', 'balanced', 'performance'];
-    state.gpuQualityMode = modes[(modes.indexOf(state.gpuQualityMode) + 1) % modes.length];
-    applyAdaptiveRenderCalibration();
-    saveState();
-    playTactileSound('pop');
-  });
+  /* تنظیم رندر گرافیکی به‌صورت نامرئی و خودکار متناسب با سخت‌افزار گوشی و «حالت سبک» انجام می‌شود */
 
   document.getElementById('tg-top-cleanup-btn')?.addEventListener('click', (e) => openModal('cleanup-modal', e.currentTarget));
   document.getElementById('tg-row-cleanup')?.addEventListener('click', (e) => openModal('cleanup-modal', e.currentTarget));
@@ -12477,18 +12496,7 @@ function initApp() {
     closeAppearanceSettingsSubpage();
   });
 
-  document.querySelectorAll('.motion-profile-card-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const profile = btn.dataset.motionProfile;
-      if (!['hyper', 'balanced', 'calm'].includes(profile)) return;
-      setMotionProfile(profile);
-      if (hasFlowMotion()) {
-        window.FlowMotion.metricPop(btn);
-      }
-      playTactileSound('pop');
-      triggerHaptic(7);
-    });
-  });
+  /* پروفایل حرکتی به‌صورت یکپارچه با کلید «حالت سبک و ذخیره باتری» هماهنگ است */
 
   /* ==================== رویدادهای زیرصفحه شخصی‌سازی و تست زنده داینامیک آیلند ==================== */
   document.getElementById('tg-row-island')?.addEventListener('click', (e) => openIslandSettingsSubpage(e.currentTarget));

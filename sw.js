@@ -1,7 +1,7 @@
 'use strict';
 
-/* ==================== Daily Flow Glass Studio — Atomic Offline Service Worker (v5.0.0) ==================== */
-const SW_VERSION = '5.0.0';
+/* ==================== Daily Flow Glass Studio — Atomic Offline Service Worker (v5.1.0) ==================== */
+const SW_VERSION = '5.1.0';
 const CORE_CACHE = `daily-flow-core-v${SW_VERSION}`;
 const RUNTIME_CACHE = `daily-flow-runtime-v${SW_VERSION}`;
 
@@ -24,7 +24,6 @@ const OPTIONAL_ASSETS = [
 const RUNTIME_ALLOWED_HOSTS = new Set([
   'fonts.googleapis.com',
   'fonts.gstatic.com',
-  'cdn.tailwindcss.com',
 ]);
 
 async function precacheAtomicBundle() {

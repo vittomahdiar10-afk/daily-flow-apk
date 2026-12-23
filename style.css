@@ -1,8 +1,8 @@
-/* hallmark v2.0.0 | Daily Flow v5.0 — Liquid Ceramic x Smoked Dusk (iOS 27 x HyperOS 4) | RTL Persian
- * Critique: Purged 2,619 lines of stacked override conflicts & hardcoded teal heatmap hexes;
- * unified Liquid Ceramic (light) + Smoked Dusk (dark) material tokens, gated all :hover behind
- * (hover: hover) and (pointer: fine), enforced compositor-only motion & 44px touch hitboxes.
- * Waiver: Offline Tailwind utility preflight retained in lines 10-485 for zero-internet Android WebView.
+/* hallmark v2.0.0 | Daily Flow v5.1 — 120Hz Glass Budget & Adaptive Engine (iOS 27 x HyperOS 4) | RTL Persian
+ * Critique: Eliminated static-card backdrop-filter overdraw, 11 root :has() selectors, double drop-shadows,
+ * and closed-popover GPU blur; added content-visibility: auto, lite-mode tokens, 100% offline TW utilities,
+ * and fixed light-mode contrast on summary stats, composer active day pill, and focus ambient chips.
+ * Waiver: Offline Tailwind utility preflight retained in lines 10-490 so cdn.tailwindcss.com is fully removed.
  */
 /* ==================== لایه کامل Preflight و Utility آفلاین (تضمین اجرا روی اندروید ۱۰، هواوی و حالت بدون اینترنت) ==================== */
 *, ::before, ::after {
@@ -269,6 +269,7 @@ svg, img {
 .opacity-0 { opacity: 0; }
 .opacity-45 { opacity: 0.45; }
 .opacity-50 { opacity: 0.5; }
+.opacity-55 { opacity: 0.55; }
 .opacity-60 { opacity: 0.6; }
 .opacity-75 { opacity: 0.75; }
 .outline-none { outline: 2px solid transparent; outline-offset: 2px; }
@@ -436,6 +437,7 @@ svg, img {
   .hover\:bg-white\/10:hover { background-color: rgba(255, 255, 255, 0.1); }
   .hover\:bg-white\/15:hover { background-color: rgba(255, 255, 255, 0.15); }
   .hover\:bg-white\/\[0\.04\]:hover { background-color: rgba(255, 255, 255, 0.04); }
+  .hover\:bg-white\/\[0\.06\]:hover { background-color: rgba(255, 255, 255, 0.06); }
   .hover\:text-white:hover { color: rgb(255, 255, 255); }
 }
 .placeholder-\[\#7d8e90\]::placeholder { color: #7d8e90; }
@@ -586,7 +588,7 @@ body[data-alive-world="graphite"] {
   --alive-horizon: linear-gradient(180deg, rgba(255, 255, 255, 0.028) 0%, rgba(17, 18, 21, 0) 30%);
 
   /* متریال شیشه مات تمیز و مدرن HyperOS 4 × iOS */
-  --lg-blur: blur(18px) saturate(175%);
+  --lg-blur: blur(14px) saturate(160%);
   --lg-surface-bg: rgba(29, 31, 37, 0.84);
   --lg-dock-bg: rgba(26, 28, 34, 0.84);
   --lg-modal-bg: linear-gradient(180deg, rgba(30, 32, 38, 0.95) 0%, rgba(22, 24, 29, 0.98) 100%);
@@ -619,7 +621,7 @@ body[data-alive-world="graphite"] {
     0 24px 52px -12px rgba(0, 0, 0, 0.76);
   --island-text: #F9FAFB;
   --island-subtext: #9095A0;
-  --island-drop-shadow: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.44)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.30));
+  --island-drop-shadow: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.36));
   --island-td-fill-top: #1c1e24;
   --island-td-fill-top-alpha: 0.92;
   --island-td-fill-bottom: #15171c;
@@ -660,7 +662,7 @@ body[data-alive-world="graphite"] {
     rgba(34, 38, 48, 0.82) 100%
   );
   --lg-lens-border: rgba(255, 255, 255, 0.16);
-  --lg-lens-blur: blur(20px) saturate(185%);
+  --lg-lens-blur: blur(14px) saturate(165%);
   --lg-lens-shadow:
     inset 3px -2px 7px rgba(255, 255, 255, 0.13),
     inset -5px 5px 15px rgba(255, 255, 255, 0.19),
@@ -831,7 +833,7 @@ body[data-alive-world="porcelain"] {
     rgba(255, 255, 255, 0.74) 100%
   );
   --lg-lens-border: rgba(255, 255, 255, 0.74);
-  --lg-lens-blur: blur(20px) saturate(195%);
+  --lg-lens-blur: blur(14px) saturate(165%);
   --lg-lens-shadow:
     inset 3px -2px 7px rgba(255, 255, 255, 0.56),
     inset -6px 6px 17px rgba(255, 255, 255, 0.84),
@@ -852,7 +854,7 @@ body[data-alive-world="porcelain"] {
   --lg-lens-solid-border: rgba(17, 19, 23, 0.10);
 
   /* شیشه مات و شفاف حالت روز بدون حباب و خیرگی */
-  --lg-blur: blur(18px) saturate(185%);
+  --lg-blur: blur(14px) saturate(165%);
   --lg-surface-bg: rgba(255, 255, 255, 0.86);
   --lg-dock-bg: #111317;
   --lg-modal-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(244, 245, 247, 0.98) 100%);
@@ -887,7 +889,7 @@ body[data-alive-world="porcelain"] {
     inset -6px 6px 17px rgba(255, 255, 255, 0.86),
     0 22px 48px -10px rgba(15, 23, 42, 0.20),
     0 0 0 0.5px rgba(17, 19, 23, 0.06);
-  --island-drop-shadow: drop-shadow(0 6px 15px rgba(15, 23, 42, 0.12)) drop-shadow(0 1px 2px rgba(15, 23, 42, 0.09));
+  --island-drop-shadow: drop-shadow(0 5px 12px rgba(15, 23, 42, 0.14));
   --island-text: #111317;
   --island-subtext: #6B7280;
   --island-td-fill-top: #ffffff;
@@ -956,32 +958,7 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 
-html:has(body[data-alive-world="graphite"]) {
-  background-color: #141415 !important;
-}
-
-html:has(body[data-alive-world="misty"]),
-html:has(body[data-alive-world="glacier"]) {
-  background-color: #12171D !important;
-}
-
-html:has(body[data-alive-world="pine"]) {
-  background-color: #0E1514 !important;
-}
-
-html:has(body[data-alive-world="tide"]) {
-  background-color: #0E151E !important;
-}
-
-html:has(body[data-alive-world="ember"]),
-html:has(body[data-alive-world="aurora"]) {
-  background-color: #171312 !important;
-}
-
-html:has(body.theme-light),
-html:has(body[data-alive-world="porcelain"]) {
-  background-color: #F6F5F2 !important;
-}
+/* Root html background synced directly by JS to avoid :has() root invalidation on every DOM mutation */
 
 body {
   margin: 0;
@@ -1230,36 +1207,17 @@ body.gpu-tier-performance .alive-orb-accent {
   top: 0;
   left: 0;
   right: 0;
-  height: calc(76px + env(safe-area-inset-top, 0px));
+  height: calc(58px + env(safe-area-inset-top, 0px));
   z-index: 44;
   pointer-events: none;
   background: linear-gradient(
     to bottom,
     var(--bg-primary) 0%,
-    var(--bg-primary) 52%,
+    var(--bg-primary) 42%,
+    var(--scrim-bg) 70%,
     transparent 100%
   );
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 100%);
-  transition: opacity 0.22s ease;
-}
-
-body.gpu-tier-performance .status-bar-scrim {
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  mask-image: none;
-  -webkit-mask-image: none;
-}
-
-body:has(.island-stage.is-sheet-hidden) .status-bar-scrim {
-  height: calc(18px + env(safe-area-inset-top, 0px));
-  background: linear-gradient(to bottom, var(--scrim-bg) 34%, transparent 100%);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  mask-image: none;
-  -webkit-mask-image: none;
+  contain: strict;
 }
 
 .nav-bar-scrim {
@@ -1267,27 +1225,17 @@ body:has(.island-stage.is-sheet-hidden) .status-bar-scrim {
   bottom: 0;
   left: 0;
   right: 0;
-  height: calc(96px + env(safe-area-inset-bottom, 0px));
+  height: calc(92px + env(safe-area-inset-bottom, 0px));
   z-index: 38;
   pointer-events: none;
   background: linear-gradient(
     to top,
     var(--bg-primary) 0%,
-    var(--scrim-bg) 42%,
+    var(--bg-primary) 26%,
+    var(--scrim-bg) 62%,
     transparent 100%
   );
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  mask-image: linear-gradient(to top, #000 44%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to top, #000 44%, transparent 100%);
-}
-
-body.gpu-tier-performance .nav-bar-scrim,
-body[data-reduce-transparency="true"] .nav-bar-scrim {
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  mask-image: none;
-  -webkit-mask-image: none;
+  contain: strict;
 }
 
 /* ==================== متریال شیشه مایع عدسی‌دار و کارت‌های فضایی HyperOS 4 × iOS 27 ==================== */
@@ -5018,7 +4966,7 @@ body.theme-light .focus-min-chip.bg-\[\#7fd5d8\] {
   transition: none;
 }
 
-.island-stage:has(.obsidian-shell.is-expanded) .island-metaball-stage,
+.island-stage.is-island-expanded .island-metaball-stage,
 .island-stage.is-sheet-hidden .island-metaball-stage {
   opacity: 0 !important;
   transition: none;
@@ -8214,28 +8162,24 @@ body[data-glass-style="tinted"] {
   --glass-bg: var(--glass-tinted-bg);
   --glass-card-bg: var(--glass-tinted-bg);
   --glass-border: var(--glass-tinted-border);
-  --surface-backdrop-blur: blur(16px) saturate(150%);
+  --surface-backdrop-blur: none;
 }
 
 body[data-glass-style="clear"] {
   --glass-bg: var(--glass-clear-bg);
   --glass-card-bg: var(--glass-clear-bg);
   --glass-border: var(--glass-clear-border);
-  --surface-backdrop-blur: blur(20px) saturate(175%);
+  --surface-backdrop-blur: none;
 }
 
-/* Unified elevated glass shell across all primary outer panels (never nested!) */
+/* Unified elevated glass shell across all primary outer panels (Zero GPU blur readback on static background!) */
 .liquid-surface-fast {
   background: var(--glass-bg);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-elev-shadow);
   border-radius: var(--card-radius);
-}
-
-body:not([data-reduce-transparency="true"]):not(.gpu-tier-performance) .liquid-surface-fast,
-body:not([data-reduce-transparency="true"]):not(.gpu-tier-performance) .task-card {
-  backdrop-filter: var(--surface-backdrop-blur);
-  -webkit-backdrop-filter: var(--surface-backdrop-blur);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 /* Never stack glass on glass (Apple Materials #9 + Hallmark Floor #11) */
@@ -8287,7 +8231,7 @@ body[data-alive-world="porcelain"] #island-stage[data-island-theme="obsidian"] {
   --island-shadow-expanded:
     inset 0 1px 0 rgba(255, 255, 255, 0.14),
     0 24px 52px -12px rgba(0, 0, 0, 0.56);
-  --island-drop-shadow: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.26)) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.20));
+  --island-drop-shadow: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.24));
   --island-text: #F4F5F7;
   --island-subtext: #9CA3AF;
   --island-td-fill-top: #16181c;
@@ -8465,10 +8409,11 @@ body.theme-light #island-stage[data-island-theme="obsidian"] .island-expanded-to
   contain: layout style;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  background: rgba(24, 27, 34, 0.90);
+  background: rgba(24, 27, 34, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(22px) saturate(175%);
-  -webkit-backdrop-filter: blur(22px) saturate(175%);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  filter: none;
   clip-path: inset(0px 216px calc(var(--more-menu-h, 316px) - 40px) 0px round 20px);
   transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10), 0 14px 34px -8px rgba(0, 0, 0, 0.52);
@@ -8480,6 +8425,8 @@ body.theme-light #island-stage[data-island-theme="obsidian"] .island-expanded-to
 .profile-popover-shell[data-menu-open="true"] {
   pointer-events: auto;
   clip-path: inset(0px 0px 0px 0px round 18px);
+  backdrop-filter: var(--lg-lens-blur);
+  -webkit-backdrop-filter: var(--lg-lens-blur);
   transition:
     clip-path calc(0.28s * var(--motion-scale)) var(--ease-out),
     transform calc(0.28s * var(--motion-scale)) var(--ease-out);
@@ -8696,6 +8643,8 @@ body.theme-light .profile-avatar-trigger {
 }
 
 .ambient-chip.is-active,
+body.theme-light .focus-ambient-panel .ambient-chip.is-active,
+body.theme-light #desktop-focus-widget .ambient-chip.is-active,
 #folder-filter-chips-container [data-folder-filter].is-folder-active {
   background: rgba(var(--mint-accent-rgb), 0.15) !important;
   border-color: rgba(var(--mint-accent-rgb), 0.40) !important;
@@ -8705,6 +8654,8 @@ body.theme-light .profile-avatar-trigger {
 }
 
 .ambient-chip.is-active .sf-icon,
+body.theme-light .focus-ambient-panel .ambient-chip.is-active .sf-icon,
+body.theme-light #desktop-focus-widget .ambient-chip.is-active .sf-icon,
 #folder-filter-chips-container [data-folder-filter].is-folder-active .sf-icon {
   color: var(--mint-accent) !important;
 }
@@ -8731,6 +8682,17 @@ body.theme-light .profile-avatar-trigger {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   color: var(--text-main) !important;
+}
+
+body.theme-light #home-bento-hero.tasks-summary-card #bento-rings-tile .text-white,
+body.theme-light #home-bento-hero.tasks-summary-card #bento-streak-tile .text-white,
+body.theme-light #home-bento-hero.tasks-summary-card #bento-rings-tile #progress-percent {
+  color: var(--text-main) !important;
+}
+
+body.theme-light #home-bento-hero.tasks-summary-card #bento-rings-tile .text-\[\#93a3a5\],
+body.theme-light #home-bento-hero.tasks-summary-card #bento-streak-tile .text-\[\#93a3a5\] {
+  color: var(--text-muted) !important;
 }
 
 #home-bento-hero.tasks-summary-card #bento-rings-tile::after,
@@ -9871,20 +9833,20 @@ body.theme-light .accent-dot-btn {
 
 /* --- 11. Floating iOS 27 Liquid Glass Bottom Navigation Dock & FAB --- */
 .tg-nav-pill[data-nav-style="expanding"] {
-  background: rgba(20, 23, 30, 0.80);
-  backdrop-filter: blur(24px) saturate(185%);
-  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  background: rgba(20, 23, 30, 0.84);
+  backdrop-filter: blur(14px) saturate(165%);
+  -webkit-backdrop-filter: blur(14px) saturate(165%);
   border: 1px solid rgba(255, 255, 255, 0.13);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.16),
     inset 0 -1px 0 rgba(0, 0, 0, 0.25),
-    0 16px 36px -10px rgba(0, 0, 0, 0.56);
+    0 14px 32px -10px rgba(0, 0, 0, 0.52);
 }
 
 body.theme-light .tg-nav-pill[data-nav-style="expanding"] {
-  background: rgba(255, 255, 255, 0.80);
-  backdrop-filter: blur(24px) saturate(195%);
-  -webkit-backdrop-filter: blur(24px) saturate(195%);
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(14px) saturate(170%);
+  -webkit-backdrop-filter: blur(14px) saturate(170%);
   border: 1px solid rgba(255, 255, 255, 0.85);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 1),
@@ -9979,6 +9941,11 @@ body.theme-light .tg-fab-add {
   border-radius: 7px !important;
 }
 
+body.theme-light #composer-day-pill-group .composer-day-chip.is-active {
+  color: var(--seg-active-text) !important;
+  font-weight: 600;
+}
+
 #composer-submit-btn.composer-submit-pill:not(:disabled) {
   border-radius: 10px !important;
   background: var(--cta-primary-bg) !important;
@@ -10004,6 +9971,52 @@ body.theme-light .tg-fab-add {
 #command-palette-modal[data-instant="true"] .sheet-animate {
   animation: none !important;
   transition: none !important;
+}
+
+/* --- 12b. 120Hz Render Isolation (content-visibility) & Unified Lite / Battery Saver Mode --- */
+#my-tasks-panel #task-list[data-view-mode="list"] .task-swipe-slot {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 76px;
+}
+
+.notebook-entry-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 84px;
+}
+
+/* Unified Lite Mode ("حالت سبک و ذخیره باتری") — clean single toggle for all phones */
+body[data-lite-mode="true"] {
+  --glass-bg: var(--glass-solid-bg);
+  --glass-card-bg: var(--glass-solid-bg);
+  --surface-backdrop-blur: none;
+  --lg-blur: none;
+  --lg-lens-blur: none;
+  --island-drop-shadow: none;
+}
+
+body[data-lite-mode="true"] .tg-nav-pill,
+body[data-lite-mode="true"] .desktop-glass-rail,
+body[data-lite-mode="true"] .profile-popover-shell,
+body[data-lite-mode="true"] .liquid-glass,
+body[data-lite-mode="true"] .obsidian-shell.is-expanded .island-gpu-core,
+body[data-lite-mode="true"] #app-update-overlay {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body[data-lite-mode="true"] .tg-nav-pill[data-nav-style="expanding"] {
+  background: var(--glass-solid-bg);
+}
+
+body[data-lite-mode="true"] .focus-breathing-aura,
+body[data-lite-mode="true"] .timeline-now-dot,
+body[data-lite-mode="true"] #focus-live-dot.is-running {
+  animation: none !important;
+}
+
+body[data-lite-mode="true"] #glass-style-pill-bar {
+  opacity: 0.48;
+  pointer-events: none;
 }
 
 /* --- 13. Complete Accessibility Media Queries (Apple Design #10 + Hallmark Floor #7) --- */
