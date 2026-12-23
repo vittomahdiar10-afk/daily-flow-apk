@@ -1,7 +1,7 @@
-/* hallmark v2.0.0 | Daily Flow v5.1 — 120Hz Glass Budget & Adaptive Engine (iOS 27 x HyperOS 4) | RTL Persian
- * Critique: Eliminated static-card backdrop-filter overdraw, 11 root :has() selectors, double drop-shadows,
- * and closed-popover GPU blur; added content-visibility: auto, lite-mode tokens, 100% offline TW utilities,
- * and fixed light-mode contrast on summary stats, composer active day pill, and focus ambient chips.
+/* hallmark v2.0.0 | Daily Flow v5.1.2 — Unified Native/Web Safe-Area & 120Hz Glass Budget | RTL Persian
+ * Critique: Unified --safe-top / --safe-bottom tokens using max(var(--native-inset-*), env(safe-area-inset-*))
+ * for zero double-padding across Android WebView Edge-to-Edge, iOS Safari & PWAs; added global touch-action
+ * manipulation on controls, overscroll-behavior-y: contain on inner scrollers, and fullscreen composer bottom safety.
  * Waiver: Offline Tailwind utility preflight retained in lines 10-490 so cdn.tailwindcss.com is fully removed.
  */
 /* ==================== لایه کامل Preflight و Utility آفلاین (تضمین اجرا روی اندروید ۱۰، هواوی و حالت بدون اینترنت) ==================== */
@@ -276,7 +276,7 @@ svg, img {
 .overflow-hidden { overflow: hidden; }
 .overflow-visible { overflow: visible; }
 .overflow-x-auto { overflow-x: auto; }
-.overflow-y-auto { overflow-y: auto; }
+.overflow-y-auto { overflow-y: auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }
 .p-0\.5 { padding: 0.125rem; }
 .p-1 { padding: 0.25rem; }
 .p-1\.5 { padding: 0.375rem; }
@@ -505,6 +505,10 @@ svg, img {
 /* ==================== متغیرهای پویا و منحنی‌های حرکتی سراسری (فقط روی :root تا JS همیشه برنده باشد) ==================== */
 :root {
   --app-viewport-height: 100dvh;
+  --native-inset-top: 0px;
+  --native-inset-bottom: 0px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
   --font-sans: 'Vazirmatn', system-ui, -apple-system, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -554,6 +558,14 @@ svg, img {
   --bento-ring-tasks: var(--mint-accent);
   --bento-ring-habits: #818CF8;
   --bento-ring-focus: #34D399;
+}
+
+/* یکپارچه‌سازی Safe Area بومی اندروید (WindowInsets) با مرورگر و PWA بدون هم‌پوشانی دوگانه */
+@supports (top: max(0px, 1px)) {
+  :root {
+    --safe-top: max(var(--native-inset-top, 0px), env(safe-area-inset-top, 0px));
+    --safe-bottom: max(var(--native-inset-bottom, 0px), env(safe-area-inset-bottom, 0px));
+  }
 }
 
 /* ==================== پالت‌های بالغ و نزدیک‌به‌خنثی HyperOS 4 × iOS (لوکس و خوانا روی IPS و OLED) ==================== */
@@ -976,6 +988,14 @@ body {
 }
 
 button,
+a,
+[role="button"],
+[role="tab"],
+[role="radio"] {
+  touch-action: manipulation;
+}
+
+button,
 [role="button"],
 [role="tab"],
 [role="radio"],
@@ -1039,8 +1059,8 @@ body.theme-light input[type="time"]::-webkit-calendar-picker-indicator {
 
 .app-safe-main {
   min-height: 100dvh;
-  padding-top: calc(4.25rem + env(safe-area-inset-top, 0px));
-  padding-bottom: calc(7.75rem + env(safe-area-inset-bottom, 0px) + var(--keyboard-offset));
+  padding-top: calc(4.25rem + var(--safe-top));
+  padding-bottom: calc(7.75rem + var(--safe-bottom) + var(--keyboard-offset));
   transform-origin: top center;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
@@ -1070,7 +1090,7 @@ body.gpu-tier-performance .app-safe-main.is-stage-settled-back {
 
 @media (min-width: 1024px) {
   .app-safe-main {
-    padding-top: calc(5.35rem + env(safe-area-inset-top, 0px));
+    padding-top: calc(5.35rem + var(--safe-top));
     padding-bottom: 3rem;
   }
 }
@@ -1207,7 +1227,7 @@ body.gpu-tier-performance .alive-orb-accent {
   top: 0;
   left: 0;
   right: 0;
-  height: calc(54px + env(safe-area-inset-top, 0px));
+  height: calc(54px + var(--safe-top));
   z-index: 44;
   pointer-events: none;
   background: linear-gradient(
@@ -1221,7 +1241,7 @@ body.gpu-tier-performance .alive-orb-accent {
 }
 
 body.is-island-hidden .status-bar-scrim {
-  height: calc(18px + env(safe-area-inset-top, 0px));
+  height: calc(18px + var(--safe-top));
   background: linear-gradient(
     to bottom,
     var(--bg-primary) 0%,
@@ -1235,7 +1255,7 @@ body.is-island-hidden .status-bar-scrim {
   bottom: 0;
   left: 0;
   right: 0;
-  height: calc(92px + env(safe-area-inset-bottom, 0px));
+  height: calc(92px + var(--safe-bottom));
   z-index: 38;
   pointer-events: none;
   background: linear-gradient(
@@ -1979,7 +1999,7 @@ body.theme-light #bento-spotlight-start-btn:not(.is-playing) {
 /* تنفس بهتر و دید هم‌زمان حداقل ۲ کارت کار در نمای اولیه موبایل */
 @media (max-width: 639px) {
   .app-safe-main {
-    padding-top: calc(3.8rem + env(safe-area-inset-top, 0px));
+    padding-top: calc(3.8rem + var(--safe-top));
   }
 
   #tab-view-tasks > div {
@@ -3894,8 +3914,8 @@ body.is-zen-mode .nav-bar-scrim {
 }
 
 body.is-zen-mode .app-safe-main {
-  padding-top: calc(1.25rem + env(safe-area-inset-top, 0px)) !important;
-  padding-bottom: calc(1.75rem + env(safe-area-inset-bottom, 0px)) !important;
+  padding-top: calc(1.25rem + var(--safe-top)) !important;
+  padding-bottom: calc(1.75rem + var(--safe-bottom)) !important;
 }
 
 @media (min-width: 1024px) {
@@ -4920,7 +4940,7 @@ body.theme-light .focus-min-chip.bg-\[\#7fd5d8\] {
 /* ==================== داینامیک آیلند دوتایی برداری (Pure Vector Bézier Teardrop / Pop / Slide + Progress Ring + Content Blur) ==================== */
 .island-stage {
   position: fixed;
-  top: calc(6px + env(safe-area-inset-top, 0px));
+  top: calc(6px + var(--safe-top));
   left: 0;
   right: 0;
   width: 100%;
@@ -5893,7 +5913,7 @@ body.gpu-tier-performance .island-layer.is-content-morphing,
 /* ==================== نوار ناوبری کپسولی مشکی پرکنتراست (54px ظریف + کپسول سفید بازشونده 1.75) و دکمه شناور + ==================== */
 .tg-bottom-dock {
   position: fixed;
-  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  bottom: calc(14px + var(--safe-bottom));
   left: 50%;
   transform: translate3d(-50%, 0, 0);
   z-index: 40;
@@ -6960,7 +6980,7 @@ body.theme-light #tg-island-demo-btn {
 /* ==================== پنجره‌های بازشو، شیت‌ها و شیت کرکره‌ای کار جدید (Refractive Liquid Glass) ==================== */
 div[id$="-modal"] {
   height: var(--app-viewport-height);
-  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  padding-bottom: calc(0.75rem + var(--safe-bottom));
   background-color: rgba(0, 0, 0, 0.54) !important;
 }
 
@@ -6969,7 +6989,8 @@ body.theme-light div[id$="-modal"] {
 }
 
 div[id$="-modal"]:not(#task-composer-modal) .sheet-animate {
-  max-height: calc(var(--app-viewport-height) - 1.5rem - env(safe-area-inset-top, 0px));
+  max-height: calc(var(--app-viewport-height) - 1.5rem - var(--safe-top));
+  overscroll-behavior-y: contain;
 }
 
 div[id$="-modal"]:not(#task-composer-modal) > .liquid-glass {
@@ -7218,7 +7239,7 @@ body[data-alive-world="porcelain"] #task-composer-modal {
   }
 
   #composer-scroll-body {
-    padding-bottom: calc(44px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(44px + var(--safe-bottom));
     overscroll-behavior-y: contain;
     -webkit-overflow-scrolling: touch;
     touch-action: pan-y;
@@ -7227,11 +7248,12 @@ body[data-alive-world="porcelain"] #task-composer-modal {
   }
 
   #composer-shutter-sheet.is-fullscreen #composer-scroll-body {
-    transform: translate3d(0, calc(16px + env(safe-area-inset-top, 0px)), 0);
+    transform: translate3d(0, calc(16px + var(--safe-top)), 0);
+    padding-bottom: calc(64px + var(--safe-top) + var(--safe-bottom));
   }
 
   #composer-shutter-sheet.is-fullscreen #composer-unified-header {
-    transform: translate3d(0, calc(16px + env(safe-area-inset-top, 0px)), 0);
+    transform: translate3d(0, calc(16px + var(--safe-top)), 0);
   }
 }
 
@@ -7256,7 +7278,7 @@ body[data-alive-world="porcelain"] #task-composer-modal {
   }
 
   #composer-shutter-sheet {
-    max-height: 88vh;
+    max-height: 88dvh;
     background: var(--composer-sheet-bg);
     border: 1px solid var(--lg-border);
     backdrop-filter: var(--lg-blur);
@@ -7284,7 +7306,7 @@ div[id$="-modal"].is-drag-closing .sheet-animate {
 }
 
 #composer-shutter-sheet.is-fullscreen #composer-unified-header {
-  transform: translate3d(0, calc(16px + env(safe-area-inset-top, 0px)), 0);
+  transform: translate3d(0, calc(16px + var(--safe-top)), 0);
 }
 
 #composer-grabber-zone {
@@ -7540,7 +7562,7 @@ body.theme-light #folders-modal .bg-white\/\[0\.04\] {
 
 @media (min-width: 1024px) {
   .island-stage {
-    top: calc(14px + env(safe-area-inset-top, 0px));
+    top: calc(14px + var(--safe-top));
   }
 
   .tg-bottom-dock {
@@ -7554,7 +7576,7 @@ body.theme-light #folders-modal .bg-white\/\[0\.04\] {
     transform: translate3d(0, -50%, 0);
     z-index: 42;
     width: 68px;
-    max-height: calc(100vh - 44px);
+    max-height: calc(100dvh - 44px);
     border-radius: 34px;
     background: var(--lg-lens-bg-strong);
     border: 1px solid var(--lg-lens-border);
