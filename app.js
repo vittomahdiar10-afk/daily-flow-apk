@@ -1,7 +1,8 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '5.1.3';
+const APP_VERSION = '5.1.4';
+const dirtyDayChannels = new Set(['yesterday', 'today', 'tomorrow']);
 let lastIslandLayoutSig = '';
 let pendingNativeNotifPermResolver = null;
 let pendingNativeNotifPermTimer = null;
@@ -4283,11 +4284,16 @@ function updateFocusClockTickOnly() {
   }
 }
 
-function ensureFocusIntervalLoop() {
+function pauseFocusIntervalLoop() {
   if (state.focusIntervalId) {
     clearInterval(state.focusIntervalId);
     state.focusIntervalId = null;
   }
+}
+
+function ensureFocusIntervalLoop() {
+  pauseFocusIntervalLoop();
+  if (document.hidden) return;
   state.focusIntervalId = setInterval(() => {
     syncFocusTimerTick(false);
   }, 250);
@@ -4720,6 +4726,7 @@ function initDaySwipePager() {
     neighborKey = nextKey;
     neighborChannel = nextKey ? document.getElementById(`day-channel-${nextKey}`) : null;
     if (neighborChannel) {
+      ensureDayChannelRendered(nextKey);
       neighborChannel.classList.remove('is-channel-hidden', 'is-pager-settling');
       neighborChannel.classList.add('is-pager-neighbor', 'is-pager-dragging');
     }
@@ -4829,6 +4836,8 @@ function initDaySwipePager() {
       neighborChannel = null;
       currentIdx = Math.max(0, dayOrder.indexOf(state.selectedDayView));
       activeChannel = document.getElementById(`day-channel-${dayOrder[currentIdx]}`);
+      if (currentIdx > 0) ensureDayChannelRendered(dayOrder[currentIdx - 1]);
+      if (currentIdx < dayOrder.length - 1) ensureDayChannelRendered(dayOrder[currentIdx + 1]);
     },
     { passive: true }
   );
@@ -5468,15 +5477,89 @@ function setTasksFilterDrawerOpen(isOpen) {
   }
 }
 
+function renderSingleDayChannel(viewKey, useCascade = false) {
+  const channelEl = document.getElementById(`day-channel-${viewKey}`);
+  if (!channelEl) return 0;
+
+  const q = state.searchQuery.trim().toLowerCase();
+  let list = getTasksForDayView(viewKey);
+
+  if (state.filter === 'active') list = list.filter((t) => !t.completed);
+  else if (state.filter === 'completed') list = list.filter((t) => t.completed);
+  else if (state.filter === 'urgent') list = list.filter((t) => t.urgent);
+  else if (state.filter === 'habit') list = list.filter((t) => t.isHabit);
+
+  if (state.folderFilter !== 'all') {
+    list = list.filter((t) => t.category === state.folderFilter);
+  }
+
+  if (q) {
+    list = list.filter((t) => {
+      const subMatch = Array.isArray(t.subtasks) && t.subtasks.some((s) => (s.title || '').toLowerCase().includes(q));
+      return (
+        (t.title || '').toLowerCase().includes(q) ||
+        (t.description || '').toLowerCase().includes(q) ||
+        (t.category || '').toLowerCase().includes(q) ||
+        subMatch
+      );
+    });
+  }
+
+  if (state.autoSortCompleted) {
+    list = [...list].sort((a, b) => Number(a.completed) - Number(b.completed));
+  }
+
+  if (list.length === 0) {
+    const dayLabel = getDayViewMeta(viewKey).label;
+    channelEl.innerHTML = `
+      <div class="tasks-empty-state p-6 text-center flex flex-col items-center gap-2.5">
+        <span class="ui-badge-icon w-10 h-10 rounded-xl bg-[#7fd5d8]/15 text-[#7fd5d8] inline-flex items-center justify-center">${renderSfIconHtml('leaf', 'w-5 h-5')}</span>
+        <p class="text-xs font-semibold text-white">کاری برای «${dayLabel}» یافت نشد</p>
+        <p class="text-[11px] text-[#93a3a5]">با دکمه + پایین صفحه یک کار جدید برای ${dayLabel} اضافه کن.</p>
+        <button
+          type="button"
+          data-action="empty-add-task"
+          data-day-view="${viewKey}"
+          class="spring-btn mt-1 px-4 py-2 rounded-xl bg-[#7fd5d8] text-[#0b1617] text-xs font-semibold cursor-pointer"
+        >
+          + افزودن کار برای ${dayLabel}
+        </button>
+      </div>
+    `;
+  } else {
+    const useCssCascade = useCascade && !hasFlowMotion();
+    if (state.taskViewMode === 'timeline') {
+      lastTimelineNowMinuteKey = getCurrentClockMeta().key;
+      channelEl.innerHTML = buildTimelineViewHtml(list, viewKey, useCssCascade);
+    } else {
+      channelEl.innerHTML = list
+        .map((task, idx) => buildTaskCardHtml(task, viewKey, useCssCascade ? idx : -1))
+        .join('');
+    }
+  }
+
+  dirtyDayChannels.delete(viewKey);
+  return list.length;
+}
+
+function ensureDayChannelRendered(viewKey) {
+  if (!viewKey) return;
+  if (dirtyDayChannels.has(viewKey)) {
+    renderSingleDayChannel(viewKey, false);
+  }
+}
+
 function renderTasks(options = {}) {
   const useCascade = Boolean(options.cascade);
   const useFlip = Boolean(options.flip);
+  const renderAll = Boolean(options.allChannels);
   const q = state.searchQuery.trim().toLowerCase();
+  const activeKey = state.selectedDayView || 'today';
   let activeViewVisibleCount = 0;
 
   const firstRects = new Map();
   if (useFlip && state.activeGpuTier !== 'performance') {
-    const activeChannel = document.getElementById(`day-channel-${state.selectedDayView}`);
+    const activeChannel = document.getElementById(`day-channel-${activeKey}`);
     if (activeChannel) {
       activeChannel.querySelectorAll('.task-swipe-slot[data-slot-task-id]').forEach((slot) => {
         firstRects.set(slot.dataset.slotTaskId, slot.getBoundingClientRect().top);
@@ -5485,67 +5568,12 @@ function renderTasks(options = {}) {
   }
 
   ['yesterday', 'today', 'tomorrow'].forEach((viewKey) => {
-    const channelEl = document.getElementById(`day-channel-${viewKey}`);
-    if (!channelEl) return;
-
-    let list = getTasksForDayView(viewKey);
-
-    if (state.filter === 'active') list = list.filter((t) => !t.completed);
-    else if (state.filter === 'completed') list = list.filter((t) => t.completed);
-    else if (state.filter === 'urgent') list = list.filter((t) => t.urgent);
-    else if (state.filter === 'habit') list = list.filter((t) => t.isHabit);
-
-    if (state.folderFilter !== 'all') {
-      list = list.filter((t) => t.category === state.folderFilter);
-    }
-
-    if (q) {
-      list = list.filter((t) => {
-        const subMatch = Array.isArray(t.subtasks) && t.subtasks.some((s) => (s.title || '').toLowerCase().includes(q));
-        return (
-          (t.title || '').toLowerCase().includes(q) ||
-          (t.description || '').toLowerCase().includes(q) ||
-          (t.category || '').toLowerCase().includes(q) ||
-          subMatch
-        );
-      });
-    }
-
-    if (state.autoSortCompleted) {
-      list = [...list].sort((a, b) => Number(a.completed) - Number(b.completed));
-    }
-
-    if (viewKey === state.selectedDayView) {
-      activeViewVisibleCount = list.length;
-    }
-
-    if (list.length === 0) {
-      const dayLabel = getDayViewMeta(viewKey).label;
-      channelEl.innerHTML = `
-        <div class="tasks-empty-state p-6 text-center flex flex-col items-center gap-2.5">
-          <span class="ui-badge-icon w-10 h-10 rounded-xl bg-[#7fd5d8]/15 text-[#7fd5d8] inline-flex items-center justify-center">${renderSfIconHtml('leaf', 'w-5 h-5')}</span>
-          <p class="text-xs font-semibold text-white">کاری برای «${dayLabel}» یافت نشد</p>
-          <p class="text-[11px] text-[#93a3a5]">با دکمه + پایین صفحه یک کار جدید برای ${dayLabel} اضافه کن.</p>
-          <button
-            type="button"
-            data-action="empty-add-task"
-            data-day-view="${viewKey}"
-            class="spring-btn mt-1 px-4 py-2 rounded-xl bg-[#7fd5d8] text-[#0b1617] text-xs font-semibold cursor-pointer"
-          >
-            + افزودن کار برای ${dayLabel}
-          </button>
-        </div>
-      `;
+    if (viewKey === activeKey) {
+      activeViewVisibleCount = renderSingleDayChannel(viewKey, useCascade);
+    } else if (renderAll) {
+      renderSingleDayChannel(viewKey, false);
     } else {
-      const useCssCascade = useCascade && !hasFlowMotion();
-      if (state.taskViewMode === 'timeline') {
-        lastTimelineNowMinuteKey = getCurrentClockMeta().key;
-        channelEl.innerHTML = buildTimelineViewHtml(list, viewKey, useCssCascade);
-      } else {
-        channelEl.innerHTML = list
-          .map((task, idx) => buildTaskCardHtml(task, viewKey, useCssCascade ? idx : -1))
-          .join('');
-      }
+      dirtyDayChannels.add(viewKey);
     }
   });
 
@@ -7967,6 +7995,9 @@ function setupLiquidBarScrubbing({ barEl, indicatorId, blobId, items, getCurrent
   let suppressBarClick = false;
   let scrubRafPending = false;
   let pendingTranslatePct = 0;
+  let cachedBarLeft = 0;
+  let cachedBarRight = 0;
+  let cachedUsableWidth = 1;
   const isLtr = direction === 'ltr';
 
   const indicatorEl = () => document.getElementById(indicatorId);
@@ -7998,6 +8029,10 @@ function setupLiquidBarScrubbing({ barEl, indicatorId, blobId, items, getCurrent
     (e) => {
       if (e.touches.length !== 1) return;
       const t = e.touches[0];
+      const rect = barEl.getBoundingClientRect();
+      cachedBarLeft = rect.left;
+      cachedBarRight = rect.right;
+      cachedUsableWidth = Math.max(1, rect.width - edgeInset * 2);
       startX = t.clientX;
       startY = t.clientY;
       isScrubbing = false;
@@ -8028,9 +8063,8 @@ function setupLiquidBarScrubbing({ barEl, indicatorId, blobId, items, getCurrent
 
       if (e.cancelable) e.preventDefault();
 
-      const rect = barEl.getBoundingClientRect();
-      const usableWidth = Math.max(1, rect.width - edgeInset * 2);
-      const relOffset = isLtr ? t.clientX - rect.left - edgeInset : rect.right - edgeInset - t.clientX;
+      const usableWidth = cachedUsableWidth;
+      const relOffset = isLtr ? t.clientX - cachedBarLeft - edgeInset : cachedBarRight - edgeInset - t.clientX;
       const rawSlotPos = (relOffset / usableWidth) * items.length - 0.5;
 
       const minSlot = 0;
@@ -8099,6 +8133,7 @@ function setupDynamicPillScrubbing({ barEl, indicatorId, blobId, btnSelector, da
   let scrubRafPending = false;
   let pendingX = 0;
   let pendingW = 0;
+  let cachedButtons = [];
 
   const indicatorEl = () => document.getElementById(indicatorId);
   const blobEl = () => document.getElementById(blobId);
@@ -8133,6 +8168,15 @@ function setupDynamicPillScrubbing({ barEl, indicatorId, blobId, btnSelector, da
         startX = 0;
         return;
       }
+      cachedButtons = Array.from(barEl.querySelectorAll(btnSelector)).map((btn) => {
+        const rect = btn.getBoundingClientRect();
+        return {
+          val: btn.dataset[dataAttr],
+          center: rect.left + rect.width / 2,
+          offsetLeft: btn.offsetLeft,
+          offsetWidth: btn.offsetWidth,
+        };
+      });
       startX = e.touches[0].clientX;
       startY = e.touches[0].clientY;
       isScrubbing = false;
@@ -8144,11 +8188,7 @@ function setupDynamicPillScrubbing({ barEl, indicatorId, blobId, btnSelector, da
   barEl.addEventListener(
     'touchmove',
     (e) => {
-      if (!startX || e.touches.length !== 1) return;
-      if (barEl.scrollWidth > barEl.clientWidth + 2) {
-        startX = 0;
-        return;
-      }
+      if (!startX || e.touches.length !== 1 || cachedButtons.length === 0) return;
       const t = e.touches[0];
       const dx = t.clientX - startX;
       const dy = t.clientY - startY;
@@ -8167,37 +8207,34 @@ function setupDynamicPillScrubbing({ barEl, indicatorId, blobId, btnSelector, da
 
       if (e.cancelable) e.preventDefault();
 
-      const buttons = Array.from(barEl.querySelectorAll(btnSelector));
-      if (buttons.length === 0) return;
-
-      let matchedBtn = null;
+      let matchedItem = null;
+      let matchedIdx = -1;
       let minDist = Infinity;
-      buttons.forEach((btn) => {
-        const rect = btn.getBoundingClientRect();
-        const center = rect.left + rect.width / 2;
-        const dist = Math.abs(t.clientX - center);
+      for (let i = 0; i < cachedButtons.length; i++) {
+        const item = cachedButtons[i];
+        const dist = Math.abs(t.clientX - item.center);
         if (dist < minDist) {
           minDist = dist;
-          matchedBtn = btn;
+          matchedItem = item;
+          matchedIdx = i;
         }
-      });
+      }
 
-      if (!matchedBtn) return;
+      if (!matchedItem) return;
 
-      pendingX = matchedBtn.offsetLeft;
-      pendingW = matchedBtn.offsetWidth;
+      pendingX = matchedItem.offsetLeft;
+      pendingW = matchedItem.offsetWidth;
       if (!scrubRafPending) {
         scrubRafPending = true;
         requestAnimationFrame(applyFrame);
       }
 
-      const nextVal = matchedBtn.dataset[dataAttr];
+      const nextVal = matchedItem.val;
       if (nextVal && nextVal !== lastVal) {
-        const oldIdx = buttons.findIndex((b) => b.dataset[dataAttr] === lastVal);
-        const newIdx = buttons.indexOf(matchedBtn);
+        const oldIdx = cachedButtons.findIndex((b) => b.val === lastVal);
         lastVal = nextVal;
         onSelectValue(nextVal, true);
-        playTactileSound('scrub-tick', newIdx - oldIdx);
+        playTactileSound('scrub-tick', matchedIdx - oldIdx);
         triggerHaptic(6);
       }
     },
@@ -9745,6 +9782,10 @@ function openSyncModal(sourceEl = null) {
         ambientVolume: state.ambientVolume,
         dailyHistory: state.dailyHistory,
         clearedCompletedHistory: state.clearedCompletedHistory,
+        selectedCategory: state.selectedCategory,
+        autoSortCompleted: state.autoSortCompleted,
+        privacyBlur: state.privacyBlur,
+        soundEnabled: state.soundEnabled,
         dailyGoal: state.dailyGoal,
         dailyReminderEnabled: state.dailyReminderEnabled,
         dailyReminderTime: state.dailyReminderTime,
@@ -9878,10 +9919,16 @@ function renderTaskEditModalControls() {
     editClearReminderBtn.classList.toggle('inline-flex', Boolean(state.draftEditReminderTime));
   }
   if (editRemSub) {
+    const origRem = normalizeReminderTime(task.reminderTime);
+    const origDay = getDayViewFromKey(task.scheduledDate || getTodayKey());
+    const keepingExistingTodayRem =
+      !task.isHabit && !state.draftEditHabit && origDay === 'today' && state.draftEditDay === 'today' && state.draftEditReminderTime === origRem;
     if (!state.draftEditReminderTime) {
       editRemSub.textContent = 'ارسال نوتیفیکیشن سر ساعت انتخاب‌شده';
     } else if (!state.draftEditHabit && state.draftEditDay === 'today' && hasTodayTimePassed(state.draftEditReminderTime)) {
-      editRemSub.textContent = `ساعت ${toPersianDigits(state.draftEditReminderTime)} امروز گذشته — برای فردا تنظیم می‌شود`;
+      editRemSub.textContent = keepingExistingTodayRem
+        ? `ساعت ${toPersianDigits(state.draftEditReminderTime)} امروز گذشته (کار در امروز باقی می‌ماند)`
+        : `ساعت ${toPersianDigits(state.draftEditReminderTime)} امروز گذشته — برای فردا تنظیم می‌شود`;
     } else {
       editRemSub.textContent = `یادآور روی ساعت ${toPersianDigits(state.draftEditReminderTime)} تنظیم شد`;
     }
@@ -10033,10 +10080,23 @@ function renderCustomFoldersManageList() {
       state.customFolders = state.customFolders.filter((f) => f.name !== folderName);
       if (state.folderFilter === folderName) state.folderFilter = 'all';
       if (state.selectedCategory === folderName) state.selectedCategory = 'شخصی';
+      if (state.composerCategory === folderName) {
+        state.composerCategory = 'شخصی';
+        composerFormDirty = true;
+      }
+      state.tasks.forEach((t) => {
+        if (t.category === folderName) {
+          t.category = 'شخصی';
+          scheduleTaskReminderNotification(t);
+        }
+      });
       saveState();
       renderFolderFilterChips();
       renderCustomFoldersManageList();
-      if (state.activeTab === 'settings') renderSecondaryTabViews();
+      renderTasks();
+      updateHeaderAndProgress();
+      updateFocusUI();
+      if (state.activeTab === 'stats' || state.activeTab === 'settings') renderSecondaryTabViews();
       playTactileSound('delete');
     });
   });
@@ -10114,7 +10174,7 @@ function renderComposerSubtasks() {
           data-composer-sub-idx="${idx}"
           value="${escapeHtml(val)}"
           placeholder="زیرکار ${toPersianDigits(idx + 1)}"
-          class="flex-1 bg-transparent py-1 text-xs text-white placeholder-[#7d8e90] outline-none"
+          class="flex-1 min-w-0 bg-transparent py-1 text-xs text-white placeholder-[#7d8e90] outline-none"
         />
         <button
           type="button"
@@ -10693,48 +10753,84 @@ window.__applyNativeInsets = applyNativeInsetsToDom;
 
 function setupFullScreenViewportSync() {
   const root = document.documentElement;
-  const syncViewport = () => {
+  let lastVpWidth = -1;
+  let lastVpHeight = -1;
+  let lastVpKeyboard = -1;
+  let vpSyncRafPending = false;
+
+  const syncViewportNow = (force = false) => {
+    const width = window.innerWidth;
     const { height, keyboardHeight } = getEffectiveAppViewportMetrics();
-    root.style.setProperty('--app-viewport-height', `${height}px`);
-    root.style.setProperty('--keyboard-offset', `${keyboardHeight}px`);
+    const widthChanged = width !== lastVpWidth;
+    const heightChanged = height !== lastVpHeight;
+    const keyboardChanged = keyboardHeight !== lastVpKeyboard;
+
+    if (!force && !widthChanged && !heightChanged && !keyboardChanged) {
+      return;
+    }
+
+    const isFirstSync = lastVpWidth === -1;
+    lastVpWidth = width;
+    lastVpHeight = height;
+    lastVpKeyboard = keyboardHeight;
+
+    if (isFirstSync || heightChanged) {
+      root.style.setProperty('--app-viewport-height', `${height}px`);
+    }
+    if (isFirstSync || keyboardChanged) {
+      root.style.setProperty('--keyboard-offset', `${keyboardHeight}px`);
+    }
 
     // باگ ۲۰: پاک‌سازی استایل‌های موبایل شیت هنگام تغییر سایز به دسکتاپ و بازمحاسبه ارتفاع نیمه‌باز در موبایل
-    if (window.innerWidth >= 640) {
-      syncDynamicIslandHiddenState(false);
+    if (width >= 640) {
+      if (isFirstSync || widthChanged) {
+        syncDynamicIslandHiddenState(false);
+      }
       if (
         composerShutterController &&
         !document.getElementById('task-composer-modal')?.classList.contains('hidden')
       ) {
         composerShutterController.handleDesktopResize();
       }
-    } else if (composerShutterController) {
+    } else if (composerShutterController && (heightChanged || keyboardChanged || widthChanged)) {
       composerShutterController.recalculateHalfHeight();
     }
 
-    syncDynamicIslandExpandedHeight();
-    syncBottomNavIndicator({ instant: true });
-    syncDynamicPillIndicator({
-      barId: 'task-filter-pill-bar',
-      indicatorId: 'task-filter-indicator',
-      blobId: 'task-filter-indicator-blob',
-      btnSelector: '.filter-chip',
-      activeValue: state.filter,
-      dataAttr: 'filter',
-      animateStretch: false,
-      fromScrub: true,
-    });
-    if (!document.getElementById('notebook-modal')?.classList.contains('hidden')) {
+    if (isFirstSync || widthChanged) {
+      syncDynamicIslandExpandedHeight();
+      syncBottomNavIndicator({ instant: true });
       syncDynamicPillIndicator({
-        barId: 'notebook-filter-pill-bar',
-        indicatorId: 'notebook-filter-indicator',
-        blobId: 'notebook-filter-indicator-blob',
-        btnSelector: '.notebook-filter-chip',
-        activeValue: state.notebookFilter,
-        dataAttr: 'noteFilter',
+        barId: 'task-filter-pill-bar',
+        indicatorId: 'task-filter-indicator',
+        blobId: 'task-filter-indicator-blob',
+        btnSelector: '.filter-chip',
+        activeValue: state.filter,
+        dataAttr: 'filter',
         animateStretch: false,
         fromScrub: true,
       });
+      if (!document.getElementById('notebook-modal')?.classList.contains('hidden')) {
+        syncDynamicPillIndicator({
+          barId: 'notebook-filter-pill-bar',
+          indicatorId: 'notebook-filter-indicator',
+          blobId: 'notebook-filter-indicator-blob',
+          btnSelector: '.notebook-filter-chip',
+          activeValue: state.notebookFilter,
+          dataAttr: 'noteFilter',
+          animateStretch: false,
+          fromScrub: true,
+        });
+      }
     }
+  };
+
+  const syncViewport = () => {
+    if (vpSyncRafPending) return;
+    vpSyncRafPending = true;
+    requestAnimationFrame(() => {
+      vpSyncRafPending = false;
+      syncViewportNow(false);
+    });
   };
 
   syncViewportCallback = syncViewport;
@@ -10742,9 +10838,9 @@ function setupFullScreenViewportSync() {
     const initIns = window.__dfInitialNativeInsets;
     applyNativeInsetsToDom(initIns.top, initIns.bottom, initIns.ime);
   }
-  syncViewport();
+  syncViewportNow(true);
   window.addEventListener('resize', syncViewport, { passive: true });
-  window.addEventListener('orientationchange', () => setTimeout(syncViewport, 120), { passive: true });
+  window.addEventListener('orientationchange', () => setTimeout(() => syncViewportNow(true), 120), { passive: true });
 
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', syncViewport, { passive: true });
@@ -11058,7 +11154,7 @@ function registerOfflineServiceWorker() {
     }
   });
 
-  window.addEventListener('load', () => {
+  const runSwRegistration = () => {
     navigator.serviceWorker
       .register('./sw.js', { scope: './', updateViaCache: 'none' })
       .then((reg) => {
@@ -11091,7 +11187,13 @@ function registerOfflineServiceWorker() {
         }, 25 * 60 * 1000);
       })
       .catch(() => {});
-  });
+  };
+
+  if (document.readyState === 'complete') {
+    runSwRegistration();
+  } else {
+    window.addEventListener('load', runSwRegistration, { once: true });
+  }
 }
 
 function finishPostReloadUpdateCurtain() {
@@ -11200,10 +11302,15 @@ function initApp() {
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(resyncLayoutMetrics).catch(() => {});
   }
-  window.addEventListener('load', () => {
+  const runLoadResync = () => {
     resyncLayoutMetrics();
     setTimeout(resyncLayoutMetrics, 220);
-  });
+  };
+  if (document.readyState === 'complete') {
+    runLoadResync();
+  } else {
+    window.addEventListener('load', runLoadResync, { once: true });
+  }
 
   setupFullScreenViewportSync();
   setupAndroidBackButtonHandler();
@@ -11315,6 +11422,9 @@ function initApp() {
     syncTimelineLiveNowIfNeeded();
     if (state.focusRunning) {
       syncFocusTimerTick(true);
+      if (state.focusRunning) {
+        ensureFocusIntervalLoop();
+      }
     }
     if (state.ambientMode && state.ambientMode !== 'off') {
       if (audioCtx && audioCtx.state === 'suspended') {
@@ -11326,11 +11436,16 @@ function initApp() {
     updateNotificationSettingsUI();
   };
   setInterval(() => {
+    if (document.hidden) return;
     checkAndHandleMidnightRollover();
     syncTimelineLiveNowIfNeeded();
   }, 30000);
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) wakeUpAtomicTimer();
+    if (document.hidden) {
+      pauseFocusIntervalLoop();
+    } else {
+      wakeUpAtomicTimer();
+    }
   });
   window.addEventListener('pageshow', wakeUpAtomicTimer, { passive: true });
   window.addEventListener('focus', wakeUpAtomicTimer, { passive: true });
@@ -11506,6 +11621,9 @@ function initApp() {
     let pendingIslandTransform = '';
     let pendingIdleParallaxX = 0;
     let pendingSpecularPct = 50;
+    let lastAppliedSpecularPct = 50;
+    let cachedIslandShellLeft = 0;
+    let cachedIslandShellWidth = 0;
 
     ['touchstart', 'touchmove', 'touchend', 'touchcancel', 'pointerdown', 'click'].forEach((evtName) => {
       islandEl.addEventListener(
@@ -11538,7 +11656,10 @@ function initApp() {
       islandPullRafPending = false;
       if (!islandPullActive) return;
       islandEl.style.transform = pendingIslandTransform;
-      islandEl.style.setProperty('--island-specular-x', `${pendingSpecularPct.toFixed(1)}%`);
+      if (state.islandMode === 'expanded' && Math.abs(pendingSpecularPct - lastAppliedSpecularPct) >= 2) {
+        lastAppliedSpecularPct = pendingSpecularPct;
+        islandEl.style.setProperty('--island-specular-x', `${Math.round(pendingSpecularPct)}%`);
+      }
       if (islandIdleLayerEl && islandGestureAxis === 'horizontal') {
         islandIdleLayerEl.style.transform = `translate3d(calc(-50% + ${pendingIdleParallaxX.toFixed(2)}px), 0, 0)`;
       }
@@ -11598,6 +11719,9 @@ function initApp() {
           islandPressReleaseTimer = null;
         }
         const t = e.touches[0];
+        const initRect = islandEl.getBoundingClientRect();
+        cachedIslandShellLeft = initRect.left;
+        cachedIslandShellWidth = initRect.width;
         islandTouchStartX = t.clientX;
         islandTouchStartY = t.clientY;
         islandGestureAxis = null;
@@ -11646,9 +11770,8 @@ function initApp() {
         islandPullDx = dx;
         islandPullDy = dy;
 
-        const shellRect = islandEl.getBoundingClientRect();
-        if (shellRect.width > 0) {
-          pendingSpecularPct = Math.max(12, Math.min(88, ((t.clientX - shellRect.left) / shellRect.width) * 100));
+        if (state.islandMode === 'expanded' && cachedIslandShellWidth > 0) {
+          pendingSpecularPct = Math.max(12, Math.min(88, ((t.clientX - cachedIslandShellLeft) / cachedIslandShellWidth) * 100));
         }
 
         let stretchX = 1;
@@ -11745,7 +11868,10 @@ function initApp() {
       islandGestureAxis = null;
       islandEl.classList.remove('is-island-pulling', 'is-island-rim-glow');
       islandEl.style.transform = '';
-      islandEl.style.setProperty('--island-specular-x', '50%');
+      if (lastAppliedSpecularPct !== 50) {
+        lastAppliedSpecularPct = 50;
+        islandEl.style.setProperty('--island-specular-x', '50%');
+      }
 
       if (islandIdleLayerEl) {
         islandIdleLayerEl.style.transition = '';
@@ -12083,24 +12209,44 @@ function initApp() {
     playTactileSound('pop');
   });
 
+  let taskSearchDebounceTimer = null;
   searchInput?.addEventListener('input', () => {
     state.searchQuery = searchInput.value;
     const hasText = state.searchQuery.trim().length > 0;
     clearSearchBtn?.classList.toggle('hidden', !hasText);
     clearSearchBtn?.classList.toggle('flex', hasText);
     searchToggleBtn?.classList.toggle('is-active', true);
-    renderTasks();
+    if (taskSearchDebounceTimer) {
+      clearTimeout(taskSearchDebounceTimer);
+      taskSearchDebounceTimer = null;
+    }
+    if (!hasText) {
+      renderTasks();
+    } else {
+      taskSearchDebounceTimer = setTimeout(() => {
+        taskSearchDebounceTimer = null;
+        renderTasks();
+      }, 110);
+    }
   });
 
   searchInput?.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       e.stopPropagation();
+      if (taskSearchDebounceTimer) {
+        clearTimeout(taskSearchDebounceTimer);
+        taskSearchDebounceTimer = null;
+      }
       setTasksSearchOpen(false, { clearOnClose: true });
       searchInput.blur();
     }
   });
 
   clearSearchBtn?.addEventListener('click', () => {
+    if (taskSearchDebounceTimer) {
+      clearTimeout(taskSearchDebounceTimer);
+      taskSearchDebounceTimer = null;
+    }
     if (searchInput) searchInput.value = '';
     state.searchQuery = '';
     clearSearchBtn.classList.add('hidden');
@@ -12188,30 +12334,60 @@ function initApp() {
     });
   });
 
-  document.getElementById('inspector-title-input')?.addEventListener('input', (e) => {
+  let inspectorTextCommitTimer = null;
+  let pendingInspectorFocusSync = false;
+  const flushInspectorTextCommit = () => {
+    if (inspectorTextCommitTimer) {
+      clearTimeout(inspectorTextCommitTimer);
+      inspectorTextCommitTimer = null;
+    }
+    const task = state.tasks.find((t) => t.id === state.inspectedTaskId);
+    if (!task) {
+      pendingInspectorFocusSync = false;
+      return;
+    }
+    scheduleTaskReminderNotification(task);
+    if (pendingInspectorFocusSync && state.focusRunning && state.focusedTaskId === task.id) {
+      scheduleFocusEndNotification();
+    }
+    saveState();
+    renderTasks();
+    if (pendingInspectorFocusSync) {
+      updateFocusUI();
+    } else {
+      updateHeaderAndProgress();
+    }
+    pendingInspectorFocusSync = false;
+  };
+  const scheduleInspectorTextCommit = (syncFocus) => {
+    if (syncFocus) pendingInspectorFocusSync = true;
+    if (inspectorTextCommitTimer) clearTimeout(inspectorTextCommitTimer);
+    inspectorTextCommitTimer = setTimeout(flushInspectorTextCommit, 180);
+  };
+
+  const inspectorTitleInputEl = document.getElementById('inspector-title-input');
+  inspectorTitleInputEl?.addEventListener('input', (e) => {
     const task = state.tasks.find((t) => t.id === state.inspectedTaskId);
     const val = e.target.value.trim();
     if (task && val) {
       task.title = val;
-      scheduleTaskReminderNotification(task);
-      if (state.focusRunning && state.focusedTaskId === task.id) {
-        scheduleFocusEndNotification();
-      }
-      saveState();
-      renderTasks();
-      updateFocusUI();
+      scheduleInspectorTextCommit(true);
     }
   });
+  inspectorTitleInputEl?.addEventListener('blur', () => {
+    if (inspectorTextCommitTimer) flushInspectorTextCommit();
+  });
 
-  document.getElementById('inspector-desc-input')?.addEventListener('input', (e) => {
+  const inspectorDescInputEl = document.getElementById('inspector-desc-input');
+  inspectorDescInputEl?.addEventListener('input', (e) => {
     const task = state.tasks.find((t) => t.id === state.inspectedTaskId);
     if (task) {
       task.description = e.target.value.trim();
-      scheduleTaskReminderNotification(task);
-      saveState();
-      renderTasks();
-      updateHeaderAndProgress();
+      scheduleInspectorTextCommit(false);
     }
+  });
+  inspectorDescInputEl?.addEventListener('blur', () => {
+    if (inspectorTextCommitTimer) flushInspectorTextCommit();
   });
 
   document.getElementById('inspector-urgent-btn')?.addEventListener('click', () => {
@@ -12338,6 +12514,7 @@ function initApp() {
     openNoteEditorModal(null, nbModalNewBtn);
   });
 
+  let nbSearchDebounceTimer = null;
   const nbSearchInput = document.getElementById('notebook-search-input');
   const clearNbSearchBtn = document.getElementById('clear-notebook-search-btn');
   nbSearchInput?.addEventListener('input', () => {
@@ -12345,10 +12522,25 @@ function initApp() {
     const hasText = state.notebookSearchQuery.trim().length > 0;
     clearNbSearchBtn?.classList.toggle('hidden', !hasText);
     clearNbSearchBtn?.classList.toggle('flex', hasText);
-    renderNotebookModalList();
+    if (nbSearchDebounceTimer) {
+      clearTimeout(nbSearchDebounceTimer);
+      nbSearchDebounceTimer = null;
+    }
+    if (!hasText) {
+      renderNotebookModalList();
+    } else {
+      nbSearchDebounceTimer = setTimeout(() => {
+        nbSearchDebounceTimer = null;
+        renderNotebookModalList();
+      }, 110);
+    }
   });
 
   clearNbSearchBtn?.addEventListener('click', () => {
+    if (nbSearchDebounceTimer) {
+      clearTimeout(nbSearchDebounceTimer);
+      nbSearchDebounceTimer = null;
+    }
     if (nbSearchInput) nbSearchInput.value = '';
     state.notebookSearchQuery = '';
     clearNbSearchBtn.classList.add('hidden');
@@ -12719,9 +12911,15 @@ function initApp() {
     setReduceTransparency(!state.reduceTransparency, { animate: true });
   });
 
-  document.getElementById('card-radius-slider')?.addEventListener('input', (e) => {
-    state.cardRadius = Math.max(12, Math.min(24, Number(e.target.value) || 16));
-    applyThemePreferences();
+  const cardRadiusSliderEl = document.getElementById('card-radius-slider');
+  cardRadiusSliderEl?.addEventListener('input', (e) => {
+    const nextRadius = Math.max(12, Math.min(24, Number(e.target.value) || 16));
+    state.cardRadius = nextRadius;
+    document.documentElement.style.setProperty('--card-radius', `${nextRadius}px`);
+    const radiusVal = document.getElementById('card-radius-val');
+    if (radiusVal) radiusVal.textContent = `${toPersianDigits(nextRadius)} پیکسل`;
+  });
+  cardRadiusSliderEl?.addEventListener('change', () => {
     saveState();
   });
 
@@ -13214,6 +13412,10 @@ function initApp() {
     e.preventDefault();
     const task = state.tasks.find((t) => t.id === state.editingTaskId);
     if (!task) return;
+    const wasHabit = Boolean(task.isHabit);
+    const origReminderTime = normalizeReminderTime(task.reminderTime);
+    const origDayView = getDayViewFromKey(task.scheduledDate || getTodayKey());
+
     const newTitle = document.getElementById('edit-task-title-input')?.value.trim();
     const newDesc = document.getElementById('edit-task-desc-input')?.value.trim();
     const remFromDom = normalizeReminderTime(document.getElementById('edit-task-reminder-time-input')?.value);
@@ -13232,9 +13434,11 @@ function initApp() {
       nextView = state.selectedDayView;
       syncHabitDaySnapshot(task, getTodayKey());
     } else {
+      const keepingExistingTodayReminder =
+        !wasHabit && origDayView === 'today' && nextView === 'today' && finalRem === origReminderTime;
       if (finalRem && nextView === 'yesterday') {
         finalRem = '';
-      } else if (finalRem && nextView === 'today' && hasTodayTimePassed(finalRem)) {
+      } else if (finalRem && nextView === 'today' && hasTodayTimePassed(finalRem) && !keepingExistingTodayReminder) {
         nextView = 'tomorrow';
         shiftedToTomorrow = true;
       }
