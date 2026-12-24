@@ -8198,20 +8198,69 @@ function handleSmartTabReTap(tabName) {
   }
 }
 
-/* ==================== موتور تعویض تب بدون مکث و فریم‌صفر (Phase 1-1: Zero-Reflow rAF-Synchronized Cross-Glide) ==================== */
+/* ==================== موتور تعویض تب سینمایی iOS 27 (Phase 2-1A: Critically-Damped Spring + Live-Value Interruption + Z-Depth) ==================== */
 const TabTransitionEngine = (() => {
   const activeAnims = new Map();
   let exitingViewEl = null;
   let enteringViewEl = null;
   let pendingRafId = null;
 
-  const isReducedMotion = () => {
-    if (state.motionProfile === 'calm' || state.activeGpuTier === 'performance') return true;
+  /* خواندن مختصات واقعی لحظه‌ای از ترد کامپوزیتور برای قطع‌پذیری بدون پرش (Apple Design §3: Interrupt from Live Value) */
+  const captureLiveState = (el) => {
+    if (!el || el.classList.contains('hidden')) return null;
+    if (!activeAnims.has(el) && !el.classList.contains('is-tab-animating')) return null;
     try {
-      return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      const cs = getComputedStyle(el);
+      const op = parseFloat(cs.opacity);
+      let x = 0;
+      let scale = 1;
+      if (cs.transform && cs.transform !== 'none') {
+        const mat = new DOMMatrixReadOnly(cs.transform);
+        if (Number.isFinite(mat.m41)) x = mat.m41;
+        if (Number.isFinite(mat.m11) && mat.m11 > 0.8 && mat.m11 < 1.2) scale = mat.m11;
+      }
+      return {
+        x,
+        scale,
+        opacity: Number.isFinite(op) ? Math.max(0, Math.min(1, op)) : 1,
+      };
     } catch (e) {
-      return false;
+      return null;
     }
+  };
+
+  /* تولید کلیدفریم‌های فنر میرای بحرانی iOS 27 (damping = 1.0، صفر جهش اضافی، نشست ابریشمی ۱۲۰ هرتز روی GPU Compositor) */
+  const buildCriticallyDampedFrames = ({
+    fromX,
+    toX,
+    fromScale,
+    toScale,
+    fromOpacity,
+    toOpacity,
+    omega = 9.2,
+    samples = 22,
+    opacityPower = 1.65,
+  }) => {
+    const frames = new Array(samples);
+    const normFactor = 1 - (1 + omega) * Math.exp(-omega);
+    for (let i = 0; i < samples; i++) {
+      const u = i / (samples - 1);
+      const offset = i === samples - 1 ? 1 : Number(u.toFixed(4));
+      const rawSpring = 1 - (1 + omega * u) * Math.exp(-omega * u);
+      const p = i === samples - 1 ? 1 : Math.min(1, rawSpring / normFactor);
+      const opP = i === samples - 1 ? 1 : 1 - Math.pow(1 - u, opacityPower);
+
+      const x = fromX + (toX - fromX) * p;
+      const s = fromScale + (toScale - fromScale) * p;
+      const op = fromOpacity + (toOpacity - fromOpacity) * opP;
+
+      frames[i] = {
+        offset,
+        opacity: op.toFixed(3),
+        transform: `translate3d(${x.toFixed(2)}px, 0, 0) scale3d(${s.toFixed(4)}, ${s.toFixed(4)}, 1)`,
+      };
+    }
+    return frames;
   };
 
   const resetExitingStyles = (el) => {
@@ -8222,6 +8271,7 @@ const TabTransitionEngine = (() => {
     el.style.left = '';
     el.style.width = '';
     el.style.margin = '';
+    el.style.transformOrigin = '';
     el.style.transform = '';
     el.style.opacity = '';
   };
@@ -8229,6 +8279,7 @@ const TabTransitionEngine = (() => {
   const resetEnteringStyles = (el) => {
     if (!el) return;
     el.classList.remove('is-tab-animating', 'is-tab-entering', 'is-entering-from-left', 'is-entering-from-right');
+    el.style.transformOrigin = '';
     el.style.transform = '';
     el.style.opacity = '';
   };
@@ -8265,11 +8316,18 @@ const TabTransitionEngine = (() => {
     }
   };
 
-  const playCrossGlide = ({ outgoingEl, incomingEl, stepDelta, pinnedBox }) => {
+  const playCrossGlide = ({
+    outgoingEl,
+    incomingEl,
+    stepDelta,
+    pinnedBox,
+    originY = 220,
+    liveOutgoing = null,
+    liveIncoming = null,
+  }) => {
     if (!incomingEl) return;
-    const reduced = isReducedMotion();
+    const reduced = isReducedMotionActive();
     const scale = getMotionScaleFactor();
-    const easeOut = 'cubic-bezier(0.23, 1, 0.32, 1)';
     const supportsWaapi = typeof incomingEl.animate === 'function';
 
     if (!supportsWaapi) {
@@ -8284,12 +8342,27 @@ const TabTransitionEngine = (() => {
       return;
     }
 
-    const enterDuration = Math.max(130, Math.round((reduced ? 140 : 210) * scale));
-    const exitDuration = Math.max(90, Math.round((reduced ? 100 : 120) * scale));
-    const enterStartX = reduced ? 0 : stepDelta > 0 ? -18 : 18;
-    const exitEndX = reduced ? 0 : stepDelta > 0 ? 10 : -10;
+    const absSteps = Math.max(1, Math.min(3, Math.abs(stepDelta) || 1));
+    const travelPx = reduced ? 0 : absSteps === 1 ? 20 : absSteps === 2 ? 28 : 34;
+    const exitTravelPx = reduced ? 0 : Math.round(travelPx * 0.54);
+    const dirSign = stepDelta > 0 ? 1 : -1;
 
-    // مرحله ۱ (هم‌زمان در فاز Write): تثبیت حالت شروع بدون چشمک تا مرورگر لایه GPU را قبل از فریم ۰ آماده کند
+    /* شروع ورود از مختصات زنده در صورت بازگشت وسط حرکت (Interruptible Reversal)، وگرنه از عمق و جهت متناسب با فاصله تب */
+    const enterFromX = liveIncoming ? liveIncoming.x : -dirSign * travelPx;
+    const enterFromScale = reduced ? 1 : liveIncoming ? liveIncoming.scale : 0.986;
+    const enterFromOpacity = liveIncoming ? Math.max(0.08, liveIncoming.opacity) : 0;
+
+    const exitFromX = liveOutgoing ? liveOutgoing.x : 0;
+    const exitFromScale = reduced ? 1 : liveOutgoing ? liveOutgoing.scale : 1;
+    const exitFromOpacity = liveOutgoing ? Math.max(0.05, liveOutgoing.opacity) : 1;
+    const exitToX = dirSign * exitTravelPx;
+    const exitToScale = reduced ? 1 : 0.990;
+
+    /* خانواده زمانی واحد و هم‌فاز با نوبار ۲۴۰ms: ورود ۲۶۵ms (فنر میرای بحرانی) و خروج ۱۳۵ms (سریع‌تر از ورود) */
+    const enterDuration = Math.max(120, Math.round((reduced ? 140 : 265) * scale));
+    const exitDuration = Math.max(85, Math.round((reduced ? 95 : 135) * scale));
+    const originCss = `50% ${Math.max(120, Math.round(originY))}px`;
+
     const hasOutgoing = Boolean(outgoingEl && outgoingEl !== incomingEl && pinnedBox && pinnedBox.width > 0);
     if (hasOutgoing) {
       exitingViewEl = outgoingEl;
@@ -8300,33 +8373,45 @@ const TabTransitionEngine = (() => {
       outgoingEl.style.left = `${pinnedBox.left.toFixed(1)}px`;
       outgoingEl.style.width = `${pinnedBox.width.toFixed(1)}px`;
       outgoingEl.style.margin = '0';
-      outgoingEl.style.opacity = '1';
-      outgoingEl.style.transform = 'translate3d(0, 0, 0)';
+      outgoingEl.style.transformOrigin = originCss;
+      outgoingEl.style.opacity = exitFromOpacity.toFixed(3);
+      outgoingEl.style.transform = `translate3d(${exitFromX.toFixed(2)}px, 0, 0) scale3d(${exitFromScale.toFixed(4)}, ${exitFromScale.toFixed(4)}, 1)`;
     } else if (outgoingEl && outgoingEl !== incomingEl) {
       outgoingEl.classList.add('hidden', 'is-tab-hidden');
     }
 
     enteringViewEl = incomingEl;
     incomingEl.classList.add('is-tab-animating', 'is-tab-entering');
-    incomingEl.style.opacity = '0';
-    incomingEl.style.transform = `translate3d(${enterStartX}px, 0, 0)`;
+    incomingEl.style.transformOrigin = originCss;
+    incomingEl.style.opacity = enterFromOpacity.toFixed(3);
+    incomingEl.style.transform = `translate3d(${enterFromX.toFixed(2)}px, 0, 0) scale3d(${enterFromScale.toFixed(4)}, ${enterFromScale.toFixed(4)}, 1)`;
 
-    // مرحله ۲ (فریم رندر بعدی): شروع هم‌زمان انیمیشن خروج و ورود از t=0 واقعی بدون از دست رفتن فریم‌های اول
+    /* فریم رندر بعدی: اجرای هم‌زمان خروج و ورود از t=0 واقعی روی Compositor Thread */
     pendingRafId = requestAnimationFrame(() => {
       pendingRafId = null;
 
       if (hasOutgoing && exitingViewEl === outgoingEl) {
-        const exitAnim = outgoingEl.animate(
-          [
-            { opacity: 1, transform: 'translate3d(0, 0, 0)' },
-            { opacity: 0, transform: `translate3d(${exitEndX}px, 0, 0)` },
-          ],
-          {
-            duration: exitDuration,
-            easing: easeOut,
-            fill: 'forwards',
-          }
-        );
+        const exitFrames = reduced
+          ? [
+              { opacity: exitFromOpacity.toFixed(3) },
+              { opacity: '0' },
+            ]
+          : [
+              {
+                opacity: exitFromOpacity.toFixed(3),
+                transform: `translate3d(${exitFromX.toFixed(2)}px, 0, 0) scale3d(${exitFromScale.toFixed(4)}, ${exitFromScale.toFixed(4)}, 1)`,
+              },
+              {
+                opacity: '0',
+                transform: `translate3d(${exitToX.toFixed(2)}px, 0, 0) scale3d(${exitToScale.toFixed(4)}, ${exitToScale.toFixed(4)}, 1)`,
+              },
+            ];
+
+        const exitAnim = outgoingEl.animate(exitFrames, {
+          duration: exitDuration,
+          easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
+          fill: 'forwards',
+        });
 
         activeAnims.set(outgoingEl, exitAnim);
         const finalizeExit = () => {
@@ -8349,17 +8434,29 @@ const TabTransitionEngine = (() => {
       if (enteringViewEl === incomingEl) {
         incomingEl.style.opacity = '';
         incomingEl.style.transform = '';
-        const enterAnim = incomingEl.animate(
-          [
-            { opacity: 0, transform: `translate3d(${enterStartX}px, 0, 0)` },
-            { opacity: 1, transform: 'translate3d(0, 0, 0)' },
-          ],
-          {
-            duration: enterDuration,
-            easing: easeOut,
-            fill: 'none',
-          }
-        );
+
+        const enterFrames = reduced
+          ? [
+              { opacity: enterFromOpacity.toFixed(3) },
+              { opacity: '1' },
+            ]
+          : buildCriticallyDampedFrames({
+              fromX: enterFromX,
+              toX: 0,
+              fromScale: enterFromScale,
+              toScale: 1,
+              fromOpacity: enterFromOpacity,
+              toOpacity: 1,
+              omega: 9.2,
+              samples: 22,
+              opacityPower: 2.1,
+            });
+
+        const enterAnim = incomingEl.animate(enterFrames, {
+          duration: enterDuration,
+          easing: reduced ? 'cubic-bezier(0.23, 1, 0.32, 1)' : 'linear',
+          fill: 'none',
+        });
 
         activeAnims.set(incomingEl, enterAnim);
         const finalizeEnter = () => {
@@ -8378,6 +8475,7 @@ const TabTransitionEngine = (() => {
   };
 
   return {
+    captureLiveState,
     stopAll,
     playCrossGlide,
   };
@@ -8401,19 +8499,15 @@ function switchTab(tabName, options = {}) {
     return;
   }
 
-  // لغو آنی هر انیمیشن یا rAF ناتمام قبلی (۱۰۰٪ قطع‌پذیر روی لمس‌های سریع متوالی)
-  TabTransitionEngine.stopAll();
-
-  if (isHomeMoreMenuOpen()) {
-    closeHomeMoreMenu(true);
-  }
-
   const mainStageEl = document.getElementById('app-main-stage');
   const prevView = document.getElementById(`tab-view-${prevTabName}`);
   const targetView = document.getElementById(`tab-view-${tabName}`);
   const navPillEl = document.getElementById('tg-nav-pill');
 
-  // ==================== فاز ۱: خواندن خالص (Pure READ — صفر Reflow اجباری وسط تغییرات DOM) ====================
+  // ==================== فاز ۱: خواندن خالص (Pure READ — نمونه‌برداری زنده پیش از لغو انیمیشن + صفر Reflow میانی) ====================
+  const liveOutgoing = TabTransitionEngine.captureLiveState(prevView);
+  const liveIncoming = TabTransitionEngine.captureLiveState(targetView);
+
   let pinnedBox = null;
   if (prevView && mainStageEl && !prevView.classList.contains('hidden')) {
     const prevRect = prevView.getBoundingClientRect();
@@ -8427,8 +8521,18 @@ function switchTab(tabName, options = {}) {
     }
   }
   const preMeasuredNavWidth = navPillEl ? navPillEl.clientWidth : 0;
+  const viewportOriginY = Math.max(
+    120,
+    Math.round((window.scrollY || 0) + Math.min(260, (window.innerHeight || 720) * 0.34))
+  );
 
   // ==================== فاز ۲: نوشتن دسته‌ای (Pure WRITE — بدون هیچ خوانش layout میانی) ====================
+  TabTransitionEngine.stopAll();
+
+  if (isHomeMoreMenuOpen()) {
+    closeHomeMoreMenu(true);
+  }
+
   state.activeTab = tabName;
   if (tabName !== 'focus' && state.zenMode) {
     setZenMode(false, { silent: true });
@@ -8470,24 +8574,24 @@ function switchTab(tabName, options = {}) {
     renderSettingsTabView();
   }
 
-  // جایگزینی Reflow اجباری با انیمیشن کامپوزیتور WAAPI برای حذف کامل مکث لمس
+  // هم‌فازسازی انیمیشن آیکون تب فعال با منحنی ۲۶۰ms و حذف کامل Reflow اجباری
   document.querySelectorAll('.tg-nav-btn, .rail-nav-btn').forEach((btn) => {
     const isActive = btn.dataset.tab === tabName;
     btn.classList.toggle('is-active', isActive);
     btn.classList.remove('is-bouncing');
-    if (isActive && !fromScrub && state.activeGpuTier !== 'performance') {
+    if (isActive && !fromScrub && !isReducedMotionActive()) {
       const iconSvg = btn.querySelector('svg');
       if (iconSvg && typeof iconSvg.animate === 'function') {
         iconSvg.animate(
           [
             { transform: 'scale3d(1, 1, 1) translate3d(0, 0, 0)' },
-            { transform: 'scale3d(1.13, 1.13, 1) translate3d(0, -1px, 0)', offset: 0.38 },
-            { transform: 'scale3d(0.96, 0.96, 1) translate3d(0, 0.5px, 0)', offset: 0.72 },
+            { transform: 'scale3d(1.12, 1.12, 1) translate3d(0, -1px, 0)', offset: 0.36 },
+            { transform: 'scale3d(0.97, 0.97, 1) translate3d(0, 0.5px, 0)', offset: 0.72 },
             { transform: 'scale3d(1, 1, 1) translate3d(0, 0, 0)' },
           ],
           {
-            duration: Math.max(180, Math.round(320 * getMotionScaleFactor())),
-            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            duration: Math.max(160, Math.round(260 * getMotionScaleFactor())),
+            easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
             fill: 'none',
           }
         );
@@ -8516,12 +8620,15 @@ function switchTab(tabName, options = {}) {
     syncBackLayerCallback();
   }
 
-  // ==================== فاز ۳: شروع انیمیشن موازی روی فریم تمیز کامپوزیتور ====================
+  // ==================== فاز ۳: شروع انیمیشن سینمایی iOS 27 روی فریم تمیز کامپوزیتور ====================
   TabTransitionEngine.playCrossGlide({
     outgoingEl: prevView,
     incomingEl: targetView,
     stepDelta,
     pinnedBox,
+    originY: viewportOriginY,
+    liveOutgoing,
+    liveIncoming,
   });
 
   if (tabName === 'tasks') {
