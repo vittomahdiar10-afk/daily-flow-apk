@@ -1,4 +1,4 @@
-/* hallmark v2.0.0 | Daily Flow v5.2.2 (Step 2-3A) — Focus Chronometer, Unified Segmented Pills & Analytics Motion CSS | RTL Persian
+/* hallmark v2.0.0 | Daily Flow v5.3.0 — 120Hz Zero-Reflow Engine & iOS 27 Motion-Graphics Architecture | RTL Persian
  * Critique: Paused offscreen infinite wavePulse & hidden update-icon animations, removed global html scroll-behavior: smooth
  * to eliminate WebView keyboard scrollIntoView latency; paired with rAF-gated viewport sync, lazy day-channel DOM rendering,
  * cached touchstart rects, and debounced slider/inspector persistence in app.js with 0px visual change.

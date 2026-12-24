@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '5.2.2';
+const APP_VERSION = '5.3.0';
 const dirtyDayChannels = new Set(['yesterday', 'today', 'tomorrow']);
 const dirtyTabViews = new Set(['stats', 'settings']);
 function markSecondaryTabsDirty(tabs = ['stats', 'settings']) {
@@ -4690,11 +4690,36 @@ function updateFocusUI() {
   updateHeaderAndProgress();
 }
 
+const transientMotionTimers = new WeakMap();
+
+/* اجرای ایمن و بدون Reflow انیمیشن‌های کوتاه کامپوزیتور (rAF-gated class pulse) */
+function triggerTransientMotionClass(el, className, durationMs = 280) {
+  if (!el || !className || isReducedMotionActive()) return;
+  const prevTimer = transientMotionTimers.get(el);
+  if (prevTimer) {
+    clearTimeout(prevTimer);
+    transientMotionTimers.delete(el);
+  }
+  el.classList.remove(className);
+  requestAnimationFrame(() => {
+    if (!el.isConnected) return;
+    el.classList.add(className);
+    const tid = setTimeout(() => {
+      if (transientMotionTimers.get(el) === tid) {
+        transientMotionTimers.delete(el);
+      }
+      el.classList.remove(className);
+    }, Math.max(120, Math.round(durationMs * getMotionScaleFactor())));
+    transientMotionTimers.set(el, tid);
+  });
+}
+
 function setFocusDuration(minutes, options = {}) {
   const fromScrub = Boolean(options.fromScrub);
   const minsList = [15, 25, 45, 60];
   const oldIdx = minsList.indexOf(state.focusDurationMinutes);
   const newIdx = minsList.indexOf(minutes);
+  const changed = oldIdx !== newIdx;
 
   if (state.focusRunning) {
     pauseFocusTimer(true);
@@ -4709,20 +4734,23 @@ function setFocusDuration(minutes, options = {}) {
   const indicator = document.getElementById('island-timer-indicator');
   if (indicator && !fromScrub && newIdx >= 0) {
     indicator.style.transform = `translate3d(${newIdx * 100}%, 0, 0)`;
-    if (oldIdx >= 0 && oldIdx !== newIdx) {
+    if (oldIdx >= 0 && changed) {
       triggerBlobStretch(document.getElementById('island-timer-indicator-blob'), Math.abs(newIdx - oldIdx));
     }
   }
   const pageDurIndicator = document.getElementById('focus-duration-indicator');
   if (pageDurIndicator && !fromScrub && newIdx >= 0) {
     pageDurIndicator.style.transform = `translate3d(${-newIdx * 100}%, 0, 0)`;
-    if (oldIdx >= 0 && oldIdx !== newIdx) {
+    if (oldIdx >= 0 && changed) {
       triggerBlobStretch(document.getElementById('focus-duration-blob'), Math.abs(newIdx - oldIdx));
     }
   }
 
   saveState();
   updateFocusUI();
+  if (changed && !fromScrub && state.activeTab === 'focus') {
+    triggerTransientMotionClass(document.getElementById('focus-page-clock'), 'is-duration-changed', 250);
+  }
   if (state.activeTab === 'settings') renderSecondaryTabViews();
 }
 
@@ -4880,6 +4908,9 @@ function startFocusTimer() {
   scheduleFocusEndNotification();
   saveState();
   updateFocusUI();
+  if (state.activeTab === 'focus') {
+    triggerTransientMotionClass(document.getElementById('focus-dial-stage'), 'is-dial-engaging', 340);
+  }
   playTactileSound('pop');
   triggerHaptic(10);
 }
@@ -4909,6 +4940,9 @@ function resetFocusTimer() {
   state.focusLastRenderedSecond = state.focusSeconds;
   saveState();
   updateFocusUI();
+  if (state.activeTab === 'focus') {
+    triggerTransientMotionClass(document.getElementById('focus-page-clock'), 'is-duration-changed', 240);
+  }
   playTactileSound('pop');
 }
 
@@ -7984,7 +8018,7 @@ function animateRadarPolygon(targetScores) {
     }
   }
 
-  if (state.activeTab !== 'stats') {
+  if (state.activeTab !== 'stats' || isReducedMotionActive()) {
     state.radarCurrentScores = { ...targetScores };
     applyGeometry(targetScores);
     return;
@@ -7999,6 +8033,11 @@ function renderSmartRadarChart() {
   ['mind', 'efficiency', 'discipline', 'body'].forEach((axisKey) => {
     const pctEl = document.getElementById(`radar-pct-${axisKey}`);
     if (pctEl) pctEl.textContent = `${toPersianDigits(scores[axisKey])}٪`;
+    const haloEl = document.getElementById(`radar-halo-${axisKey}`);
+    if (haloEl) {
+      haloEl.classList.add('radar-node-halo');
+      haloEl.classList.toggle('is-axis-focused', state.selectedRadarAxis === axisKey);
+    }
   });
 
   document.querySelectorAll('.radar-axis-pill').forEach((btn) => {
@@ -8157,7 +8196,7 @@ function renderDailyFlowScoreCard(todayTasks, doneCount, todayFocus) {
   if (focusPctEl) focusPctEl.textContent = `${toPersianDigits(focusPct)}٪`;
 }
 
-function updateHeatmapDetailBar(dayItem) {
+function updateHeatmapDetailBar(dayItem, options = {}) {
   if (!dayItem) return;
   const dateEl = document.getElementById('stats-heatmap-selected-date');
   const metricsEl = document.getElementById('stats-heatmap-selected-metrics');
@@ -8166,6 +8205,9 @@ function updateHeatmapDetailBar(dayItem) {
   }
   if (metricsEl) {
     metricsEl.textContent = `${toPersianDigits(dayItem.tasksDone)} کار، ${toPersianDigits(dayItem.focusMinutes)} دقیقه تمرکز`;
+  }
+  if (options.animate) {
+    triggerTransientMotionClass(document.getElementById('stats-heatmap-detail-bar'), 'is-detail-updating', 230);
   }
 }
 
@@ -8247,14 +8289,17 @@ function setWeeklyChartMode(nextMode, options = {}) {
       playTactileSound('nav-step', newIdx - oldIdx);
       triggerHaptic(7);
     }
-    renderWeeklyPerformanceChart();
+    renderWeeklyPerformanceChart({ animateWave: !fromScrub });
   }
 }
 
-function renderWeeklyPerformanceChart() {
+let weeklyBarsCleanupTimer = null;
+
+function renderWeeklyPerformanceChart(options = {}) {
   const daysMeta = getRecent7DaysMeta();
   const mode = state.weeklyChartMode === 'focus' ? 'focus' : 'tasks';
   const isFocus = mode === 'focus';
+  const shouldWave = Boolean(options.animateWave) && !isReducedMotionActive();
 
   const values = daysMeta.map((d) => (isFocus ? d.focusMinutes : d.count));
   const goalTarget = isFocus
@@ -8285,6 +8330,11 @@ function renderWeeklyPerformanceChart() {
   }
 
   if (weekBarsEl) {
+    if (weeklyBarsCleanupTimer) {
+      clearTimeout(weeklyBarsCleanupTimer);
+      weeklyBarsCleanupTimer = null;
+    }
+
     weekBarsEl.innerHTML = daysMeta
       .map((day, idx) => {
         const val = values[idx];
@@ -8294,17 +8344,31 @@ function renderWeeklyPerformanceChart() {
             ? `${toPersianDigits(val)}د`
             : '۰'
           : toPersianDigits(val);
+        const waveClass = val > 0 && shouldWave ? ' is-bar-rising' : '';
+        const barStyle =
+          val > 0
+            ? `--bar-scale-y: ${barScaleY.toFixed(4)}; transform-origin: bottom center; transform: scaleY(${barScaleY.toFixed(4)})`
+            : `transform-origin: bottom center; transform: scaleY(${barScaleY.toFixed(4)})`;
         return `
           <div class="relative z-[2] flex flex-col items-center justify-end h-full gap-1.5">
             <span class="text-[10px] font-bold tabular-nums ${day.isToday ? 'text-[#7fd5d8]' : 'text-[#93a3a5]'}">${valLabel}</span>
             <div class="w-full max-w-[26px] h-20 rounded-full bg-white/[0.06] flex items-end p-0.5 overflow-hidden">
-              <div class="w-full h-full rounded-full ${val > 0 ? `chart-bar-fill ${isFocus ? 'is-focus-mode' : ''}` : 'bg-white/10'}" style="transform-origin: bottom center; transform: scaleY(${barScaleY.toFixed(4)})"></div>
+              <div data-bar-idx="${idx}" class="w-full h-full rounded-full ${val > 0 ? `chart-bar-fill ${isFocus ? 'is-focus-mode' : ''}${waveClass}` : 'bg-white/10'}" style="${barStyle}"></div>
             </div>
             <span class="text-[10px] font-bold ${day.isToday ? 'text-[#7fd5d8]' : 'text-[#93a3a5]'}">${day.label}</span>
           </div>
         `;
       })
       .join('');
+
+    if (shouldWave) {
+      weeklyBarsCleanupTimer = setTimeout(() => {
+        weeklyBarsCleanupTimer = null;
+        weekBarsEl.querySelectorAll('.chart-bar-fill.is-bar-rising').forEach((el) => {
+          el.classList.remove('is-bar-rising');
+        });
+      }, Math.round(450 * getMotionScaleFactor()));
+    }
   }
 }
 
@@ -8332,7 +8396,7 @@ function renderStatsTabView(options = {}) {
   renderDailyFlowScoreCard(todayTasks, done, todayFocus);
   renderStatsHeatmap();
   syncWeeklyChartModeUI({ fromScrub: false });
-  renderWeeklyPerformanceChart();
+  renderWeeklyPerformanceChart({ animateWave: state.activeTab === 'stats' });
   renderSmartRadarChart();
 
   const catList = document.getElementById('category-breakdown-list');
@@ -14105,13 +14169,15 @@ function initApp() {
     const days = getRecent28DaysMeta();
     const matched = days.find((d) => d.key === dayKey);
     if (matched) {
-      updateHeatmapDetailBar(matched);
+      updateHeatmapDetailBar(matched, { animate: true });
     }
     document.querySelectorAll('#stats-heatmap-grid .heatmap-cell').forEach((el) => {
       const active = el.dataset.heatmapDay === dayKey;
       el.classList.toggle('is-selected', active);
+      el.classList.remove('is-just-selected');
       el.setAttribute('aria-selected', active ? 'true' : 'false');
     });
+    triggerTransientMotionClass(cell, 'is-just-selected', 240);
     playTactileSound('pop');
     triggerHaptic(6);
   });
