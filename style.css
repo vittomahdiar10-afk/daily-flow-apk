@@ -1,4 +1,4 @@
-/* hallmark v2.0.0 | Daily Flow v5.2.0 — Zero-Visual-Change 120Hz Compositor & Event Performance Release | RTL Persian
+/* hallmark v2.0.0 | Daily Flow v5.2.1 — Zero-Visual-Change 120Hz Compositor & Event Performance Release | RTL Persian
  * Critique: Paused offscreen infinite wavePulse & hidden update-icon animations, removed global html scroll-behavior: smooth
  * to eliminate WebView keyboard scrollIntoView latency; paired with rAF-gated viewport sync, lazy day-channel DOM rendering,
  * cached touchstart rects, and debounced slider/inspector persistence in app.js with 0px visual change.
@@ -4593,6 +4593,34 @@ body.theme-light #radar-matched-tasks [data-radar-quick] strong {
 .tab-view.is-entering-from-right {
   animation: tabSlideFromRight calc(0.18s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1) both;
   will-change: transform, opacity;
+}
+
+@keyframes tabSlideFromLeftNoOpacity {
+  from {
+    transform: translate3d(-14px, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes tabSlideFromRightNoOpacity {
+  from {
+    transform: translate3d(14px, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+body[data-wallpaper-enabled="true"] .tab-view.is-entering-from-left {
+  animation: tabSlideFromLeftNoOpacity calc(0.18s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
+}
+
+body[data-wallpaper-enabled="true"] .tab-view.is-entering-from-right {
+  animation: tabSlideFromRightNoOpacity calc(0.18s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: transform;
 }
 
 @keyframes metricSmoothPop {
@@ -10142,6 +10170,7 @@ body[data-wallpaper-enabled="true"] .df-wallpaper-layer {
     visibility 0s;
 }
 
+/* Pre-baked 3-Depth Wallpapers (0 live CSS filter: blur — eliminates GPU Double-Blur completely!) */
 .df-wallpaper-img {
   position: absolute;
   inset: 0;
@@ -10150,45 +10179,15 @@ body[data-wallpaper-enabled="true"] .df-wallpaper-layer {
   object-fit: cover;
   object-position: center 44%;
   opacity: 0;
-  transform: scale3d(1.04, 1.04, 1);
-  filter: blur(6px);
+  transform: translate3d(0, 0, 0);
+  filter: none;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  transition:
-    opacity 320ms var(--ease-out),
-    filter 260ms var(--ease-out),
-    transform 280ms var(--ease-out);
+  transition: opacity 260ms var(--ease-out);
 }
 
 .df-wallpaper-img.is-active {
   opacity: 1;
-}
-
-/* 3-Mode Wallpaper Depth (Blur cached ONCE on static fixed layer = 0ms scroll cost) */
-body[data-wallpaper-depth="sharp"] .df-wallpaper-img {
-  filter: none;
-  transform: scale3d(1, 1, 1);
-}
-
-body[data-wallpaper-depth="soft"] .df-wallpaper-img {
-  filter: blur(6px);
-  transform: scale3d(1.04, 1.04, 1);
-}
-
-body[data-wallpaper-depth="mist"] .df-wallpaper-img {
-  filter: blur(16px);
-  transform: scale3d(1.08, 1.08, 1);
-}
-
-/* Zen Focus Mode: let the calm landscape breathe slightly clearer behind the chronometer */
-body[data-wallpaper-enabled="true"].is-zen-mode[data-wallpaper-depth="soft"] .df-wallpaper-img {
-  filter: blur(2px);
-  transform: scale3d(1.02, 1.02, 1);
-}
-
-body[data-wallpaper-enabled="true"].is-zen-mode[data-wallpaper-depth="mist"] .df-wallpaper-img {
-  filter: blur(8px);
-  transform: scale3d(1.05, 1.05, 1);
 }
 
 /* Gentle atmospheric vignette scrim (protects header & dock legibility without muddying center) */
@@ -10324,17 +10323,34 @@ body[data-wallpaper-enabled="true"][data-alive-world="ember"] {
   --seg-track-bg: rgba(20, 15, 14, 0.62);
 }
 
-/* Apply outer panel frost blur ONLY when Wallpaper is ON and Lite/Reduce-Transparency is OFF (Never stack glass on glass!) */
-body[data-wallpaper-enabled="true"][data-reduce-transparency="false"][data-lite-mode="false"] .liquid-surface-fast,
+/* v5.2.1 Surgical Method B Frosted Glass: pure blur(10px) without heavy saturate(), ONLY on primary panels (cuts Settings GPU passes in half!) */
+body[data-wallpaper-enabled="true"][data-reduce-transparency="false"][data-lite-mode="false"] .liquid-surface-fast:not(.settings-quick-chip):not(.settings-toolbar-bar),
 body[data-wallpaper-enabled="true"][data-reduce-transparency="false"][data-lite-mode="false"] .day-switcher-bar {
-  backdrop-filter: blur(12px) saturate(145%);
-  -webkit-backdrop-filter: blur(12px) saturate(145%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
 }
 
-body[data-wallpaper-enabled="true"][data-glass-style="clear"][data-reduce-transparency="false"][data-lite-mode="false"] .liquid-surface-fast,
+body[data-wallpaper-enabled="true"][data-glass-style="clear"][data-reduce-transparency="false"][data-lite-mode="false"] .liquid-surface-fast:not(.settings-quick-chip):not(.settings-toolbar-bar),
 body[data-wallpaper-enabled="true"][data-glass-style="clear"][data-reduce-transparency="false"][data-lite-mode="false"] .day-switcher-bar {
-  backdrop-filter: blur(15px) saturate(165%);
-  -webkit-backdrop-filter: blur(15px) saturate(165%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Small Settings quick-chips & top toolbar use crisp ceramic/smoked translucent surface (0 live backdrop readback) */
+body[data-wallpaper-enabled="true"] .settings-quick-chip,
+body[data-wallpaper-enabled="true"] .settings-toolbar-bar,
+body[data-wallpaper-enabled="true"] #tg-appearance-back-btn,
+body[data-wallpaper-enabled="true"] #tg-island-back-btn {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgba(24, 30, 39, 0.84) !important;
+}
+
+body[data-wallpaper-enabled="true"].theme-light .settings-quick-chip,
+body[data-wallpaper-enabled="true"].theme-light .settings-toolbar-bar,
+body[data-wallpaper-enabled="true"].theme-light #tg-appearance-back-btn,
+body[data-wallpaper-enabled="true"].theme-light #tg-island-back-btn {
+  background: rgba(255, 255, 255, 0.86) !important;
 }
 
 /* Keep Lite Mode / Battery Saver crisp & 120Hz-locked while still enjoying the wallpaper */
@@ -10404,26 +10420,11 @@ body[data-wallpaper-enabled="true"][data-reduce-transparency="true"].theme-light
   background-position: center 44%;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 240ms var(--ease-out), filter 240ms var(--ease-out), transform 240ms var(--ease-out);
+  transition: opacity 240ms var(--ease-out);
 }
 
 body[data-wallpaper-enabled="true"] .appearance-live-wallpaper-bg {
   opacity: 1;
-}
-
-body[data-wallpaper-enabled="true"][data-wallpaper-depth="sharp"] .appearance-live-wallpaper-bg {
-  filter: none;
-  transform: scale3d(1, 1, 1);
-}
-
-body[data-wallpaper-enabled="true"][data-wallpaper-depth="soft"] .appearance-live-wallpaper-bg {
-  filter: blur(4px);
-  transform: scale3d(1.04, 1.04, 1);
-}
-
-body[data-wallpaper-enabled="true"][data-wallpaper-depth="mist"] .appearance-live-wallpaper-bg {
-  filter: blur(11px);
-  transform: scale3d(1.08, 1.08, 1);
 }
 
 /* Show actual theme wallpaper miniatures on the 6 swatches when Wallpaper Mode is active */

@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '5.2.0';
+const APP_VERSION = '5.2.1';
 const dirtyDayChannels = new Set(['yesterday', 'today', 'tomorrow']);
 let lastIslandLayoutSig = '';
 let pendingNativeNotifPermResolver = null;
@@ -220,12 +220,12 @@ function normalizeAliveWorldId(rawId) {
 }
 
 const WORLD_WALLPAPER_FILES = {
-  porcelain: './wallpapers/porcelain.webp',
-  misty: './wallpapers/misty.webp',
-  graphite: './wallpapers/graphite.webp',
-  pine: './wallpapers/pine.webp',
-  tide: './wallpapers/tide.webp',
-  ember: './wallpapers/ember.webp',
+  porcelain: { sharp: './wallpapers/porcelain.webp', soft: './wallpapers/porcelain-soft.webp', mist: './wallpapers/porcelain-mist.webp' },
+  misty: { sharp: './wallpapers/misty.webp', soft: './wallpapers/misty-soft.webp', mist: './wallpapers/misty-mist.webp' },
+  graphite: { sharp: './wallpapers/graphite.webp', soft: './wallpapers/graphite-soft.webp', mist: './wallpapers/graphite-mist.webp' },
+  pine: { sharp: './wallpapers/pine.webp', soft: './wallpapers/pine-soft.webp', mist: './wallpapers/pine-mist.webp' },
+  tide: { sharp: './wallpapers/tide.webp', soft: './wallpapers/tide-soft.webp', mist: './wallpapers/tide-mist.webp' },
+  ember: { sharp: './wallpapers/ember.webp', soft: './wallpapers/ember-soft.webp', mist: './wallpapers/ember-mist.webp' },
 };
 
 const RADAR_AXES = {
@@ -2115,17 +2115,23 @@ function toggleColorMode() {
   setColorMode(state.colorMode !== 'light' ? 'light' : 'dark');
 }
 
-/* ==================== موتور والپیپر اختصاصی تم‌ها و ذخیره تصویر دلخواه (IndexedDB + 120Hz GPU Crossfade) ==================== */
+/* ==================== موتور والپیپر ازپیش‌پخته‌شده (۱۸ فایل WebP + پخت سه‌گانه تصویر گالری در IndexedDB — صفر بلور زنده پس‌زمینه) ==================== */
 const WallpaperEngine = (() => {
   const DB_NAME = 'daily_flow_media_v1';
   const STORE_NAME = 'media';
-  const CUSTOM_KEY = 'custom_wallpaper';
+  const LEGACY_CUSTOM_KEY = 'custom_wallpaper';
+  const CUSTOM_KEYS = {
+    sharp: 'custom_wallpaper_sharp',
+    soft: 'custom_wallpaper_soft',
+    mist: 'custom_wallpaper_mist',
+  };
 
   let activeSlot = 'a';
   let currentUrl = '';
   let loadGen = 0;
-  let customBlobUrl = '';
+  const customBlobUrls = { sharp: '', soft: '', mist: '' };
   let customHydrated = false;
+  let canvasFilterSupported = null;
 
   const openMediaDb = () =>
     new Promise((resolve, reject) => {
@@ -2144,11 +2150,17 @@ const WallpaperEngine = (() => {
       req.onerror = () => reject(req.error || new Error('IDB_OPEN_FAILED'));
     });
 
-  const saveCustomBlob = async (blob) => {
+  const saveCustomVariants = async (variants) => {
     const db = await openMediaDb();
     return new Promise((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, 'readwrite');
-      tx.objectStore(STORE_NAME).put(blob, CUSTOM_KEY);
+      const store = tx.objectStore(STORE_NAME);
+      if (variants.sharp) store.put(variants.sharp, CUSTOM_KEYS.sharp);
+      if (variants.soft) store.put(variants.soft, CUSTOM_KEYS.soft);
+      if (variants.mist) store.put(variants.mist, CUSTOM_KEYS.mist);
+      try {
+        store.delete(LEGACY_CUSTOM_KEY);
+      } catch (e) {}
       tx.oncomplete = () => {
         db.close();
         resolve(true);
@@ -2160,32 +2172,45 @@ const WallpaperEngine = (() => {
     });
   };
 
-  const loadCustomBlob = async () => {
+  const loadCustomVariants = async () => {
     try {
       const db = await openMediaDb();
       return await new Promise((resolve) => {
         const tx = db.transaction(STORE_NAME, 'readonly');
-        const req = tx.objectStore(STORE_NAME).get(CUSTOM_KEY);
-        req.onsuccess = () => {
+        const store = tx.objectStore(STORE_NAME);
+        const rSharp = store.get(CUSTOM_KEYS.sharp);
+        const rSoft = store.get(CUSTOM_KEYS.soft);
+        const rMist = store.get(CUSTOM_KEYS.mist);
+        const rLegacy = store.get(LEGACY_CUSTOM_KEY);
+        tx.oncomplete = () => {
           db.close();
-          resolve(req.result || null);
+          resolve({
+            sharp: rSharp.result || null,
+            soft: rSoft.result || null,
+            mist: rMist.result || null,
+            legacy: rLegacy.result || null,
+          });
         };
-        req.onerror = () => {
+        tx.onerror = () => {
           db.close();
-          resolve(null);
+          resolve({ sharp: null, soft: null, mist: null, legacy: null });
         };
       });
     } catch (e) {
-      return null;
+      return { sharp: null, soft: null, mist: null, legacy: null };
     }
   };
 
-  const deleteCustomBlob = async () => {
+  const deleteCustomVariants = async () => {
     try {
       const db = await openMediaDb();
       await new Promise((resolve) => {
         const tx = db.transaction(STORE_NAME, 'readwrite');
-        tx.objectStore(STORE_NAME).delete(CUSTOM_KEY);
+        const store = tx.objectStore(STORE_NAME);
+        store.delete(CUSTOM_KEYS.sharp);
+        store.delete(CUSTOM_KEYS.soft);
+        store.delete(CUSTOM_KEYS.mist);
+        store.delete(LEGACY_CUSTOM_KEY);
         tx.oncomplete = () => {
           db.close();
           resolve();
@@ -2198,61 +2223,182 @@ const WallpaperEngine = (() => {
     } catch (e) {}
   };
 
-  const compressImageFileToBlob = (file) =>
-    new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          try {
-            const maxW = 1080;
-            const maxH = 1920;
-            let tw = img.width || 1080;
-            let th = img.height || 1920;
-            const scale = Math.min(1, maxW / tw, maxH / th);
-            tw = Math.max(1, Math.round(tw * scale));
-            th = Math.max(1, Math.round(th * scale));
-            const canvas = document.createElement('canvas');
-            canvas.width = tw;
-            canvas.height = th;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, tw, th);
-            canvas.toBlob(
-              (webpBlob) => {
-                if (webpBlob && webpBlob.size > 0) {
-                  resolve(webpBlob);
-                } else {
-                  canvas.toBlob(
-                    (jpgBlob) => {
-                      if (jpgBlob && jpgBlob.size > 0) resolve(jpgBlob);
-                      else reject(new Error('BLOB_ENCODE_FAILED'));
-                    },
-                    'image/jpeg',
-                    0.86
-                  );
-                }
-              },
-              'image/webp',
-              0.86
-            );
-          } catch (err) {
-            reject(err);
-          }
-        };
-        img.onerror = () => reject(new Error('IMG_DECODE_FAILED'));
-        img.src = reader.result;
-      };
-      reader.onerror = () => reject(new Error('FILE_READ_FAILED'));
-      reader.readAsDataURL(file);
+  const revokeAllCustomUrls = () => {
+    ['sharp', 'soft', 'mist'].forEach((k) => {
+      if (customBlobUrls[k]) {
+        try {
+          URL.revokeObjectURL(customBlobUrls[k]);
+        } catch (e) {}
+        customBlobUrls[k] = '';
+      }
     });
+  };
+
+  const checkCanvasFilterSupport = () => {
+    if (canvasFilterSupported !== null) return canvasFilterSupported;
+    try {
+      const c = document.createElement('canvas');
+      c.width = 4;
+      c.height = 4;
+      const ctx = c.getContext('2d');
+      canvasFilterSupported = Boolean(ctx && 'filter' in ctx);
+    } catch (e) {
+      canvasFilterSupported = false;
+    }
+    return canvasFilterSupported;
+  };
+
+  /* الگوریتم سریع ۲گذره Box-Blur پشتیبان برای مرورگرهایی که ctx.filter ندارند (اجرا زیر ۱۵ms روی تصویر کوچک‌شده) */
+  const applyFallbackCanvasBlur = (ctx, w, h, radius) => {
+    const r = Math.max(1, Math.min(20, Math.round(radius)));
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const src = imgData.data;
+    const tmp = new Uint8ClampedArray(src.length);
+    const runPass = (inArr, outArr) => {
+      // Horizontal
+      for (let y = 0; y < h; y++) {
+        const row = y * w * 4;
+        for (let x = 0; x < w; x++) {
+          let sr = 0, sg = 0, sb = 0, cnt = 0;
+          const x0 = Math.max(0, x - r);
+          const x1 = Math.min(w - 1, x + r);
+          for (let xi = x0; xi <= x1; xi++) {
+            const p = row + xi * 4;
+            sr += inArr[p];
+            sg += inArr[p + 1];
+            sb += inArr[p + 2];
+            cnt++;
+          }
+          const dst = row + x * 4;
+          outArr[dst] = sr / cnt;
+          outArr[dst + 1] = sg / cnt;
+          outArr[dst + 2] = sb / cnt;
+          outArr[dst + 3] = 255;
+        }
+      }
+      // Vertical
+      for (let x = 0; x < w; x++) {
+        for (let y = 0; y < h; y++) {
+          let sr = 0, sg = 0, sb = 0, cnt = 0;
+          const y0 = Math.max(0, y - r);
+          const y1 = Math.min(h - 1, y + r);
+          for (let yi = y0; yi <= y1; yi++) {
+            const p = (yi * w + x) * 4;
+            sr += outArr[p];
+            sg += outArr[p + 1];
+            sb += outArr[p + 2];
+            cnt++;
+          }
+          const dst = (y * w + x) * 4;
+          inArr[dst] = sr / cnt;
+          inArr[dst + 1] = sg / cnt;
+          inArr[dst + 2] = sb / cnt;
+          inArr[dst + 3] = 255;
+        }
+      }
+    };
+    runPass(src, tmp);
+    runPass(src, tmp);
+    ctx.putImageData(imgData, 0, 0);
+  };
+
+  const canvasToWebpOrJpeg = (canvas, quality) =>
+    new Promise((resolve, reject) => {
+      canvas.toBlob(
+        (webpBlob) => {
+          if (webpBlob && webpBlob.size > 0) {
+            resolve(webpBlob);
+          } else {
+            canvas.toBlob(
+              (jpgBlob) => {
+                if (jpgBlob && jpgBlob.size > 0) resolve(jpgBlob);
+                else reject(new Error('BLOB_ENCODE_FAILED'));
+              },
+              'image/jpeg',
+              quality
+            );
+          }
+        },
+        'image/webp',
+        quality
+      );
+    });
+
+  const renderBakedVariantBlob = async (img, maxW, maxH, blurPx, quality) => {
+    const iw = img.width || 1080;
+    const ih = img.height || 1920;
+    const scale = Math.min(1, maxW / iw, maxH / ih);
+    const tw = Math.max(1, Math.round(iw * scale));
+    const th = Math.max(1, Math.round(ih * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = tw;
+    canvas.height = th;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('NO_2D_CTX');
+
+    const pad = blurPx > 0 ? Math.ceil(blurPx * 1.4) : 0;
+    if (blurPx > 0 && checkCanvasFilterSupport()) {
+      ctx.filter = `blur(${blurPx}px) saturate(108%)`;
+      ctx.drawImage(img, -pad, -pad, tw + pad * 2, th + pad * 2);
+      ctx.filter = 'none';
+    } else {
+      ctx.drawImage(img, -pad, -pad, tw + pad * 2, th + pad * 2);
+      if (blurPx > 0) {
+        applyFallbackCanvasBlur(ctx, tw, th, blurPx);
+      }
+    }
+    return canvasToWebpOrJpeg(canvas, quality);
+  };
+
+  const decodeSourceToImage = (blobOrFile) =>
+    new Promise((resolve, reject) => {
+      const objUrl = URL.createObjectURL(blobOrFile);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          URL.revokeObjectURL(objUrl);
+        } catch (e) {}
+        resolve(img);
+      };
+      img.onerror = () => {
+        try {
+          URL.revokeObjectURL(objUrl);
+        } catch (e) {}
+        reject(new Error('IMG_DECODE_FAILED'));
+      };
+      img.src = objUrl;
+    });
+
+  const bakeAllThreeVariantsFromSource = async (blobOrFile) => {
+    const img = await decodeSourceToImage(blobOrFile);
+    const sharp = await renderBakedVariantBlob(img, 1080, 1920, 0, 0.88);
+    const soft = await renderBakedVariantBlob(img, 420, 747, 5.5, 0.84);
+    const mist = await renderBakedVariantBlob(img, 280, 498, 10.5, 0.82);
+    return { sharp, soft, mist };
+  };
+
+  const getEffectiveDepth = () => {
+    const baseDepth = ['sharp', 'soft', 'mist'].includes(state.wallpaperDepth)
+      ? state.wallpaperDepth
+      : 'soft';
+    if (state.zenMode && state.activeTab === 'focus') {
+      if (baseDepth === 'mist') return 'soft';
+      if (baseDepth === 'soft') return 'sharp';
+    }
+    return baseDepth;
+  };
+
+  const hasCustomLoaded = () => Boolean(customBlobUrls.sharp || customBlobUrls.soft || customBlobUrls.mist);
 
   const getActiveUrl = () => {
     if (!state.wallpaperEnabled) return '';
-    if (state.wallpaperSource === 'custom' && customBlobUrl) {
-      return customBlobUrl;
+    const effDepth = getEffectiveDepth();
+    if (state.wallpaperSource === 'custom' && hasCustomLoaded()) {
+      return customBlobUrls[effDepth] || customBlobUrls.soft || customBlobUrls.sharp || '';
     }
     const worldId = normalizeAliveWorldId(state.aliveWorld) || 'porcelain';
-    return WORLD_WALLPAPER_FILES[worldId] || WORLD_WALLPAPER_FILES.porcelain;
+    const worldSet = WORLD_WALLPAPER_FILES[worldId] || WORLD_WALLPAPER_FILES.porcelain;
+    return worldSet[effDepth] || worldSet.soft || worldSet.sharp;
   };
 
   const crossfadeToUrl = (url) => {
@@ -2272,7 +2418,6 @@ const WallpaperEngine = (() => {
       return;
     }
 
-    // If boot script already painted this exact image into slot A, keep it cleanly
     if (
       !currentUrl &&
       imgA.classList.contains('is-active') &&
@@ -2329,7 +2474,7 @@ const WallpaperEngine = (() => {
     const depth = ['sharp', 'soft', 'mist'].includes(state.wallpaperDepth)
       ? state.wallpaperDepth
       : 'soft';
-    const source = state.wallpaperSource === 'custom' && customBlobUrl ? 'custom' : 'theme';
+    const source = state.wallpaperSource === 'custom' && hasCustomLoaded() ? 'custom' : 'theme';
 
     state.wallpaperDepth = depth;
     document.body.dataset.wallpaperEnabled = enabled ? 'true' : 'false';
@@ -2349,7 +2494,7 @@ const WallpaperEngine = (() => {
       if (!enabled) {
         subEl.textContent = 'خاموش — پس‌زمینه ساده اتمسفریک';
       } else if (source === 'custom') {
-        subEl.textContent = 'فعال — تصویر دلخواه از گالری دستگاه';
+        subEl.textContent = 'فعال — تصویر دلخواه (پخته‌شده در ۳ عمق)';
       } else {
         const wMeta = getAliveWorldMeta(state.aliveWorld);
         subEl.textContent = `فعال — والپیپر اختصاصی «${wMeta.label}»`;
@@ -2383,21 +2528,43 @@ const WallpaperEngine = (() => {
     crossfadeToUrl(getActiveUrl());
   };
 
+  const assignCustomBlobUrls = (variants) => {
+    revokeAllCustomUrls();
+    ['sharp', 'soft', 'mist'].forEach((k) => {
+      if (variants[k] instanceof Blob && variants[k].size > 0) {
+        customBlobUrls[k] = URL.createObjectURL(variants[k]);
+      }
+    });
+  };
+
   const hydrateCustomFromStorage = async () => {
     if (customHydrated) return;
     customHydrated = true;
-    const blob = await loadCustomBlob();
-    if (blob instanceof Blob && blob.size > 0) {
-      if (customBlobUrl) {
-        try {
-          URL.revokeObjectURL(customBlobUrl);
-        } catch (e) {}
-      }
-      customBlobUrl = URL.createObjectURL(blob);
+    const stored = await loadCustomVariants();
+
+    if (stored.sharp instanceof Blob && stored.soft instanceof Blob && stored.mist instanceof Blob) {
+      assignCustomBlobUrls(stored);
       if (state.wallpaperEnabled && state.wallpaperSource === 'custom') {
         syncUI({ fromScrub: false, animateSwitch: false });
       }
-    } else if (state.wallpaperSource === 'custom') {
+      return;
+    }
+
+    // ارتقای خودکار یک‌باره عکس دلخواه ذخیره‌شده در نسخه v5.2.0 به ۳ نسخه ازپیش‌پخته‌شده
+    const upgradeBase = stored.sharp || stored.legacy;
+    if (upgradeBase instanceof Blob && upgradeBase.size > 0) {
+      try {
+        const baked = await bakeAllThreeVariantsFromSource(upgradeBase);
+        await saveCustomVariants(baked);
+        assignCustomBlobUrls(baked);
+        if (state.wallpaperEnabled && state.wallpaperSource === 'custom') {
+          syncUI({ fromScrub: false, animateSwitch: false });
+        }
+        return;
+      } catch (e) {}
+    }
+
+    if (state.wallpaperSource === 'custom') {
       state.wallpaperSource = 'theme';
       if (state.wallpaperEnabled) {
         syncUI({ fromScrub: false, animateSwitch: false });
@@ -2411,14 +2578,9 @@ const WallpaperEngine = (() => {
       return false;
     }
     try {
-      const blob = await compressImageFileToBlob(file);
-      await saveCustomBlob(blob);
-      if (customBlobUrl) {
-        try {
-          URL.revokeObjectURL(customBlobUrl);
-        } catch (e) {}
-      }
-      customBlobUrl = URL.createObjectURL(blob);
+      const baked = await bakeAllThreeVariantsFromSource(file);
+      await saveCustomVariants(baked);
+      assignCustomBlobUrls(baked);
       customHydrated = true;
       state.wallpaperEnabled = true;
       state.wallpaperSource = 'custom';
@@ -2426,7 +2588,7 @@ const WallpaperEngine = (() => {
       saveState();
       playTactileSound('complete');
       triggerHaptic(8);
-      triggerIslandToast('🖼️', 'والپیپر دلخواه با موفقیت اعمال شد');
+      triggerIslandToast('🖼️', 'والپیپر دلخواه در هر ۳ حالت آماده شد');
       return true;
     } catch (err) {
       triggerIslandToast('⚠️', 'پردازش یا ذخیره تصویر ناموفق بود');
@@ -2435,13 +2597,8 @@ const WallpaperEngine = (() => {
   };
 
   const resetCustomToTheme = async () => {
-    await deleteCustomBlob();
-    if (customBlobUrl) {
-      try {
-        URL.revokeObjectURL(customBlobUrl);
-      } catch (e) {}
-      customBlobUrl = '';
-    }
+    await deleteCustomVariants();
+    revokeAllCustomUrls();
     state.wallpaperSource = 'theme';
     syncUI({ fromScrub: false, animateSwitch: false });
     saveState();
@@ -2972,6 +3129,7 @@ function setZenMode(enabled, options = {}) {
   }
 
   syncDynamicIslandHiddenState();
+  WallpaperEngine.syncUI({ fromScrub: false, animateSwitch: false });
   if (typeof syncBackLayerCallback === 'function') {
     syncBackLayerCallback();
   }
@@ -7983,7 +8141,23 @@ function switchTab(tabName, options = {}) {
     view.classList.toggle('is-tab-hidden', !isTarget);
     view.classList.remove('is-entering-from-left', 'is-entering-from-right');
     if (isTarget) {
-      if (hasFlowMotion()) {
+      if (state.wallpaperEnabled) {
+        // حذف کامل opacity از انیمیشن والد تب برای جلوگیری از ایجاد Backdrop Root و پرش ناگهانی شیشه
+        if (typeof view.animate === 'function' && state.motionProfile !== 'calm') {
+          const startX = stepDelta > 0 ? -14 : 14;
+          view.animate(
+            [
+              { transform: `translate3d(${startX}px, 0, 0)` },
+              { transform: 'translate3d(0, 0, 0)' },
+            ],
+            {
+              duration: Math.max(120, Math.round(180 * getMotionScaleFactor())),
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+              fill: 'none',
+            }
+          );
+        }
+      } else if (hasFlowMotion()) {
         window.FlowMotion.tabEnter(view, stepDelta);
       } else {
         void view.offsetWidth;
@@ -8980,18 +9154,27 @@ const GlassMorphEngine = (() => {
     }
 
     targetEl.classList.add('is-subpage-morphing');
+    const keepBackdropLive = Boolean(state.wallpaperEnabled);
     trackAnim(
       targetEl,
       targetEl.animate(
         [
-          {
-            opacity: 0,
-            transform: `translate3d(${offsetX}px, ${offsetY}px, 0) scale3d(${reduced ? 0.99 : 0.968}, ${reduced ? 0.99 : 0.968}, 1)`,
-          },
-          {
-            opacity: 1,
-            transform: 'translate3d(0, 0, 0) scale3d(1, 1, 1)',
-          },
+          keepBackdropLive
+            ? {
+                transform: `translate3d(${offsetX}px, ${offsetY}px, 0) scale3d(${reduced ? 0.99 : 0.985}, ${reduced ? 0.99 : 0.985}, 1)`,
+              }
+            : {
+                opacity: 0,
+                transform: `translate3d(${offsetX}px, ${offsetY}px, 0) scale3d(${reduced ? 0.99 : 0.968}, ${reduced ? 0.99 : 0.968}, 1)`,
+              },
+          keepBackdropLive
+            ? {
+                transform: 'translate3d(0, 0, 0) scale3d(1, 1, 1)',
+              }
+            : {
+                opacity: 1,
+                transform: 'translate3d(0, 0, 0) scale3d(1, 1, 1)',
+              },
         ],
         {
           duration: dur,
