@@ -1,4 +1,4 @@
-/* hallmark v2.0.0 | Daily Flow v5.2.2 (Step 2-2A) — Choreographed Task Completion, Organic Cascade & 1:1 Swipe CSS | RTL Persian
+/* hallmark v2.0.0 | Daily Flow v5.2.2 (Step 2-3A) — Focus Chronometer, Unified Segmented Pills & Analytics Motion CSS | RTL Persian
  * Critique: Paused offscreen infinite wavePulse & hidden update-icon animations, removed global html scroll-behavior: smooth
  * to eliminate WebView keyboard scrollIntoView latency; paired with rAF-gated viewport sync, lazy day-channel DOM rendering,
  * cached touchstart rects, and debounced slider/inspector persistence in app.js with 0px visual change.
@@ -2132,7 +2132,9 @@ body.theme-light #folder-filter-chips-container [data-folder-filter].border-\[\#
   position: absolute;
   top: 3px;
   bottom: 3px;
-  transition: transform calc(0.42s * var(--motion-scale)) var(--spring-curve);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: transform calc(0.24s * var(--motion-scale)) var(--ease-out);
   pointer-events: none;
   z-index: 0;
 }
@@ -2142,9 +2144,11 @@ body.theme-light #folder-filter-chips-container [data-folder-filter].border-\[\#
   top: 4px;
   bottom: 4px;
   left: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   transition:
-    transform calc(0.42s * var(--motion-scale)) var(--spring-curve),
-    width calc(0.38s * var(--motion-scale)) var(--spring-curve);
+    transform calc(0.24s * var(--motion-scale)) var(--ease-out),
+    width calc(0.24s * var(--motion-scale)) var(--ease-out);
   pointer-events: none;
   z-index: 0;
 }
@@ -2154,13 +2158,15 @@ body.theme-light #folder-filter-chips-container [data-folder-filter].border-\[\#
 .task-view-mode-indicator.is-scrubbing,
 .focus-duration-indicator.is-scrubbing,
 .weekly-chart-mode-indicator.is-scrubbing,
+.glass-style-indicator.is-scrubbing,
+.wallpaper-depth-indicator.is-scrubbing,
 .day-nav-indicator.is-scrubbing,
 .tg-nav-indicator.is-scrubbing {
   will-change: transform;
   transition: none !important;
 }
 
-/* کپسول فعال تمیز و تخت بدون ظاهر حبابی یا اعوجاج متن */
+/* کپسول فعال هم‌فاز با نوبار iOS 27 (۲۴۰ms یکدست، بدون تاخیر در اسکرول انگشتی) */
 .liquid-seg-blob {
   display: block;
   width: 100%;
@@ -2170,9 +2176,11 @@ body.theme-light #folder-filter-chips-container [data-folder-filter].border-\[\#
   border: 1px solid var(--lg-droplet-border);
   box-shadow: var(--lg-droplet-shadow);
   transform-origin: center;
-  --stretch-x: 1.14;
-  --squash-y: 0.93;
-  transition: transform 0.14s ease, background-color 0.16s ease;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  --stretch-x: 1.07;
+  --squash-y: 0.955;
+  transition: transform 150ms var(--ease-out), background-color 150ms ease;
 }
 
 .liquid-seg-blob.is-stretching,
@@ -2181,27 +2189,25 @@ body.theme-light #folder-filter-chips-container [data-folder-filter].border-\[\#
 }
 
 .liquid-seg-blob.is-stretching {
-  animation: liquidPillStretchX calc(0.40s * var(--motion-scale)) var(--spring-curve);
+  animation: liquidPillStretchX calc(0.25s * var(--motion-scale)) var(--ease-out);
 }
 
 .liquid-seg-blob.is-scrubbing-blob {
-  transform: scale3d(1.04, 0.96, 1);
-  background: rgba(var(--mint-accent-rgb), 0.18);
-  border-color: rgba(var(--mint-accent-rgb), 0.24);
-}
-
-body.theme-light .liquid-seg-blob.is-scrubbing-blob,
-body[data-alive-world="porcelain"] .liquid-seg-blob.is-scrubbing-blob {
-  background: #1F232B;
-  border-color: rgba(255, 255, 255, 0.14);
+  transition: none !important;
+  transform: scale3d(1.03, 0.97, 1);
 }
 
 .liquid-seg-btn {
   position: relative;
   z-index: 1;
   transition:
-    color 0.2s ease,
-    transform calc(0.28s * var(--motion-scale)) var(--spring-curve);
+    color 150ms ease,
+    transform 130ms var(--ease-out);
+}
+
+.liquid-seg-btn:active {
+  transform: scale3d(0.965, 0.965, 1);
+  transition: transform 90ms var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -2237,7 +2243,9 @@ body[data-alive-world="porcelain"] .liquid-seg-blob.is-scrubbing-blob {
   right: 4px;
   width: calc((100% - 8px) / 3);
   height: calc(100% - 8px);
-  transition: transform calc(0.42s * var(--motion-scale)) var(--spring-curve);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: transform calc(0.24s * var(--motion-scale)) var(--ease-out);
   pointer-events: none;
   z-index: 0;
 }
@@ -2251,9 +2259,11 @@ body[data-alive-world="porcelain"] .liquid-seg-blob.is-scrubbing-blob {
   border: 1px solid var(--lg-droplet-border);
   box-shadow: var(--lg-droplet-shadow);
   transform-origin: center;
-  --stretch-x: 1.14;
-  --squash-y: 0.93;
-  transition: transform 0.14s ease, background-color 0.16s ease;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  --stretch-x: 1.07;
+  --squash-y: 0.955;
+  transition: transform 150ms var(--ease-out), background-color 150ms ease;
 }
 
 .day-nav-indicator-blob.is-stretching,
@@ -2262,13 +2272,12 @@ body[data-alive-world="porcelain"] .liquid-seg-blob.is-scrubbing-blob {
 }
 
 .day-nav-indicator-blob.is-stretching {
-  animation: liquidPillStretchX calc(0.40s * var(--motion-scale)) var(--spring-curve);
+  animation: liquidPillStretchX calc(0.25s * var(--motion-scale)) var(--ease-out);
 }
 
 .day-nav-indicator-blob.is-scrubbing-blob {
-  transform: scale3d(1.04, 0.96, 1);
-  background: rgba(var(--mint-accent-rgb), 0.18);
-  border-color: rgba(var(--mint-accent-rgb), 0.24);
+  transition: none !important;
+  transform: scale3d(1.03, 0.97, 1);
 }
 
 .day-tab-btn {
@@ -2285,8 +2294,13 @@ body[data-alive-world="porcelain"] .liquid-seg-blob.is-scrubbing-blob {
   color: var(--text-muted);
   cursor: pointer;
   transition:
-    color 0.2s ease,
-    transform calc(0.28s * var(--motion-scale)) var(--spring-curve);
+    color 150ms ease,
+    transform 130ms var(--ease-out);
+}
+
+.day-tab-btn:active {
+  transform: scale3d(0.965, 0.965, 1);
+  transition: transform 90ms var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -2681,7 +2695,9 @@ body.theme-light #search-tasks-input:focus {
   height: calc(100% - 8px);
   pointer-events: none;
   z-index: 0;
-  transition: transform calc(0.40s * var(--motion-scale)) var(--spring-curve);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: transform calc(0.24s * var(--motion-scale)) var(--ease-out);
 }
 
 .task-view-mode-btn {
@@ -3888,7 +3904,9 @@ body.theme-light .focus-page-end-eta {
   height: calc(100% - 8px);
   pointer-events: none;
   z-index: 0;
-  transition: transform calc(0.40s * var(--motion-scale)) var(--spring-curve);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: transform calc(0.24s * var(--motion-scale)) var(--ease-out);
 }
 
 .focus-duration-pill-bar .focus-min-chip {
@@ -4343,7 +4361,9 @@ body.theme-light .heatmap-cell.is-selected {
   height: calc(100% - 8px);
   pointer-events: none;
   z-index: 0;
-  transition: transform calc(0.40s * var(--motion-scale)) var(--spring-curve);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: transform calc(0.24s * var(--motion-scale)) var(--ease-out);
 }
 
 .weekly-mode-btn {
@@ -9984,7 +10004,9 @@ body.theme-light .accent-dot-btn {
   height: calc(100% - 8px);
   pointer-events: none;
   z-index: 0;
-  transition: transform calc(0.32s * var(--motion-scale)) var(--ease-out);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: transform calc(0.24s * var(--motion-scale)) var(--ease-out);
 }
 
 .glass-style-indicator.is-scrubbing {
@@ -10511,7 +10533,9 @@ body[data-wallpaper-enabled="true"][data-reduce-transparency="true"].theme-light
   height: calc(100% - 8px);
   pointer-events: none;
   z-index: 0;
-  transition: transform calc(0.32s * var(--motion-scale)) var(--ease-out);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: transform calc(0.24s * var(--motion-scale)) var(--ease-out);
 }
 
 .wallpaper-depth-indicator.is-scrubbing {
@@ -10591,6 +10615,205 @@ body[data-wallpaper-enabled="true"] .world-preview-ember {
   background-position: center 45% !important;
 }
 
+/* --- 12f. Step 2-3A Motion-Graphics Architecture: Precision Focus Chronometer & Analytics Data Choreography --- */
+
+/* 1) اتاق تمرکز: پالس آغاز کرونومتر، درخشش تنفسی نقطه سر عقربه، نوسازی نرم ارقام و خاموشی کامل GPU در پس‌زمینه */
+@keyframes focusDialEngagePop {
+  0% {
+    transform: scale3d(1, 1, 1);
+  }
+  38% {
+    transform: scale3d(1.018, 1.018, 1);
+  }
+  100% {
+    transform: scale3d(1, 1, 1);
+  }
+}
+
+@keyframes focusTipGlowPulse {
+  0%, 100% {
+    opacity: 0.24;
+    transform: scale3d(1, 1, 1);
+  }
+  50% {
+    opacity: 0.56;
+    transform: scale3d(1.42, 1.42, 1);
+  }
+}
+
+@keyframes focusClockDurationPop {
+  0% {
+    opacity: 0.52;
+    transform: translate3d(0, 4px, 0) scale3d(0.96, 0.96, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+}
+
+.focus-dial-stage {
+  transition: transform calc(0.28s * var(--motion-scale)) var(--ease-out);
+}
+
+.focus-dial-stage.is-dial-engaging {
+  will-change: transform;
+  animation: focusDialEngagePop calc(0.32s * var(--motion-scale)) var(--ease-out) both;
+}
+
+.focus-dial-tip-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+#focus-sanctuary-card.is-focus-running .focus-dial-tip-glow {
+  animation: focusTipGlowPulse 2.4s ease-in-out infinite;
+}
+
+.focus-clock-digits.is-duration-changed {
+  animation: focusClockDurationPop calc(0.22s * var(--motion-scale)) var(--ease-out) both;
+}
+
+/* توقف خودکار انیمیشن‌های تنفسی اتاق تمرکز وقتی کاربر در تب دیگری است (صفر مصرف GPU در پس‌زمینه) */
+#tab-view-focus.hidden .focus-breathing-aura,
+#tab-view-focus.hidden .focus-dial-tip-glow,
+#tab-view-focus.hidden #focus-live-dot,
+body[data-lite-mode="true"] .focus-dial-tip-glow,
+body.gpu-tier-performance .focus-dial-tip-glow {
+  animation: none !important;
+  will-change: auto;
+}
+
+/* ورود و خروج هم‌فاز حالت ذِن (۲۸۰ms هم‌خانواده با نوبار و تعویض تب) */
+.tg-bottom-dock,
+.desktop-glass-rail,
+.nav-bar-scrim {
+  transition:
+    opacity calc(0.24s * var(--motion-scale)) var(--ease-out),
+    transform calc(0.28s * var(--motion-scale)) var(--ease-out);
+}
+
+/* 2) استودیوی آمار: حلقه امتیاز جریان، موج ستون‌های ۷ روزه، پالس هیت‌مپ ۲۸ روزه و فوکوس رادار */
+.stats-score-ring {
+  transition: stroke-dashoffset calc(0.56s * var(--motion-scale)) var(--ease-out);
+}
+
+@keyframes statsBarWaveRise {
+  0% {
+    opacity: 0.35;
+    transform: scaleY(0.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleY(var(--bar-scale-y, 1));
+  }
+}
+
+.chart-bar-fill {
+  transform-origin: bottom center;
+  transition: transform calc(0.30s * var(--motion-scale)) var(--ease-out);
+}
+
+.chart-bar-fill.is-bar-rising {
+  --bar-delay: 0ms;
+  will-change: transform, opacity;
+  animation: statsBarWaveRise calc(0.30s * var(--motion-scale)) var(--ease-out) var(--bar-delay) both;
+}
+
+/* تاخیر کاهنده غیرخطی برای ۷ ستون نمودار هفتگی (موج طبیعی، نه مترونوم) */
+.chart-bar-fill.is-bar-rising[data-bar-idx="0"] { --bar-delay: 0ms; }
+.chart-bar-fill.is-bar-rising[data-bar-idx="1"] { --bar-delay: 26ms; }
+.chart-bar-fill.is-bar-rising[data-bar-idx="2"] { --bar-delay: 48ms; }
+.chart-bar-fill.is-bar-rising[data-bar-idx="3"] { --bar-delay: 66ms; }
+.chart-bar-fill.is-bar-rising[data-bar-idx="4"] { --bar-delay: 82ms; }
+.chart-bar-fill.is-bar-rising[data-bar-idx="5"] { --bar-delay: 94ms; }
+.chart-bar-fill.is-bar-rising[data-bar-idx="6"] { --bar-delay: 104ms; }
+
+.weekly-chart-goal-line {
+  transition:
+    bottom calc(0.28s * var(--motion-scale)) var(--ease-out),
+    transform calc(0.28s * var(--motion-scale)) var(--ease-out);
+}
+
+@keyframes heatmapCellSelectPop {
+  0% {
+    transform: scale3d(0.92, 0.92, 1);
+  }
+  52% {
+    transform: scale3d(1.07, 1.07, 1);
+  }
+  100% {
+    transform: scale3d(1.04, 1.04, 1);
+  }
+}
+
+@keyframes statsDetailSwapFade {
+  0% {
+    opacity: 0.48;
+    transform: translate3d(0, 3px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.heatmap-cell {
+  transition:
+    transform 160ms var(--ease-out),
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+
+.heatmap-cell:active {
+  transform: scale3d(0.92, 0.92, 1);
+  transition: transform 90ms var(--ease-out);
+}
+
+.heatmap-cell.is-just-selected {
+  animation: heatmapCellSelectPop calc(0.22s * var(--motion-scale)) var(--ease-out) both;
+}
+
+.stats-heatmap-detail-bar.is-detail-updating {
+  animation: statsDetailSwapFade calc(0.20s * var(--motion-scale)) var(--ease-out) both;
+}
+
+/* فوکوس نرم محور انتخاب‌شده روی نمودار راداری */
+.radar-node-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 200ms ease, transform 240ms var(--ease-out);
+}
+
+.radar-node-halo.is-axis-focused {
+  opacity: 0.55;
+  transform: scale3d(1.45, 1.45, 1);
+}
+
+.radar-axis-pill {
+  transition:
+    transform 150ms var(--ease-out),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.radar-axis-pill:active,
+.stats-folder-row:active {
+  transform: scale3d(0.97, 0.97, 1);
+  transition: transform 90ms var(--ease-out);
+}
+
+body[data-lite-mode="true"] .chart-bar-fill.is-bar-rising,
+body.gpu-tier-performance .chart-bar-fill.is-bar-rising,
+body[data-lite-mode="true"] .heatmap-cell.is-just-selected,
+body.gpu-tier-performance .heatmap-cell.is-just-selected,
+body[data-lite-mode="true"] .focus-dial-stage.is-dial-engaging,
+body.gpu-tier-performance .focus-dial-stage.is-dial-engaging {
+  animation: none !important;
+  will-change: auto;
+}
+
 /* --- 13. Complete Accessibility Media Queries (Apple Design #10 + Hallmark Floor #7) --- */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -10650,6 +10873,29 @@ body[data-wallpaper-enabled="true"] .world-preview-ember {
   .task-title-text.is-completed-title {
     transition-duration: 120ms !important;
     transition-delay: 0ms !important;
+  }
+
+  .focus-dial-stage.is-dial-engaging,
+  .focus-dial-tip-glow,
+  .focus-clock-digits.is-duration-changed,
+  .chart-bar-fill.is-bar-rising,
+  .heatmap-cell.is-just-selected,
+  .stats-heatmap-detail-bar.is-detail-updating {
+    animation: none !important;
+    animation-delay: 0ms !important;
+  }
+
+  .liquid-seg-indicator,
+  .liquid-dynamic-indicator,
+  .day-nav-indicator,
+  .task-view-mode-indicator,
+  .focus-duration-indicator,
+  .weekly-chart-mode-indicator,
+  .glass-style-indicator,
+  .wallpaper-depth-indicator,
+  .stats-score-ring,
+  .chart-bar-fill {
+    transition-duration: 120ms !important;
   }
 }
 
