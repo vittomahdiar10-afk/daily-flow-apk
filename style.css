@@ -1,4 +1,4 @@
-/* hallmark v2.0.0 | Daily Flow v5.2.2 (Step 2-1B) — iOS 27 Tab Transition GPU Layers & Fallback Harmony | RTL Persian
+/* hallmark v2.0.0 | Daily Flow v5.2.2 (Step 2-2A) — Choreographed Task Completion, Organic Cascade & 1:1 Swipe CSS | RTL Persian
  * Critique: Paused offscreen infinite wavePulse & hidden update-icon animations, removed global html scroll-behavior: smooth
  * to eliminate WebView keyboard scrollIntoView latency; paired with rAF-gated viewport sync, lazy day-channel DOM rendering,
  * cached touchstart rects, and debounced slider/inspector persistence in app.js with 0px visual change.
@@ -2604,34 +2604,40 @@ body.theme-light .task-card [data-action="delete-task"]:active {
 
 .task-card h3 {
   position: relative;
-  transition: color 0.24s ease, opacity 0.24s ease;
+  transition: color 180ms ease, opacity 200ms var(--ease-out);
 }
 
+/* خط‌خوردگی هم‌فاز با ترسیم تیک (تداخل ۵۵ms پس از شروع تیک در ورود، جمع‌شدن فوری ۱۵۰ms در بازگشت) */
 .task-title-text {
   position: relative;
   display: inline;
   background-image: linear-gradient(currentColor, currentColor);
   background-position: 100% 54%;
   background-repeat: no-repeat;
-  background-size: 0% 1.6px;
-  transition: background-size calc(0.32s * var(--motion-scale)) var(--ios-decelerate);
+  background-size: 0% 1.5px;
+  transition: background-size calc(0.16s * var(--motion-scale)) var(--ease-out) 0ms;
 }
 
 .task-title-text.is-completed-title {
-  background-size: 100% 1.6px;
+  background-size: 100% 1.5px;
+  transition: background-size calc(0.24s * var(--motion-scale)) var(--ease-out) calc(0.055s * var(--motion-scale));
 }
 
-@keyframes taskCardCompleteGlow {
+/* پالس ظریف و کامپوزیتور کارت هنگام تکمیل کار (کارکرد یکسان در هر دو نمای لیست و خط زمانی) */
+@keyframes taskCardCompleteSettle {
   0% {
-    border-color: rgba(var(--mint-accent-rgb), 0.65);
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+  }
+  32% {
+    transform: translate3d(0, 0, 0) scale3d(0.992, 0.992, 1);
   }
   100% {
-    border-color: var(--glass-border);
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
   }
 }
 
 .task-card.is-task-completing {
-  animation: taskCardCompleteGlow calc(0.65s * var(--motion-scale)) var(--ios-decelerate);
+  animation: taskCardCompleteSettle calc(0.26s * var(--motion-scale)) var(--ease-out);
 }
 
 .task-card.is-dragging {
@@ -2782,30 +2788,42 @@ body.theme-light .timeline-now-line {
 
 .task-swipe-slot.is-flip-moving {
   z-index: 6;
+  will-change: transform;
 }
 
 .task-card.is-completed-card {
   opacity: 1;
   transition:
-    transform calc(0.32s * var(--motion-scale)) var(--hyperos-hover-curve),
-    border-color 0.24s var(--hyperos-hover-curve),
-    background-color 0.24s ease;
+    transform calc(0.26s * var(--motion-scale)) var(--ease-out),
+    border-color 200ms ease,
+    background-color 200ms ease;
+}
+
+.task-card h3,
+.task-card p,
+.task-card .task-meta-strip,
+.task-card .mt-2,
+.task-card .border-t {
+  transition: opacity 200ms var(--ease-out), color 180ms ease;
 }
 
 .task-card.is-completed-card h3,
 .task-card.is-completed-card p,
+.task-card.is-completed-card .task-meta-strip,
 .task-card.is-completed-card .mt-2,
 .task-card.is-completed-card .border-t {
-  opacity: 0.62;
-  transition: opacity 0.22s ease;
+  opacity: 0.56;
+  transition: opacity 220ms var(--ease-out) calc(0.07s * var(--motion-scale)), color 180ms ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .task-card.is-completed-card:hover h3,
   .task-card.is-completed-card:hover p,
+  .task-card.is-completed-card:hover .task-meta-strip,
   .task-card.is-completed-card:hover .mt-2,
   .task-card.is-completed-card:hover .border-t {
-    opacity: 0.92;
+    opacity: 0.90;
+    transition-delay: 0ms;
   }
 }
 
@@ -3178,18 +3196,15 @@ html[data-motion-profile="calm"] .timeline-now-dot {
   }
 }
 
-/* اسلات سوایپ و ورود نرم کارت‌ها */
-@keyframes taskCardSilkyGlide {
+/* اسلات سوایپ ۱:۱ و موج ورود پلکانی غیرخطی کارت‌ها (Phase 2-2A: Organic Decelerating Stagger + Linked Swipe Backdrop) */
+@keyframes taskCardOrganicEnter {
   0% {
     opacity: 0;
-    transform: translate3d(0, 14px, 0);
-  }
-  42% {
-    opacity: 1;
+    transform: translate3d(0, var(--stagger-y, 10px), 0) scale3d(0.985, 0.985, 1);
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
   }
 }
 
@@ -3197,20 +3212,35 @@ html[data-motion-profile="calm"] .timeline-now-dot {
   position: relative;
   border-radius: var(--card-radius);
   overflow: hidden;
+  touch-action: pan-y;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   transition:
-    transform calc(0.38s * var(--motion-scale)) var(--interruptible-spring),
-    opacity calc(0.28s * var(--motion-scale)) ease;
+    transform calc(0.28s * var(--motion-scale)) var(--ease-out),
+    opacity calc(0.22s * var(--motion-scale)) ease;
 }
 
+/* استگر غیرخطی با فاصله‌های کاهنده (34ms -> 28ms -> 22ms -> 16ms) و مسافت کاهنده تا مثل موج طبیعی بخواند نه مترونوم */
 .task-swipe-slot.is-cascade-enter {
-  animation: taskCardSilkyGlide calc(0.42s * var(--motion-scale)) var(--ios-decelerate) backwards;
-  animation-delay: calc(var(--stagger-idx, 0) * 22ms);
+  --stagger-delay: 0ms;
+  --stagger-y: 11px;
+  animation: taskCardOrganicEnter calc(0.24s * var(--motion-scale)) var(--ease-out) both;
+  animation-delay: var(--stagger-delay);
+  will-change: transform, opacity;
+}
+
+.task-swipe-slot.is-cascade-enter[data-stagger-rank="0"] { --stagger-delay: 0ms; --stagger-y: 12px; }
+.task-swipe-slot.is-cascade-enter[data-stagger-rank="1"] { --stagger-delay: 34ms; --stagger-y: 10px; }
+.task-swipe-slot.is-cascade-enter[data-stagger-rank="2"] { --stagger-delay: 62ms; --stagger-y: 8px; }
+.task-swipe-slot.is-cascade-enter[data-stagger-rank="3"] { --stagger-delay: 84ms; --stagger-y: 6px; }
+.task-swipe-slot.is-cascade-enter[data-stagger-rank="4"] { --stagger-delay: 100ms; --stagger-y: 5px; }
+
+.task-swipe-slot.is-actively-swiping .task-card,
+.task-swipe-slot.is-swipe-settling .task-card {
+  will-change: transform;
 }
 
 .task-swipe-slot.is-actively-swiping .task-card {
-  will-change: transform;
   transition: none !important;
 }
 
@@ -3224,17 +3254,45 @@ html[data-motion-profile="calm"] .timeline-now-dot {
   padding: 0 1.25rem;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.16s ease, background-color 0.16s ease;
+  transition: opacity 150ms var(--ease-out), background-color 150ms ease;
+}
+
+.task-swipe-slot.is-actively-swiping .task-swipe-backdrop {
+  transition: background-color 120ms ease;
+}
+
+.task-swipe-backdrop > span {
+  opacity: 0.45;
+  transform: scale3d(0.90, 0.90, 1);
+  transition: transform 170ms var(--ease-out), opacity 140ms ease;
 }
 
 .task-swipe-slot.is-swiping-complete .task-swipe-backdrop {
   opacity: 1;
-  background: rgba(var(--mint-accent-rgb), 0.22);
+  background: rgba(var(--mint-accent-rgb), 0.19);
+}
+
+.task-swipe-slot.is-swiping-complete .task-swipe-backdrop > span:first-child {
+  opacity: 1;
+  transform: scale3d(1.06, 1.06, 1);
+}
+
+.task-swipe-slot.is-swiping-complete .task-swipe-backdrop > span:last-child {
+  opacity: 0;
 }
 
 .task-swipe-slot.is-swiping-delete .task-swipe-backdrop {
   opacity: 1;
-  background: rgba(244, 63, 94, 0.22);
+  background: rgba(244, 63, 94, 0.19);
+}
+
+.task-swipe-slot.is-swiping-delete .task-swipe-backdrop > span:last-child {
+  opacity: 1;
+  transform: scale3d(1.06, 1.06, 1);
+}
+
+.task-swipe-slot.is-swiping-delete .task-swipe-backdrop > span:first-child {
+  opacity: 0;
 }
 
 .task-swipe-slot.drag-over-top {
@@ -3355,7 +3413,7 @@ body.theme-light #view-all-notes-footer-btn {
   }
 }
 
-/* ==================== چک‌باکس‌ها، نوار پیشرفت و چیپ‌های صدای محیطی ==================== */
+/* ==================== چک‌باکس‌های موشن‌گرافیکی ۱۲۰ هرتز (Phase 2-2A: 44px Hitbox + GPU Ring Burst + Choreographed Check Draw) ==================== */
 @keyframes checkStrokeDraw {
   from {
     stroke-dashoffset: 24;
@@ -3365,22 +3423,40 @@ body.theme-light #view-all-notes-footer-btn {
   }
 }
 
-@keyframes checkCircleRipple {
+@keyframes checkPopSpring {
   0% {
-    box-shadow: 0 0 0 0 rgba(var(--mint-accent-rgb), 0.52);
+    transform: scale3d(0.86, 0.86, 1);
+  }
+  42% {
+    transform: scale3d(1.13, 1.13, 1);
+  }
+  74% {
+    transform: scale3d(0.97, 0.97, 1);
   }
   100% {
-    box-shadow: 0 0 0 11px rgba(var(--mint-accent-rgb), 0);
+    transform: scale3d(1, 1, 1);
+  }
+}
+
+@keyframes checkRingBurstGpu {
+  0% {
+    opacity: 0.56;
+    transform: scale3d(0.88, 0.88, 1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale3d(1.78, 1.78, 1);
   }
 }
 
 .check-stroke-anim {
   stroke-dasharray: 24;
   stroke-dashoffset: 0;
-  animation: checkStrokeDraw calc(0.28s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: checkStrokeDraw calc(0.22s * var(--motion-scale)) var(--ease-out) calc(0.03s * var(--motion-scale)) both;
 }
 
 .check-circle {
+  position: relative;
   width: 24px;
   height: 24px;
   border-radius: 999px;
@@ -3389,10 +3465,36 @@ body.theme-light #view-all-notes-footer-btn {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  touch-action: manipulation;
   transition:
-    transform calc(0.34s * var(--motion-scale)) var(--spring-curve),
-    background-color 0.2s ease,
-    border-color 0.2s ease;
+    transform 140ms var(--ease-out),
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+/* گسترش نامرئی ناحیه لمس چک‌باکس ۲۴px به استاندارد ۴۴×۴۴px بدون تغییر چیدمان */
+.check-circle::before {
+  content: "";
+  position: absolute;
+  inset: -10px;
+  border-radius: 999px;
+}
+
+/* حلقه انفجار سخت‌افزاری GPU-only (بدون انیمیشن box-shadow روی CPU) */
+.check-circle::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 999px;
+  border: 2px solid var(--mint-accent);
+  opacity: 0;
+  pointer-events: none;
+  transform: scale3d(0.85, 0.85, 1);
+}
+
+.check-circle:active {
+  transform: scale3d(0.88, 0.88, 1);
+  transition: transform 90ms var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -3406,11 +3508,24 @@ body.theme-light #view-all-notes-footer-btn {
   background-color: var(--mint-accent);
   border-color: var(--mint-accent);
   box-shadow: 0 2px 8px rgba(var(--mint-accent-rgb), 0.30);
-  transform: scale3d(1.06, 1.06, 1);
-  animation: checkCircleRipple calc(0.5s * var(--motion-scale)) var(--ios-decelerate);
 }
 
-/* چک‌باکس دایره‌ای مینیمال فیگما در تم روز: حلقه ظریف در حالت عادی و دایره مشکی با تیک سفید خالص پس از تکمیل */
+.check-circle.is-just-checked {
+  animation: checkPopSpring calc(0.32s * var(--motion-scale)) var(--ease-out) both;
+}
+
+.check-circle.is-just-checked::after {
+  will-change: transform, opacity;
+  animation: checkRingBurstGpu calc(0.38s * var(--motion-scale)) var(--ease-out) both;
+}
+
+body.gpu-tier-performance .check-circle.is-just-checked::after,
+body[data-lite-mode="true"] .check-circle.is-just-checked::after {
+  animation: none !important;
+  display: none;
+}
+
+/* چک‌باکس دایره‌ای مینیمال فیگما در تم روز: حلقه ظریف در حالت عادی و رنگ تاکیدی یکپارچه پس از تکمیل */
 body.theme-light .check-circle {
   border-width: 1.75px;
   border-color: rgba(17, 19, 23, 0.22);
@@ -3427,6 +3542,7 @@ body.theme-light .check-circle.checked svg {
 }
 
 .subtask-check {
+  position: relative;
   width: 18px;
   height: 18px;
   border-radius: 6px;
@@ -3436,15 +3552,23 @@ body.theme-light .check-circle.checked svg {
   justify-content: center;
   flex-shrink: 0;
   transition:
-    transform calc(0.32s * var(--motion-scale)) var(--spring-curve),
-    background-color 0.18s ease,
-    border-color 0.18s ease;
+    transform 140ms var(--ease-out),
+    background-color 150ms ease,
+    border-color 150ms ease;
+}
+
+[data-action="toggle-subtask"]:active .subtask-check {
+  transform: scale3d(0.88, 0.88, 1);
+  transition: transform 90ms var(--ease-out);
 }
 
 .subtask-check.checked {
   background-color: var(--mint-accent);
   border-color: var(--mint-accent);
-  transform: scale3d(1.05, 1.05, 1);
+}
+
+.subtask-check.is-just-checked {
+  animation: checkPopSpring calc(0.28s * var(--motion-scale)) var(--ease-out) both;
 }
 
 body.theme-light .subtask-check {
@@ -10507,6 +10631,25 @@ body[data-wallpaper-enabled="true"] .world-preview-ember {
 
   .tg-nav-label {
     transform: none !important;
+  }
+
+  .task-swipe-slot.is-cascade-enter {
+    animation: none !important;
+    animation-delay: 0ms !important;
+    transform: none !important;
+  }
+
+  .check-circle.is-just-checked,
+  .subtask-check.is-just-checked,
+  .check-circle.is-just-checked::after,
+  .task-card.is-task-completing {
+    animation: none !important;
+  }
+
+  .task-title-text,
+  .task-title-text.is-completed-title {
+    transition-duration: 120ms !important;
+    transition-delay: 0ms !important;
   }
 }
 
