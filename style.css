@@ -1,4 +1,4 @@
-/* hallmark v2.0.0 | Daily Flow v5.2.2 (Step 1-3A) — Bottom Nav Pill Sync & Compositor Architecture | RTL Persian
+/* hallmark v2.0.0 | Daily Flow v5.2.2 (Step 2-1B) — iOS 27 Tab Transition GPU Layers & Fallback Harmony | RTL Persian
  * Critique: Paused offscreen infinite wavePulse & hidden update-icon animations, removed global html scroll-behavior: smooth
  * to eliminate WebView keyboard scrollIntoView latency; paired with rAF-gated viewport sync, lazy day-channel DOM rendering,
  * cached touchstart rects, and debounced slider/inspector persistence in app.js with 0px visual change.
@@ -4507,26 +4507,31 @@ body.theme-light #radar-matched-tasks [data-radar-quick] strong {
   }
 }
 
+/* ==================== انیمیشن تعویض تب سینمایی iOS 27 (Phase 2-1B: GPU Compositor Layers + Fallback هم‌فاز ۲۶۵ms) ==================== */
 @keyframes tabSlideFromLeft {
   from {
     opacity: 0;
-    transform: translate3d(-14px, 0, 0);
+    transform: translate3d(-20px, 0, 0) scale3d(0.986, 0.986, 1);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
   }
 }
 
 @keyframes tabSlideFromRight {
   from {
     opacity: 0;
-    transform: translate3d(14px, 0, 0);
+    transform: translate3d(20px, 0, 0) scale3d(0.986, 0.986, 1);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
   }
+}
+
+.tab-view {
+  transform-origin: 50% 220px;
 }
 
 .tab-view.is-tab-hidden {
@@ -4534,16 +4539,16 @@ body.theme-light #radar-matched-tasks [data-radar-quick] strong {
 }
 
 .tab-view.is-entering-from-left {
-  animation: tabSlideFromLeft calc(0.18s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: tabSlideFromLeft calc(0.265s * var(--motion-scale)) var(--ease-out) both;
   will-change: transform, opacity;
 }
 
 .tab-view.is-entering-from-right {
-  animation: tabSlideFromRight calc(0.18s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: tabSlideFromRight calc(0.265s * var(--motion-scale)) var(--ease-out) both;
   will-change: transform, opacity;
 }
 
-/* Directional Cross-Glide: isolated compositor-only outgoing & incoming tab layers (zero reflow, zero topbar bleed) */
+/* لایه‌های ایزوله کامپوزیتور GPU برای خروج و ورود هم‌زمان (توقف انیمیشن‌های پس‌زمینه تب خروجی + صفر برش سایه) */
 .tab-view.is-tab-animating {
   will-change: transform, opacity;
   contain: layout style;
@@ -4555,12 +4560,24 @@ body.theme-light #radar-matched-tasks [data-radar-quick] strong {
 .tab-view.is-tab-exiting {
   pointer-events: none !important;
   user-select: none;
+  -webkit-user-select: none;
   z-index: 1;
+}
+
+.tab-view.is-tab-exiting * {
+  animation-play-state: paused !important;
 }
 
 .tab-view.is-tab-entering {
   position: relative;
   z-index: 2;
+}
+
+/* در حالت سبک و ذخیره باتری صرفاً لایه opacity فعال بماند تا حافظه تکسچر GPU مصرف نشود */
+body.gpu-tier-performance .tab-view.is-tab-animating,
+body[data-lite-mode="true"] .tab-view.is-tab-animating,
+html[data-motion-profile="calm"] .tab-view.is-tab-animating {
+  will-change: opacity;
 }
 
 @keyframes metricSmoothPop {
@@ -10468,6 +10485,16 @@ body[data-wallpaper-enabled="true"] .world-preview-ember {
   .island-satellite-shell {
     transition-property: opacity !important;
     transition-duration: 160ms !important;
+  }
+
+  .tab-view.is-tab-animating {
+    will-change: opacity !important;
+  }
+
+  .tab-view.is-entering-from-left,
+  .tab-view.is-entering-from-right {
+    animation-name: none !important;
+    transform: none !important;
   }
 
   .tg-nav-indicator,
