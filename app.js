@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '5.2.1';
+const APP_VERSION = '5.2.2';
 const dirtyDayChannels = new Set(['yesterday', 'today', 'tomorrow']);
 let lastIslandLayoutSig = '';
 let pendingNativeNotifPermResolver = null;
@@ -2372,7 +2372,7 @@ const WallpaperEngine = (() => {
   const bakeAllThreeVariantsFromSource = async (blobOrFile) => {
     const img = await decodeSourceToImage(blobOrFile);
     const sharp = await renderBakedVariantBlob(img, 1080, 1920, 0, 0.88);
-    const soft = await renderBakedVariantBlob(img, 420, 747, 5.5, 0.84);
+    const soft = await renderBakedVariantBlob(img, 420, 747, 7.0, 0.85);
     const mist = await renderBakedVariantBlob(img, 280, 498, 10.5, 0.82);
     return { sharp, soft, mist };
   };
@@ -8109,10 +8109,164 @@ function handleSmartTabReTap(tabName) {
   }
 }
 
+/* ==================== موتور تعویض تب موازی و جهت‌دار (v5.2.2 Directional Cross-Glide — Interruptible WAAPI) ==================== */
+const TabTransitionEngine = (() => {
+  const activeAnims = new Map();
+  let exitingViewEl = null;
+
+  const isReducedMotion = () => {
+    if (state.motionProfile === 'calm' || state.activeGpuTier === 'performance') return true;
+    try {
+      return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    } catch (e) {
+      return false;
+    }
+  };
+
+  const resetExitingStyles = (el) => {
+    if (!el) return;
+    el.classList.remove('is-tab-animating', 'is-tab-exiting');
+    el.style.position = '';
+    el.style.top = '';
+    el.style.left = '';
+    el.style.width = '';
+    el.style.margin = '';
+    el.style.transform = '';
+    el.style.opacity = '';
+  };
+
+  const resetEnteringStyles = (el) => {
+    if (!el) return;
+    el.classList.remove('is-tab-animating', 'is-tab-entering', 'is-entering-from-left', 'is-entering-from-right');
+    el.style.transform = '';
+    el.style.opacity = '';
+  };
+
+  const stopAll = () => {
+    activeAnims.forEach((anim, el) => {
+      try {
+        anim.onfinish = null;
+        anim.oncancel = null;
+        anim.cancel();
+      } catch (e) {}
+      if (el === exitingViewEl) {
+        resetExitingStyles(el);
+        el.classList.add('hidden', 'is-tab-hidden');
+      } else {
+        resetEnteringStyles(el);
+      }
+    });
+    activeAnims.clear();
+
+    if (exitingViewEl) {
+      resetExitingStyles(exitingViewEl);
+      exitingViewEl.classList.add('hidden', 'is-tab-hidden');
+      exitingViewEl = null;
+    }
+  };
+
+  const playCrossGlide = ({ outgoingEl, incomingEl, stepDelta, pinnedBox }) => {
+    if (!incomingEl) return;
+    const reduced = isReducedMotion();
+    const scale = getMotionScaleFactor();
+    const easeOut = 'cubic-bezier(0.23, 1, 0.32, 1)';
+    const supportsWaapi = typeof incomingEl.animate === 'function';
+
+    if (!supportsWaapi) {
+      if (outgoingEl) {
+        outgoingEl.classList.add('hidden', 'is-tab-hidden');
+      }
+      if (!reduced) {
+        void incomingEl.offsetWidth;
+        incomingEl.classList.add(stepDelta > 0 ? 'is-entering-from-left' : 'is-entering-from-right');
+      }
+      return;
+    }
+
+    const enterDuration = Math.max(120, Math.round((reduced ? 140 : 200) * scale));
+    const exitDuration = Math.max(85, Math.round((reduced ? 95 : 110) * scale));
+    const enterStartX = reduced ? 0 : stepDelta > 0 ? -16 : 16;
+    const exitEndX = reduced ? 0 : stepDelta > 0 ? 8 : -8;
+
+    // 1) خروج موازی تب قبلی در جایگاه دقیق پیکسلی (بدون پرش و بدون مسدود کردن لمس)
+    if (outgoingEl && outgoingEl !== incomingEl && pinnedBox && pinnedBox.width > 0) {
+      exitingViewEl = outgoingEl;
+      outgoingEl.classList.remove('hidden', 'is-tab-hidden');
+      outgoingEl.classList.add('is-tab-animating', 'is-tab-exiting');
+      outgoingEl.style.position = 'absolute';
+      outgoingEl.style.top = `${pinnedBox.top.toFixed(1)}px`;
+      outgoingEl.style.left = `${pinnedBox.left.toFixed(1)}px`;
+      outgoingEl.style.width = `${pinnedBox.width.toFixed(1)}px`;
+      outgoingEl.style.margin = '0';
+
+      const exitAnim = outgoingEl.animate(
+        [
+          { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+          { opacity: 0, transform: `translate3d(${exitEndX}px, 0, 0)` },
+        ],
+        {
+          duration: exitDuration,
+          easing: easeOut,
+          fill: 'forwards',
+        }
+      );
+
+      activeAnims.set(outgoingEl, exitAnim);
+      const finalizeExit = () => {
+        if (activeAnims.get(outgoingEl) === exitAnim) {
+          activeAnims.delete(outgoingEl);
+        }
+        try {
+          exitAnim.cancel();
+        } catch (e) {}
+        resetExitingStyles(outgoingEl);
+        outgoingEl.classList.add('hidden', 'is-tab-hidden');
+        if (exitingViewEl === outgoingEl) {
+          exitingViewEl = null;
+        }
+      };
+      exitAnim.onfinish = finalizeExit;
+      exitAnim.oncancel = finalizeExit;
+    } else if (outgoingEl && outgoingEl !== incomingEl) {
+      outgoingEl.classList.add('hidden', 'is-tab-hidden');
+    }
+
+    // 2) ورود نرم و جهت‌دار تب جدید (فقط opacity + translate3d، بدون scale)
+    incomingEl.classList.add('is-tab-animating', 'is-tab-entering');
+    const enterAnim = incomingEl.animate(
+      [
+        { opacity: 0, transform: `translate3d(${enterStartX}px, 0, 0)` },
+        { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+      ],
+      {
+        duration: enterDuration,
+        easing: easeOut,
+        fill: 'none',
+      }
+    );
+
+    activeAnims.set(incomingEl, enterAnim);
+    const finalizeEnter = () => {
+      if (activeAnims.get(incomingEl) === enterAnim) {
+        activeAnims.delete(incomingEl);
+      }
+      resetEnteringStyles(incomingEl);
+    };
+    enterAnim.onfinish = finalizeEnter;
+    enterAnim.oncancel = finalizeEnter;
+  };
+
+  return {
+    stopAll,
+    playCrossGlide,
+  };
+})();
+
 function switchTab(tabName, options = {}) {
   const fromScrub = Boolean(options.fromScrub);
   const tabOrder = ['tasks', 'focus', 'stats', 'settings'];
-  const oldIdx = Math.max(0, tabOrder.indexOf(state.activeTab));
+  const prevTabName = state.activeTab;
+  const oldIdx = Math.max(0, tabOrder.indexOf(prevTabName));
   const newIdx = Math.max(0, tabOrder.indexOf(tabName));
   const stepDelta = newIdx - oldIdx;
   const isSameTab = stepDelta === 0;
@@ -8126,8 +8280,21 @@ function switchTab(tabName, options = {}) {
     return;
   }
 
+  // لغو آنی هر انیمیشن ناتمام قبلی برای پشتیبانی ۱۰۰٪ از لمس‌های متوالی و سریع (Interruptible)
+  TabTransitionEngine.stopAll();
+
   if (isHomeMoreMenuOpen()) {
     closeHomeMoreMenu(true);
+  }
+
+  const mainStageEl = document.getElementById('app-main-stage');
+  const prevView = document.getElementById(`tab-view-${prevTabName}`);
+  const targetView = document.getElementById(`tab-view-${tabName}`);
+
+  // اندازه‌گیری مختصات دقیق پیکسلی تب خروجی پیش از تغییر paddingTop تا هیچ پرش عمودی رخ ندهد
+  let prevViewportRect = null;
+  if (prevView && !prevView.classList.contains('hidden')) {
+    prevViewportRect = prevView.getBoundingClientRect();
   }
 
   state.activeTab = tabName;
@@ -8135,36 +8302,34 @@ function switchTab(tabName, options = {}) {
     setZenMode(false, { silent: true });
   }
 
+  stopDynamicIslandLiveDemo(true);
+  if (tabName === 'settings') {
+    document.getElementById('tg-appearance-subpage')?.classList.add('hidden');
+    document.getElementById('tg-appearance-subpage')?.classList.remove('flex');
+    document.getElementById('tg-island-subpage')?.classList.add('hidden');
+    document.getElementById('tg-island-subpage')?.classList.remove('flex');
+    document.getElementById('tg-settings-main')?.classList.remove('hidden');
+  }
+
+  // ۱) اعمال تمام تغییرات چیدمان و بازرندر محتوا پیش از شروع انیمیشن تا فریم ۰ خورده نشود
+  if (mainStageEl) {
+    mainStageEl.style.paddingTop =
+      tabName === 'settings' ? 'calc(1.5rem + var(--safe-top))' : '';
+  }
+
   document.querySelectorAll('.tab-view').forEach((view) => {
-    const isTarget = view.id === `tab-view-${tabName}`;
+    const isTarget = view === targetView;
     view.classList.toggle('hidden', !isTarget);
     view.classList.toggle('is-tab-hidden', !isTarget);
     view.classList.remove('is-entering-from-left', 'is-entering-from-right');
-    if (isTarget) {
-      if (state.wallpaperEnabled) {
-        // حذف کامل opacity از انیمیشن والد تب برای جلوگیری از ایجاد Backdrop Root و پرش ناگهانی شیشه
-        if (typeof view.animate === 'function' && state.motionProfile !== 'calm') {
-          const startX = stepDelta > 0 ? -14 : 14;
-          view.animate(
-            [
-              { transform: `translate3d(${startX}px, 0, 0)` },
-              { transform: 'translate3d(0, 0, 0)' },
-            ],
-            {
-              duration: Math.max(120, Math.round(180 * getMotionScaleFactor())),
-              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-              fill: 'none',
-            }
-          );
-        }
-      } else if (hasFlowMotion()) {
-        window.FlowMotion.tabEnter(view, stepDelta);
-      } else {
-        void view.offsetWidth;
-        view.classList.add(stepDelta > 0 ? 'is-entering-from-left' : 'is-entering-from-right');
-      }
-    }
   });
+
+  if (tabName === 'tasks') {
+    syncTaskViewModeUI({ fromScrub: true });
+    renderTasks({ cascade: false });
+  } else if (tabName === 'stats' || tabName === 'settings') {
+    renderSecondaryTabViews();
+  }
 
   document.querySelectorAll('.tg-nav-btn, .rail-nav-btn').forEach((btn) => {
     const isActive = btn.dataset.tab === tabName;
@@ -8190,9 +8355,31 @@ function switchTab(tabName, options = {}) {
     triggerHaptic(8);
   }
 
+  syncDynamicIslandHiddenState();
+  syncDesktopRailUI();
+  if (typeof syncBackLayerCallback === 'function') {
+    syncBackLayerCallback();
+  }
+
+  // ۲) اجرای انیمیشن موازی Directional Cross-Glide پس از اتمام کامل کارهای DOM/Layout
+  let pinnedBox = null;
+  if (prevViewportRect && mainStageEl && prevViewportRect.width > 0) {
+    const newStageRect = mainStageEl.getBoundingClientRect();
+    pinnedBox = {
+      top: prevViewportRect.top - newStageRect.top,
+      left: prevViewportRect.left - newStageRect.left,
+      width: prevViewportRect.width,
+    };
+  }
+
+  TabTransitionEngine.playCrossGlide({
+    outgoingEl: prevView,
+    incomingEl: targetView,
+    stepDelta,
+    pinnedBox,
+  });
+
   if (tabName === 'tasks') {
-    syncTaskViewModeUI({ fromScrub: true });
-    renderTasks({ cascade: false });
     requestAnimationFrame(() => {
       syncDynamicPillIndicator({
         barId: 'task-filter-pill-bar',
@@ -8205,31 +8392,6 @@ function switchTab(tabName, options = {}) {
         fromScrub: true,
       });
     });
-  }
-
-  stopDynamicIslandLiveDemo(true);
-  if (tabName === 'settings') {
-    document.getElementById('tg-appearance-subpage')?.classList.add('hidden');
-    document.getElementById('tg-appearance-subpage')?.classList.remove('flex');
-    document.getElementById('tg-island-subpage')?.classList.add('hidden');
-    document.getElementById('tg-island-subpage')?.classList.remove('flex');
-    document.getElementById('tg-settings-main')?.classList.remove('hidden');
-  }
-
-  const mainStageEl = document.getElementById('app-main-stage');
-  if (mainStageEl) {
-    mainStageEl.style.paddingTop =
-      tabName === 'settings' ? 'calc(1.5rem + var(--safe-top))' : '';
-  }
-  syncDynamicIslandHiddenState();
-
-  syncDesktopRailUI();
-  if (typeof syncBackLayerCallback === 'function') {
-    syncBackLayerCallback();
-  }
-
-  if (tabName === 'stats' || tabName === 'settings') {
-    renderSecondaryTabViews();
   }
 }
 
@@ -9154,27 +9316,18 @@ const GlassMorphEngine = (() => {
     }
 
     targetEl.classList.add('is-subpage-morphing');
-    const keepBackdropLive = Boolean(state.wallpaperEnabled);
     trackAnim(
       targetEl,
       targetEl.animate(
         [
-          keepBackdropLive
-            ? {
-                transform: `translate3d(${offsetX}px, ${offsetY}px, 0) scale3d(${reduced ? 0.99 : 0.985}, ${reduced ? 0.99 : 0.985}, 1)`,
-              }
-            : {
-                opacity: 0,
-                transform: `translate3d(${offsetX}px, ${offsetY}px, 0) scale3d(${reduced ? 0.99 : 0.968}, ${reduced ? 0.99 : 0.968}, 1)`,
-              },
-          keepBackdropLive
-            ? {
-                transform: 'translate3d(0, 0, 0) scale3d(1, 1, 1)',
-              }
-            : {
-                opacity: 1,
-                transform: 'translate3d(0, 0, 0) scale3d(1, 1, 1)',
-              },
+          {
+            opacity: 0,
+            transform: `translate3d(${offsetX}px, ${offsetY}px, 0) scale3d(${reduced ? 0.99 : 0.978}, ${reduced ? 0.99 : 0.978}, 1)`,
+          },
+          {
+            opacity: 1,
+            transform: 'translate3d(0, 0, 0) scale3d(1, 1, 1)',
+          },
         ],
         {
           duration: dur,

@@ -1,4 +1,4 @@
-/* hallmark v2.0.0 | Daily Flow v5.2.1 — Zero-Visual-Change 120Hz Compositor & Event Performance Release | RTL Persian
+/* hallmark v2.0.0 | Daily Flow v5.2.2 — Zero-Visual-Change 120Hz Compositor & Event Performance Release | RTL Persian
  * Critique: Paused offscreen infinite wavePulse & hidden update-icon animations, removed global html scroll-behavior: smooth
  * to eliminate WebView keyboard scrollIntoView latency; paired with rAF-gated viewport sync, lazy day-channel DOM rendering,
  * cached touchstart rects, and debounced slider/inspector persistence in app.js with 0px visual change.
@@ -4595,32 +4595,22 @@ body.theme-light #radar-matched-tasks [data-radar-quick] strong {
   will-change: transform, opacity;
 }
 
-@keyframes tabSlideFromLeftNoOpacity {
-  from {
-    transform: translate3d(-14px, 0, 0);
-  }
-  to {
-    transform: translate3d(0, 0, 0);
-  }
+/* v5.2.2 Directional Cross-Glide: compositor-only outgoing & incoming tab layers (zero reflow, zero scale bounce) */
+.tab-view.is-tab-animating {
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
-@keyframes tabSlideFromRightNoOpacity {
-  from {
-    transform: translate3d(14px, 0, 0);
-  }
-  to {
-    transform: translate3d(0, 0, 0);
-  }
+.tab-view.is-tab-exiting {
+  pointer-events: none !important;
+  user-select: none;
+  z-index: 1;
 }
 
-body[data-wallpaper-enabled="true"] .tab-view.is-entering-from-left {
-  animation: tabSlideFromLeftNoOpacity calc(0.18s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: transform;
-}
-
-body[data-wallpaper-enabled="true"] .tab-view.is-entering-from-right {
-  animation: tabSlideFromRightNoOpacity calc(0.18s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1) both;
-  will-change: transform;
+.tab-view.is-tab-entering {
+  position: relative;
+  z-index: 2;
 }
 
 @keyframes metricSmoothPop {
@@ -10272,85 +10262,117 @@ body[data-wallpaper-enabled="true"].theme-light .settings-hero-topbar p {
   text-shadow: 0 1px 8px rgba(255, 255, 255, 0.68);
 }
 
-/* SnowLine Smoked Glass & Ceramic Frost Calibration — ONLY when Wallpaper is ON */
+/* v5.2.2 120Hz Telegram-Grade Dual-Tone Milky Ceramic & Smoked Glass (ZERO live backdrop-filter on scrolling cards!) */
 body[data-wallpaper-enabled="true"][data-alive-world="porcelain"],
 body[data-wallpaper-enabled="true"].theme-light {
-  --glass-tinted-bg: rgba(255, 255, 255, 0.78);
-  --glass-clear-bg: rgba(255, 255, 255, 0.58);
-  --glass-tinted-border: rgba(255, 255, 255, 0.76);
-  --glass-clear-border: rgba(255, 255, 255, 0.84);
-  --seg-track-bg: rgba(255, 255, 255, 0.56);
-  --seg-track-border: rgba(255, 255, 255, 0.72);
+  --glass-tinted-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.84) 0%, rgba(251, 250, 248, 0.77) 100%);
+  --glass-clear-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.67) 0%, rgba(250, 249, 246, 0.57) 100%);
+  --glass-tinted-border: rgba(255, 255, 255, 0.82);
+  --glass-clear-border: rgba(255, 255, 255, 0.88);
+  --glass-elev-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    0 1px 2px rgba(24, 24, 27, 0.04),
+    0 12px 28px -14px rgba(24, 24, 27, 0.13);
+  --seg-track-bg: rgba(255, 255, 255, 0.66);
+  --seg-track-border: rgba(255, 255, 255, 0.80);
+}
+
+/* Adaptive denser ceramic frost in Sharp mode to guarantee crisp WCAG AA legibility over high-detail photography */
+body[data-wallpaper-enabled="true"][data-wallpaper-depth="sharp"][data-alive-world="porcelain"],
+body[data-wallpaper-enabled="true"][data-wallpaper-depth="sharp"].theme-light {
+  --glass-tinted-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.90) 0%, rgba(252, 251, 249, 0.84) 100%);
+  --glass-clear-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, rgba(250, 249, 246, 0.66) 100%);
+  --seg-track-bg: rgba(255, 255, 255, 0.76);
 }
 
 body[data-wallpaper-enabled="true"][data-alive-world="misty"] {
-  --glass-tinted-bg: rgba(18, 25, 34, 0.72);
-  --glass-clear-bg: rgba(16, 23, 32, 0.52);
-  --glass-tinted-border: rgba(220, 235, 252, 0.14);
-  --glass-clear-border: rgba(220, 235, 252, 0.18);
-  --seg-track-bg: rgba(13, 19, 27, 0.62);
+  --glass-tinted-bg: linear-gradient(180deg, rgba(22, 31, 42, 0.78) 0%, rgba(16, 23, 32, 0.72) 100%);
+  --glass-clear-bg: linear-gradient(180deg, rgba(20, 29, 40, 0.58) 0%, rgba(14, 21, 30, 0.50) 100%);
+  --glass-tinted-border: rgba(224, 238, 254, 0.15);
+  --glass-clear-border: rgba(224, 238, 254, 0.20);
+  --glass-elev-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 16px 34px -18px rgba(2, 6, 14, 0.72);
+  --seg-track-bg: rgba(14, 21, 30, 0.68);
+}
+
+body[data-wallpaper-enabled="true"][data-wallpaper-depth="sharp"][data-alive-world="misty"] {
+  --glass-tinted-bg: linear-gradient(180deg, rgba(22, 31, 42, 0.85) 0%, rgba(16, 23, 32, 0.80) 100%);
+  --glass-clear-bg: linear-gradient(180deg, rgba(20, 29, 40, 0.66) 0%, rgba(14, 21, 30, 0.58) 100%);
 }
 
 body[data-wallpaper-enabled="true"][data-alive-world="graphite"] {
-  --glass-tinted-bg: rgba(22, 22, 26, 0.74);
-  --glass-clear-bg: rgba(20, 20, 24, 0.54);
-  --glass-tinted-border: rgba(255, 255, 255, 0.13);
-  --glass-clear-border: rgba(255, 255, 255, 0.17);
-  --seg-track-bg: rgba(16, 16, 19, 0.62);
+  --glass-tinted-bg: linear-gradient(180deg, rgba(27, 27, 32, 0.79) 0%, rgba(20, 20, 24, 0.73) 100%);
+  --glass-clear-bg: linear-gradient(180deg, rgba(25, 25, 30, 0.59) 0%, rgba(18, 18, 22, 0.51) 100%);
+  --glass-tinted-border: rgba(255, 255, 255, 0.14);
+  --glass-clear-border: rgba(255, 255, 255, 0.19);
+  --glass-elev-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.13),
+    0 16px 34px -18px rgba(0, 0, 0, 0.76);
+  --seg-track-bg: rgba(17, 17, 20, 0.68);
+}
+
+body[data-wallpaper-enabled="true"][data-wallpaper-depth="sharp"][data-alive-world="graphite"] {
+  --glass-tinted-bg: linear-gradient(180deg, rgba(27, 27, 32, 0.86) 0%, rgba(20, 20, 24, 0.81) 100%);
+  --glass-clear-bg: linear-gradient(180deg, rgba(25, 25, 30, 0.67) 0%, rgba(18, 18, 22, 0.59) 100%);
 }
 
 body[data-wallpaper-enabled="true"][data-alive-world="pine"] {
-  --glass-tinted-bg: rgba(15, 26, 25, 0.72);
-  --glass-clear-bg: rgba(13, 24, 23, 0.52);
-  --glass-tinted-border: rgba(205, 242, 234, 0.14);
-  --glass-clear-border: rgba(205, 242, 234, 0.18);
-  --seg-track-bg: rgba(11, 19, 18, 0.62);
+  --glass-tinted-bg: linear-gradient(180deg, rgba(19, 32, 30, 0.78) 0%, rgba(13, 24, 22, 0.72) 100%);
+  --glass-clear-bg: linear-gradient(180deg, rgba(17, 30, 28, 0.58) 0%, rgba(12, 22, 20, 0.50) 100%);
+  --glass-tinted-border: rgba(210, 245, 238, 0.15);
+  --glass-clear-border: rgba(210, 245, 238, 0.20);
+  --glass-elev-shadow:
+    inset 0 1px 0 rgba(220, 252, 245, 0.14),
+    0 16px 34px -18px rgba(2, 10, 8, 0.74);
+  --seg-track-bg: rgba(12, 21, 20, 0.68);
+}
+
+body[data-wallpaper-enabled="true"][data-wallpaper-depth="sharp"][data-alive-world="pine"] {
+  --glass-tinted-bg: linear-gradient(180deg, rgba(19, 32, 30, 0.85) 0%, rgba(13, 24, 22, 0.80) 100%);
+  --glass-clear-bg: linear-gradient(180deg, rgba(17, 30, 28, 0.66) 0%, rgba(12, 22, 20, 0.58) 100%);
 }
 
 body[data-wallpaper-enabled="true"][data-alive-world="tide"] {
-  --glass-tinted-bg: rgba(15, 24, 36, 0.72);
-  --glass-clear-bg: rgba(13, 22, 34, 0.52);
-  --glass-tinted-border: rgba(210, 232, 255, 0.14);
-  --glass-clear-border: rgba(210, 232, 255, 0.18);
-  --seg-track-bg: rgba(11, 18, 28, 0.62);
+  --glass-tinted-bg: linear-gradient(180deg, rgba(19, 30, 44, 0.78) 0%, rgba(13, 22, 34, 0.72) 100%);
+  --glass-clear-bg: linear-gradient(180deg, rgba(17, 28, 42, 0.58) 0%, rgba(12, 20, 32, 0.50) 100%);
+  --glass-tinted-border: rgba(214, 234, 255, 0.15);
+  --glass-clear-border: rgba(214, 234, 255, 0.20);
+  --glass-elev-shadow:
+    inset 0 1px 0 rgba(224, 240, 255, 0.14),
+    0 16px 34px -18px rgba(2, 6, 14, 0.74);
+  --seg-track-bg: rgba(12, 20, 30, 0.68);
+}
+
+body[data-wallpaper-enabled="true"][data-wallpaper-depth="sharp"][data-alive-world="tide"] {
+  --glass-tinted-bg: linear-gradient(180deg, rgba(19, 30, 44, 0.85) 0%, rgba(13, 22, 34, 0.80) 100%);
+  --glass-clear-bg: linear-gradient(180deg, rgba(17, 28, 42, 0.66) 0%, rgba(12, 20, 32, 0.58) 100%);
 }
 
 body[data-wallpaper-enabled="true"][data-alive-world="ember"] {
-  --glass-tinted-bg: rgba(28, 22, 20, 0.73);
-  --glass-clear-bg: rgba(25, 20, 18, 0.53);
-  --glass-tinted-border: rgba(255, 234, 218, 0.14);
-  --glass-clear-border: rgba(255, 234, 218, 0.18);
-  --seg-track-bg: rgba(20, 15, 14, 0.62);
+  --glass-tinted-bg: linear-gradient(180deg, rgba(33, 26, 24, 0.79) 0%, rgba(24, 19, 17, 0.73) 100%);
+  --glass-clear-bg: linear-gradient(180deg, rgba(31, 24, 22, 0.59) 0%, rgba(22, 17, 15, 0.51) 100%);
+  --glass-tinted-border: rgba(255, 236, 220, 0.15);
+  --glass-clear-border: rgba(255, 236, 220, 0.20);
+  --glass-elev-shadow:
+    inset 0 1px 0 rgba(255, 242, 232, 0.14),
+    0 16px 34px -18px rgba(8, 4, 2, 0.76);
+  --seg-track-bg: rgba(22, 16, 15, 0.68);
 }
 
-/* v5.2.1 Surgical Method B Frosted Glass: pure blur(10px) without heavy saturate(), ONLY on primary panels (cuts Settings GPU passes in half!) */
-body[data-wallpaper-enabled="true"][data-reduce-transparency="false"][data-lite-mode="false"] .liquid-surface-fast:not(.settings-quick-chip):not(.settings-toolbar-bar),
-body[data-wallpaper-enabled="true"][data-reduce-transparency="false"][data-lite-mode="false"] .day-switcher-bar {
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+body[data-wallpaper-enabled="true"][data-wallpaper-depth="sharp"][data-alive-world="ember"] {
+  --glass-tinted-bg: linear-gradient(180deg, rgba(33, 26, 24, 0.86) 0%, rgba(24, 19, 17, 0.81) 100%);
+  --glass-clear-bg: linear-gradient(180deg, rgba(31, 24, 22, 0.67) 0%, rgba(22, 17, 15, 0.59) 100%);
 }
 
-body[data-wallpaper-enabled="true"][data-glass-style="clear"][data-reduce-transparency="false"][data-lite-mode="false"] .liquid-surface-fast:not(.settings-quick-chip):not(.settings-toolbar-bar),
-body[data-wallpaper-enabled="true"][data-glass-style="clear"][data-reduce-transparency="false"][data-lite-mode="false"] .day-switcher-bar {
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-
-/* Small Settings quick-chips & top toolbar use crisp ceramic/smoked translucent surface (0 live backdrop readback) */
-body[data-wallpaper-enabled="true"] .settings-quick-chip,
+/* Lock 120Hz scrolling: zero live backdrop-filter readback on any scrolling panel or toolbar when wallpaper is ON */
+body[data-wallpaper-enabled="true"] .liquid-surface-fast,
+body[data-wallpaper-enabled="true"] .day-switcher-bar,
 body[data-wallpaper-enabled="true"] .settings-toolbar-bar,
 body[data-wallpaper-enabled="true"] #tg-appearance-back-btn,
 body[data-wallpaper-enabled="true"] #tg-island-back-btn {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  background: rgba(24, 30, 39, 0.84) !important;
-}
-
-body[data-wallpaper-enabled="true"].theme-light .settings-quick-chip,
-body[data-wallpaper-enabled="true"].theme-light .settings-toolbar-bar,
-body[data-wallpaper-enabled="true"].theme-light #tg-appearance-back-btn,
-body[data-wallpaper-enabled="true"].theme-light #tg-island-back-btn {
-  background: rgba(255, 255, 255, 0.86) !important;
 }
 
 /* Keep Lite Mode / Battery Saver crisp & 120Hz-locked while still enjoying the wallpaper */
