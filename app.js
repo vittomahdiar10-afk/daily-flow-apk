@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '5.3.0';
+const APP_VERSION = '5.3.1';
 const dirtyDayChannels = new Set(['yesterday', 'today', 'tomorrow']);
 const dirtyTabViews = new Set(['stats', 'settings']);
 function markSecondaryTabsDirty(tabs = ['stats', 'settings']) {
@@ -7955,7 +7955,7 @@ function computeSmartRadarProfile() {
   return { scores, matchedByAxis, topAxisKey, spread, todayCount: todayTasks.length };
 }
 
-function animateRadarPolygon(targetScores) {
+function animateRadarPolygon(targetScores, options = {}) {
   if (state.radarAnimFrame) {
     cancelAnimationFrame(state.radarAnimFrame);
     state.radarAnimFrame = null;
@@ -8018,7 +8018,7 @@ function animateRadarPolygon(targetScores) {
     }
   }
 
-  if (state.activeTab !== 'stats' || isReducedMotionActive()) {
+  if (options.instant || state.activeTab !== 'stats' || isReducedMotionActive()) {
     state.radarCurrentScores = { ...targetScores };
     applyGeometry(targetScores);
     return;
@@ -8027,7 +8027,7 @@ function animateRadarPolygon(targetScores) {
   state.radarAnimFrame = requestAnimationFrame(step);
 }
 
-function renderSmartRadarChart() {
+function renderSmartRadarChart(options = {}) {
   const { scores, matchedByAxis, topAxisKey, spread, todayCount } = computeSmartRadarProfile();
 
   ['mind', 'efficiency', 'discipline', 'body'].forEach((axisKey) => {
@@ -8123,7 +8123,7 @@ function renderSmartRadarChart() {
     }
   }
 
-  animateRadarPolygon(scores);
+  animateRadarPolygon(scores, { instant: Boolean(options.instant) });
 }
 
 /* ==================== استودیوی آمار و تحلیل هوشمند (Phase 6 — Flow Score, 28-Day Heatmap & Dual Weekly Chart) ==================== */
@@ -8396,8 +8396,8 @@ function renderStatsTabView(options = {}) {
   renderDailyFlowScoreCard(todayTasks, done, todayFocus);
   renderStatsHeatmap();
   syncWeeklyChartModeUI({ fromScrub: false });
-  renderWeeklyPerformanceChart({ animateWave: state.activeTab === 'stats' });
-  renderSmartRadarChart();
+  renderWeeklyPerformanceChart({ animateWave: false });
+  renderSmartRadarChart({ instant: true });
 
   const catList = document.getElementById('category-breakdown-list');
   if (catList) {
@@ -8633,88 +8633,15 @@ function handleSmartTabReTap(tabName) {
   }
 }
 
-/* ==================== موتور تعویض تب سینمایی iOS 27 (Phase 2-1A: Critically-Damped Spring + Live-Value Interruption + Z-Depth) ==================== */
+/* ==================== موتور تعویض تب تک‌لایه GPU بدون شبح و بدون مقیاس‌دهی (v5.3.1 — 185ms --ease-out) ==================== */
 const TabTransitionEngine = (() => {
   const activeAnims = new Map();
-  let exitingViewEl = null;
   let enteringViewEl = null;
   let pendingRafId = null;
-
-  /* خواندن مختصات واقعی لحظه‌ای از ترد کامپوزیتور برای قطع‌پذیری بدون پرش (Apple Design §3: Interrupt from Live Value) */
-  const captureLiveState = (el) => {
-    if (!el || el.classList.contains('hidden')) return null;
-    if (!activeAnims.has(el) && !el.classList.contains('is-tab-animating')) return null;
-    try {
-      const cs = getComputedStyle(el);
-      const op = parseFloat(cs.opacity);
-      let x = 0;
-      let scale = 1;
-      if (cs.transform && cs.transform !== 'none') {
-        const mat = new DOMMatrixReadOnly(cs.transform);
-        if (Number.isFinite(mat.m41)) x = mat.m41;
-        if (Number.isFinite(mat.m11) && mat.m11 > 0.8 && mat.m11 < 1.2) scale = mat.m11;
-      }
-      return {
-        x,
-        scale,
-        opacity: Number.isFinite(op) ? Math.max(0, Math.min(1, op)) : 1,
-      };
-    } catch (e) {
-      return null;
-    }
-  };
-
-  /* تولید کلیدفریم‌های فنر میرای بحرانی iOS 27 (damping = 1.0، صفر جهش اضافی، نشست ابریشمی ۱۲۰ هرتز روی GPU Compositor) */
-  const buildCriticallyDampedFrames = ({
-    fromX,
-    toX,
-    fromScale,
-    toScale,
-    fromOpacity,
-    toOpacity,
-    omega = 9.2,
-    samples = 22,
-    opacityPower = 1.65,
-  }) => {
-    const frames = new Array(samples);
-    const normFactor = 1 - (1 + omega) * Math.exp(-omega);
-    for (let i = 0; i < samples; i++) {
-      const u = i / (samples - 1);
-      const offset = i === samples - 1 ? 1 : Number(u.toFixed(4));
-      const rawSpring = 1 - (1 + omega * u) * Math.exp(-omega * u);
-      const p = i === samples - 1 ? 1 : Math.min(1, rawSpring / normFactor);
-      const opP = i === samples - 1 ? 1 : 1 - Math.pow(1 - u, opacityPower);
-
-      const x = fromX + (toX - fromX) * p;
-      const s = fromScale + (toScale - fromScale) * p;
-      const op = fromOpacity + (toOpacity - fromOpacity) * opP;
-
-      frames[i] = {
-        offset,
-        opacity: op.toFixed(3),
-        transform: `translate3d(${x.toFixed(2)}px, 0, 0) scale3d(${s.toFixed(4)}, ${s.toFixed(4)}, 1)`,
-      };
-    }
-    return frames;
-  };
-
-  const resetExitingStyles = (el) => {
-    if (!el) return;
-    el.classList.remove('is-tab-animating', 'is-tab-exiting');
-    el.style.position = '';
-    el.style.top = '';
-    el.style.left = '';
-    el.style.width = '';
-    el.style.margin = '';
-    el.style.transformOrigin = '';
-    el.style.transform = '';
-    el.style.opacity = '';
-  };
 
   const resetEnteringStyles = (el) => {
     if (!el) return;
     el.classList.remove('is-tab-animating', 'is-tab-entering', 'is-entering-from-left', 'is-entering-from-right');
-    el.style.transformOrigin = '';
     el.style.transform = '';
     el.style.opacity = '';
   };
@@ -8731,44 +8658,23 @@ const TabTransitionEngine = (() => {
         anim.oncancel = null;
         anim.cancel();
       } catch (e) {}
-      if (el === exitingViewEl) {
-        resetExitingStyles(el);
-        el.classList.add('hidden', 'is-tab-hidden');
-      } else {
-        resetEnteringStyles(el);
-      }
+      resetEnteringStyles(el);
     });
     activeAnims.clear();
 
-    if (exitingViewEl) {
-      resetExitingStyles(exitingViewEl);
-      exitingViewEl.classList.add('hidden', 'is-tab-hidden');
-      exitingViewEl = null;
-    }
     if (enteringViewEl) {
       resetEnteringStyles(enteringViewEl);
       enteringViewEl = null;
     }
   };
 
-  const playCrossGlide = ({
-    outgoingEl,
-    incomingEl,
-    stepDelta,
-    pinnedBox,
-    originY = 220,
-    liveOutgoing = null,
-    liveIncoming = null,
-  }) => {
+  const playEnter = ({ incomingEl, stepDelta }) => {
     if (!incomingEl) return;
     const reduced = isReducedMotionActive();
     const scale = getMotionScaleFactor();
     const supportsWaapi = typeof incomingEl.animate === 'function';
 
     if (!supportsWaapi) {
-      if (outgoingEl && outgoingEl !== incomingEl) {
-        outgoingEl.classList.add('hidden', 'is-tab-hidden');
-      }
       if (!reduced) {
         requestAnimationFrame(() => {
           incomingEl.classList.add(stepDelta > 0 ? 'is-entering-from-left' : 'is-entering-from-right');
@@ -8777,142 +8683,57 @@ const TabTransitionEngine = (() => {
       return;
     }
 
-    const absSteps = Math.max(1, Math.min(3, Math.abs(stepDelta) || 1));
-    const travelPx = reduced ? 0 : absSteps === 1 ? 20 : absSteps === 2 ? 28 : 34;
-    const exitTravelPx = reduced ? 0 : Math.round(travelPx * 0.54);
     const dirSign = stepDelta > 0 ? 1 : -1;
-
-    /* شروع ورود از مختصات زنده در صورت بازگشت وسط حرکت (Interruptible Reversal)، وگرنه از عمق و جهت متناسب با فاصله تب */
-    const enterFromX = liveIncoming ? liveIncoming.x : -dirSign * travelPx;
-    const enterFromScale = reduced ? 1 : liveIncoming ? liveIncoming.scale : 0.986;
-    const enterFromOpacity = liveIncoming ? Math.max(0.08, liveIncoming.opacity) : 0;
-
-    const exitFromX = liveOutgoing ? liveOutgoing.x : 0;
-    const exitFromScale = reduced ? 1 : liveOutgoing ? liveOutgoing.scale : 1;
-    const exitFromOpacity = liveOutgoing ? Math.max(0.05, liveOutgoing.opacity) : 1;
-    const exitToX = dirSign * exitTravelPx;
-    const exitToScale = reduced ? 1 : 0.990;
-
-    /* خانواده زمانی واحد و هم‌فاز با نوبار ۲۴۰ms: ورود ۲۶۵ms (فنر میرای بحرانی) و خروج ۱۳۵ms (سریع‌تر از ورود) */
-    const enterDuration = Math.max(120, Math.round((reduced ? 140 : 265) * scale));
-    const exitDuration = Math.max(85, Math.round((reduced ? 95 : 135) * scale));
-    const originCss = `50% ${Math.max(120, Math.round(originY))}px`;
-
-    const hasOutgoing = Boolean(outgoingEl && outgoingEl !== incomingEl && pinnedBox && pinnedBox.width > 0);
-    if (hasOutgoing) {
-      exitingViewEl = outgoingEl;
-      outgoingEl.classList.remove('hidden', 'is-tab-hidden');
-      outgoingEl.classList.add('is-tab-animating', 'is-tab-exiting');
-      outgoingEl.style.position = 'absolute';
-      outgoingEl.style.top = `${pinnedBox.top.toFixed(1)}px`;
-      outgoingEl.style.left = `${pinnedBox.left.toFixed(1)}px`;
-      outgoingEl.style.width = `${pinnedBox.width.toFixed(1)}px`;
-      outgoingEl.style.margin = '0';
-      outgoingEl.style.transformOrigin = originCss;
-      outgoingEl.style.opacity = exitFromOpacity.toFixed(3);
-      outgoingEl.style.transform = `translate3d(${exitFromX.toFixed(2)}px, 0, 0) scale3d(${exitFromScale.toFixed(4)}, ${exitFromScale.toFixed(4)}, 1)`;
-    } else if (outgoingEl && outgoingEl !== incomingEl) {
-      outgoingEl.classList.add('hidden', 'is-tab-hidden');
-    }
+    const travelPx = reduced ? 0 : 12;
+    const enterFromX = -dirSign * travelPx;
+    const enterDuration = Math.max(100, Math.round((reduced ? 115 : 185) * scale));
 
     enteringViewEl = incomingEl;
     incomingEl.classList.add('is-tab-animating', 'is-tab-entering');
-    incomingEl.style.transformOrigin = originCss;
-    incomingEl.style.opacity = enterFromOpacity.toFixed(3);
-    incomingEl.style.transform = `translate3d(${enterFromX.toFixed(2)}px, 0, 0) scale3d(${enterFromScale.toFixed(4)}, ${enterFromScale.toFixed(4)}, 1)`;
+    incomingEl.style.opacity = '0';
+    if (!reduced) {
+      incomingEl.style.transform = `translate3d(${enterFromX}px, 0, 0)`;
+    }
 
-    /* فریم رندر بعدی: اجرای هم‌زمان خروج و ورود از t=0 واقعی روی Compositor Thread */
+    /* شروع از فریم تمیز پس از commit تا اولین فریم بدون پرش و روی GPU Compositor اجرا شود */
     pendingRafId = requestAnimationFrame(() => {
       pendingRafId = null;
+      if (enteringViewEl !== incomingEl) return;
 
-      if (hasOutgoing && exitingViewEl === outgoingEl) {
-        const exitFrames = reduced
-          ? [
-              { opacity: exitFromOpacity.toFixed(3) },
-              { opacity: '0' },
-            ]
-          : [
-              {
-                opacity: exitFromOpacity.toFixed(3),
-                transform: `translate3d(${exitFromX.toFixed(2)}px, 0, 0) scale3d(${exitFromScale.toFixed(4)}, ${exitFromScale.toFixed(4)}, 1)`,
-              },
-              {
-                opacity: '0',
-                transform: `translate3d(${exitToX.toFixed(2)}px, 0, 0) scale3d(${exitToScale.toFixed(4)}, ${exitToScale.toFixed(4)}, 1)`,
-              },
-            ];
+      incomingEl.style.opacity = '';
+      incomingEl.style.transform = '';
 
-        const exitAnim = outgoingEl.animate(exitFrames, {
-          duration: exitDuration,
-          easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
-          fill: 'forwards',
-        });
+      const enterFrames = reduced
+        ? [{ opacity: 0 }, { opacity: 1 }]
+        : [
+            { opacity: 0, transform: `translate3d(${enterFromX}px, 0, 0)` },
+            { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+          ];
 
-        activeAnims.set(outgoingEl, exitAnim);
-        const finalizeExit = () => {
-          if (activeAnims.get(outgoingEl) === exitAnim) {
-            activeAnims.delete(outgoingEl);
-          }
-          try {
-            exitAnim.cancel();
-          } catch (e) {}
-          resetExitingStyles(outgoingEl);
-          outgoingEl.classList.add('hidden', 'is-tab-hidden');
-          if (exitingViewEl === outgoingEl) {
-            exitingViewEl = null;
-          }
-        };
-        exitAnim.onfinish = finalizeExit;
-        exitAnim.oncancel = finalizeExit;
-      }
+      const enterAnim = incomingEl.animate(enterFrames, {
+        duration: enterDuration,
+        easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
+        fill: 'none',
+      });
 
-      if (enteringViewEl === incomingEl) {
-        incomingEl.style.opacity = '';
-        incomingEl.style.transform = '';
-
-        const enterFrames = reduced
-          ? [
-              { opacity: enterFromOpacity.toFixed(3) },
-              { opacity: '1' },
-            ]
-          : buildCriticallyDampedFrames({
-              fromX: enterFromX,
-              toX: 0,
-              fromScale: enterFromScale,
-              toScale: 1,
-              fromOpacity: enterFromOpacity,
-              toOpacity: 1,
-              omega: 9.2,
-              samples: 22,
-              opacityPower: 2.1,
-            });
-
-        const enterAnim = incomingEl.animate(enterFrames, {
-          duration: enterDuration,
-          easing: reduced ? 'cubic-bezier(0.23, 1, 0.32, 1)' : 'linear',
-          fill: 'none',
-        });
-
-        activeAnims.set(incomingEl, enterAnim);
-        const finalizeEnter = () => {
-          if (activeAnims.get(incomingEl) === enterAnim) {
-            activeAnims.delete(incomingEl);
-          }
-          resetEnteringStyles(incomingEl);
-          if (enteringViewEl === incomingEl) {
-            enteringViewEl = null;
-          }
-        };
-        enterAnim.onfinish = finalizeEnter;
-        enterAnim.oncancel = finalizeEnter;
-      }
+      activeAnims.set(incomingEl, enterAnim);
+      const finalizeEnter = () => {
+        if (activeAnims.get(incomingEl) === enterAnim) {
+          activeAnims.delete(incomingEl);
+        }
+        resetEnteringStyles(incomingEl);
+        if (enteringViewEl === incomingEl) {
+          enteringViewEl = null;
+        }
+      };
+      enterAnim.onfinish = finalizeEnter;
+      enterAnim.oncancel = finalizeEnter;
     });
   };
 
   return {
-    captureLiveState,
     stopAll,
-    playCrossGlide,
+    playEnter,
   };
 })();
 
@@ -8927,41 +8748,14 @@ function switchTab(tabName, options = {}) {
 
   if (isSameTab) {
     if (!fromScrub) {
-      triggerBlobStretch(document.getElementById('tg-nav-indicator-blob'), 1);
       triggerBlobStretch(document.getElementById('rail-nav-indicator-blob'), 1);
       handleSmartTabReTap(tabName);
     }
     return;
   }
 
-  const mainStageEl = document.getElementById('app-main-stage');
-  const prevView = document.getElementById(`tab-view-${prevTabName}`);
   const targetView = document.getElementById(`tab-view-${tabName}`);
-  const navPillEl = document.getElementById('tg-nav-pill');
 
-  // ==================== فاز ۱: خواندن خالص (Pure READ — نمونه‌برداری زنده پیش از لغو انیمیشن + صفر Reflow میانی) ====================
-  const liveOutgoing = TabTransitionEngine.captureLiveState(prevView);
-  const liveIncoming = TabTransitionEngine.captureLiveState(targetView);
-
-  let pinnedBox = null;
-  if (prevView && mainStageEl && !prevView.classList.contains('hidden')) {
-    const prevRect = prevView.getBoundingClientRect();
-    const stageRect = mainStageEl.getBoundingClientRect();
-    if (prevRect.width > 0) {
-      pinnedBox = {
-        top: prevRect.top - stageRect.top,
-        left: prevRect.left - stageRect.left,
-        width: prevRect.width,
-      };
-    }
-  }
-  const preMeasuredNavWidth = navPillEl ? navPillEl.clientWidth : 0;
-  const viewportOriginY = Math.max(
-    120,
-    Math.round((window.scrollY || 0) + Math.min(260, (window.innerHeight || 720) * 0.34))
-  );
-
-  // ==================== فاز ۲: نوشتن دسته‌ای (Pure WRITE — بدون هیچ خوانش layout میانی) ====================
   TabTransitionEngine.stopAll();
 
   if (isHomeMoreMenuOpen()) {
@@ -8982,11 +8776,7 @@ function switchTab(tabName, options = {}) {
     document.getElementById('tg-settings-main')?.classList.remove('hidden');
   }
 
-  if (mainStageEl) {
-    mainStageEl.style.paddingTop =
-      tabName === 'settings' ? 'calc(1.5rem + var(--safe-top))' : '';
-  }
-
+  /* خروج فوری و تمیز تب قبلی بدون هم‌پوشانی شبح‌وار دو صفحه نیمه‌شفاف و بدون تغییر paddingTop والد */
   document.querySelectorAll('.tab-view').forEach((view) => {
     const isTarget = view === targetView;
     view.classList.toggle('hidden', !isTarget);
@@ -9009,38 +8799,13 @@ function switchTab(tabName, options = {}) {
     renderSettingsTabView();
   }
 
-  // هم‌فازسازی انیمیشن آیکون تب فعال با منحنی ۲۶۰ms و حذف کامل Reflow اجباری
   document.querySelectorAll('.tg-nav-btn, .rail-nav-btn').forEach((btn) => {
     const isActive = btn.dataset.tab === tabName;
     btn.classList.toggle('is-active', isActive);
     btn.classList.remove('is-bouncing');
-    if (isActive && !fromScrub && !isReducedMotionActive()) {
-      const iconSvg = btn.querySelector('svg');
-      if (iconSvg && typeof iconSvg.animate === 'function') {
-        iconSvg.animate(
-          [
-            { transform: 'scale3d(1, 1, 1) translate3d(0, 0, 0)' },
-            { transform: 'scale3d(1.12, 1.12, 1) translate3d(0, -1px, 0)', offset: 0.36 },
-            { transform: 'scale3d(0.97, 0.97, 1) translate3d(0, 0.5px, 0)', offset: 0.72 },
-            { transform: 'scale3d(1, 1, 1) translate3d(0, 0, 0)' },
-          ],
-          {
-            duration: Math.max(160, Math.round(260 * getMotionScaleFactor())),
-            easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
-            fill: 'none',
-          }
-        );
-      }
-    }
   });
 
-  syncBottomNavIndicator({
-    animateStretch: !fromScrub,
-    stepDistance: Math.abs(stepDelta),
-    fromScrub,
-    instant: false,
-    preMeasuredBarWidth: preMeasuredNavWidth,
-  });
+  syncBottomNavIndicator({ instant: false });
 
   if (!fromScrub) {
     const dist = Math.abs(stepDelta);
@@ -9055,15 +8820,9 @@ function switchTab(tabName, options = {}) {
     syncBackLayerCallback();
   }
 
-  // ==================== فاز ۳: شروع انیمیشن سینمایی iOS 27 روی فریم تمیز کامپوزیتور ====================
-  TabTransitionEngine.playCrossGlide({
-    outgoingEl: prevView,
+  TabTransitionEngine.playEnter({
     incomingEl: targetView,
     stepDelta,
-    pinnedBox,
-    originY: viewportOriginY,
-    liveOutgoing,
-    liveIncoming,
   });
 
   if (tabName === 'tasks') {
@@ -9085,114 +8844,30 @@ function switchTab(tabName, options = {}) {
   }
 }
 
-/* ==================== همگام‌سازی دقیق و هم‌فاز کپسول نوبار پایین (Step 1-3B: Zero Width-Churn & Direct Transform Scrubbing) ==================== */
-let lastNavIndicatorX = NaN;
-let lastNavIndicatorWidth = NaN;
-
-function computeExpandingNavTargetRect(barEl, tabIdx, preMeasuredWidth = 0) {
-  const totalWidth = preMeasuredWidth > 20 ? preMeasuredWidth : (barEl ? barEl.clientWidth : 0);
-  if (totalWidth <= 20) return null;
-  const pad = 5;
-  const gap = 2;
-  const count = 4;
-  const activeFlex = 1.75;
-  const totalFlex = activeFlex + (count - 1);
-  const availW = Math.max(40, totalWidth - pad * 2 - gap * (count - 1));
-  const inactiveW = availW / totalFlex;
-  const activeW = inactiveW * activeFlex;
-  const clampedIdx = Math.max(0, Math.min(count - 1, tabIdx));
-  const itemsToLeftInRtl = count - 1 - clampedIdx;
-  const targetX = pad + itemsToLeftInRtl * (inactiveW + gap);
-  return { x: targetX, width: activeW };
-}
-
+/* ==================== همگام‌سازی ۱۰۰٪ GPU کپسول نوبار پایین (صفر خوانش Layout و صفر تایمر اصلاحی ثانویه) ==================== */
 function syncBottomNavIndicator(options = {}) {
-  const barEl = document.getElementById('tg-nav-pill') || document.querySelector('.tg-nav-pill');
   const indicator = document.getElementById('tg-nav-indicator');
-  const blob = document.getElementById('tg-nav-indicator-blob');
-  if (!barEl || !indicator) return;
+  if (!indicator) return;
 
   const tabOrder = ['tasks', 'focus', 'stats', 'settings'];
   const activeIdx = Math.max(0, tabOrder.indexOf(state.activeTab));
-  const isExpanding = barEl.dataset.navStyle === 'expanding';
 
   if (bottomNavSettleTimer) {
     clearTimeout(bottomNavSettleTimer);
     bottomNavSettleTimer = null;
   }
 
-  if (!isExpanding) {
+  if (options.instant) {
+    indicator.classList.add('is-scrubbing');
     indicator.style.transform = `translate3d(${-activeIdx * 100}%, 0, 0)`;
-    if (options.animateStretch && !options.fromScrub && blob) {
-      triggerBlobStretch(blob, options.stepDistance || 1);
-    }
+    requestAnimationFrame(() => indicator.classList.remove('is-scrubbing'));
     return;
   }
 
-  const activeBtn = barEl.querySelector(`.tg-nav-btn[data-tab="${state.activeTab}"]`);
-  const applyTarget = (x, width, instant) => {
-    if (!Number.isFinite(width) || width <= 0 || !Number.isFinite(x)) return;
-    const widthChanged = !Number.isFinite(lastNavIndicatorWidth) || Math.abs(width - lastNavIndicatorWidth) > 0.4;
-
-    if (instant) {
-      indicator.classList.add('is-scrubbing');
-      if (widthChanged) {
-        indicator.style.width = `${width.toFixed(2)}px`;
-        lastNavIndicatorWidth = width;
-      }
-      indicator.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
-      lastNavIndicatorX = x;
-      barEl.classList.add('is-nav-measured');
-      requestAnimationFrame(() => indicator.classList.remove('is-scrubbing'));
-    } else {
-      if (widthChanged) {
-        indicator.style.width = `${width.toFixed(2)}px`;
-        lastNavIndicatorWidth = width;
-      }
-      indicator.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
-      lastNavIndicatorX = x;
-      barEl.classList.add('is-nav-measured');
-    }
-  };
-
-  if (options.instant && activeBtn && activeBtn.offsetWidth > 0) {
-    applyTarget(activeBtn.offsetLeft, activeBtn.offsetWidth, true);
-    return;
-  }
-
-  const targetRect = computeExpandingNavTargetRect(
-    barEl,
-    activeIdx,
-    Number(options.preMeasuredBarWidth) || 0
-  );
-  if (targetRect) {
-    applyTarget(targetRect.x, targetRect.width, Boolean(options.instant));
-  } else if (activeBtn && activeBtn.offsetWidth > 0) {
-    applyTarget(activeBtn.offsetLeft, activeBtn.offsetWidth, Boolean(options.instant));
-  }
-
-  if (options.animateStretch && !options.fromScrub && blob) {
-    triggerBlobStretch(blob, options.stepDistance || 1);
-  }
-
-  /* ترازبندی نامحسوس پس از پایان ۲۴۰ms فقط در صورت اختلاف بیش از ۱.۲۵px روی نمایشگرهای بسیار باریک (بدون پرش ثانویه) */
-  const settleDelayMs = Math.max(180, Math.round(255 * getMotionScaleFactor()));
-  bottomNavSettleTimer = setTimeout(() => {
-    bottomNavSettleTimer = null;
-    if (indicator.classList.contains('is-scrubbing')) return;
-    const settledBtn = barEl.querySelector(`.tg-nav-btn[data-tab="${state.activeTab}"]`);
-    if (!settledBtn || settledBtn.offsetWidth <= 0) return;
-    const actualX = settledBtn.offsetLeft;
-    const actualW = settledBtn.offsetWidth;
-    const dx = Number.isFinite(lastNavIndicatorX) ? Math.abs(actualX - lastNavIndicatorX) : 99;
-    const dw = Number.isFinite(lastNavIndicatorWidth) ? Math.abs(actualW - lastNavIndicatorWidth) : 99;
-    if (dx > 1.25 || dw > 1.25) {
-      applyTarget(actualX, actualW, true);
-    }
-  }, settleDelayMs);
+  indicator.style.transform = `translate3d(${-activeIdx * 100}%, 0, 0)`;
 }
 
-/* ==================== اسکرول انگشتی ۱:۱ کامپوزیتور نوبار پایین (Direct Transform + Multi-Touch Guard) ==================== */
+/* ==================== اسکرول انگشتی ۱:۱ کامپوزیتور نوبار پایین (صفر خوانش Layout در تپ ساده) ==================== */
 function setupBottomNavScrubbing() {
   const barEl = document.getElementById('tg-nav-pill') || document.querySelector('.tg-nav-pill');
   const indicator = document.getElementById('tg-nav-indicator');
@@ -9201,8 +8876,7 @@ function setupBottomNavScrubbing() {
 
   const tabOrder = ['tasks', 'focus', 'stats', 'settings'];
   const navButtons = Array.from(barEl.querySelectorAll('.tg-nav-btn'));
-  const isExpanding = barEl.dataset.navStyle === 'expanding';
-  const edgeInset = isExpanding ? 5 : 4;
+  const edgeInset = 4;
 
   let activePointerId = null;
   let isTracking = false;
@@ -9211,15 +8885,8 @@ function setupBottomNavScrubbing() {
   let startX = 0;
   let startY = 0;
   let latestX = 0;
-  let latestTime = 0;
-  let prevFrameX = 0;
-  let prevFrameTime = 0;
-  let barLeft = 0;
   let barRight = 0;
-  let barWidth = 1;
   let usableWidth = 1;
-  let scrubPillWidth = 92;
-  let buttonCenters = [];
   let hoveredIdx = 0;
   let rafId = null;
 
@@ -9237,59 +8904,20 @@ function setupBottomNavScrubbing() {
     rafId = null;
     if (!isScrubbing) return;
 
-    if (isExpanding) {
-      const minX = edgeInset;
-      const maxX = Math.max(minX, barWidth - edgeInset - scrubPillWidth);
-      const rawX = latestX - barLeft - scrubPillWidth / 2;
-      let dampedX = rawX;
-      if (rawX < minX) {
-        dampedX = minX + computeIosRubberBand(rawX - minX, 24);
-      } else if (rawX > maxX) {
-        dampedX = maxX + computeIosRubberBand(rawX - maxX, 24);
-      }
-      indicator.style.transform = `translate3d(${dampedX.toFixed(2)}px, 0, 0)`;
-    } else {
-      const relOffset = barRight - edgeInset - latestX;
-      const rawSlotPos = (relOffset / usableWidth) * tabOrder.length - 0.5;
-      const minSlot = 0;
-      const maxSlot = tabOrder.length - 1;
-      let dampedSlot = rawSlotPos;
-      if (rawSlotPos < minSlot) {
-        dampedSlot = minSlot + computeIosRubberBand(rawSlotPos - minSlot, 0.32);
-      } else if (rawSlotPos > maxSlot) {
-        dampedSlot = maxSlot + computeIosRubberBand(rawSlotPos - maxSlot, 0.32);
-      }
-      const translatePct = -dampedSlot * 100;
-      indicator.style.transform = `translate3d(${translatePct.toFixed(2)}%, 0, 0)`;
+    const relOffset = barRight - edgeInset - latestX;
+    const rawSlotPos = (relOffset / usableWidth) * tabOrder.length - 0.5;
+    const minSlot = 0;
+    const maxSlot = tabOrder.length - 1;
+    let dampedSlot = rawSlotPos;
+    if (rawSlotPos < minSlot) {
+      dampedSlot = minSlot + computeIosRubberBand(rawSlotPos - minSlot, 0.32);
+    } else if (rawSlotPos > maxSlot) {
+      dampedSlot = maxSlot + computeIosRubberBand(rawSlotPos - maxSlot, 0.32);
     }
+    indicator.style.transform = `translate3d(${(-dampedSlot * 100).toFixed(2)}%, 0, 0)`;
 
-    if (!isReducedMotionActive()) {
-      const dt = Math.max(8, latestTime - prevFrameTime);
-      const velocityPxPerMs = Math.abs(latestX - prevFrameX) / dt;
-      const speedFactor = Math.min(1, velocityPxPerMs / 1.6);
-      const stretchX = 1.03 + speedFactor * 0.08;
-      const squashY = 0.97 - speedFactor * 0.04;
-      blob.style.transform = `scale3d(${stretchX.toFixed(3)}, ${squashY.toFixed(3)}, 1)`;
-    }
-
-    prevFrameX = latestX;
-    prevFrameTime = latestTime;
-
-    let nextIdx = hoveredIdx;
-    if (isExpanding && buttonCenters.length === tabOrder.length) {
-      let minDist = Infinity;
-      for (let i = 0; i < buttonCenters.length; i++) {
-        const dist = Math.abs(latestX - buttonCenters[i]);
-        if (dist < minDist) {
-          minDist = dist;
-          nextIdx = i;
-        }
-      }
-    } else {
-      const relOffset = barRight - edgeInset - latestX;
-      const clampedRatio = Math.max(0, Math.min(0.9999, relOffset / usableWidth));
-      nextIdx = Math.floor(clampedRatio * tabOrder.length);
-    }
+    const clampedRatio = Math.max(0, Math.min(0.9999, relOffset / usableWidth));
+    const nextIdx = Math.floor(clampedRatio * tabOrder.length);
 
     if (nextIdx !== hoveredIdx) {
       const stepDir = nextIdx - hoveredIdx;
@@ -9312,35 +8940,18 @@ function setupBottomNavScrubbing() {
     true
   );
 
+  /* صفر خوانش getBoundingClientRect در pointerdown برای تپ آنی بدون تأخیر */
   barEl.addEventListener(
     'pointerdown',
     (e) => {
       if (e.button !== 0 && e.pointerType === 'mouse') return;
       if (activePointerId !== null) return;
-      const rect = barEl.getBoundingClientRect();
-      barLeft = rect.left;
-      barRight = rect.right;
-      barWidth = Math.max(1, rect.width);
-      usableWidth = Math.max(1, rect.width - edgeInset * 2);
-      const computedRect = computeExpandingNavTargetRect(barEl, Math.max(0, tabOrder.indexOf(state.activeTab)), barWidth);
-      scrubPillWidth =
-        (Number.isFinite(lastNavIndicatorWidth) && lastNavIndicatorWidth > 20 ? lastNavIndicatorWidth : 0) ||
-        indicator.offsetWidth ||
-        (computedRect ? computedRect.width : 92);
-      buttonCenters = navButtons.map((btn) => {
-        const r = btn.getBoundingClientRect();
-        return r.left + r.width / 2;
-      });
-
       activePointerId = e.pointerId;
       isTracking = true;
       isScrubbing = false;
       startX = e.clientX;
       startY = e.clientY;
       latestX = e.clientX;
-      latestTime = performance.now();
-      prevFrameX = startX;
-      prevFrameTime = latestTime;
       hoveredIdx = Math.max(0, tabOrder.indexOf(state.activeTab));
     },
     { passive: true }
@@ -9362,19 +8973,13 @@ function setupBottomNavScrubbing() {
         }
         if (Math.abs(dx) < 8) return;
 
+        /* خوانش تکی مختصات نوبار صرفاً پس از شروع واقعی کشیدن انگشت */
+        const rect = barEl.getBoundingClientRect();
+        barRight = rect.right;
+        usableWidth = Math.max(1, rect.width - edgeInset * 2);
+
         isScrubbing = true;
         suppressBarClick = true;
-        if (bottomNavSettleTimer) {
-          clearTimeout(bottomNavSettleTimer);
-          bottomNavSettleTimer = null;
-        }
-        const prevBlobAnim = activeBlobStretchAnims.get(blob);
-        if (prevBlobAnim) {
-          try {
-            prevBlobAnim.cancel();
-          } catch (err) {}
-          activeBlobStretchAnims.delete(blob);
-        }
         try {
           barEl.setPointerCapture(activePointerId);
         } catch (err) {}
@@ -9385,7 +8990,6 @@ function setupBottomNavScrubbing() {
       }
 
       latestX = e.clientX;
-      latestTime = performance.now();
 
       if (!rafId) {
         rafId = requestAnimationFrame(renderScrubFrame);
@@ -9427,20 +9031,13 @@ function setupBottomNavScrubbing() {
 
     indicator.classList.remove('is-scrubbing');
     blob.classList.remove('is-scrubbing-blob');
-    blob.style.transform = '';
     clearScrubTargetButtons();
 
     const targetTab = tabOrder[hoveredIdx];
     if (targetTab && targetTab !== state.activeTab) {
       switchTab(targetTab, { fromScrub: true });
-      triggerBlobStretch(blob, 1);
     } else {
-      syncBottomNavIndicator({
-        animateStretch: true,
-        stepDistance: 1,
-        fromScrub: false,
-        preMeasuredBarWidth: barWidth,
-      });
+      syncBottomNavIndicator({ instant: false });
     }
 
     setTimeout(() => {

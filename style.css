@@ -1,4 +1,4 @@
-/* hallmark v2.0.0 | Daily Flow v5.3.0 — 120Hz Zero-Reflow Engine & iOS 27 Motion-Graphics Architecture | RTL Persian
+/* hallmark v2.0.0 | Daily Flow v5.3.1 — Pure GPU 4-Column Bottom Dock & Zero-Ghosting Tab Engine | RTL Persian
  * Critique: Paused offscreen infinite wavePulse & hidden update-icon animations, removed global html scroll-behavior: smooth
  * to eliminate WebView keyboard scrollIntoView latency; paired with rAF-gated viewport sync, lazy day-channel DOM rendering,
  * cached touchstart rects, and debounced slider/inspector persistence in app.js with 0px visual change.
@@ -4651,31 +4651,31 @@ body.theme-light #radar-matched-tasks [data-radar-quick] strong {
   }
 }
 
-/* ==================== انیمیشن تعویض تب سینمایی iOS 27 (Phase 2-1B: GPU Compositor Layers + Fallback هم‌فاز ۲۶۵ms) ==================== */
+/* ==================== انیمیشن تعویض تب خالص GPU بدون شبح و بدون مقیاس‌دهی متن (v5.3.1 — 185ms --ease-out) ==================== */
 @keyframes tabSlideFromLeft {
   from {
     opacity: 0;
-    transform: translate3d(-20px, 0, 0) scale3d(0.986, 0.986, 1);
+    transform: translate3d(-12px, 0, 0);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes tabSlideFromRight {
   from {
     opacity: 0;
-    transform: translate3d(20px, 0, 0) scale3d(0.986, 0.986, 1);
+    transform: translate3d(12px, 0, 0);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 .tab-view {
-  transform-origin: 50% 220px;
+  contain: layout style;
 }
 
 .tab-view.is-tab-hidden {
@@ -4683,38 +4683,25 @@ body.theme-light #radar-matched-tasks [data-radar-quick] strong {
 }
 
 .tab-view.is-entering-from-left {
-  animation: tabSlideFromLeft calc(0.265s * var(--motion-scale)) var(--ease-out) both;
+  animation: tabSlideFromLeft calc(0.185s * var(--motion-scale)) var(--ease-out) both;
   will-change: transform, opacity;
 }
 
 .tab-view.is-entering-from-right {
-  animation: tabSlideFromRight calc(0.265s * var(--motion-scale)) var(--ease-out) both;
+  animation: tabSlideFromRight calc(0.185s * var(--motion-scale)) var(--ease-out) both;
   will-change: transform, opacity;
 }
 
-/* لایه‌های ایزوله کامپوزیتور GPU برای خروج و ورود هم‌زمان (توقف انیمیشن‌های پس‌زمینه تب خروجی + صفر برش سایه) */
+/* لایه کامپوزیتور تک‌صفحه‌ای بدون هم‌پوشانی شبح‌وار دو تب */
 .tab-view.is-tab-animating {
   will-change: transform, opacity;
   contain: layout style;
-  isolation: isolate;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
 
-.tab-view.is-tab-exiting {
-  pointer-events: none !important;
-  user-select: none;
-  -webkit-user-select: none;
-  z-index: 1;
-}
-
-.tab-view.is-tab-exiting * {
-  animation-play-state: paused !important;
-}
-
 .tab-view.is-tab-entering {
   position: relative;
-  z-index: 2;
 }
 
 /* در حالت سبک و ذخیره باتری صرفاً لایه opacity فعال بماند تا حافظه تکسچر GPU مصرف نشود */
@@ -6037,7 +6024,7 @@ body.gpu-tier-performance .island-layer.is-content-morphing,
   }
 }
 
-/* ==================== نوار ناوبری کپسولی iOS 27 (54px + همگام‌سازی یکنواخت کپسول و متن بدون پرش Layout) ==================== */
+/* ==================== نوار ناوبری کپسولی خالص GPU ۱۲۰ هرتز (v5.3.1 — ۴ ستون ثابت بدون تغییر Layout و صفر بریدگی متن) ==================== */
 .tg-bottom-dock {
   position: fixed;
   bottom: calc(14px + var(--safe-bottom));
@@ -6058,23 +6045,14 @@ body.gpu-tier-performance .island-layer.is-content-morphing,
   border-radius: 999px;
   background: var(--lg-dock-bg);
   border: 1px solid var(--lg-border);
-  backdrop-filter: var(--lg-blur);
-  -webkit-backdrop-filter: var(--lg-blur);
   box-shadow: var(--lg-dock-shadow);
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  padding: 5px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  padding: 4px;
   position: relative;
   overflow: hidden;
   contain: layout style paint;
   touch-action: pan-y;
-}
-
-.tg-nav-pill[data-nav-style="expanding"] {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2px;
 }
 
 body.gpu-tier-performance .tg-nav-pill {
@@ -6083,32 +6061,22 @@ body.gpu-tier-performance .tg-nav-pill {
   background: var(--glass-solid-bg);
 }
 
-/* شاخص شناور کپسول: صرفاً انیمیشن transform روی کامپوزیتور GPU (حذف کامل transition روی width برای حذف مکث و ناهماهنگی) */
+/* شاخص شناور کپسول: عرض ثابت دقیقاً یک‌چهارم ریل، حرکت ۱۰۰٪ روی کامپوزیتور GPU بدون هیچ Reflow یا پرش ثانویه */
 .tg-nav-indicator {
   position: absolute;
-  top: 5px;
-  right: 5px;
-  width: calc(25% - 2px);
-  height: calc(100% - 10px);
+  top: 4px;
+  right: 4px;
+  width: calc((100% - 8px) / 4);
+  height: calc(100% - 8px);
   z-index: 0;
+  will-change: transform;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  transition: transform calc(0.24s * var(--motion-scale)) var(--ease-out);
+  transition: transform calc(0.21s * var(--motion-scale)) var(--ease-out);
   pointer-events: none;
 }
 
-.tg-nav-pill[data-nav-style="expanding"] .tg-nav-indicator {
-  left: 0;
-  right: auto;
-  width: 0px;
-}
-
-.tg-nav-pill[data-nav-style="expanding"]:not(.is-nav-measured) .tg-nav-indicator {
-  opacity: 0;
-}
-
 .tg-nav-indicator.is-scrubbing {
-  will-change: transform;
   transition: none !important;
 }
 
@@ -6123,12 +6091,10 @@ body.gpu-tier-performance .tg-nav-pill {
   transform-origin: center;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  --stretch-x: 1.08;
-  --squash-y: 0.95;
   transition:
-    transform 160ms var(--ease-out),
-    background-color 150ms ease,
-    border-color 150ms ease;
+    transform 140ms var(--ease-out),
+    background-color 140ms ease,
+    border-color 140ms ease;
 }
 
 @keyframes liquidPillStretchX {
@@ -6136,28 +6102,19 @@ body.gpu-tier-performance .tg-nav-pill {
     transform: scale3d(1, 1, 1);
   }
   36% {
-    transform: scale3d(var(--stretch-x, 1.08), var(--squash-y, 0.95), 1);
+    transform: scale3d(var(--stretch-x, 1.07), var(--squash-y, 0.955), 1);
   }
   72% {
-    transform: scale3d(0.985, 1.01, 1);
+    transform: scale3d(0.988, 1.008, 1);
   }
   100% {
     transform: scale3d(1, 1, 1);
   }
 }
 
-.tg-nav-indicator-blob.is-stretching,
-.tg-nav-indicator-blob.is-scrubbing-blob {
-  will-change: transform;
-}
-
-.tg-nav-indicator-blob.is-stretching {
-  animation: liquidPillStretchX calc(0.26s * var(--motion-scale)) var(--ease-out);
-}
-
-/* دنبال‌کردن ۱:۱ بدون هیچ تاخیر transition هنگام کشیدن انگشت روی نوبار */
 .tg-nav-indicator-blob.is-scrubbing-blob {
   transition: none !important;
+  transform: scale3d(1.03, 0.97, 1);
 }
 
 @keyframes navIconSpring {
@@ -6165,80 +6122,62 @@ body.gpu-tier-performance .tg-nav-pill {
     transform: scale3d(1, 1, 1) translate3d(0, 0, 0);
   }
   38% {
-    transform: scale3d(1.12, 1.12, 1) translate3d(0, -1px, 0);
+    transform: scale3d(1.10, 1.10, 1) translate3d(0, -1px, 0);
   }
   72% {
-    transform: scale3d(0.97, 0.97, 1) translate3d(0, 0.5px, 0);
+    transform: scale3d(0.98, 0.98, 1) translate3d(0, 0.5px, 0);
   }
   100% {
     transform: scale3d(1, 1, 1) translate3d(0, 0, 0);
   }
 }
 
-/* دکمه ناوبری: padding و gap ثابت (بدون انیمیشن متعارض Layout) و منحنی کاملاً هم‌فاز ۲۴۰ms با کپسول */
+/* دکمه ناوبری ۴ستونه ثابت: صفر تغییر عرض/فلکس، صفر بریدگی فارسی و واکنش لمسی آنی */
 .tg-nav-btn {
   position: relative;
   z-index: 1;
   display: flex;
-  flex-direction: row;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  flex: 1 1 0;
   min-width: 0;
   height: 100%;
-  gap: 0;
-  padding: 0 8px;
-  color: rgba(255, 255, 255, 0.72);
-  font-size: 11.5px;
-  font-weight: 700;
+  gap: 2px;
+  padding: 0 2px;
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.1;
   border-radius: 999px;
   white-space: nowrap;
   cursor: pointer;
   transition:
-    flex-grow calc(0.24s * var(--motion-scale)) var(--ease-out),
     color 140ms ease,
-    transform 130ms var(--ease-out);
+    transform 120ms var(--ease-out);
 }
 
-/* خروج سریع متن تب قبلی (85ms) تا هیچ رد متنی پس از ترک کپسول باقی نماند */
 .tg-nav-label {
-  display: inline-block;
-  max-width: 0;
-  margin-inline-start: 0;
-  opacity: 0;
+  display: block;
+  max-width: 100%;
   overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
-  transform: translate3d(4px, 0, 0);
-  transition:
-    max-width calc(0.20s * var(--motion-scale)) var(--ease-out),
-    margin-inline-start calc(0.20s * var(--motion-scale)) var(--ease-out),
-    opacity 85ms ease,
-    transform 160ms var(--ease-out);
+  opacity: 0.88;
+  transition: opacity 140ms ease;
 }
 
 .tg-nav-btn.is-active {
-  flex: 1.75 1 0;
   color: #111317 !important;
+  font-weight: 700;
 }
 
-.tg-nav-pill[data-nav-style="expanding"]:not(.is-nav-measured) .tg-nav-btn.is-active {
-  background: #FFFFFF;
-}
-
-/* ورود هم‌فاز متن درون کپسول (عرض دقیق ۵۴px بدون فضای مرده اضافه + فید خوانا روی لحظه نشستن کپسول) */
 .tg-nav-btn.is-active .tg-nav-label {
-  max-width: 54px;
-  margin-inline-start: 5px;
   opacity: 1;
-  transform: translate3d(0, 0, 0);
-  transition:
-    max-width calc(0.24s * var(--motion-scale)) var(--ease-out),
-    margin-inline-start calc(0.24s * var(--motion-scale)) var(--ease-out),
-    opacity 150ms ease 55ms,
-    transform calc(0.22s * var(--motion-scale)) var(--ease-out) 30ms;
 }
 
 .tg-nav-btn svg {
+  width: 19px;
+  height: 19px;
   flex-shrink: 0;
   transform-origin: center;
   backface-visibility: hidden;
@@ -6255,28 +6194,27 @@ body.gpu-tier-performance .tg-nav-pill {
     color: #FFFFFF;
   }
 
-  body.theme-light .tg-nav-pill[data-nav-style="expanding"] .tg-nav-btn:not(.is-active):hover {
+  body.theme-light .tg-nav-pill .tg-nav-btn:not(.is-active):hover {
     color: #18181B;
   }
 }
 
 .tg-nav-btn.is-scrub-target {
   color: #FFFFFF;
-  transform: scale3d(1.06, 1.06, 1);
+  transform: scale3d(1.04, 1.04, 1);
 }
 
 .tg-nav-btn.is-active.is-scrub-target {
   color: #111317 !important;
 }
 
-.tg-nav-btn.is-bouncing svg,
 .rail-nav-btn.is-bouncing svg {
-  animation: navIconSpring calc(0.28s * var(--motion-scale)) var(--ease-out);
+  animation: navIconSpring calc(0.26s * var(--motion-scale)) var(--ease-out);
 }
 
 .tg-nav-btn:active {
-  transform: scale3d(0.97, 0.97, 1);
-  transition: transform 100ms var(--ease-out);
+  transform: scale3d(0.95, 0.95, 1);
+  transition: transform 90ms var(--ease-out);
 }
 
 /* دکمه شناور + دایره‌ای ۵۴px هم‌تراز با نوبار مشکی */
@@ -6999,12 +6937,12 @@ body.theme-light .accent-swatch-well {
 
 /* ==================== زیرصفحه اختصاصی تنظیمات و تست زنده داینامیک آیلند ==================== */
 #tg-island-subpage {
-  padding-top: 3.65rem;
+  padding-top: 0.75rem;
 }
 
 @media (min-width: 1024px) {
   #tg-island-subpage {
-    padding-top: 4.35rem;
+    padding-top: 0.75rem;
   }
 }
 
@@ -10013,53 +9951,56 @@ body.theme-light .accent-dot-btn {
   transition: none !important;
 }
 
-/* --- 11. Floating iOS 27 Liquid Glass Bottom Navigation Dock & FAB --- */
-.tg-nav-pill[data-nav-style="expanding"] {
-  background: rgba(20, 23, 30, 0.84);
-  backdrop-filter: blur(14px) saturate(165%);
-  -webkit-backdrop-filter: blur(14px) saturate(165%);
+/* --- 11. Floating iOS 27 Frosted Ceramic / Smoked Bottom Dock (Zero WebView Re-Blur Lag at 120Hz) --- */
+.tg-nav-pill {
+  background: linear-gradient(180deg, rgba(28, 32, 40, 0.94) 0%, rgba(19, 22, 29, 0.96) 100%);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   border: 1px solid rgba(255, 255, 255, 0.13);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.25),
-    0 14px 32px -10px rgba(0, 0, 0, 0.52);
+    inset 0 -1px 0 rgba(0, 0, 0, 0.28),
+    0 12px 28px -10px rgba(0, 0, 0, 0.56);
 }
 
-body.theme-light .tg-nav-pill[data-nav-style="expanding"] {
-  background: rgba(255, 255, 255, 0.84);
-  backdrop-filter: blur(14px) saturate(170%);
-  -webkit-backdrop-filter: blur(14px) saturate(170%);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+body.theme-light .tg-nav-pill {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(246, 245, 242, 0.92) 100%);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: 1px solid rgba(255, 255, 255, 0.92);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 1),
     inset 0 -1px 0 rgba(24, 24, 27, 0.06),
-    0 14px 34px -10px rgba(24, 24, 27, 0.18),
+    0 12px 30px -10px rgba(24, 24, 27, 0.18),
     0 0 0 0.5px rgba(24, 24, 27, 0.08);
 }
 
-body.theme-light .tg-nav-pill[data-nav-style="expanding"] .tg-nav-indicator-blob {
+@media (hover: hover) and (pointer: fine) {
+  .tg-nav-pill {
+    backdrop-filter: blur(12px) saturate(160%);
+    -webkit-backdrop-filter: blur(12px) saturate(160%);
+  }
+}
+
+body.theme-light .tg-nav-pill .tg-nav-indicator-blob {
   background: #18181B;
   border-color: #18181B;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 4px 12px -3px rgba(24, 24, 27, 0.28);
 }
 
-body.theme-light .tg-nav-pill[data-nav-style="expanding"] .tg-nav-btn {
+body.theme-light .tg-nav-pill .tg-nav-btn {
   color: #52525B;
 }
 
-body.theme-light .tg-nav-pill[data-nav-style="expanding"] .tg-nav-btn.is-active {
+body.theme-light .tg-nav-pill .tg-nav-btn.is-active {
   color: #FFFFFF !important;
 }
 
-body.theme-light .tg-nav-pill[data-nav-style="expanding"]:not(.is-nav-measured) .tg-nav-btn.is-active {
-  background: #18181B;
-}
-
-body.theme-light .tg-nav-pill[data-nav-style="expanding"] .tg-nav-btn.is-scrub-target {
+body.theme-light .tg-nav-pill .tg-nav-btn.is-scrub-target {
   color: #18181B;
 }
 
-body.theme-light .tg-nav-pill[data-nav-style="expanding"] .tg-nav-btn.is-active.is-scrub-target {
+body.theme-light .tg-nav-pill .tg-nav-btn.is-active.is-scrub-target {
   color: #FFFFFF !important;
 }
 
@@ -10186,7 +10127,7 @@ body[data-lite-mode="true"] #app-update-overlay {
   -webkit-backdrop-filter: none !important;
 }
 
-body[data-lite-mode="true"] .tg-nav-pill[data-nav-style="expanding"] {
+body[data-lite-mode="true"] .tg-nav-pill {
   background: var(--glass-solid-bg);
 }
 
