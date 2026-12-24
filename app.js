@@ -45,6 +45,7 @@ let islandDemoForceHide = false;
 let islandDemoTimer = null;
 let islandDemoFinishTimer = null;
 let lastTimelineNowMinuteKey = '';
+let deferredTaskListRerenderTimer = null;
 
 /* ==================== کانال‌ها و شناسه‌های موتور نوتیفیکیشن بومی ==================== */
 const NOTIFICATION_CHANNELS = {
@@ -5605,9 +5606,9 @@ function buildTaskCardHtml(task, dayView, staggerIndex = -1, cardOptions = {}) {
   const privacyClass = state.privacyBlur ? 'privacy-blur-text' : '';
   const reminderTime = normalizeReminderTime(task.reminderTime);
   const showReminderChip = Boolean(reminderTime) && !cardOptions.hideReminderChip;
-  const useCascade = staggerIndex >= 0 && staggerIndex < 5;
+  const useCascade = staggerIndex >= 0 && staggerIndex < 5 && !isReducedMotionActive();
   const cascadeClass = useCascade ? 'is-cascade-enter' : '';
-  const cascadeStyle = useCascade ? `style="--stagger-idx: ${staggerIndex};"` : '';
+  const cascadeAttr = useCascade ? `data-stagger-rank="${staggerIndex}"` : '';
   const urgentCardClass = task.urgent && !task.completed ? 'is-urgent-card' : '';
   const focusedCardClass = isFocused ? 'is-focused-card border-[#7fd5d8]/45' : '';
   const completedCardClass = task.completed ? 'is-completed-card' : '';
@@ -5630,11 +5631,11 @@ function buildTaskCardHtml(task, dayView, staggerIndex = -1, cardOptions = {}) {
                 <span class="subtask-check ${sub.completed ? 'checked' : ''}">
                   ${
                     sub.completed
-                      ? '<svg class="w-3 h-3 text-[#0b1617]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path class="check-stroke-anim" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>'
+                      ? '<svg class="w-3 h-3 text-[#0b1617]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>'
                       : ''
                   }
                 </span>
-                <span dir="auto" class="text-xs leading-snug ${privacyClass} ${
+                <span dir="auto" data-sub-title class="text-xs leading-snug ${privacyClass} ${
                 sub.completed ? 'line-through text-[#7d8e90]' : 'text-slate-200'
               }">${escapeHtml(sub.title)}</span>
               </button>
@@ -5659,7 +5660,7 @@ function buildTaskCardHtml(task, dayView, staggerIndex = -1, cardOptions = {}) {
 
   // باگ ۱: استفاده از dir="ltr" روی لایه پس‌زمینه سوایپ تا «انجام شد» در سمت چپ (نمایان‌شونده با سوایپ به راست) و «حذف» در سمت راست (نمایان‌شونده با سوایپ به چپ) قرار گیرد
   return `
-    <div class="task-swipe-slot ${cascadeClass}" ${cascadeStyle} data-slot-task-id="${escapeHtml(task.id)}">
+    <div class="task-swipe-slot ${cascadeClass}" ${cascadeAttr} data-slot-task-id="${escapeHtml(task.id)}">
       <div class="task-swipe-backdrop" dir="ltr" aria-hidden="true">
         <span dir="rtl" class="inline-flex items-center gap-1 text-xs font-extrabold text-[#7fd5d8]">${renderSfIconHtml('check', 'w-3.5 h-3.5')}<span>انجام شد</span></span>
         <span dir="rtl" class="inline-flex items-center gap-1 text-xs font-extrabold text-rose-300">${renderSfIconHtml('trash', 'w-3.5 h-3.5')}<span>حذف</span></span>
@@ -5682,7 +5683,7 @@ function buildTaskCardHtml(task, dayView, staggerIndex = -1, cardOptions = {}) {
             >
               ${
                 task.completed
-                  ? '<svg class="w-3.5 h-3.5 text-[#0b1617]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path class="check-stroke-anim" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>'
+                  ? '<svg class="w-3.5 h-3.5 text-[#0b1617]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>'
                   : ''
               }
             </button>
@@ -5718,19 +5719,19 @@ function buildTaskCardHtml(task, dayView, staggerIndex = -1, cardOptions = {}) {
                 }
                 ${
                   showReminderChip
-                    ? `<span class="task-meta-item tabular-nums ${
+                    ? `<span data-task-reminder-chip class="task-meta-item tabular-nums ${
                         task.completed ? 'opacity-55 line-through' : ''
                       }">${renderSfIconHtml('alarm', 'w-3 h-3')}<bdi dir="ltr">${toPersianDigits(reminderTime)}</bdi></span>`
                     : ''
                 }
                 ${
                   subs.length > 0
-                    ? `<span class="task-meta-item tabular-nums">${toPersianDigits(doneSubs)}/${toPersianDigits(subs.length)}</span>`
+                    ? `<span data-task-subcount class="task-meta-item tabular-nums">${toPersianDigits(doneSubs)}/${toPersianDigits(subs.length)}</span>`
                     : ''
                 }
                 ${
                   isFocused
-                    ? `<span class="task-meta-item task-meta-focused">تمرکز فعال</span>`
+                    ? `<span data-task-focused-badge class="task-meta-item task-meta-focused">تمرکز فعال</span>`
                     : ''
                 }
               </div>
@@ -6114,6 +6115,10 @@ function ensureDayChannelRendered(viewKey) {
 }
 
 function renderTasks(options = {}) {
+  if (deferredTaskListRerenderTimer) {
+    clearTimeout(deferredTaskListRerenderTimer);
+    deferredTaskListRerenderTimer = null;
+  }
   const useCascade = Boolean(options.cascade);
   const useFlip = Boolean(options.flip);
   const renderAll = Boolean(options.allChannels);
@@ -6169,25 +6174,40 @@ function renderTasks(options = {}) {
           movedSlots.forEach(({ slot }) => slot.classList.remove('is-flip-moving'));
         }, 480);
       }
-    } else if (movedSlots.length > 0) {
+    } else if (movedSlots.length > 0 && !isReducedMotionActive()) {
+      const flipDur = Math.max(160, Math.round(280 * getMotionScaleFactor()));
       movedSlots.forEach(({ slot, deltaY }) => {
-        slot.style.transition = 'none';
-        slot.style.transform = `translate3d(0, ${deltaY.toFixed(1)}px, 0)`;
-      });
-
-      requestAnimationFrame(() => {
-        movedSlots.forEach(({ slot }) => {
-          slot.style.transition = 'transform calc(0.42s * var(--motion-scale)) var(--interruptible-spring)';
-          slot.style.transform = 'translate3d(0, 0, 0)';
-        });
-        setTimeout(() => {
-          movedSlots.forEach(({ slot }) => {
-            slot.classList.remove('is-flip-moving');
-            slot.style.transition = '';
-            slot.style.transform = '';
+        if (typeof slot.animate === 'function') {
+          const anim = slot.animate(
+            [
+              { transform: `translate3d(0, ${deltaY.toFixed(1)}px, 0)` },
+              { transform: 'translate3d(0, 0, 0)' },
+            ],
+            {
+              duration: flipDur,
+              easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
+              fill: 'none',
+            }
+          );
+          const clearFlip = () => slot.classList.remove('is-flip-moving');
+          anim.onfinish = clearFlip;
+          anim.oncancel = clearFlip;
+        } else {
+          slot.style.transition = 'none';
+          slot.style.transform = `translate3d(0, ${deltaY.toFixed(1)}px, 0)`;
+          requestAnimationFrame(() => {
+            slot.style.transition = `transform ${flipDur}ms cubic-bezier(0.23, 1, 0.32, 1)`;
+            slot.style.transform = 'translate3d(0, 0, 0)';
+            setTimeout(() => {
+              slot.classList.remove('is-flip-moving');
+              slot.style.transition = '';
+              slot.style.transform = '';
+            }, flipDur + 30);
           });
-        }, 450);
+        }
       });
+    } else if (movedSlots.length > 0) {
+      movedSlots.forEach(({ slot }) => slot.classList.remove('is-flip-moving'));
     }
   } else if (useCascade && activeChannel && hasFlowMotion()) {
     window.FlowMotion.cascadeList(activeChannel, {
@@ -6217,10 +6237,24 @@ function setupTaskListDelegation() {
   if (!taskListEl) return;
 
   taskListEl.addEventListener('animationend', (e) => {
-    const slot = e.target.closest('.task-swipe-slot');
-    if (slot) {
-      slot.classList.remove('is-cascade-enter');
-      slot.style.removeProperty('--stagger-idx');
+    if (e.animationName === 'taskCardOrganicEnter') {
+      const slot = e.target.closest('.task-swipe-slot');
+      if (slot) {
+        slot.classList.remove('is-cascade-enter');
+        slot.removeAttribute('data-stagger-rank');
+      }
+      return;
+    }
+    if (e.animationName === 'checkPopSpring' || e.animationName === 'checkRingBurstGpu') {
+      const checkEl = e.target.closest('.check-circle, .subtask-check');
+      if (checkEl && e.animationName !== 'checkPopSpring') {
+        checkEl.classList.remove('is-just-checked');
+      }
+      return;
+    }
+    if (e.animationName === 'taskCardCompleteSettle') {
+      const cardEl = e.target.closest('.task-card');
+      if (cardEl) cardEl.classList.remove('is-task-completing');
     }
   });
 
@@ -6349,10 +6383,12 @@ function setupTaskListDelegation() {
     }
   });
 
-  /* سوایپ فیزیکی ۱:۱ روی کارت کار (Pointer Capture + Velocity Dismissal + Rubber-Band + Interruptible Spring) */
+  /* سوایپ فیزیکی ۱:۱ روی کارت کار (Phase 2-2B: Velocity-Seeded WAAPI Spring + Linked Backdrop + Interruptible Mid-Flight Grab) */
+  const cardSwipeAnims = new WeakMap();
   let swipePointerId = null;
   let swipeSlot = null;
   let swipeCard = null;
+  let swipeBackdrop = null;
   let swipeStartX = 0;
   let swipeStartY = 0;
   let swipeBaseOffsetX = 0;
@@ -6360,6 +6396,19 @@ function setupTaskListDelegation() {
   let swipeSamples = [];
   let isSwiping = false;
   let swipeDetentCrossed = false;
+
+  const stopCardSwipeAnim = (card, slot = null) => {
+    const prev = cardSwipeAnims.get(card);
+    if (prev) {
+      try {
+        prev.onfinish = null;
+        prev.oncancel = null;
+        prev.cancel();
+      } catch (e) {}
+      cardSwipeAnims.delete(card);
+    }
+    if (slot) slot.classList.remove('is-swipe-settling');
+  };
 
   const computeSwipeVelocityPxPerSec = () => {
     if (swipeSamples.length < 2) return 0;
@@ -6375,23 +6424,100 @@ function setupTaskListDelegation() {
     return ((newest.x - oldest.x) / dt) * 1000;
   };
 
-  const snapCardBackToRest = (card) => {
+  /* شبیه‌سازی فنر میرا با سرعت رهاسازی واقعی انگشت برای اجرا روی ترد کامپوزیتور GPU */
+  const buildVelocitySpringFrames = (fromX, targetX, velocityPxPerSec, { stiffness = 340, damping = 28 } = {}) => {
+    const dt = 0.005;
+    const maxSteps = 92;
+    let x = fromX;
+    let v = Math.max(-2200, Math.min(2200, velocityPxPerSec));
+    const trace = [x];
+    let settledStep = maxSteps;
+
+    for (let s = 1; s <= maxSteps; s++) {
+      const a = -stiffness * (x - targetX) - damping * v;
+      v += a * dt;
+      x += v * dt;
+      trace.push(x);
+      if (s > 16 && Math.abs(x - targetX) < 0.25 && Math.abs(v) < 4) {
+        settledStep = s;
+        break;
+      }
+    }
+
+    const duration = Math.max(150, Math.min(420, Math.round(settledStep * dt * 1000 * getMotionScaleFactor())));
+    const samples = 20;
+    const frames = new Array(samples);
+    for (let i = 0; i < samples; i++) {
+      const u = i / (samples - 1);
+      const idx = i === samples - 1 ? settledStep : Math.min(settledStep, Math.round(u * settledStep));
+      const val = i === samples - 1 ? targetX : trace[idx];
+      frames[i] = {
+        offset: i === samples - 1 ? 1 : Number(u.toFixed(4)),
+        transform: `translate3d(${val.toFixed(2)}px, 0, 0)`,
+      };
+    }
+    return { duration, frames };
+  };
+
+  const runCardSwipeSpring = (card, slot, backdrop, fromX, targetX, velX, options = {}) => {
     if (!card) return;
-    const reduced =
-      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
-      card.style.transition = '';
-      card.style.transform = '';
+    stopCardSwipeAnim(card, slot);
+
+    const onDone = typeof options.onComplete === 'function' ? options.onComplete : null;
+    const reduced = isReducedMotionActive();
+    const supportsWaapi = typeof card.animate === 'function';
+
+    if (backdrop) {
+      backdrop.style.opacity = '';
+    }
+
+    if (!supportsWaapi || reduced) {
+      card.style.transition = reduced ? 'transform 130ms ease-out' : 'transform 220ms cubic-bezier(0.23, 1, 0.32, 1)';
+      card.style.transform = `translate3d(${targetX}px, 0, 0)`;
+      setTimeout(() => {
+        if (swipeCard !== card) {
+          card.style.transition = '';
+          if (targetX === 0) card.style.transform = '';
+          slot?.classList.remove('is-swipe-settling');
+          if (onDone) onDone();
+        }
+      }, reduced ? 135 : 230);
       return;
     }
-    card.style.transition = 'transform 260ms cubic-bezier(0.23, 1, 0.32, 1)';
-    card.style.transform = 'translate3d(0, 0, 0)';
-    setTimeout(() => {
-      if (swipeCard !== card) {
-        card.style.transition = '';
+
+    const { duration, frames } = buildVelocitySpringFrames(fromX, targetX, velX, {
+      stiffness: options.stiffness || 340,
+      damping: options.damping || 27,
+    });
+
+    slot?.classList.add('is-swipe-settling');
+    card.style.transition = '';
+    card.style.transform = '';
+
+    const anim = card.animate(frames, {
+      duration,
+      easing: 'linear',
+      fill: targetX === 0 ? 'none' : 'forwards',
+    });
+    cardSwipeAnims.set(card, anim);
+
+    const finalize = () => {
+      if (cardSwipeAnims.get(card) === anim) {
+        cardSwipeAnims.delete(card);
+      }
+      slot?.classList.remove('is-swipe-settling');
+      if (targetX === 0) {
         card.style.transform = '';
       }
-    }, 270);
+      if (onDone) onDone();
+    };
+    anim.onfinish = finalize;
+    anim.oncancel = () => {
+      if (cardSwipeAnims.get(card) === anim) {
+        cardSwipeAnims.delete(card);
+      }
+      slot?.classList.remove('is-swipe-settling');
+    };
   };
 
   taskListEl.addEventListener(
@@ -6404,24 +6530,29 @@ function setupTaskListDelegation() {
       const card = slot?.querySelector('.task-card');
       if (!slot || !card) return;
 
-      /* Interruptible grab: read current live X if card was still snapping back */
+      /* قطع‌پذیری لحظه‌ای: خواندن مختصات زنده روی ترد کامپوزیتور قبل از لغو فنر بازگشت */
       let liveX = 0;
       try {
         const mat = new DOMMatrixReadOnly(getComputedStyle(card).transform);
         if (Number.isFinite(mat.m41)) liveX = mat.m41;
       } catch (err) {}
+      stopCardSwipeAnim(card, slot);
       card.style.transition = 'none';
+      if (Math.abs(liveX) > 0.5) {
+        card.style.transform = `translate3d(${liveX.toFixed(1)}px, 0, 0)`;
+      }
 
       swipePointerId = e.pointerId;
       swipeSlot = slot;
       swipeCard = card;
+      swipeBackdrop = slot.querySelector('.task-swipe-backdrop');
       swipeStartX = e.clientX;
       swipeStartY = e.clientY;
       swipeBaseOffsetX = liveX;
       swipeDx = liveX;
       swipeSamples = [{ x: e.clientX, t: performance.now() }];
       isSwiping = Math.abs(liveX) > 4;
-      swipeDetentCrossed = false;
+      swipeDetentCrossed = Math.abs(liveX) > 54;
     },
     { passive: true }
   );
@@ -6438,6 +6569,7 @@ function setupTaskListDelegation() {
           swipePointerId = null;
           swipeCard = null;
           swipeSlot = null;
+          swipeBackdrop = null;
           return;
         }
         if (Math.abs(rawDx) < 10) return;
@@ -6453,7 +6585,7 @@ function setupTaskListDelegation() {
       swipeSamples.push({ x: e.clientX, t: now });
       if (swipeSamples.length > 6) swipeSamples.shift();
 
-      /* 1:1 tracking inside 104px, progressive rubber-band past boundary */
+      /* پیگیری دقیق ۱:۱ تا ۱۰۴px و مقاومت لاستیکی نرم (Rubber-Band) پس از آن */
       const maxDirect = 104;
       if (Math.abs(rawDx) <= maxDirect) {
         swipeDx = rawDx;
@@ -6463,6 +6595,13 @@ function setupTaskListDelegation() {
       }
 
       swipeCard.style.transform = `translate3d(${swipeDx.toFixed(1)}px, 0, 0)`;
+
+      /* اتصال پیوسته شفافیت پس‌زمینه به مسافت کشیدن انگشت (Linked Progress Value) */
+      if (swipeBackdrop) {
+        const progress = Math.min(1, Math.abs(swipeDx) / 72);
+        swipeBackdrop.style.opacity = progress.toFixed(3);
+      }
+
       const crossed = Math.abs(swipeDx) > 54;
       if (crossed !== swipeDetentCrossed) {
         swipeDetentCrossed = crossed;
@@ -6480,6 +6619,7 @@ function setupTaskListDelegation() {
 
     const card = swipeCard;
     const slot = swipeSlot;
+    const backdrop = swipeBackdrop;
     const taskId = card.dataset.taskId;
     const dayView = card.dataset.dayView || state.selectedDayView;
     const dx = swipeDx;
@@ -6490,6 +6630,7 @@ function setupTaskListDelegation() {
     swipePointerId = null;
     swipeCard = null;
     swipeSlot = null;
+    swipeBackdrop = null;
     swipeSamples = [];
     isSwiping = false;
 
@@ -6506,20 +6647,38 @@ function setupTaskListDelegation() {
       const triggerDelete = (dx < -76 || (velX < -480 && dx < -28)) && taskId;
 
       if (triggerComplete) {
-        card.style.transition = '';
-        card.style.transform = '';
+        /* بازگشت ابریشمی کارت از نقطه رهاسازی به ۰ همراه با اجرای هم‌زمان تیک چندمرحله‌ای */
+        runCardSwipeSpring(card, slot, backdrop, dx, 0, Math.min(0, velX * 0.45), {
+          stiffness: 380,
+          damping: 38,
+        });
         toggleTask(taskId, false, dayView);
       } else if (triggerDelete) {
-        card.style.transition = '';
-        card.style.transform = '';
-        deleteTask(taskId);
+        if (isReducedMotionActive()) {
+          if (backdrop) backdrop.style.opacity = '';
+          card.style.transition = '';
+          card.style.transform = '';
+          deleteTask(taskId);
+        } else {
+          const exitTargetX = -Math.max(240, card.offsetWidth || 320);
+          runCardSwipeSpring(card, slot, backdrop, dx, exitTargetX, Math.min(-600, velX), {
+            stiffness: 320,
+            damping: 36,
+            onComplete: () => deleteTask(taskId),
+          });
+        }
       } else {
-        snapCardBackToRest(card);
+        /* بازگشت فنری با حفظ مومنتوم واقعی انگشت (سختی بالا + جهش بسیار ظریف فیزیکی) */
+        runCardSwipeSpring(card, slot, backdrop, dx, 0, velX, {
+          stiffness: 340,
+          damping: 26,
+        });
       }
       setTimeout(() => {
         suppressNextCardClick = false;
       }, 90);
     } else {
+      if (backdrop) backdrop.style.opacity = '';
       card.style.transition = '';
       card.style.transform = '';
     }
@@ -6675,21 +6834,85 @@ function addTask(title, options = {}) {
   }
 }
 
-/* اعمال فوری جلوه بصری تیک خوردن چندمرحله‌ای روی کارت قبل از جابه‌جایی لیست */
-function applyChoreographedCardCompletionVisual(taskId, dayView, isCompleted) {
+/* به‌روزرسانی سبک دکمه «پاک‌سازی انجام‌شده‌ها» و dirty-flag کانال‌های غیرفعال بدون بازسازی کل DOM */
+function syncTaskToolbarCompletionState(activeDayView) {
+  ['yesterday', 'today', 'tomorrow'].forEach((k) => {
+    if (k !== activeDayView) dirtyDayChannels.add(k);
+  });
+  const currentViewTasks = getTasksForDayView(state.selectedDayView);
+  const hasCompleted = currentViewTasks.some((t) => t.completed && !t.isHabit);
+  const clearBtn = document.getElementById('clear-completed-btn');
+  if (clearBtn) {
+    clearBtn.classList.toggle('opacity-0', !hasCompleted);
+    clearBtn.classList.toggle('pointer-events-none', !hasCompleted);
+  }
+}
+
+/* انتقال بی‌درز هایلایت کارت متمرکز روی DOM زنده (صفر بازسازی innerHTML هنگام تغییر تمرکز بعد از تیک) */
+function syncFocusedTaskCardDom(dayView, prevFocusedId, nextFocusedId) {
+  if (prevFocusedId === nextFocusedId) return;
+  const channelEl = document.getElementById(`day-channel-${dayView}`);
+  if (!channelEl) return;
+
+  const updateOne = (id, isFocused) => {
+    if (!id) return;
+    const escId = CSS.escape ? CSS.escape(id) : id;
+    const card = channelEl.querySelector(`.task-card[data-task-id="${escId}"]`);
+    if (!card) return;
+    card.classList.toggle('is-focused-card', isFocused);
+    card.classList.toggle('border-[#7fd5d8]/45', isFocused);
+    card.querySelector('[data-action="focus-task"]')?.classList.toggle('is-active', isFocused);
+    card.closest('.timeline-row')?.classList.toggle('is-focused-slot', isFocused);
+
+    const metaStrip = card.querySelector('.task-meta-strip');
+    if (metaStrip) {
+      const existingBadge = metaStrip.querySelector('[data-task-focused-badge], .task-meta-focused');
+      if (isFocused && !existingBadge) {
+        const badge = document.createElement('span');
+        badge.setAttribute('data-task-focused-badge', '');
+        badge.className = 'task-meta-item task-meta-focused';
+        badge.textContent = 'تمرکز فعال';
+        metaStrip.appendChild(badge);
+      } else if (!isFocused && existingBadge) {
+        existingBadge.remove();
+      }
+    }
+  };
+
+  updateOne(prevFocusedId, false);
+  updateOne(nextFocusedId, true);
+}
+
+/* اعمال فوری جلوه بصری تیک‌خوردن چندمرحله‌ای روی DOM زنده (Phase 2-2B: Check Pop + GPU Ring Burst + 55ms Strikethrough — Zero Reflow) */
+function applyChoreographedCardCompletionVisual(task, dayView, isCompleted) {
+  const taskId = typeof task === 'string' ? task : task?.id;
+  if (!taskId) return false;
   const channelEl = document.getElementById(`day-channel-${dayView}`);
   const card = channelEl?.querySelector(`.task-card[data-task-id="${CSS.escape ? CSS.escape(taskId) : taskId}"]`);
-  if (!card) return;
+  if (!card) return false;
 
   const checkBtn = card.querySelector('.check-circle');
   const titleSpan = card.querySelector('.task-title-text');
   const titleHeading = card.querySelector('h3');
+  const reminderChip = card.querySelector('[data-task-reminder-chip]');
+  const reduced = isReducedMotionActive();
 
   if (checkBtn) {
     checkBtn.classList.toggle('checked', isCompleted);
+    checkBtn.classList.remove('is-just-checked');
     checkBtn.innerHTML = isCompleted
-      ? '<svg class="w-3.5 h-3.5 text-[#0b1617]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path class="check-stroke-anim" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>'
+      ? `<svg class="w-3.5 h-3.5 text-[#0b1617]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path${
+          reduced ? '' : ' class="check-stroke-anim"'
+        } stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>`
       : '';
+    if (isCompleted && !reduced) {
+      requestAnimationFrame(() => {
+        checkBtn.classList.add('is-just-checked');
+      });
+      setTimeout(() => {
+        checkBtn.classList.remove('is-just-checked');
+      }, Math.round(440 * getMotionScaleFactor()));
+    }
   }
 
   if (titleSpan) {
@@ -6699,20 +6922,104 @@ function applyChoreographedCardCompletionVisual(taskId, dayView, isCompleted) {
     titleHeading.classList.toggle('text-[#7d8e90]', isCompleted);
     titleHeading.classList.toggle('text-white', !isCompleted);
   }
+  if (reminderChip) {
+    reminderChip.classList.toggle('opacity-55', isCompleted);
+    reminderChip.classList.toggle('line-through', isCompleted);
+  }
+
   card.classList.toggle('is-completed-card', isCompleted);
+  if (task && typeof task === 'object') {
+    card.classList.toggle('is-urgent-card', Boolean(task.urgent && !isCompleted));
+  }
+
   const parentTimelineRow = card.closest('.timeline-row');
   if (parentTimelineRow) {
     parentTimelineRow.classList.toggle('is-completed-slot', isCompleted);
+    if (task && typeof task === 'object') {
+      parentTimelineRow.classList.toggle('is-urgent-slot', Boolean(task.urgent && !isCompleted));
+    }
   }
 
-  if (isCompleted) {
+  if (isCompleted && !reduced) {
     card.classList.remove('is-task-completing');
-    void card.offsetWidth;
-    card.classList.add('is-task-completing');
+    requestAnimationFrame(() => {
+      card.classList.add('is-task-completing');
+    });
+    setTimeout(() => {
+      card.classList.remove('is-task-completing');
+    }, Math.round(320 * getMotionScaleFactor()));
     if (hasFlowMotion()) {
       window.FlowMotion.checkBurst(checkBtn, card);
     }
   }
+  return true;
+}
+
+/* اعمال فوری تیک زیرکار و حرکت روان نوار پیشرفت پایینی کارت بدون تخریب DOM */
+function applySubtaskToggleVisual(task, subtaskId, dayView, isSubCompleted, doneSubsCount, totalSubsCount) {
+  const channelEl = document.getElementById(`day-channel-${dayView}`);
+  if (!channelEl) return false;
+  const escTask = CSS.escape ? CSS.escape(task.id) : task.id;
+  const escSub = CSS.escape ? CSS.escape(subtaskId) : subtaskId;
+  const card = channelEl.querySelector(`.task-card[data-task-id="${escTask}"]`);
+  if (!card) return false;
+
+  const subBtn = card.querySelector(`[data-action="toggle-subtask"][data-sub-id="${escSub}"]`);
+  if (!subBtn) return false;
+
+  const checkBox = subBtn.querySelector('.subtask-check');
+  const titleEl = subBtn.querySelector('[data-sub-title]');
+  const reduced = isReducedMotionActive();
+
+  if (checkBox) {
+    checkBox.classList.toggle('checked', isSubCompleted);
+    checkBox.classList.remove('is-just-checked');
+    checkBox.innerHTML = isSubCompleted
+      ? `<svg class="w-3 h-3 text-[#0b1617]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path${
+          reduced ? '' : ' class="check-stroke-anim"'
+        } stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>`
+      : '';
+    if (isSubCompleted && !reduced) {
+      requestAnimationFrame(() => {
+        checkBox.classList.add('is-just-checked');
+      });
+      setTimeout(() => {
+        checkBox.classList.remove('is-just-checked');
+      }, Math.round(340 * getMotionScaleFactor()));
+    }
+  }
+
+  if (titleEl) {
+    titleEl.classList.toggle('line-through', isSubCompleted);
+    titleEl.classList.toggle('text-[#7d8e90]', isSubCompleted);
+    titleEl.classList.toggle('text-slate-200', !isSubCompleted);
+  }
+
+  const counterEl = card.querySelector('[data-task-subcount]');
+  if (counterEl) {
+    counterEl.textContent = `${toPersianDigits(doneSubsCount)}/${toPersianDigits(totalSubsCount)}`;
+  }
+
+  const barFill = card.querySelector('.task-subprogress-fill');
+  if (barFill && totalSubsCount > 0) {
+    const ratio = Math.max(0, Math.min(1, doneSubsCount / totalSubsCount));
+    barFill.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    barFill.classList.toggle('is-all-done', doneSubsCount === totalSubsCount);
+  }
+
+  return true;
+}
+
+function scheduleDeferredTaskListRerender(useFlip = true) {
+  if (deferredTaskListRerenderTimer) {
+    clearTimeout(deferredTaskListRerenderTimer);
+    deferredTaskListRerenderTimer = null;
+  }
+  const delayMs = isReducedMotionActive() ? 40 : Math.round(285 * getMotionScaleFactor());
+  deferredTaskListRerenderTimer = setTimeout(() => {
+    deferredTaskListRerenderTimer = null;
+    renderTasks({ flip: useFlip });
+  }, delayMs);
 }
 
 function toggleTask(taskId, silent = false, dayView = state.selectedDayView) {
@@ -6721,6 +7028,7 @@ function toggleTask(taskId, silent = false, dayView = state.selectedDayView) {
 
   const todayKey = getTodayKey();
   const targetDayKey = getDayKeyForView(dayView);
+  const prevFocusedId = state.focusedTaskId;
   let nextCompleted = false;
 
   if (task.isHabit && targetDayKey !== todayKey) {
@@ -6749,7 +7057,12 @@ function toggleTask(taskId, silent = false, dayView = state.selectedDayView) {
     advanceSmartFocusTask(false);
   }
 
-  applyChoreographedCardCompletionVisual(taskId, dayView, nextCompleted);
+  const updatedLiveCard = applyChoreographedCardCompletionVisual(task, dayView, nextCompleted);
+  if (updatedLiveCard) {
+    syncFocusedTaskCardDom(dayView, prevFocusedId, state.focusedTaskId);
+    syncTaskToolbarCompletionState(dayView);
+  }
+
   saveState();
   updateFocusUI();
   syncDailyStreakReminderNotification(true, false);
@@ -6767,12 +7080,19 @@ function toggleTask(taskId, silent = false, dayView = state.selectedDayView) {
     }
   }
 
-  if (state.autoSortCompleted && state.activeGpuTier !== 'performance') {
-    setTimeout(() => {
-      renderTasks({ flip: true });
-    }, 200);
-  } else {
-    renderTasks({ flip: state.autoSortCompleted });
+  const filterHidesItem = state.filter === 'active' || state.filter === 'completed';
+  const needsListReorderOrExit =
+    !updatedLiveCard ||
+    dayView !== state.selectedDayView ||
+    Boolean(state.autoSortCompleted) ||
+    filterHidesItem;
+
+  if (needsListReorderOrExit) {
+    if (updatedLiveCard && dayView === state.selectedDayView) {
+      scheduleDeferredTaskListRerender(true);
+    } else {
+      renderTasks({ flip: Boolean(state.autoSortCompleted) });
+    }
   }
 }
 
@@ -6782,28 +7102,46 @@ function toggleSubtask(taskId, subtaskId, silent = false, dayView = state.select
 
   const todayKey = getTodayKey();
   const targetDayKey = getDayKeyForView(dayView);
-  const wasCompleted = Boolean(task.completed);
+  const prevFocusedId = state.focusedTaskId;
+  const isHistoricHabit = Boolean(task.isHabit && targetDayKey !== todayKey);
+  const wasCompleted = isHistoricHabit
+    ? Boolean(task.habitHistory?.[targetDayKey]?.completed)
+    : Boolean(task.completed);
 
-  if (task.isHabit && targetDayKey !== todayKey) {
+  let isSubCompleted = false;
+  let isParentCompleted = wasCompleted;
+  let doneSubsCount = 0;
+  const totalSubsCount = task.subtasks.length;
+
+  if (isHistoricHabit) {
     if (!task.habitHistory || typeof task.habitHistory !== 'object') {
       task.habitHistory = {};
     }
     const rec = task.habitHistory[targetDayKey] || { completed: false, doneSubIds: [] };
     const set = new Set(rec.doneSubIds || []);
-    if (set.has(subtaskId)) set.delete(subtaskId);
-    else set.add(subtaskId);
-    const allDone = task.subtasks.length > 0 && task.subtasks.every((s) => set.has(s.id));
+    if (set.has(subtaskId)) {
+      set.delete(subtaskId);
+      isSubCompleted = false;
+    } else {
+      set.add(subtaskId);
+      isSubCompleted = true;
+    }
+    doneSubsCount = task.subtasks.filter((s) => set.has(s.id)).length;
+    const allDone = totalSubsCount > 0 && doneSubsCount === totalSubsCount;
+    isParentCompleted = task.autoCompleteSubtasks !== false ? allDone : Boolean(rec.completed);
     task.habitHistory[targetDayKey] = {
-      completed: task.autoCompleteSubtasks !== false ? allDone : rec.completed,
+      completed: isParentCompleted,
       doneSubIds: Array.from(set),
     };
   } else {
     const sub = task.subtasks.find((s) => s.id === subtaskId);
     if (!sub) return;
     sub.completed = !sub.completed;
+    isSubCompleted = sub.completed;
+    doneSubsCount = task.subtasks.filter((s) => s.completed).length;
 
-    if (task.autoCompleteSubtasks !== false && task.subtasks.length > 0) {
-      const allDone = task.subtasks.every((s) => s.completed);
+    if (task.autoCompleteSubtasks !== false && totalSubsCount > 0) {
+      const allDone = doneSubsCount === totalSubsCount;
       if (allDone && !task.completed) {
         task.completed = true;
         scheduleTaskReminderNotification(task);
@@ -6822,14 +7160,32 @@ function toggleSubtask(taskId, subtaskId, silent = false, dayView = state.select
         scheduleTaskReminderNotification(task);
       }
     }
+    isParentCompleted = Boolean(task.completed);
     if (task.isHabit) {
       syncHabitDaySnapshot(task, todayKey);
     }
   }
 
-  const justAutoCompleted = !wasCompleted && Boolean(task.completed);
+  const parentStateChanged = wasCompleted !== isParentCompleted;
+  const justAutoCompleted = !wasCompleted && isParentCompleted;
+
+  const updatedSubDom = applySubtaskToggleVisual(
+    task,
+    subtaskId,
+    dayView,
+    isSubCompleted,
+    doneSubsCount,
+    totalSubsCount
+  );
+  if (updatedSubDom) {
+    if (parentStateChanged) {
+      applyChoreographedCardCompletionVisual(task, dayView, isParentCompleted);
+    }
+    syncFocusedTaskCardDom(dayView, prevFocusedId, state.focusedTaskId);
+    syncTaskToolbarCompletionState(dayView);
+  }
+
   saveState();
-  renderTasks({ flip: state.autoSortCompleted && wasCompleted !== Boolean(task.completed) });
   updateFocusUI();
   syncDailyStreakReminderNotification(true, false);
   if (state.inspectedTaskId === task.id) renderDesktopInspector();
@@ -6837,6 +7193,21 @@ function toggleSubtask(taskId, subtaskId, silent = false, dayView = state.select
   if (!silent && !justAutoCompleted) {
     playTactileSound('pop');
     triggerHaptic(8);
+  }
+
+  const filterHidesItem = parentStateChanged && (state.filter === 'active' || state.filter === 'completed');
+  const needsReorderOrExit =
+    !updatedSubDom ||
+    dayView !== state.selectedDayView ||
+    (parentStateChanged && Boolean(state.autoSortCompleted)) ||
+    filterHidesItem;
+
+  if (needsReorderOrExit) {
+    if (updatedSubDom && dayView === state.selectedDayView) {
+      scheduleDeferredTaskListRerender(true);
+    } else {
+      renderTasks({ flip: Boolean(state.autoSortCompleted && parentStateChanged) });
+    }
   }
 }
 
@@ -7405,7 +7776,7 @@ function renderDesktopInspector() {
           <div class="flex items-center justify-between gap-2 rounded-2xl bg-white/[0.04] border border-white/[0.07] px-3 py-2">
             <button type="button" data-inspector-sub-toggle="${sub.id}" class="flex items-center gap-2 min-w-0 flex-1 text-right cursor-pointer">
               <span class="subtask-check ${sub.completed ? 'checked' : ''}">
-                ${sub.completed ? '<svg class="w-3 h-3 text-[#0b1617]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path class="check-stroke-anim" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>' : ''}
+                ${sub.completed ? '<svg class="w-3 h-3 text-[#0b1617]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>' : ''}
               </span>
               <span dir="auto" class="text-xs truncate ${sub.completed ? 'line-through text-[#7d8e90]' : 'text-white'}">${escapeHtml(sub.title)}</span>
             </button>
@@ -10984,7 +11355,7 @@ function renderTaskEditModalControls() {
         <div class="flex items-center justify-between gap-2 rounded-2xl bg-white/[0.04] border border-white/[0.08] px-3 py-2">
           <button type="button" data-edit-sub-toggle="${sub.id}" class="flex items-center gap-2 min-w-0 flex-1 text-right cursor-pointer">
             <span class="subtask-check ${sub.completed ? 'checked' : ''}">
-              ${sub.completed ? '<svg class="w-3 h-3 text-[#0b1617]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path class="check-stroke-anim" stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>' : ''}
+              ${sub.completed ? '<svg class="w-3 h-3 text-[#0b1617]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>' : ''}
             </span>
             <span dir="auto" class="text-xs truncate ${sub.completed ? 'line-through text-[#7d8e90]' : 'text-white'}">${escapeHtml(sub.title)}</span>
           </button>
