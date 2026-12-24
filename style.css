@@ -1,4 +1,4 @@
-/* hallmark v2.0.0 | Daily Flow v5.2.2 — Zero-Visual-Change 120Hz Compositor & Event Performance Release | RTL Persian
+/* hallmark v2.0.0 | Daily Flow v5.2.2 (Step 1-2) — Settings Topbar Fix, Crisp Island Dismiss & Milky Light Stats Hero | RTL Persian
  * Critique: Paused offscreen infinite wavePulse & hidden update-icon animations, removed global html scroll-behavior: smooth
  * to eliminate WebView keyboard scrollIntoView latency; paired with rAF-gated viewport sync, lazy day-channel DOM rendering,
  * cached touchstart rects, and debounced slider/inspector persistence in app.js with 0px visual change.
@@ -1237,14 +1237,16 @@ body.gpu-tier-performance .alive-orb-accent {
     transparent 100%
   );
   contain: strict;
+  transition: opacity 160ms var(--ease-out);
 }
 
 body.is-island-hidden .status-bar-scrim {
-  height: calc(18px + var(--safe-top));
+  height: calc(16px + var(--safe-top));
+  opacity: 0.72;
   background: linear-gradient(
     to bottom,
     var(--bg-primary) 0%,
-    var(--bg-primary) 54%,
+    var(--bg-primary) 48%,
     transparent 100%
   );
 }
@@ -3998,61 +4000,7 @@ body:not(.gpu-tier-performance):not(.theme-light) .stats-score-ring {
   border: 1px solid rgba(255, 255, 255, 0.075);
 }
 
-/* تم روز: تبدیل کارت امتیاز جریان روزانه به کارت هیرو مشکی پرکنتراست (هم‌خانواده کارت هیرو صفحه برنامه + حلقه کاملاً خوانا) */
-body.theme-light #stats-flow-score-card {
-  background: var(--hero-surface) !important;
-  border-color: var(--hero-border) !important;
-  box-shadow: var(--hero-shadow) !important;
-  color: #FFFFFF;
-}
-
-body.theme-light #stats-flow-score-card .text-white,
-body.theme-light #stats-flow-score-card #stats-flow-score-value {
-  color: #FFFFFF !important;
-}
-
-body.theme-light #stats-flow-score-card .text-\[\#93a3a5\] {
-  color: #9CA3AF !important;
-}
-
-body.theme-light #stats-flow-score-card .text-\[\#7fd5d8\] {
-  color: #34D399 !important;
-}
-
-body.theme-light #stats-flow-score-card #stats-flow-score-status {
-  background-color: rgba(255, 255, 255, 0.12) !important;
-  border-color: rgba(255, 255, 255, 0.16) !important;
-  color: #F3F4F6 !important;
-}
-
-body.theme-light #stats-flow-score-card .stats-score-track {
-  stroke: rgba(255, 255, 255, 0.16);
-}
-
-body.theme-light #stats-flow-score-card #stats-flow-score-ring {
-  stroke: #34D399;
-}
-
-body.theme-light #stats-flow-score-card .stats-score-breakdown {
-  border-color: rgba(255, 255, 255, 0.10) !important;
-}
-
-body.theme-light #stats-flow-score-card .stats-score-pill {
-  background: rgba(255, 255, 255, 0.08) !important;
-  border-color: rgba(255, 255, 255, 0.09) !important;
-}
-
-body.theme-light #stats-flow-score-card #stats-score-tasks-pct {
-  color: #34D399 !important;
-}
-
-body.theme-light #stats-flow-score-card #stats-score-habits-pct {
-  color: #A5B4FC !important;
-}
-
-body.theme-light #stats-flow-score-card #stats-score-focus-pct {
-  color: #6EE7B7 !important;
-}
+/* تم روز کارت امتیاز جریان روزانه در بخش ۹ با شیشه شیری یکپارچه تنظیم شده است */
 
 /* کاشی‌های شاخص کلیدی روزانه (KPI Bento Tiles — سرامیک مونوکروم بالغ در تم روز) */
 .stats-kpi-tile {
@@ -4595,9 +4543,11 @@ body.theme-light #radar-matched-tasks [data-radar-quick] strong {
   will-change: transform, opacity;
 }
 
-/* v5.2.2 Directional Cross-Glide: compositor-only outgoing & incoming tab layers (zero reflow, zero scale bounce) */
+/* Directional Cross-Glide: isolated compositor-only outgoing & incoming tab layers (zero reflow, zero topbar bleed) */
 .tab-view.is-tab-animating {
   will-change: transform, opacity;
+  contain: layout style;
+  isolation: isolate;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
@@ -5460,10 +5410,10 @@ body.gpu-tier-performance .obsidian-shell.is-expanded .island-gpu-core {
 .obsidian-shell.is-hidden-for-sheet {
   opacity: 0 !important;
   pointer-events: none !important;
-  transform: translate3d(var(--island-shift-x, 0px), -32px, 0) scale3d(0.72, 0.66, 1) !important;
+  transform: translate3d(var(--island-shift-x, 0px), -44px, 0) scale3d(0.84, 0.84, 1) !important;
   transition:
-    opacity calc(0.22s * var(--motion-scale)) ease,
-    transform calc(0.32s * var(--motion-scale)) var(--island-close-curve) !important;
+    opacity calc(0.12s * var(--motion-scale)) var(--ease-out),
+    transform calc(0.16s * var(--motion-scale)) var(--ease-out) !important;
 }
 
 #island-expanded-layer button,
@@ -6278,22 +6228,16 @@ body.theme-light .avatar-surface {
   padding: 2px 2px 2px;
 }
 
-/* نوار ابزار ۴دکمه‌ای بالای تنظیمات با متریال ۴لایه Liquid Glass */
+/* نوار ابزار ۴دکمه‌ای بالای تنظیمات (تک‌لایه یکپارچه بدون backdrop-filter متعارض برای حذف کامل سکته ورود تب) */
 .settings-top-actions {
-  height: 40px;
-  padding: 0 5px;
-  background: var(--lg-lens-bg) !important;
-  border: 1px solid var(--lg-lens-border) !important;
-  backdrop-filter: var(--lg-lens-blur);
-  -webkit-backdrop-filter: var(--lg-lens-blur);
-  box-shadow: var(--lg-lens-shadow) !important;
-}
-
-body.gpu-tier-performance .settings-top-actions {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  background: var(--lg-lens-solid-fallback) !important;
-  border-color: var(--lg-lens-solid-border) !important;
+  height: 42px;
+  padding: 4px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: var(--glass-elev-shadow);
+  contain: layout style;
 }
 
 body.theme-light .settings-top-actions button {
@@ -6602,23 +6546,15 @@ body.theme-light .world-preview-aurora .alive-mini-card > span:last-child {
   min-height: 36px;
 }
 
-/* دکمه‌های بازگشت در زیرصفحات تنظیمات با متریال ۴لایه Liquid Glass */
+/* دکمه‌های بازگشت در زیرصفحات تنظیمات (تک‌لایه یکپارچه بدون backdrop-filter برای ورود بدون پرش زیرصفحه) */
 #tg-appearance-back-btn,
 #tg-island-back-btn {
-  background: var(--lg-lens-bg) !important;
-  border: 1px solid var(--lg-lens-border) !important;
-  backdrop-filter: var(--lg-lens-blur);
-  -webkit-backdrop-filter: var(--lg-lens-blur);
-  box-shadow: var(--lg-lens-shadow) !important;
-  color: var(--text-main) !important;
-}
-
-body.gpu-tier-performance #tg-appearance-back-btn,
-body.gpu-tier-performance #tg-island-back-btn {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  background: var(--lg-lens-solid-fallback) !important;
-  border-color: var(--lg-lens-solid-border) !important;
+  box-shadow: var(--glass-elev-shadow);
+  color: var(--text-main);
 }
 
 @media (max-width: 385px) {
@@ -9344,12 +9280,21 @@ body:not(.theme-light) .focus-dial-ticks-major {
 }
 
 /* --- 9. Tab 3: Analytics Studio (100% Dynamic Accent Heatmap + Ruled Tally KPI Strip) --- */
-#stats-flow-score-card.stats-score-hero {
+#stats-flow-score-card.stats-score-hero,
+body.theme-light #stats-flow-score-card.stats-score-hero {
   border-radius: calc(var(--card-radius) + 4px);
   background: var(--glass-bg) !important;
   border: 1px solid var(--glass-border) !important;
   box-shadow: var(--glass-elev-shadow) !important;
   color: var(--text-main) !important;
+}
+
+body.theme-light #stats-flow-score-card.stats-score-hero #stats-score-habits-pct {
+  color: #4338CA !important;
+}
+
+body.theme-light #stats-flow-score-card.stats-score-hero #stats-score-focus-pct {
+  color: #047857 !important;
 }
 
 #stats-flow-score-card.stats-score-hero .text-white,
@@ -9590,6 +9535,11 @@ body.theme-light #tab-view-stats .stats-folder-row .liquid-bar-fill {
   background: var(--glass-bg) !important;
   border: 1px solid var(--glass-border) !important;
   box-shadow: var(--glass-elev-shadow) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 #settings-profile-hero-card.settings-profile-card {
@@ -9750,6 +9700,8 @@ body.theme-light #tab-view-settings #tg-row-cleanup .tg-icon-circle {
   background: var(--glass-bg) !important;
   border: 1px solid var(--glass-border) !important;
   color: var(--text-main) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }
 
 #tg-island-demo-btn {
@@ -10227,6 +10179,11 @@ body[data-wallpaper-enabled="true"].theme-light .status-bar-scrim {
     rgba(246, 245, 242, 0.22) 56%,
     transparent 100%
   );
+}
+
+body[data-wallpaper-enabled="true"].is-island-hidden .status-bar-scrim {
+  height: calc(16px + var(--safe-top));
+  opacity: 0.65;
 }
 
 body[data-wallpaper-enabled="true"] .nav-bar-scrim {
