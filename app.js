@@ -8059,36 +8059,62 @@ function renderSecondaryTabViews(targetTab = null, options = {}) {
     renderSettingsTabView(options);
   }
 }
+const activeBlobStretchAnims = new WeakMap();
+
+function isReducedMotionActive() {
+  if (state.motionProfile === 'calm' || state.activeGpuTier === 'performance') return true;
+  try {
+    return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  } catch (e) {
+    return false;
+  }
+}
+
 function triggerBlobStretch(blobEl, stepDistance = 1) {
-  if (!blobEl || state.activeGpuTier === 'performance') return;
+  if (!blobEl || isReducedMotionActive()) return;
   const isVertical = blobEl.id === 'rail-nav-indicator-blob';
   if (hasFlowMotion()) {
     window.FlowMotion.pillStretch(blobEl, stepDistance, isVertical ? 'y' : 'x');
     return;
   }
   const dist = Math.max(1, Math.min(3, Number(stepDistance) || 1));
-  const stretch = dist === 1 ? 1.12 : dist === 2 ? 1.22 : 1.30;
-  const squash = dist === 1 ? 0.93 : dist === 2 ? 0.89 : 0.86;
+  const stretch = dist === 1 ? 1.08 : dist === 2 ? 1.13 : 1.18;
+  const squash = dist === 1 ? 0.95 : dist === 2 ? 0.93 : 0.91;
   if (typeof blobEl.animate === 'function') {
+    const prevAnim = activeBlobStretchAnims.get(blobEl);
+    if (prevAnim) {
+      try {
+        prevAnim.cancel();
+      } catch (e) {}
+      activeBlobStretchAnims.delete(blobEl);
+    }
     const peak = isVertical
       ? `scale3d(${squash}, ${stretch}, 1)`
       : `scale3d(${stretch}, ${squash}, 1)`;
     const rebound = isVertical
-      ? 'scale3d(1.02, 0.97, 1)'
-      : 'scale3d(0.97, 1.02, 1)';
-    blobEl.animate(
+      ? 'scale3d(1.01, 0.985, 1)'
+      : 'scale3d(0.985, 1.01, 1)';
+    const anim = blobEl.animate(
       [
         { transform: 'scale3d(1, 1, 1)' },
         { transform: peak, offset: 0.34 },
-        { transform: rebound, offset: 0.7 },
+        { transform: rebound, offset: 0.72 },
         { transform: 'scale3d(1, 1, 1)' },
       ],
       {
-        duration: Math.max(180, Math.round(340 * getMotionScaleFactor())),
-        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        duration: Math.max(150, Math.round(250 * getMotionScaleFactor())),
+        easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
         fill: 'none',
       }
     );
+    activeBlobStretchAnims.set(blobEl, anim);
+    const cleanup = () => {
+      if (activeBlobStretchAnims.get(blobEl) === anim) {
+        activeBlobStretchAnims.delete(blobEl);
+      }
+    };
+    anim.onfinish = cleanup;
+    anim.oncancel = cleanup;
     return;
   }
   blobEl.classList.remove('is-stretching');
@@ -8517,7 +8543,10 @@ function switchTab(tabName, options = {}) {
   }
 }
 
-/* ==================== همگام‌سازی دقیق کپسول سفید بازشونده نوبار پایین (Expanding Active Pill) ==================== */
+/* ==================== همگام‌سازی دقیق و هم‌فاز کپسول نوبار پایین (Step 1-3B: Zero Width-Churn & Direct Transform Scrubbing) ==================== */
+let lastNavIndicatorX = NaN;
+let lastNavIndicatorWidth = NaN;
+
 function computeExpandingNavTargetRect(barEl, tabIdx, preMeasuredWidth = 0) {
   const totalWidth = preMeasuredWidth > 20 ? preMeasuredWidth : (barEl ? barEl.clientWidth : 0);
   if (totalWidth <= 20) return null;
@@ -8560,16 +8589,26 @@ function syncBottomNavIndicator(options = {}) {
 
   const activeBtn = barEl.querySelector(`.tg-nav-btn[data-tab="${state.activeTab}"]`);
   const applyTarget = (x, width, instant) => {
-    if (!Number.isFinite(width) || width <= 0) return;
+    if (!Number.isFinite(width) || width <= 0 || !Number.isFinite(x)) return;
+    const widthChanged = !Number.isFinite(lastNavIndicatorWidth) || Math.abs(width - lastNavIndicatorWidth) > 0.4;
+
     if (instant) {
       indicator.classList.add('is-scrubbing');
-      indicator.style.width = `${width.toFixed(2)}px`;
+      if (widthChanged) {
+        indicator.style.width = `${width.toFixed(2)}px`;
+        lastNavIndicatorWidth = width;
+      }
       indicator.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+      lastNavIndicatorX = x;
       barEl.classList.add('is-nav-measured');
       requestAnimationFrame(() => indicator.classList.remove('is-scrubbing'));
     } else {
-      indicator.style.width = `${width.toFixed(2)}px`;
+      if (widthChanged) {
+        indicator.style.width = `${width.toFixed(2)}px`;
+        lastNavIndicatorWidth = width;
+      }
       indicator.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+      lastNavIndicatorX = x;
       barEl.classList.add('is-nav-measured');
     }
   };
@@ -8594,18 +8633,24 @@ function syncBottomNavIndicator(options = {}) {
     triggerBlobStretch(blob, options.stepDistance || 1);
   }
 
-  /* ترازبندی نهایی پس از پایان انیمیشن flex-grow برای دقت ۱۰۰٪ روی نمایشگرهای خیلی کوچک */
+  /* ترازبندی نامحسوس پس از پایان ۲۴۰ms فقط در صورت اختلاف بیش از ۱.۲۵px روی نمایشگرهای بسیار باریک (بدون پرش ثانویه) */
+  const settleDelayMs = Math.max(180, Math.round(255 * getMotionScaleFactor()));
   bottomNavSettleTimer = setTimeout(() => {
     bottomNavSettleTimer = null;
     if (indicator.classList.contains('is-scrubbing')) return;
     const settledBtn = barEl.querySelector(`.tg-nav-btn[data-tab="${state.activeTab}"]`);
-    if (settledBtn && settledBtn.offsetWidth > 0) {
-      applyTarget(settledBtn.offsetLeft, settledBtn.offsetWidth, false);
+    if (!settledBtn || settledBtn.offsetWidth <= 0) return;
+    const actualX = settledBtn.offsetLeft;
+    const actualW = settledBtn.offsetWidth;
+    const dx = Number.isFinite(lastNavIndicatorX) ? Math.abs(actualX - lastNavIndicatorX) : 99;
+    const dw = Number.isFinite(lastNavIndicatorWidth) ? Math.abs(actualW - lastNavIndicatorWidth) : 99;
+    if (dx > 1.25 || dw > 1.25) {
+      applyTarget(actualX, actualW, true);
     }
-  }, 430);
+  }, settleDelayMs);
 }
 
-/* ==================== اسکرول انگشتی ۶۰ فریم نوبار پایین بدون رندر میانی ==================== */
+/* ==================== اسکرول انگشتی ۱:۱ کامپوزیتور نوبار پایین (Direct Transform + Multi-Touch Guard) ==================== */
 function setupBottomNavScrubbing() {
   const barEl = document.getElementById('tg-nav-pill') || document.querySelector('.tg-nav-pill');
   const indicator = document.getElementById('tg-nav-indicator');
@@ -8676,14 +8721,14 @@ function setupBottomNavScrubbing() {
       indicator.style.transform = `translate3d(${translatePct.toFixed(2)}%, 0, 0)`;
     }
 
-    const dt = Math.max(8, latestTime - prevFrameTime);
-    const velocityPxPerMs = Math.abs(latestX - prevFrameX) / dt;
-    const speedFactor = Math.min(1, velocityPxPerMs / 1.6);
-    const stretchX = 1.04 + speedFactor * 0.11;
-    const squashY = 0.96 - speedFactor * 0.05;
-
-    blob.style.setProperty('--scrub-stretch-x', stretchX.toFixed(3));
-    blob.style.setProperty('--scrub-squash-y', squashY.toFixed(3));
+    if (!isReducedMotionActive()) {
+      const dt = Math.max(8, latestTime - prevFrameTime);
+      const velocityPxPerMs = Math.abs(latestX - prevFrameX) / dt;
+      const speedFactor = Math.min(1, velocityPxPerMs / 1.6);
+      const stretchX = 1.03 + speedFactor * 0.08;
+      const squashY = 0.97 - speedFactor * 0.04;
+      blob.style.transform = `scale3d(${stretchX.toFixed(3)}, ${squashY.toFixed(3)}, 1)`;
+    }
 
     prevFrameX = latestX;
     prevFrameTime = latestTime;
@@ -8729,13 +8774,17 @@ function setupBottomNavScrubbing() {
     'pointerdown',
     (e) => {
       if (e.button !== 0 && e.pointerType === 'mouse') return;
+      if (activePointerId !== null) return;
       const rect = barEl.getBoundingClientRect();
       barLeft = rect.left;
       barRight = rect.right;
       barWidth = Math.max(1, rect.width);
       usableWidth = Math.max(1, rect.width - edgeInset * 2);
-      const computedRect = computeExpandingNavTargetRect(barEl, Math.max(0, tabOrder.indexOf(state.activeTab)));
-      scrubPillWidth = indicator.offsetWidth || (computedRect ? computedRect.width : 92);
+      const computedRect = computeExpandingNavTargetRect(barEl, Math.max(0, tabOrder.indexOf(state.activeTab)), barWidth);
+      scrubPillWidth =
+        (Number.isFinite(lastNavIndicatorWidth) && lastNavIndicatorWidth > 20 ? lastNavIndicatorWidth : 0) ||
+        indicator.offsetWidth ||
+        (computedRect ? computedRect.width : 92);
       buttonCenters = navButtons.map((btn) => {
         const r = btn.getBoundingClientRect();
         return r.left + r.width / 2;
@@ -8773,6 +8822,17 @@ function setupBottomNavScrubbing() {
 
         isScrubbing = true;
         suppressBarClick = true;
+        if (bottomNavSettleTimer) {
+          clearTimeout(bottomNavSettleTimer);
+          bottomNavSettleTimer = null;
+        }
+        const prevBlobAnim = activeBlobStretchAnims.get(blob);
+        if (prevBlobAnim) {
+          try {
+            prevBlobAnim.cancel();
+          } catch (err) {}
+          activeBlobStretchAnims.delete(blob);
+        }
         try {
           barEl.setPointerCapture(activePointerId);
         } catch (err) {}
@@ -8825,8 +8885,7 @@ function setupBottomNavScrubbing() {
 
     indicator.classList.remove('is-scrubbing');
     blob.classList.remove('is-scrubbing-blob');
-    blob.style.removeProperty('--scrub-stretch-x');
-    blob.style.removeProperty('--scrub-squash-y');
+    blob.style.transform = '';
     clearScrubTargetButtons();
 
     const targetTab = tabOrder[hoveredIdx];
@@ -8834,7 +8893,12 @@ function setupBottomNavScrubbing() {
       switchTab(targetTab, { fromScrub: true });
       triggerBlobStretch(blob, 1);
     } else {
-      syncBottomNavIndicator({ animateStretch: true, stepDistance: 1, fromScrub: false });
+      syncBottomNavIndicator({
+        animateStretch: true,
+        stepDistance: 1,
+        fromScrub: false,
+        preMeasuredBarWidth: barWidth,
+      });
     }
 
     setTimeout(() => {
