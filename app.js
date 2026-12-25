@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '5.3.5';
+const APP_VERSION = '5.3.6';
 const dirtyDayChannels = new Set(['yesterday', 'today', 'tomorrow']);
 const dirtyTabViews = new Set(['stats', 'settings']);
 function markSecondaryTabsDirty(tabs = ['stats', 'settings']) {
@@ -5220,11 +5220,359 @@ function updateHeaderAndProgress() {
   updateDynamicIslandSmartState(todayDone, todayTasks.length, todayPct);
 }
 
+/* ==================== موتور پیجر گالری iOS برای سه‌روزه دیروز • امروز • فردا (v5.3.6 — فاصله ۱۶px، عمق پیوسته و فنر WAAPI قطع‌پذیر) ==================== */
+const DayGalleryPager = (() => {
+  const DAY_ORDER = ['yesterday', 'today', 'tomorrow'];
+  const PAGE_GAP = 16;
+
+  let activeAnim = null;
+  let neighborAnim = null;
+  let indicatorAnim = null;
+  let activeTraj = null;
+  let liveActiveEl = null;
+  let liveNeighborEl = null;
+  let liveCommittedKey = null;
+
+  const getChannel = (key) => document.getElementById(`day-channel-${key}`);
+  const getIndicator = () => document.getElementById('day-nav-indicator');
+  const getTaskList = () => document.getElementById('task-list');
+
+  const clearPaneVisuals = (el) => {
+    if (!el) return;
+    el.classList.remove(
+      'is-pager-active',
+      'is-pager-dragging',
+      'is-pager-neighbor',
+      'is-pager-settling',
+      'is-day-entering-from-left',
+      'is-day-entering-from-right'
+    );
+    el.style.transform = '';
+    el.style.opacity = '';
+  };
+
+  const cleanupAllPanes = (keepKey) => {
+    DAY_ORDER.forEach((key) => {
+      const ch = getChannel(key);
+      if (!ch) return;
+      clearPaneVisuals(ch);
+      if (keepKey) {
+        ch.classList.toggle('is-channel-hidden', key !== keepKey);
+      }
+    });
+    const ind = getIndicator();
+    if (ind) {
+      ind.classList.remove('is-scrubbing');
+    }
+    document.getElementById('day-nav-indicator-blob')?.classList.remove('is-scrubbing-blob');
+    liveActiveEl = null;
+    liveNeighborEl = null;
+    liveCommittedKey = null;
+  };
+
+  const stopAnimations = () => {
+    [activeAnim, neighborAnim, indicatorAnim].forEach((anim) => {
+      if (!anim) return;
+      try {
+        anim.onfinish = null;
+        anim.oncancel = null;
+        anim.cancel();
+      } catch (e) {}
+    });
+    activeAnim = null;
+    neighborAnim = null;
+    indicatorAnim = null;
+    activeTraj = null;
+  };
+
+  /* نمونه‌برداری لحظه‌ای از موقعیت و سرعت فنر جاری هنگام گرفتن وسط حرکت (صفر getComputedStyle و صفر Reflow) */
+  const sampleLiveSpring = (now = performance.now()) => {
+    if (!activeTraj) return null;
+    const elapsed = now - activeTraj.startMs;
+    if (elapsed <= 0) {
+      return {
+        x: activeTraj.startX,
+        vel: activeTraj.startVel,
+        baseIdx: activeTraj.baseIdx,
+        stride: activeTraj.stride,
+        neighborKey: activeTraj.neighborKey,
+        dir: activeTraj.dir,
+      };
+    }
+    if (elapsed >= activeTraj.durationMs) {
+      return {
+        x: activeTraj.targetX,
+        vel: 0,
+        baseIdx: activeTraj.baseIdx,
+        stride: activeTraj.stride,
+        neighborKey: activeTraj.neighborKey,
+        dir: activeTraj.dir,
+      };
+    }
+    const frac = elapsed / activeTraj.durationMs;
+    const fIdx = frac * activeTraj.maxIdx;
+    const i0 = Math.min(activeTraj.maxIdx, Math.floor(fIdx));
+    const i1 = Math.min(activeTraj.maxIdx, i0 + 1);
+    const alpha = fIdx - i0;
+    return {
+      x: activeTraj.xArr[i0] + (activeTraj.xArr[i1] - activeTraj.xArr[i0]) * alpha,
+      vel: activeTraj.vArr[i0] + (activeTraj.vArr[i1] - activeTraj.vArr[i0]) * alpha,
+      baseIdx: activeTraj.baseIdx,
+      stride: activeTraj.stride,
+      neighborKey: activeTraj.neighborKey,
+      dir: activeTraj.dir,
+    };
+  };
+
+  /* محاسبه مختصات هم‌فاز سبک گالری iOS (فاصله ۱۶px + عمق ظریف scale/opacity متصل به یک متغیر پیشرفت واحد) */
+  const computeGalleryFrame = (x, stride, dir, isLite) => {
+    const progress = Math.max(0, Math.min(1, Math.abs(x) / Math.max(1, stride)));
+    const activeScale = isLite ? 1 : 1 - progress * 0.035;
+    const activeOpacity = isLite ? 1 : 1 - progress * 0.30;
+    const neighborX = dir > 0 ? x - stride : x + stride;
+    const neighborScale = isLite ? 1 : 0.965 + progress * 0.035;
+    const neighborOpacity = isLite ? 1 : 0.70 + progress * 0.30;
+
+    return {
+      progress,
+      activeTransform: isLite
+        ? `translate3d(${x.toFixed(2)}px, 0, 0)`
+        : `translate3d(${x.toFixed(2)}px, 0, 0) scale3d(${activeScale.toFixed(4)}, ${activeScale.toFixed(4)}, 1)`,
+      activeOpacity: activeOpacity.toFixed(3),
+      neighborTransform: isLite
+        ? `translate3d(${neighborX.toFixed(2)}px, 0, 0)`
+        : `translate3d(${neighborX.toFixed(2)}px, 0, 0) scale3d(${neighborScale.toFixed(4)}, ${neighborScale.toFixed(4)}, 1)`,
+      neighborOpacity: neighborOpacity.toFixed(3),
+    };
+  };
+
+  /* شبیه‌سازی فنر هارمونیک با سرعت واقعی انگشت (۳۶ کی‌فریم روی GPU برای ۱۲۰Hz) */
+  const buildGallerySpring = (startX, targetX, startVelPx, { stiffness, damping, scale = 1 }) => {
+    const dt = 0.0025;
+    const maxSteps = 180;
+    let x = startX;
+    let v = Math.max(-2800, Math.min(2800, startVelPx));
+    const xArr = new Float32Array(maxSteps + 1);
+    const vArr = new Float32Array(maxSteps + 1);
+    xArr[0] = x;
+    vArr[0] = v;
+    let settledStep = maxSteps;
+
+    for (let s = 1; s <= maxSteps; s++) {
+      const a = -stiffness * (x - targetX) - damping * v;
+      v += a * dt;
+      x += v * dt;
+      xArr[s] = x;
+      vArr[s] = v;
+      if (s > 40 && Math.abs(x - targetX) < 0.35 && Math.abs(v) < 6) {
+        settledStep = s;
+        break;
+      }
+    }
+
+    const durationMs = Math.max(190, Math.round(settledStep * dt * 1000 * scale));
+    return { xArr, vArr, settledStep, durationMs, startX, targetX, startVel: vArr[0] };
+  };
+
+  /* اجرای انیمیشن فنری پیجر گالری (مشترک بین رهاسازی انگشت و تپ روی نوار دیروز/امروز/فردا) */
+  const animateGallerySettle = ({
+    activeEl,
+    neighborEl,
+    baseIdx,
+    dir,
+    stride,
+    startX,
+    targetX,
+    velocityPx,
+    neighborKey,
+    commitKey,
+    isGestureRelease,
+    onDone,
+  }) => {
+    stopAnimations();
+
+    const reduced = isReducedMotionActive();
+    const isLite = state.activeGpuTier === 'performance' || Boolean(state.reduceTransparency);
+    const supportsWaapi = Boolean(activeEl && typeof activeEl.animate === 'function');
+    const ind = getIndicator();
+
+    liveActiveEl = activeEl;
+    liveNeighborEl = neighborEl;
+    liveCommittedKey = commitKey;
+
+    if (!supportsWaapi || reduced) {
+      const fadeDur = reduced ? 130 : 180;
+      if (commitKey && neighborEl && supportsWaapi) {
+        neighborEl.classList.remove('is-channel-hidden');
+        neighborEl.classList.add('is-pager-neighbor');
+        neighborEl.style.transform = 'translate3d(0, 0, 0)';
+        const anim = neighborEl.animate([{ opacity: 0.45 }, { opacity: 1 }], {
+          duration: fadeDur,
+          easing: 'ease-out',
+          fill: 'none',
+        });
+        neighborAnim = anim;
+        const finishSimple = () => {
+          stopAnimations();
+          cleanupAllPanes(commitKey);
+          if (typeof onDone === 'function') onDone();
+        };
+        anim.onfinish = finishSimple;
+        anim.oncancel = () => {};
+      } else {
+        cleanupAllPanes(commitKey || DAY_ORDER[baseIdx]);
+        if (typeof onDone === 'function') onDone();
+      }
+      return;
+    }
+
+    /* فنر پرتاب انگشت (zeta = 0.88) با نشست فیزیکی نرم، و فنر تپ بدون جهش اضافه (zeta = 0.98) */
+    const stiffness = isGestureRelease ? 320 : 340;
+    const damping = isGestureRelease ? 31.5 : 36.1;
+    const traj = buildGallerySpring(startX, targetX, velocityPx, {
+      stiffness,
+      damping,
+      scale: getMotionScaleFactor(),
+    });
+
+    const sampleCount = 36;
+    const activeFrames = new Array(sampleCount);
+    const neighborFrames = neighborEl ? new Array(sampleCount) : null;
+    const indFrames = ind ? new Array(sampleCount) : null;
+
+    for (let i = 0; i < sampleCount; i++) {
+      const u = i / (sampleCount - 1);
+      const offset = i === sampleCount - 1 ? 1 : Number(u.toFixed(4));
+      let val;
+      if (i === sampleCount - 1) {
+        val = targetX;
+      } else {
+        const idx = Math.min(traj.settledStep, Math.round(u * traj.settledStep));
+        const tailBlend = u > 0.90 ? (u - 0.90) / 0.10 : 0;
+        val = traj.xArr[idx] * (1 - tailBlend) + targetX * tailBlend;
+      }
+
+      const frame = computeGalleryFrame(val, stride, dir, isLite);
+      activeFrames[i] = { offset, transform: frame.activeTransform, opacity: frame.activeOpacity };
+      if (neighborFrames) {
+        neighborFrames[i] = { offset, transform: frame.neighborTransform, opacity: frame.neighborOpacity };
+      }
+      if (indFrames) {
+        const slotShift = dir !== 0 ? val / Math.max(1, stride) : 0;
+        const indPos = baseIdx + slotShift;
+        indFrames[i] = { offset, transform: `translate3d(${(-indPos * 100).toFixed(2)}%, 0, 0)` };
+      }
+    }
+
+    activeEl.classList.remove('is-pager-dragging');
+    activeEl.classList.add('is-pager-active', 'is-pager-settling');
+    if (neighborEl) {
+      neighborEl.classList.remove('is-channel-hidden', 'is-pager-dragging');
+      neighborEl.classList.add('is-pager-neighbor', 'is-pager-settling');
+    }
+
+    const opts = { duration: traj.durationMs, easing: 'linear', fill: 'forwards' };
+    const aAnim = activeEl.animate(activeFrames, opts);
+    const nAnim = neighborEl ? neighborEl.animate(neighborFrames, opts) : null;
+    const iAnim = ind && isGestureRelease ? ind.animate(indFrames, opts) : null;
+
+    activeAnim = aAnim;
+    neighborAnim = nAnim;
+    indicatorAnim = iAnim;
+    activeTraj = {
+      startMs: performance.now(),
+      durationMs: traj.durationMs,
+      xArr: traj.xArr,
+      vArr: traj.vArr,
+      maxIdx: traj.settledStep,
+      startX,
+      targetX,
+      startVel: traj.startVel,
+      baseIdx,
+      stride,
+      neighborKey,
+      dir,
+    };
+
+    aAnim.onfinish = () => {
+      if (activeAnim !== aAnim) return;
+      const finalKey = commitKey || DAY_ORDER[baseIdx];
+      stopAnimations();
+      cleanupAllPanes(finalKey);
+      if (typeof onDone === 'function') onDone();
+    };
+  };
+
+  /* اجرای انتقال گالری هنگام تپ روی دکمه‌های نوار دیروز / امروز / فردا */
+  const animateTapTransition = (oldKey, newKey, stepDelta) => {
+    const taskListEl = getTaskList();
+    const oldEl = getChannel(oldKey);
+    const newEl = getChannel(newKey);
+    if (!taskListEl || !oldEl || !newEl || oldKey === newKey) {
+      stopAnimations();
+      cleanupAllPanes(newKey);
+      return;
+    }
+
+    ensureDayChannelRendered(newKey);
+    const width = Math.max(240, taskListEl.clientWidth || 340);
+    const stride = width + PAGE_GAP;
+    const dir = stepDelta > 0 ? 1 : -1;
+    const targetX = dir > 0 ? stride : -stride;
+    const baseIdx = Math.max(0, DAY_ORDER.indexOf(oldKey));
+
+    oldEl.classList.remove('is-channel-hidden');
+    newEl.classList.remove('is-channel-hidden');
+
+    animateGallerySettle({
+      activeEl: oldEl,
+      neighborEl: newEl,
+      baseIdx,
+      dir,
+      stride,
+      startX: 0,
+      targetX,
+      velocityPx: 0,
+      neighborKey: newKey,
+      commitKey: newKey,
+      isGestureRelease: false,
+      onDone: null,
+    });
+  };
+
+  const interruptIfRunning = () => {
+    if (!activeTraj) return null;
+    const live = sampleLiveSpring();
+    const prevCommit = liveCommittedKey;
+    stopAnimations();
+    return { ...live, prevCommit };
+  };
+
+  const cancelAll = (keepKey) => {
+    stopAnimations();
+    cleanupAllPanes(keepKey);
+  };
+
+  return {
+    DAY_ORDER,
+    PAGE_GAP,
+    computeGalleryFrame,
+    animateGallerySettle,
+    animateTapTransition,
+    interruptIfRunning,
+    cancelAll,
+    cleanupAllPanes,
+    clearPaneVisuals,
+    isAnimating: () => Boolean(activeTraj),
+  };
+})();
+
 function setSelectedDayView(dayView, options = {}) {
   const fromScrub = Boolean(options.fromScrub);
   const fromPager = Boolean(options.fromPager);
-  const dayOrder = ['yesterday', 'today', 'tomorrow'];
-  const oldIdx = Math.max(0, dayOrder.indexOf(state.selectedDayView));
+  const dayOrder = DayGalleryPager.DAY_ORDER;
+  const prevDay = state.selectedDayView || 'today';
+  const oldIdx = Math.max(0, dayOrder.indexOf(prevDay));
   const newIdx = Math.max(0, dayOrder.indexOf(dayView));
   const targetDay = dayOrder[newIdx];
   const stepDelta = newIdx - oldIdx;
@@ -5236,30 +5584,6 @@ function setSelectedDayView(dayView, options = {}) {
   }
   pendingDayPagerCommitKey = null;
 
-  dayOrder.forEach((key) => {
-    const channelEl = document.getElementById(`day-channel-${key}`);
-    if (channelEl) {
-      channelEl.classList.toggle('is-channel-hidden', key !== targetDay);
-      channelEl.classList.remove(
-        'is-day-entering-from-left',
-        'is-day-entering-from-right',
-        'is-pager-dragging',
-        'is-pager-neighbor',
-        'is-pager-settling'
-      );
-      channelEl.style.transform = '';
-      channelEl.style.opacity = '';
-      if (key === targetDay && !fromScrub && !fromPager && stepDelta !== 0) {
-        if (hasFlowMotion()) {
-          window.FlowMotion.tabEnter(channelEl, stepDelta);
-        } else {
-          void channelEl.offsetWidth;
-          channelEl.classList.add(stepDelta > 0 ? 'is-day-entering-from-left' : 'is-day-entering-from-right');
-        }
-      }
-    }
-  });
-
   document.querySelectorAll('.day-tab-btn').forEach((btn) => {
     btn.classList.toggle('is-active', btn.dataset.dayView === targetDay);
   });
@@ -5269,34 +5593,43 @@ function setSelectedDayView(dayView, options = {}) {
     indicator.style.transform = `translate3d(${-newIdx * 100}%, 0, 0)`;
   }
 
-  if (!fromScrub && !fromPager && oldIdx !== newIdx) {
-    triggerBlobStretch(document.getElementById('day-nav-indicator-blob'), Math.abs(newIdx - oldIdx));
-    playTactileSound('nav-step', newIdx - oldIdx);
+  if (!fromScrub && !fromPager && stepDelta !== 0) {
+    triggerBlobStretch(document.getElementById('day-nav-indicator-blob'), Math.abs(stepDelta));
+    playTactileSound('nav-step', stepDelta);
     triggerHaptic(7);
   }
 
-  renderTasks({ cascade: !fromScrub && !fromPager });
+  renderTasks({ cascade: false });
+
+  if (!fromScrub && !fromPager && stepDelta !== 0) {
+    DayGalleryPager.animateTapTransition(prevDay, targetDay, stepDelta);
+  } else {
+    DayGalleryPager.cancelAll(targetDay);
+  }
+
   if (state.inspectedTaskId) {
     renderDesktopInspector();
   }
   updateHeaderAndProgress();
 }
 
-/* ==================== پیجر لمسی پیوسته بین دیروز، امروز و فردا (Interactive Swipe Pager) ==================== */
+/* ==================== پیجر لمسی پیوسته سبک گالری iOS بین دیروز، امروز و فردا (۱:۱ Track + WAAPI Velocity Spring + Mid-Flight Grab) ==================== */
 function initDaySwipePager() {
   const taskListEl = document.getElementById('task-list');
   if (!taskListEl) return;
 
-  const dayOrder = ['yesterday', 'today', 'tomorrow'];
+  const dayOrder = DayGalleryPager.DAY_ORDER;
+  const pageGap = DayGalleryPager.PAGE_GAP;
+
   let startX = 0;
   let startY = 0;
-  let lastX = 0;
-  let lastT = 0;
-  let velX = 0;
+  let baseOffsetX = 0;
+  let pendingDx = 0;
+  let stride = 360;
+  let samples = [];
   let isTracking = false;
   let isDragging = false;
   let rafPending = false;
-  let pendingDx = 0;
   let activeChannel = null;
   let neighborChannel = null;
   let neighborKey = null;
@@ -5307,26 +5640,25 @@ function initDaySwipePager() {
   const indicatorEl = () => document.getElementById('day-nav-indicator');
   const blobEl = () => document.getElementById('day-nav-indicator-blob');
 
-  const cleanupTransientChannels = (keepKey) => {
-    dayOrder.forEach((key) => {
-      const ch = document.getElementById(`day-channel-${key}`);
-      if (!ch) return;
-      ch.classList.remove('is-pager-dragging', 'is-pager-neighbor', 'is-pager-settling');
-      ch.style.transform = '';
-      ch.style.opacity = '';
-      if (keepKey && key !== keepKey) {
-        ch.classList.add('is-channel-hidden');
+  const computeVelocityPxPerSec = () => {
+    if (samples.length < 2) return 0;
+    const newest = samples[samples.length - 1];
+    let oldest = samples[0];
+    for (let i = samples.length - 2; i >= 0; i--) {
+      if (newest.t - samples[i].t >= 42) {
+        oldest = samples[i];
+        break;
       }
-    });
+    }
+    const dt = Math.max(8, newest.t - oldest.t);
+    return ((newest.x - oldest.x) / dt) * 1000;
   };
 
   const switchNeighborChannel = (nextKey) => {
     if (neighborKey === nextKey) return;
     if (neighborChannel && neighborKey && neighborKey !== dayOrder[currentIdx]) {
+      DayGalleryPager.clearPaneVisuals(neighborChannel);
       neighborChannel.classList.add('is-channel-hidden');
-      neighborChannel.classList.remove('is-pager-dragging', 'is-pager-neighbor', 'is-pager-settling');
-      neighborChannel.style.transform = '';
-      neighborChannel.style.opacity = '';
     }
     neighborKey = nextKey;
     neighborChannel = nextKey ? document.getElementById(`day-channel-${nextKey}`) : null;
@@ -5341,33 +5673,34 @@ function initDaySwipePager() {
     rafPending = false;
     if (!isDragging || !activeChannel) return;
 
-    const width = Math.max(1, taskListEl.clientWidth);
     const dx = pendingDx;
     const ind = indicatorEl();
+    const isLite = state.activeGpuTier === 'performance' || Boolean(state.reduceTransparency);
 
     if (dx > 0) {
       const nextIdx = currentIdx + 1;
       if (nextIdx < dayOrder.length) {
         targetIdx = nextIdx;
         switchNeighborChannel(dayOrder[nextIdx]);
-        const progress = Math.min(1, dx / width);
-        activeChannel.style.transform = `translate3d(${dx.toFixed(1)}px, 0, 0)`;
-        activeChannel.style.opacity = `${(1 - progress * 0.26).toFixed(3)}`;
+        const clampedDx = Math.min(stride, dx);
+        const frame = DayGalleryPager.computeGalleryFrame(clampedDx, stride, 1, isLite);
+        activeChannel.style.transform = frame.activeTransform;
+        activeChannel.style.opacity = frame.activeOpacity;
         if (neighborChannel) {
-          neighborChannel.style.transform = `translate3d(${(-width + dx).toFixed(1)}px, 0, 0)`;
-          neighborChannel.style.opacity = `${(0.74 + progress * 0.26).toFixed(3)}`;
+          neighborChannel.style.transform = frame.neighborTransform;
+          neighborChannel.style.opacity = frame.neighborOpacity;
         }
         if (ind) {
-          ind.style.transform = `translate3d(${((-currentIdx - progress) * 100).toFixed(2)}%, 0, 0)`;
+          ind.style.transform = `translate3d(${((-currentIdx - frame.progress) * 100).toFixed(2)}%, 0, 0)`;
         }
       } else {
         targetIdx = -1;
         switchNeighborChannel(null);
-        const damped = computeIosRubberBand(dx, 58);
+        const damped = computeIosRubberBand(dx, 56);
         activeChannel.style.transform = `translate3d(${damped.toFixed(1)}px, 0, 0)`;
         activeChannel.style.opacity = '1';
         if (ind) {
-          const indDamped = computeIosRubberBand(dx / width, 0.28);
+          const indDamped = computeIosRubberBand(dx / stride, 0.26);
           ind.style.transform = `translate3d(${((-currentIdx - indDamped) * 100).toFixed(2)}%, 0, 0)`;
         }
       }
@@ -5376,24 +5709,25 @@ function initDaySwipePager() {
       if (prevIdx >= 0) {
         targetIdx = prevIdx;
         switchNeighborChannel(dayOrder[prevIdx]);
-        const progress = Math.min(1, Math.abs(dx) / width);
-        activeChannel.style.transform = `translate3d(${dx.toFixed(1)}px, 0, 0)`;
-        activeChannel.style.opacity = `${(1 - progress * 0.26).toFixed(3)}`;
+        const clampedDx = Math.max(-stride, dx);
+        const frame = DayGalleryPager.computeGalleryFrame(clampedDx, stride, -1, isLite);
+        activeChannel.style.transform = frame.activeTransform;
+        activeChannel.style.opacity = frame.activeOpacity;
         if (neighborChannel) {
-          neighborChannel.style.transform = `translate3d(${(width + dx).toFixed(1)}px, 0, 0)`;
-          neighborChannel.style.opacity = `${(0.74 + progress * 0.26).toFixed(3)}`;
+          neighborChannel.style.transform = frame.neighborTransform;
+          neighborChannel.style.opacity = frame.neighborOpacity;
         }
         if (ind) {
-          ind.style.transform = `translate3d(${((-currentIdx + progress) * 100).toFixed(2)}%, 0, 0)`;
+          ind.style.transform = `translate3d(${((-currentIdx + frame.progress) * 100).toFixed(2)}%, 0, 0)`;
         }
       } else {
         targetIdx = -1;
         switchNeighborChannel(null);
-        const damped = computeIosRubberBand(dx, 58);
+        const damped = computeIosRubberBand(dx, 56);
         activeChannel.style.transform = `translate3d(${damped.toFixed(1)}px, 0, 0)`;
         activeChannel.style.opacity = '1';
         if (ind) {
-          const indDamped = computeIosRubberBand(Math.abs(dx) / width, 0.28);
+          const indDamped = computeIosRubberBand(Math.abs(dx) / stride, 0.26);
           ind.style.transform = `translate3d(${((-currentIdx + indDamped) * 100).toFixed(2)}%, 0, 0)`;
         }
       }
@@ -5413,36 +5747,46 @@ function initDaySwipePager() {
         return;
       }
 
-      // باگ ۲۰: نهایی کردن فوری تغییر روز تأییدشده در صورت لمس سریع حین انیمیشن پیجر
-      if (dayPagerCleanupTimer) {
-        clearTimeout(dayPagerCleanupTimer);
-        dayPagerCleanupTimer = null;
-        if (pendingDayPagerCommitKey) {
-          const commitKey = pendingDayPagerCommitKey;
-          pendingDayPagerCommitKey = null;
-          cleanupTransientChannels(commitKey);
-          setSelectedDayView(commitKey, { fromPager: true });
-        } else {
-          cleanupTransientChannels(state.selectedDayView);
-        }
-      }
+      /* قطع‌پذیری لحظه‌ای (Mid-Flight Grab): اگر فنر پیجر در حال حرکت بود، موقعیت زنده را تحویل انگشت می‌دهیم */
+      const interrupted = DayGalleryPager.interruptIfRunning();
 
       startX = t.clientX;
       startY = t.clientY;
-      lastX = startX;
-      lastT = performance.now();
-      velX = 0;
-      pendingDx = 0;
+      samples = [{ x: startX, t: performance.now() }];
       isTracking = true;
-      isDragging = false;
       detentCrossed = false;
       targetIdx = -1;
       neighborKey = null;
       neighborChannel = null;
-      currentIdx = Math.max(0, dayOrder.indexOf(state.selectedDayView));
-      activeChannel = document.getElementById(`day-channel-${dayOrder[currentIdx]}`);
-      if (currentIdx > 0) ensureDayChannelRendered(dayOrder[currentIdx - 1]);
-      if (currentIdx < dayOrder.length - 1) ensureDayChannelRendered(dayOrder[currentIdx + 1]);
+
+      if (interrupted && Math.abs(interrupted.x) > 4) {
+        currentIdx = interrupted.baseIdx;
+        stride = interrupted.stride;
+        baseOffsetX = interrupted.x;
+        pendingDx = interrupted.x;
+        activeChannel = document.getElementById(`day-channel-${dayOrder[currentIdx]}`);
+        isDragging = true;
+        suppressNextCardClick = true;
+        if (activeChannel) {
+          activeChannel.classList.remove('is-pager-settling');
+          activeChannel.classList.add('is-pager-active', 'is-pager-dragging');
+        }
+        if (interrupted.neighborKey) {
+          switchNeighborChannel(interrupted.neighborKey);
+        }
+        indicatorEl()?.classList.add('is-scrubbing');
+        blobEl()?.classList.add('is-scrubbing-blob');
+        applyPagerFrame();
+      } else {
+        baseOffsetX = 0;
+        pendingDx = 0;
+        isDragging = false;
+        currentIdx = Math.max(0, dayOrder.indexOf(state.selectedDayView));
+        stride = Math.max(240, taskListEl.clientWidth || 340) + pageGap;
+        activeChannel = document.getElementById(`day-channel-${dayOrder[currentIdx]}`);
+        if (currentIdx > 0) ensureDayChannelRendered(dayOrder[currentIdx - 1]);
+        if (currentIdx < dayOrder.length - 1) ensureDayChannelRendered(dayOrder[currentIdx + 1]);
+      }
     },
     { passive: true }
   );
@@ -5452,40 +5796,36 @@ function initDaySwipePager() {
     (e) => {
       if (!isTracking || e.touches.length !== 1) return;
       const t = e.touches[0];
-      const dx = t.clientX - startX;
+      const rawDx = t.clientX - startX + baseOffsetX;
       const dy = t.clientY - startY;
 
       if (!isDragging) {
-        if (Math.abs(dy) > Math.abs(dx) * 1.15 && Math.abs(dy) > 8) {
+        if (Math.abs(dy) > Math.abs(rawDx) * 1.15 && Math.abs(dy) > 8) {
           isTracking = false;
           return;
         }
-        if (Math.abs(dx) < 11) return;
+        if (Math.abs(rawDx) < 10) return;
 
         isDragging = true;
         suppressNextCardClick = true;
         if (activeChannel) {
-          activeChannel.classList.remove('is-day-entering-from-left', 'is-day-entering-from-right', 'is-pager-settling');
-          activeChannel.classList.add('is-pager-dragging');
+          activeChannel.classList.remove('is-pager-settling');
+          activeChannel.classList.add('is-pager-active', 'is-pager-dragging');
         }
         indicatorEl()?.classList.add('is-scrubbing');
         blobEl()?.classList.add('is-scrubbing-blob');
       }
 
       if (e.cancelable) e.preventDefault();
-      const now = performance.now();
-      const dt = Math.max(1, now - lastT);
-      velX = ((t.clientX - lastX) / dt) * 1000;
-      lastX = t.clientX;
-      lastT = now;
+      samples.push({ x: t.clientX, t: performance.now() });
+      if (samples.length > 6) samples.shift();
 
-      pendingDx = dx;
-      const width = Math.max(1, taskListEl.clientWidth);
-      const crossed = targetIdx !== -1 && Math.abs(dx) > width * 0.24;
+      pendingDx = rawDx;
+      const crossed = targetIdx !== -1 && Math.abs(rawDx) > stride * 0.24;
       if (crossed !== detentCrossed) {
         detentCrossed = crossed;
         triggerHaptic(7);
-        playTactileSound('scrub-tick', dx > 0 ? 1 : -1);
+        playTactileSound('scrub-tick', rawDx > 0 ? 1 : -1);
       }
 
       if (!rafPending) {
@@ -5499,78 +5839,75 @@ function initDaySwipePager() {
   const finishPagerSwipe = () => {
     if (!isTracking) return;
     isTracking = false;
-    if (!isDragging) return;
+    if (!isDragging) {
+      samples = [];
+      return;
+    }
     isDragging = false;
     rafPending = false;
 
-    const width = Math.max(1, taskListEl.clientWidth);
     const dx = pendingDx;
+    const velX = computeVelocityPxPerSec();
+    samples = [];
+
     const ind = indicatorEl();
     const blb = blobEl();
-
     ind?.classList.remove('is-scrubbing');
     blb?.classList.remove('is-scrubbing-blob');
 
     const hasValidTarget = targetIdx >= 0 && targetIdx < dayOrder.length && neighborChannel;
-    const passedDistance = Math.abs(dx) > width * 0.24;
+    const passedDistance = Math.abs(dx) > stride * 0.24;
     const passedFlick = Math.abs(velX) > 420 && Math.sign(velX) === Math.sign(dx);
 
     if (hasValidTarget && (passedDistance || passedFlick)) {
       const committedIdx = targetIdx;
       const committedKey = dayOrder[committedIdx];
-      const outOffset = dx > 0 ? width : -width;
-
-      if (activeChannel) {
-        activeChannel.classList.remove('is-pager-dragging');
-        activeChannel.classList.add('is-pager-settling');
-        activeChannel.style.transform = `translate3d(${outOffset}px, 0, 0)`;
-        activeChannel.style.opacity = '0.35';
-      }
-      if (neighborChannel) {
-        neighborChannel.classList.remove('is-pager-dragging');
-        neighborChannel.classList.add('is-pager-settling');
-        neighborChannel.style.transform = 'translate3d(0, 0, 0)';
-        neighborChannel.style.opacity = '1';
-      }
-      if (ind) {
-        ind.style.transform = `translate3d(${-committedIdx * 100}%, 0, 0)`;
-      }
+      const dir = dx > 0 ? 1 : -1;
+      const targetX = dir > 0 ? stride : -stride;
 
       triggerBlobStretch(blb, 1);
       playTactileSound('nav-step', committedIdx - currentIdx);
       triggerHaptic(9);
 
-      pendingDayPagerCommitKey = committedKey;
-      dayPagerCleanupTimer = setTimeout(() => {
-        dayPagerCleanupTimer = null;
-        pendingDayPagerCommitKey = null;
-        cleanupTransientChannels(committedKey);
-        setSelectedDayView(committedKey, { fromPager: true });
-      }, 310);
+      DayGalleryPager.animateGallerySettle({
+        activeEl: activeChannel,
+        neighborEl: neighborChannel,
+        baseIdx: currentIdx,
+        dir,
+        stride,
+        startX: Math.max(-stride, Math.min(stride, dx)),
+        targetX,
+        velocityPx: velX,
+        neighborKey: committedKey,
+        commitKey: committedKey,
+        isGestureRelease: true,
+        onDone: () => {
+          setSelectedDayView(committedKey, { fromPager: true });
+        },
+      });
     } else {
       const stayKey = dayOrder[currentIdx];
-      if (activeChannel) {
-        activeChannel.classList.remove('is-pager-dragging');
-        activeChannel.classList.add('is-pager-settling');
-        activeChannel.style.transform = 'translate3d(0, 0, 0)';
-        activeChannel.style.opacity = '1';
-      }
-      if (neighborChannel) {
-        const returnOffset = dx > 0 ? -width : width;
-        neighborChannel.classList.remove('is-pager-dragging');
-        neighborChannel.classList.add('is-pager-settling');
-        neighborChannel.style.transform = `translate3d(${returnOffset}px, 0, 0)`;
-        neighborChannel.style.opacity = '0.6';
-      }
-      if (ind) {
-        ind.style.transform = `translate3d(${-currentIdx * 100}%, 0, 0)`;
-      }
+      const dir = dx >= 0 ? 1 : -1;
+      const startXForSpring = hasValidTarget
+        ? Math.max(-stride, Math.min(stride, dx))
+        : computeIosRubberBand(dx, 56);
 
-      pendingDayPagerCommitKey = null;
-      dayPagerCleanupTimer = setTimeout(() => {
-        dayPagerCleanupTimer = null;
-        cleanupTransientChannels(stayKey);
-      }, 310);
+      DayGalleryPager.animateGallerySettle({
+        activeEl: activeChannel,
+        neighborEl: hasValidTarget ? neighborChannel : null,
+        baseIdx: currentIdx,
+        dir,
+        stride,
+        startX: startXForSpring,
+        targetX: 0,
+        velocityPx: velX,
+        neighborKey: hasValidTarget ? neighborKey : null,
+        commitKey: stayKey,
+        isGestureRelease: true,
+        onDone: () => {
+          if (ind) ind.style.transform = `translate3d(${-currentIdx * 100}%, 0, 0)`;
+        },
+      });
     }
 
     setTimeout(() => {
@@ -8649,7 +8986,7 @@ function handleSmartTabReTap(tabName) {
   }
 }
 
-/* ==================== موتور تعویض تب پیش‌گرم با عمق نرم ۱۲۰ هرتز (v5.3.5 — Soft Depth Settle بدون تکان افقی عصبی) ==================== */
+/* ==================== موتور تعویض تب پیش‌گرم با عمق نرم ۱۲۰ هرتز (v5.3.6 — Soft Depth Settle بدون تکان افقی عصبی) ==================== */
 const TabTransitionEngine = (() => {
   let activeEnterAnim = null;
   let activeEnteringEl = null;
@@ -8752,7 +9089,7 @@ const TabTransitionEngine = (() => {
   };
 })();
 
-/* ==================== موتور فنری مخملی ۱۲۰ هرتز سبک iOS نوبار پایین (v5.3.5 — Apple Response 0.32–0.36s، ۴۴ کی‌فریم، درخشش لبه‌ای خنثی و Counter-Scale) ==================== */
+/* ==================== موتور فنری مخملی ۱۲۰ هرتز سبک iOS نوبار پایین (v5.3.6 — Apple Response 0.32–0.36s، ۴۴ کی‌فریم، رنگ ثابت و Counter-Scale) ==================== */
 const BottomNavSpringEngine = (() => {
   const TAB_ORDER = ['tasks', 'focus', 'stats', 'settings'];
   let restingPos = 0;
@@ -8764,7 +9101,6 @@ const BottomNavSpringEngine = (() => {
   let iconPopAnim = null;
   let activePulseAnim = null;
   let activeTraj = null;
-  let isMoving = false;
   let isPressedLift = false;
   let isScrubLift = false;
 
@@ -8802,7 +9138,6 @@ const BottomNavSpringEngine = (() => {
   const syncVisualStateClasses = () => {
     const { indicator } = getNodes();
     if (!indicator) return;
-    indicator.classList.toggle('is-moving', isMoving);
     indicator.classList.toggle('is-pressing', isPressedLift);
     indicator.classList.toggle('is-scrubbing', isScrubLift);
   };
@@ -8870,7 +9205,6 @@ const BottomNavSpringEngine = (() => {
     pendingStartVel = Number.isFinite(overrideVelocity) ? overrideVelocity : live.vel;
     isPressedLift = false;
     isScrubLift = false;
-    isMoving = !isReducedMotionActive();
     syncVisualStateClasses();
     applyStaticState(live.pos, live.sx, live.sy);
   };
@@ -8981,7 +9315,6 @@ const BottomNavSpringEngine = (() => {
     const clamped = Math.max(0, Math.min(TAB_ORDER.length - 1, Number(slotIdx) || 0));
     cancelRunningAnims();
     pendingStartVel = 0;
-    isMoving = false;
     isPressedLift = false;
     isScrubLift = false;
     syncVisualStateClasses();
@@ -8989,7 +9322,7 @@ const BottomNavSpringEngine = (() => {
     applyStaticState(clamped, 1, 1);
   };
 
-  /* بلند شدن لمسی مخملی کپسول (scale 1.04 + درخشش لبه‌ای خنثی) هنگام نگه داشتن انگشت روی تب فعال */
+  /* بلند شدن لمسی مخملی کپسول (scale 1.04 با رنگ کاملاً ثابت) هنگام نگه داشتن انگشت روی تب فعال */
   const setPressing = (pressing) => {
     const next = Boolean(pressing);
     if (isPressedLift === next) return;
@@ -9024,8 +9357,7 @@ const BottomNavSpringEngine = (() => {
     isScrubLift = Boolean(scrubbing);
     if (isScrubLift) {
       isPressedLift = false;
-      isMoving = false;
-    }
+      }
     syncVisualStateClasses();
   };
 
@@ -9081,14 +9413,12 @@ const BottomNavSpringEngine = (() => {
 
     if (reduced) {
       durationMs = 100;
-      isMoving = false;
-      syncVisualStateClasses();
+        syncVisualStateClasses();
       const fromT = formatTransforms(startPos, 1, 1);
       const toT = formatTransforms(clamped, 1, 1);
       windowFrames = [{ transform: fromT.winTransform }, { transform: toT.winTransform }];
       trackFrames = [{ transform: fromT.trackTransform }, { transform: toT.trackTransform }];
     } else {
-      isMoving = true;
       syncVisualStateClasses();
 
       let stiffness;
@@ -9188,8 +9518,7 @@ const BottomNavSpringEngine = (() => {
       restingPos = clamped;
       pendingStartVel = 0;
       activeTraj = null;
-      isMoving = false;
-      syncVisualStateClasses();
+        syncVisualStateClasses();
       applyStaticState(clamped, 1, 1);
       try {
         wAnim.cancel();

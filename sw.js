@@ -1,7 +1,7 @@
 'use strict';
 
-/* ==================== Daily Flow Glass Studio — Atomic Offline Service Worker (v5.3.5) ==================== */
-const SW_VERSION = '5.3.5';
+/* ==================== Daily Flow Glass Studio — Atomic Offline Service Worker (v5.3.6) ==================== */
+const SW_VERSION = '5.3.6';
 const CORE_CACHE = `daily-flow-core-v${SW_VERSION}`;
 const RUNTIME_CACHE = `daily-flow-runtime-v${SW_VERSION}`;
 const WALLPAPER_CACHE = 'daily-flow-wallpapers-v3';
