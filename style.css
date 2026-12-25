@@ -1,4 +1,4 @@
-/* hallmark v2.0.0 | Daily Flow v5.3.1 — Pure GPU 4-Column Bottom Dock & Zero-Ghosting Tab Engine | RTL Persian
+/* hallmark v2.0.0 | Daily Flow v5.3.2 — Clip-Path Spring Bottom Dock & Asymmetric Zero-Blink Tab Engine | RTL Persian
  * Critique: Paused offscreen infinite wavePulse & hidden update-icon animations, removed global html scroll-behavior: smooth
  * to eliminate WebView keyboard scrollIntoView latency; paired with rAF-gated viewport sync, lazy day-channel DOM rendering,
  * cached touchstart rects, and debounced slider/inspector persistence in app.js with 0px visual change.
@@ -4651,11 +4651,11 @@ body.theme-light #radar-matched-tasks [data-radar-quick] strong {
   }
 }
 
-/* ==================== انیمیشن تعویض تب خالص GPU بدون شبح و بدون مقیاس‌دهی متن (v5.3.1 — 185ms --ease-out) ==================== */
+/* ==================== موتور تعویض تب نامتقارن ۱۲۰ هرتز (v5.3.2 — صفر صفحه خالی، صفر شبح و لغزش جهتی میرای بحرانی) ==================== */
 @keyframes tabSlideFromLeft {
   from {
     opacity: 0;
-    transform: translate3d(-12px, 0, 0);
+    transform: translate3d(-24px, 0, 0);
   }
   to {
     opacity: 1;
@@ -4666,7 +4666,7 @@ body.theme-light #radar-matched-tasks [data-radar-quick] strong {
 @keyframes tabSlideFromRight {
   from {
     opacity: 0;
-    transform: translate3d(12px, 0, 0);
+    transform: translate3d(24px, 0, 0);
   }
   to {
     opacity: 1;
@@ -4683,25 +4683,38 @@ body.theme-light #radar-matched-tasks [data-radar-quick] strong {
 }
 
 .tab-view.is-entering-from-left {
-  animation: tabSlideFromLeft calc(0.185s * var(--motion-scale)) var(--ease-out) both;
+  animation: tabSlideFromLeft calc(0.24s * var(--motion-scale)) var(--ease-out) both;
   will-change: transform, opacity;
 }
 
 .tab-view.is-entering-from-right {
-  animation: tabSlideFromRight calc(0.185s * var(--motion-scale)) var(--ease-out) both;
+  animation: tabSlideFromRight calc(0.24s * var(--motion-scale)) var(--ease-out) both;
   will-change: transform, opacity;
 }
 
-/* لایه کامپوزیتور تک‌صفحه‌ای بدون هم‌پوشانی شبح‌وار دو تب */
+/* لایه‌های ایزوله GPU برای دست‌به‌دست شدن نامتقارن تب خروجی (۱۰۰ms) و تب ورودی (۲۵۵ms) */
 .tab-view.is-tab-animating {
   will-change: transform, opacity;
   contain: layout style;
+  isolation: isolate;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
 
+.tab-view.is-tab-exiting {
+  pointer-events: none !important;
+  user-select: none;
+  -webkit-user-select: none;
+  z-index: 1;
+}
+
+.tab-view.is-tab-exiting * {
+  animation-play-state: paused !important;
+}
+
 .tab-view.is-tab-entering {
   position: relative;
+  z-index: 2;
 }
 
 /* در حالت سبک و ذخیره باتری صرفاً لایه opacity فعال بماند تا حافظه تکسچر GPU مصرف نشود */
@@ -5558,10 +5571,10 @@ body.gpu-tier-performance .obsidian-shell.is-expanded .island-gpu-core {
 .obsidian-shell.is-hidden-for-sheet {
   opacity: 0 !important;
   pointer-events: none !important;
-  transform: translate3d(var(--island-shift-x, 0px), -44px, 0) scale3d(0.84, 0.84, 1) !important;
+  transform: translate3d(var(--island-shift-x, 0px), -44px, 0) scale3d(0.86, 0.86, 1) !important;
   transition:
-    opacity calc(0.12s * var(--motion-scale)) var(--ease-out),
-    transform calc(0.16s * var(--motion-scale)) var(--ease-out) !important;
+    opacity calc(0.18s * var(--motion-scale)) var(--ease-out),
+    transform calc(0.23s * var(--motion-scale)) var(--ease-out) !important;
 }
 
 #island-expanded-layer button,
@@ -6024,7 +6037,7 @@ body.gpu-tier-performance .island-layer.is-content-morphing,
   }
 }
 
-/* ==================== نوار ناوبری کپسولی خالص GPU ۱۲۰ هرتز (v5.3.1 — ۴ ستون ثابت بدون تغییر Layout و صفر بریدگی متن) ==================== */
+/* ==================== نوار ناوبری کپسولی فنری ۱۲۰ هرتز با لایه فعال clip-path (v5.3.2 — تضاد پیکسلی بی‌نقص و فیزیک فنر زنده) ==================== */
 .tg-bottom-dock {
   position: fixed;
   bottom: calc(14px + var(--safe-bottom));
@@ -6061,7 +6074,7 @@ body.gpu-tier-performance .tg-nav-pill {
   background: var(--glass-solid-bg);
 }
 
-/* شاخص شناور کپسول: عرض ثابت دقیقاً یک‌چهارم ریل، حرکت ۱۰۰٪ روی کامپوزیتور GPU بدون هیچ Reflow یا پرش ثانویه */
+/* لایه ۰ (سایه و بدنه زیرین کپسول): هدایت مستقیم توسط موتور فنر GPU بدون transition متعارض */
 .tg-nav-indicator {
   position: absolute;
   top: 4px;
@@ -6072,12 +6085,7 @@ body.gpu-tier-performance .tg-nav-pill {
   will-change: transform;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  transition: transform calc(0.21s * var(--motion-scale)) var(--ease-out);
   pointer-events: none;
-}
-
-.tg-nav-indicator.is-scrubbing {
-  transition: none !important;
 }
 
 .tg-nav-indicator-blob {
@@ -6089,12 +6097,9 @@ body.gpu-tier-performance .tg-nav-pill {
   border: 1px solid rgba(255, 255, 255, 0.94);
   box-shadow: 0 3px 10px -2px rgba(0, 0, 0, 0.24);
   transform-origin: center;
+  will-change: transform;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  transition:
-    transform 140ms var(--ease-out),
-    background-color 140ms ease,
-    border-color 140ms ease;
 }
 
 @keyframes liquidPillStretchX {
@@ -6112,11 +6117,6 @@ body.gpu-tier-performance .tg-nav-pill {
   }
 }
 
-.tg-nav-indicator-blob.is-scrubbing-blob {
-  transition: none !important;
-  transform: scale3d(1.03, 0.97, 1);
-}
-
 @keyframes navIconSpring {
   0% {
     transform: scale3d(1, 1, 1) translate3d(0, 0, 0);
@@ -6132,7 +6132,7 @@ body.gpu-tier-performance .tg-nav-pill {
   }
 }
 
-/* دکمه ناوبری ۴ستونه ثابت: صفر تغییر عرض/فلکس، صفر بریدگی فارسی و واکنش لمسی آنی */
+/* لایه ۱ (دکمه‌های پایه غیرفعال): همواره با رنگ خوانای غیرفعال — حذف کامل مشکل سفید-روی-سفید یا مشکی-روی-مشکی حین حرکت */
 .tg-nav-btn {
   position: relative;
   z-index: 1;
@@ -6163,16 +6163,6 @@ body.gpu-tier-performance .tg-nav-pill {
   text-overflow: ellipsis;
   white-space: nowrap;
   opacity: 0.88;
-  transition: opacity 140ms ease;
-}
-
-.tg-nav-btn.is-active {
-  color: #111317 !important;
-  font-weight: 700;
-}
-
-.tg-nav-btn.is-active .tg-nav-label {
-  opacity: 1;
 }
 
 .tg-nav-btn svg {
@@ -6182,11 +6172,6 @@ body.gpu-tier-performance .tg-nav-pill {
   transform-origin: center;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-}
-
-.tg-nav-btn.is-active svg {
-  filter: none;
-  stroke-width: 2.15;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -6199,22 +6184,80 @@ body.gpu-tier-performance .tg-nav-pill {
   }
 }
 
-.tg-nav-btn.is-scrub-target {
-  color: #FFFFFF;
-  transform: scale3d(1.04, 1.04, 1);
+.tg-nav-btn:not(.is-active):active {
+  transform: scale3d(0.94, 0.94, 1);
+  transition: transform 90ms var(--ease-out);
 }
 
-.tg-nav-btn.is-active.is-scrub-target {
-  color: #111317 !important;
+/* لایه ۲ (کپسول فعال مات + آیکون‌ها و متن‌های پرکنتراست هم‌فاز با clip-path روی GPU Compositor) */
+.tg-nav-active-overlay {
+  position: absolute;
+  inset: 4px;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #111317;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  will-change: clip-path;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  clip-path: inset(0% 0% 0% 75% round 999px);
+}
+
+.tg-nav-active-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 100%;
+  gap: 2px;
+  padding: 0 2px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.tg-nav-active-slot svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  stroke-width: 2.15;
+  transform-origin: center;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.tg-nav-active-label {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* پشتیبان ایمن صرفاً برای مرورگرهای بسیار قدیمی بدون clip-path round */
+@supports not (clip-path: inset(0% 0% 0% 0% round 999px)) {
+  .tg-nav-active-overlay {
+    display: none !important;
+  }
+  .tg-nav-btn.is-active {
+    color: #111317 !important;
+    font-weight: 700;
+  }
+  body.theme-light .tg-nav-pill .tg-nav-btn.is-active {
+    color: #FFFFFF !important;
+  }
 }
 
 .rail-nav-btn.is-bouncing svg {
   animation: navIconSpring calc(0.26s * var(--motion-scale)) var(--ease-out);
-}
-
-.tg-nav-btn:active {
-  transform: scale3d(0.95, 0.95, 1);
-  transition: transform 90ms var(--ease-out);
 }
 
 /* دکمه شناور + دایره‌ای ۵۴px هم‌تراز با نوبار مشکی */
@@ -9992,16 +10035,10 @@ body.theme-light .tg-nav-pill .tg-nav-btn {
   color: #52525B;
 }
 
-body.theme-light .tg-nav-pill .tg-nav-btn.is-active {
-  color: #FFFFFF !important;
-}
-
-body.theme-light .tg-nav-pill .tg-nav-btn.is-scrub-target {
-  color: #18181B;
-}
-
-body.theme-light .tg-nav-pill .tg-nav-btn.is-active.is-scrub-target {
-  color: #FFFFFF !important;
+body.theme-light .tg-nav-pill .tg-nav-active-overlay {
+  background: #18181B;
+  color: #FFFFFF;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
 .tg-fab-add {
@@ -10787,6 +10824,7 @@ body.gpu-tier-performance .focus-dial-stage.is-dial-engaging {
 
   .tg-nav-indicator,
   .tg-nav-indicator-blob,
+  .tg-nav-active-overlay,
   .tg-nav-btn,
   .tg-nav-label {
     transition-duration: 120ms !important;
