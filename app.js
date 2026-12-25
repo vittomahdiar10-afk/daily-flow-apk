@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '5.3.4';
+const APP_VERSION = '5.3.5';
 const dirtyDayChannels = new Set(['yesterday', 'today', 'tomorrow']);
 const dirtyTabViews = new Set(['stats', 'settings']);
 function markSecondaryTabsDirty(tabs = ['stats', 'settings']) {
@@ -49,6 +49,7 @@ let deferredTaskListRerenderTimer = null;
 let cachedMotionScaleFactor = 1;
 let deferredBackLayerTimer = null;
 let deferredStorageSizeTimer = null;
+let pendingTabCommitRafId = null;
 
 /* ==================== کانال‌ها و شناسه‌های موتور نوتیفیکیشن بومی ==================== */
 const NOTIFICATION_CHANNELS = {
@@ -923,8 +924,10 @@ function setTgSwitchState(switchEl, isOn, animate = false) {
 
   if (animate && wasOn !== nextOn) {
     knob.classList.remove('is-morphing-on', 'is-morphing-off');
-    void knob.offsetWidth;
-    knob.classList.add(nextOn ? 'is-morphing-on' : 'is-morphing-off');
+    requestAnimationFrame(() => {
+      if (!knob.isConnected) return;
+      knob.classList.add(nextOn ? 'is-morphing-on' : 'is-morphing-off');
+    });
   } else if (!animate) {
     knob.classList.remove('is-morphing-on', 'is-morphing-off');
   }
@@ -8572,14 +8575,12 @@ function triggerBlobStretch(blobEl, stepDistance = 1) {
 }
 
 function animateMetricPop(el) {
-  if (!el) return;
+  if (!el || isReducedMotionActive()) return;
   if (hasFlowMotion()) {
     window.FlowMotion.metricPop(el);
     return;
   }
-  el.classList.remove('is-metric-updating');
-  void el.offsetWidth;
-  el.classList.add('is-metric-updating');
+  triggerTransientMotionClass(el, 'is-metric-updating', 280);
 }
 
 function setTaskFilter(nextFilter, options = {}) {
@@ -8648,7 +8649,7 @@ function handleSmartTabReTap(tabName) {
   }
 }
 
-/* ==================== موتور تعویض تب پیش‌گرم و آنی ۱۲۰ هرتز (v5.3.4 — صفر rAF اضافه، صفر Reflow و ورود هم‌فاز ۱۶۵ms) ==================== */
+/* ==================== موتور تعویض تب پیش‌گرم با عمق نرم ۱۲۰ هرتز (v5.3.5 — Soft Depth Settle بدون تکان افقی عصبی) ==================== */
 const TabTransitionEngine = (() => {
   let activeEnterAnim = null;
   let activeEnteringEl = null;
@@ -8658,6 +8659,7 @@ const TabTransitionEngine = (() => {
     el.classList.remove(
       'is-tab-animating',
       'is-tab-entering',
+      'is-entering-depth',
       'is-entering-from-left',
       'is-entering-from-right'
     );
@@ -8680,47 +8682,54 @@ const TabTransitionEngine = (() => {
     }
   };
 
-  /* ورود جهتی تک‌لایه سبک در فریم ۰ هم‌زمان با حرکت نوبار (بدون لایه خروجی سنگین تمام‌صفحه و بدون تأخیر ۱۸ms) */
-  const playDirectionalEnter = ({ incomingEl, stepDelta }) => {
+  /* آماده‌سازی پیش از Commit در فریم ۰ تا هیچ فلاش خامی پیش از شروع انیمیشن عمقی رخ ندهد */
+  const prepareDepthEnter = (incomingEl) => {
     stopAll();
     if (!incomingEl) return;
+    const reduced = isReducedMotionActive();
+    activeEnteringEl = incomingEl;
+    incomingEl.classList.add('is-tab-animating', 'is-tab-entering');
+    if (typeof incomingEl.animate === 'function') {
+      incomingEl.style.opacity = reduced ? '0.55' : '0.42';
+      incomingEl.style.transform = reduced ? '' : 'scale3d(0.992, 0.992, 1)';
+    }
+  };
 
+  /* اجرای نشست عمقی آرام روی ترد کامپوزیتور GPU هم‌فاز با لحظه Commit فنر نوبار (صفر لغزش افقی) */
+  const commitDepthEnter = (incomingEl) => {
+    if (!incomingEl) return;
     const reduced = isReducedMotionActive();
     const scale = getMotionScaleFactor();
     const supportsWaapi = typeof incomingEl.animate === 'function';
 
     if (!supportsWaapi) {
+      incomingEl.style.opacity = '';
+      incomingEl.style.transform = '';
       if (!reduced) {
-        incomingEl.classList.add(stepDelta > 0 ? 'is-entering-from-left' : 'is-entering-from-right');
+        incomingEl.classList.add('is-entering-depth');
       }
       return;
     }
 
-    const dirSign = stepDelta > 0 ? 1 : -1;
-    const travelPx = reduced ? 0 : 14;
-    const enterDuration = Math.max(110, Math.round((reduced ? 115 : 165) * scale));
-
+    const enterDuration = Math.max(115, Math.round((reduced ? 120 : 190) * scale));
     activeEnteringEl = incomingEl;
     incomingEl.classList.add('is-tab-animating', 'is-tab-entering');
 
     const enterFrames = reduced
-      ? [{ opacity: '0.45' }, { opacity: '1' }]
+      ? [{ opacity: '0.55' }, { opacity: '1' }]
       : [
-          {
-            opacity: '0.18',
-            transform: `translate3d(${(-dirSign * travelPx).toFixed(1)}px, 0, 0)`,
-          },
-          {
-            opacity: '1',
-            transform: 'translate3d(0, 0, 0)',
-          },
+          { opacity: '0.42', transform: 'scale3d(0.992, 0.992, 1)' },
+          { opacity: '1', transform: 'scale3d(1, 1, 1)' },
         ];
 
     const anim = incomingEl.animate(enterFrames, {
       duration: enterDuration,
-      easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
+      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
       fill: 'none',
     });
+
+    incomingEl.style.opacity = '';
+    incomingEl.style.transform = '';
 
     activeEnterAnim = anim;
     const finalize = () => {
@@ -8738,21 +8747,24 @@ const TabTransitionEngine = (() => {
 
   return {
     stopAll,
-    playDirectionalEnter,
+    prepareDepthEnter,
+    commitDepthEnter,
   };
 })();
 
-/* ==================== موتور فنری ۱۲۰ هرتز سبک iOS نوبار پایین (v5.3.4 — WAAPI فریم ۰، کشش سرعتی جبران‌شده، بلند شدن لمسی و هم‌فازی ضرب آیکون) ==================== */
+/* ==================== موتور فنری مخملی ۱۲۰ هرتز سبک iOS نوبار پایین (v5.3.5 — Apple Response 0.32–0.36s، ۴۴ کی‌فریم، درخشش لبه‌ای خنثی و Counter-Scale) ==================== */
 const BottomNavSpringEngine = (() => {
   const TAB_ORDER = ['tasks', 'focus', 'stats', 'settings'];
   let restingPos = 0;
   let currentScaleX = 1;
   let currentScaleY = 1;
+  let pendingStartVel = 0;
   let windowAnim = null;
   let trackAnim = null;
   let iconPopAnim = null;
   let activePulseAnim = null;
   let activeTraj = null;
+  let isMoving = false;
   let isPressedLift = false;
   let isScrubLift = false;
 
@@ -8787,9 +8799,10 @@ const BottomNavSpringEngine = (() => {
     }
   };
 
-  const syncLiftClasses = () => {
+  const syncVisualStateClasses = () => {
     const { indicator } = getNodes();
     if (!indicator) return;
+    indicator.classList.toggle('is-moving', isMoving);
     indicator.classList.toggle('is-pressing', isPressedLift);
     indicator.classList.toggle('is-scrubbing', isScrubLift);
   };
@@ -8797,7 +8810,7 @@ const BottomNavSpringEngine = (() => {
   /* نمونه‌برداری دقیق لحظه‌ای از موقعیت، سرعت و مقیاس فنر جاری (صفر getComputedStyle و صفر Reflow) */
   const sampleLiveState = (now = performance.now()) => {
     if (!activeTraj) {
-      return { pos: restingPos, vel: 0, sx: currentScaleX, sy: currentScaleY };
+      return { pos: restingPos, vel: pendingStartVel, sx: currentScaleX, sy: currentScaleY };
     }
     const elapsed = now - activeTraj.startMs;
     if (elapsed <= 0) {
@@ -8849,7 +8862,20 @@ const BottomNavSpringEngine = (() => {
     activeTraj = null;
   };
 
-  /* پیش‌محاسبه مسیر فنر هارمونیک + کشش سرعتی کنترل‌شده Liquid Glass + لحظه دقیق ورود به خانه مقصد (زیر 0.08ms) */
+  /* فریز موقعیت و سرعت زنده در لحظه پیش از Commit یک‌فریمه تا در تپ‌های رگباری هیچ پرشی رخ ندهد */
+  const holdLiveForCommit = (overrideVelocity = null) => {
+    const live = sampleLiveState();
+    cancelRunningAnims();
+    restingPos = live.pos;
+    pendingStartVel = Number.isFinite(overrideVelocity) ? overrideVelocity : live.vel;
+    isPressedLift = false;
+    isScrubLift = false;
+    isMoving = !isReducedMotionActive();
+    syncVisualStateClasses();
+    applyStaticState(live.pos, live.sx, live.sy);
+  };
+
+  /* پیش‌محاسبه فنر مخملی ادراکی اپل (Response 0.32–0.36s، ۴۴ کی‌فریم ~۸.۵ms برای ۱۲۰Hz واقعی + کشش سرعتی ۵.۵٪ تا ۸.۵٪) */
   const buildSpringTrajectory = (
     startPos,
     targetPos,
@@ -8857,7 +8883,7 @@ const BottomNavSpringEngine = (() => {
     { stiffness, damping, scale = 1, startSx = 1, startSy = 1, isGestureRelease = false }
   ) => {
     const dt = 0.002;
-    const maxSteps = isGestureRelease ? 150 : 142; // حداکثر 300ms برای flick و 284ms برای تپ
+    const maxSteps = isGestureRelease ? 230 : 220;
     let p = startPos;
     let v = Math.max(-18, Math.min(18, startVel));
     const posArr = new Float32Array(maxSteps + 1);
@@ -8874,16 +8900,16 @@ const BottomNavSpringEngine = (() => {
       p += v * dt;
       posArr[s] = p;
       velArr[s] = v;
-      if (s > 34 && Math.abs(p - targetPos) < 0.008 && Math.abs(v) < 0.10) {
+      if (s > 55 && Math.abs(p - targetPos) < 0.0025 && Math.abs(v) < 0.032) {
         settledStep = s;
         break;
       }
     }
 
-    const durationMs = Math.max(145, Math.round(settledStep * dt * 1000 * scale));
+    const durationMs = Math.max(210, Math.round(settledStep * dt * 1000 * scale));
     const dist = Math.abs(targetPos - startPos);
 
-    /* محاسبه دقیق لحظه ورود کپسول به آستانه ۷۶٪ مقصد برای هم‌فازی ضرب آیکون روی GPU */
+    /* محاسبه دقیق لحظه ورود کپسول به خانه مقصد از روی posArr برای هم‌فازی ضرب آیکون */
     let arriveStep = Math.round(settledStep * 0.34);
     const arrivalThreshold = Math.max(0.18, 0.24 * dist);
     for (let s = 0; s <= settledStep; s++) {
@@ -8892,22 +8918,21 @@ const BottomNavSpringEngine = (() => {
         break;
       }
     }
-    const arrivalDelayMs = Math.max(24, Math.round((arriveStep / Math.max(1, settledStep)) * durationMs));
+    const arrivalDelayMs = Math.max(32, Math.round((arriveStep / Math.max(1, settledStep)) * durationMs));
 
-    /* ساخت منحنی مقیاس سرعتی کنترل‌شده (+3.5%..+7.0% X و -1.8%..-3.5% Y) + نشست نرم مقیاس بلندشدن از startSx/startSy */
+    /* منحنی اشباع نرم کشش سرعتی (+5.5%..+8.5% X و -2.5%..-3.8% Y) + نشست مخملی مقیاس بلندشدن */
     for (let s = 0; s <= settledStep; s++) {
       const u = s / Math.max(1, settledStep);
-      const liftDecay = Math.pow(1 - Math.min(1, u / 0.55), 2.1);
-      const velStretch = Math.min(0.070, Math.abs(velArr[s]) * 0.0026);
-      const tailFade = u > 0.85 ? (1 - u) / 0.15 : 1;
-      const effStretch = velStretch * tailFade;
+      const liftDecay = Math.pow(1 - Math.min(1, u / 0.58), 2.1);
+      const tailFade = u > 0.86 ? (1 - u) / 0.14 : 1;
+      const velStretch = Math.min(0.085, 0.085 * Math.tanh(Math.abs(velArr[s]) / 10.0)) * tailFade;
       const baseSx = 1 + (startSx - 1) * liftDecay;
       const baseSy = 1 + (startSy - 1) * liftDecay;
-      sxArr[s] = s === settledStep ? 1 : baseSx + effStretch;
-      syArr[s] = s === settledStep ? 1 : baseSy - effStretch * 0.5;
+      sxArr[s] = s === settledStep ? 1 : baseSx + velStretch;
+      syArr[s] = s === settledStep ? 1 : baseSy - velStretch * 0.45;
     }
 
-    const sampleCount = 26;
+    const sampleCount = 44;
     const windowFrames = new Array(sampleCount);
     const trackFrames = new Array(sampleCount);
 
@@ -8924,7 +8949,7 @@ const BottomNavSpringEngine = (() => {
       } else {
         const idx = Math.min(settledStep, Math.round(u * settledStep));
         const rawVal = posArr[idx];
-        const tailBlend = u > 0.88 ? (u - 0.88) / 0.12 : 0;
+        const tailBlend = u > 0.90 ? (u - 0.90) / 0.10 : 0;
         val = rawVal * (1 - tailBlend) + targetPos * tailBlend;
         sx = sxArr[idx] * (1 - tailBlend) + 1 * tailBlend;
         sy = syArr[idx] * (1 - tailBlend) + 1 * tailBlend;
@@ -8955,36 +8980,38 @@ const BottomNavSpringEngine = (() => {
   const snapTo = (slotIdx) => {
     const clamped = Math.max(0, Math.min(TAB_ORDER.length - 1, Number(slotIdx) || 0));
     cancelRunningAnims();
+    pendingStartVel = 0;
+    isMoving = false;
     isPressedLift = false;
     isScrubLift = false;
-    syncLiftClasses();
+    syncVisualStateClasses();
     restingPos = clamped;
     applyStaticState(clamped, 1, 1);
   };
 
-  /* بلند شدن لمسی نرم کپسول هنگام نگه داشتن انگشت روی تب فعال یا آماده شدن برای اسکرول انگشتی */
+  /* بلند شدن لمسی مخملی کپسول (scale 1.04 + درخشش لبه‌ای خنثی) هنگام نگه داشتن انگشت روی تب فعال */
   const setPressing = (pressing) => {
     const next = Boolean(pressing);
     if (isPressedLift === next) return;
     isPressedLift = next;
-    syncLiftClasses();
+    syncVisualStateClasses();
 
     if (isScrubLift || isReducedMotionActive()) return;
     const { indicator, track } = getNodes();
     if (!indicator || typeof indicator.animate !== 'function') return;
 
     const live = sampleLiveState();
-    if (activeTraj) return; // در میانه حرکت فنری مزاحم مسیر نشو
+    if (activeTraj) return;
 
-    const targetScale = next ? 1.028 : 1;
+    const targetScale = next ? 1.04 : 1;
     const fromT = formatTransforms(live.pos, live.sx, live.sy);
     const toT = formatTransforms(live.pos, targetScale, targetScale);
     cancelRunningAnims();
     applyStaticState(live.pos, targetScale, targetScale);
 
     const animOpts = {
-      duration: next ? 120 : 150,
-      easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
+      duration: next ? 130 : 165,
+      easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
       fill: 'none',
     };
     windowAnim = indicator.animate([{ transform: fromT.winTransform }, { transform: toT.winTransform }], animOpts);
@@ -8995,8 +9022,11 @@ const BottomNavSpringEngine = (() => {
 
   const setScrubbing = (scrubbing) => {
     isScrubLift = Boolean(scrubbing);
-    if (isScrubLift) isPressedLift = false;
-    syncLiftClasses();
+    if (isScrubLift) {
+      isPressedLift = false;
+      isMoving = false;
+    }
+    syncVisualStateClasses();
   };
 
   const springTo = (slotIdx, options = {}) => {
@@ -9004,6 +9034,7 @@ const BottomNavSpringEngine = (() => {
     const { indicator, track } = getNodes();
     if (!indicator) {
       restingPos = clamped;
+      pendingStartVel = 0;
       return;
     }
 
@@ -9019,9 +9050,9 @@ const BottomNavSpringEngine = (() => {
     const startSy = live.sy;
 
     cancelRunningAnims();
+    pendingStartVel = 0;
     isPressedLift = false;
     isScrubLift = false;
-    syncLiftClasses();
     restingPos = startPos;
     applyStaticState(startPos, startSx, startSy);
 
@@ -9043,33 +9074,46 @@ const BottomNavSpringEngine = (() => {
     }
 
     let durationMs;
-    let arrivalDelayMs = 60;
+    let arrivalDelayMs = 110;
     let windowFrames;
     let trackFrames;
     let traj = null;
 
     if (reduced) {
       durationMs = 100;
+      isMoving = false;
+      syncVisualStateClasses();
       const fromT = formatTransforms(startPos, 1, 1);
       const toT = formatTransforms(clamped, 1, 1);
       windowFrames = [{ transform: fromT.winTransform }, { transform: toT.winTransform }];
       trackFrames = [{ transform: fromT.trackTransform }, { transform: toT.trackTransform }];
     } else {
+      isMoving = true;
+      syncVisualStateClasses();
+
       let stiffness;
       let damping;
       if (isGestureRelease) {
-        /* فنر مومنتوم‌دار فیزیکی در رهاسازی کشیدن انگشت (~245-285ms، نشست نرم <=2.5%) */
-        stiffness = dist > 1.2 ? 560 : 620;
-        damping = dist > 1.2 ? 37.2 : 39.5;
+        /* فنر پرتاب انگشت با مومنتوم واقعی (zeta = 0.84، ~1–1.5% نشست فیزیکی نرم) */
+        if (dist > 1.25) {
+          stiffness = 345;
+          damping = 31.2;
+        } else {
+          stiffness = 390;
+          damping = 33.2;
+        }
       } else if (dist > 2.2) {
-        stiffness = 1180;
-        damping = 68.8;
+        /* فنر مخملی اپل برای پرش ۳ تب (Response = 0.36s, zeta = 0.93) */
+        stiffness = 305;
+        damping = 32.5;
       } else if (dist > 1.25) {
-        stiffness = 1260;
-        damping = 71.0;
+        /* فنر مخملی اپل برای پرش ۲ تب (Response = 0.34s, zeta = 0.93) */
+        stiffness = 345;
+        damping = 34.6;
       } else {
-        stiffness = 1340;
-        damping = 73.2;
+        /* فنر مخملی اپل برای تپ مجاور (Response = 0.32s, zeta = 0.93) */
+        stiffness = 390;
+        damping = 36.7;
       }
       traj = buildSpringTrajectory(startPos, clamped, startVel, {
         stiffness,
@@ -9085,10 +9129,9 @@ const BottomNavSpringEngine = (() => {
       trackFrames = traj.trackFrames;
     }
 
-    /* شلیک فوری در فریم ۰ روی GPU Compositor (هم‌فاز با صدا، ویبره و ورود تب) */
     const animOpts = {
       duration: durationMs,
-      easing: reduced ? 'cubic-bezier(0.23, 1, 0.32, 1)' : 'linear',
+      easing: reduced ? 'cubic-bezier(0.22, 1, 0.36, 1)' : 'linear',
       fill: 'forwards',
     };
 
@@ -9116,7 +9159,7 @@ const BottomNavSpringEngine = (() => {
       activeTraj = null;
     }
 
-    /* ضرب بسیار ظریف آیکون مقصد دقیقاً در لحظه واقعی ورود کپسول به خانه مقصد (محاسبه‌شده از posArr) */
+    /* ضرب بسیار لطیف آیکون مقصد دقیقاً در لحظه واقعی رسیدن کپسول به خانه مقصد */
     if (!reduced && dist >= 0.25 && track) {
       const tabKey = TAB_ORDER[clamped];
       const iconSvg = track.querySelector(`.tg-nav-active-slot[data-active-slot="${tabKey}"] svg`);
@@ -9125,14 +9168,14 @@ const BottomNavSpringEngine = (() => {
           iconPopAnim = iconSvg.animate(
             [
               { transform: 'scale3d(1, 1, 1) translate3d(0, 0, 0)' },
-              { transform: 'scale3d(1.075, 1.075, 1) translate3d(0, -1px, 0)', offset: 0.42 },
+              { transform: 'scale3d(1.07, 1.07, 1) translate3d(0, -1px, 0)', offset: 0.42 },
               { transform: 'scale3d(0.992, 0.992, 1) translate3d(0, 0, 0)', offset: 0.78 },
               { transform: 'scale3d(1, 1, 1) translate3d(0, 0, 0)' },
             ],
             {
-              duration: Math.max(125, Math.round(160 * scale)),
+              duration: Math.max(135, Math.round(175 * scale)),
               delay: arrivalDelayMs,
-              easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
+              easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
               fill: 'none',
             }
           );
@@ -9143,7 +9186,10 @@ const BottomNavSpringEngine = (() => {
     const finalize = () => {
       if (windowAnim !== wAnim) return;
       restingPos = clamped;
+      pendingStartVel = 0;
       activeTraj = null;
+      isMoving = false;
+      syncVisualStateClasses();
       applyStaticState(clamped, 1, 1);
       try {
         wAnim.cancel();
@@ -9160,17 +9206,18 @@ const BottomNavSpringEngine = (() => {
     wAnim.onfinish = finalize;
   };
 
-  /* ردگیری مستقیم ۱:۱ هنگام کشیدن انگشت با بلندشدن لطیف کپسول (1.045) و فشردگی نرم دیواره در Rubber-Banding */
+  /* ردگیری مستقیم ۱:۱ هنگام کشیدن انگشت با بلندشدن مخملی کپسول (1.04) و فشردگی نرم دیواره در Rubber-Banding */
   const setLiveScrub = (dampedSlot, edgeOvershoot = 0) => {
     cancelRunningAnims();
+    pendingStartVel = 0;
     restingPos = dampedSlot;
     const reduced = isReducedMotionActive();
     if (reduced) {
       applyStaticState(dampedSlot, 1, 1);
       return;
     }
-    const baseLift = 1.045;
-    const edgeSquash = Math.min(0.042, Math.abs(edgeOvershoot) * 0.16);
+    const baseLift = 1.04;
+    const edgeSquash = Math.min(0.044, Math.abs(edgeOvershoot) * 0.16);
     const sx = baseLift - edgeSquash;
     const sy = baseLift + edgeSquash * 0.45;
     applyStaticState(dampedSlot, sx, sy);
@@ -9193,13 +9240,14 @@ const BottomNavSpringEngine = (() => {
           { transform: 'scale3d(0.93, 0.93, 1)', offset: 0.36 },
           { transform: 'scale3d(1, 1, 1)' },
         ],
-        { duration: 165, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'none' }
+        { duration: 175, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'none' }
       );
     }
   };
 
   return {
     snapTo,
+    holdLiveForCommit,
     springTo,
     setPressing,
     setScrubbing,
@@ -9231,7 +9279,15 @@ function switchTab(tabName, options = {}) {
 
   const targetView = document.getElementById(`tab-view-${tabName}`);
 
-  // ==================== فاز ۱: پاک‌سازی آنی و نوشتن یکپارچه بدون هیچ خوانش Layout (صفر Reflow) ====================
+  // ==================== فاز ۱: پاک‌سازی و نوشتن دسته‌ای پیش از Commit (صفر Forced Reflow) ====================
+  if (pendingTabCommitRafId !== null) {
+    cancelAnimationFrame(pendingTabCommitRafId);
+    pendingTabCommitRafId = null;
+  }
+
+  BottomNavSpringEngine.holdLiveForCommit(
+    Number.isFinite(options.releaseVelocitySlots) ? options.releaseVelocitySlots : null
+  );
   TabTransitionEngine.stopAll();
 
   if (isHomeMoreMenuOpen()) {
@@ -9252,10 +9308,10 @@ function switchTab(tabName, options = {}) {
     document.getElementById('tg-settings-main')?.classList.remove('hidden');
   }
 
-  /* سوئیچ پیش‌گرم با .is-tab-hidden + inert (صفر display:none و صفر تخریب درخت Layout تب‌ها) */
+  /* سوئیچ پیش‌گرم با .is-tab-hidden + inert (صفر display:none و صفر تخریب درخت Layout) */
   document.querySelectorAll('.tab-view').forEach((view) => {
     const isTarget = view === targetView;
-    view.classList.remove('hidden', 'is-entering-from-left', 'is-entering-from-right');
+    view.classList.remove('hidden', 'is-entering-depth', 'is-entering-from-left', 'is-entering-from-right');
     view.classList.toggle('is-tab-hidden', !isTarget);
     view.setAttribute('aria-hidden', isTarget ? 'false' : 'true');
     try {
@@ -9289,32 +9345,53 @@ function switchTab(tabName, options = {}) {
     btn.classList.remove('is-bouncing');
   });
 
-  // ==================== فاز ۲: شلیک هم‌فاز تصویر + نوبار + صدا + لمس دقیقاً در فریم ۰ (Together) ====================
-  syncBottomNavIndicator({
-    instant: false,
-    isGestureRelease: fromScrub,
-    velocity: options.releaseVelocitySlots,
-  });
-
-  TabTransitionEngine.playDirectionalEnter({
-    incomingEl: targetView,
-    stepDelta,
-  });
-
-  if (!fromScrub) {
-    if (window.innerWidth >= 1024) {
-      triggerBlobStretch(document.getElementById('rail-nav-indicator-blob'), Math.abs(stepDelta));
-    }
-    playTactileSound('nav-step', stepDelta);
-    triggerHaptic(8);
-  }
-
   syncDynamicIslandHiddenState();
   if (window.innerWidth >= 1024) {
     syncDesktopRailUI();
   }
 
-  // تعویق کارهای غیربصری (مدیریت تاریخچه دکمه Back) به پس از نقاشی فریم ۰
+  /* آماده‌سازی حالت شروع عمق نرم روی تب مقصد پیش از Commit (بدون فلاش opacity: 1) */
+  TabTransitionEngine.prepareDepthEnter(targetView);
+
+  // ==================== فاز ۲: شلیک هم‌فاز در مرز Commit (تک-rAF: فنر نوبار + عمق نرم تب + صدا + لمس از ۰٪ واقعی) ====================
+  const releaseVelocity = options.releaseVelocitySlots;
+  pendingTabCommitRafId = requestAnimationFrame(() => {
+    pendingTabCommitRafId = null;
+
+    syncBottomNavIndicator({
+      instant: false,
+      isGestureRelease: fromScrub,
+      velocity: releaseVelocity,
+    });
+
+    TabTransitionEngine.commitDepthEnter(targetView);
+
+    if (!fromScrub) {
+      if (window.innerWidth >= 1024) {
+        triggerBlobStretch(document.getElementById('rail-nav-indicator-blob'), Math.abs(stepDelta));
+      }
+      playTactileSound('nav-step', stepDelta);
+      triggerHaptic(8);
+    }
+
+    if (tabName === 'tasks') {
+      const filterDrawer = document.getElementById('tasks-filter-drawer-wrap');
+      if (filterDrawer && !filterDrawer.classList.contains('hidden')) {
+        syncDynamicPillIndicator({
+          barId: 'task-filter-pill-bar',
+          indicatorId: 'task-filter-indicator',
+          blobId: 'task-filter-indicator-blob',
+          btnSelector: '.filter-chip',
+          activeValue: state.filter,
+          dataAttr: 'filter',
+          animateStretch: false,
+          fromScrub: true,
+        });
+      }
+    }
+  });
+
+  // تعویق کارهای غیربصری (مدیریت تاریخچه دکمه Back) به پس از نقاشی فریم اول
   if (typeof syncBackLayerCallback === 'function') {
     if (deferredBackLayerTimer) {
       clearTimeout(deferredBackLayerTimer);
@@ -9326,27 +9403,9 @@ function switchTab(tabName, options = {}) {
       }
     }, 0);
   }
-
-  if (tabName === 'tasks') {
-    const filterDrawer = document.getElementById('tasks-filter-drawer-wrap');
-    if (filterDrawer && !filterDrawer.classList.contains('hidden')) {
-      requestAnimationFrame(() => {
-        syncDynamicPillIndicator({
-          barId: 'task-filter-pill-bar',
-          indicatorId: 'task-filter-indicator',
-          blobId: 'task-filter-indicator-blob',
-          btnSelector: '.filter-chip',
-          activeValue: state.filter,
-          dataAttr: 'filter',
-          animateStretch: false,
-          fromScrub: true,
-        });
-      });
-    }
-  }
 }
 
-/* ==================== همگام‌سازی فنری کپسول نوبار پایین در فریم ۰ (صفر خوانش Layout) ==================== */
+/* ==================== همگام‌سازی فنری کپسول نوبار پایین (صفر خوانش Layout) ==================== */
 function syncBottomNavIndicator(options = {}) {
   const tabOrder = ['tasks', 'focus', 'stats', 'settings'];
   const activeIdx = Math.max(0, tabOrder.indexOf(state.activeTab));
@@ -9452,7 +9511,7 @@ function setupBottomNavScrubbing() {
     true
   );
 
-  /* صفر خوانش getBoundingClientRect در pointerdown برای تپ آنی + بلند شدن لمسی کپسول فعال */
+  /* صفر خوانش getBoundingClientRect در pointerdown برای تپ آنی + بلند شدن لمسی مخملی کپسول فعال */
   barEl.addEventListener(
     'pointerdown',
     (e) => {
@@ -9586,7 +9645,7 @@ function setupBottomNavScrubbing() {
       return;
     }
 
-    /* تپ عادی بدون تأخیر ۴۰–۱۲۰ms کلیک: اجرای مستقیم switchTab در همان فریم pointerup */
+    /* تپ عادی بدون تأخیر ۴۰–۱۲۰ms کلیک: اجرای مستقیم switchTab در همان لحظه pointerup */
     const candidateTab = pressedTab;
     pressedTab = null;
     samples = [];
