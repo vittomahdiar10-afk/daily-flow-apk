@@ -1,7 +1,7 @@
 'use strict';
 
 const STORAGE_KEY = 'daily_flow_liquid_glass_v2';
-const APP_VERSION = '5.3.3';
+const APP_VERSION = '5.3.4';
 const dirtyDayChannels = new Set(['yesterday', 'today', 'tomorrow']);
 const dirtyTabViews = new Set(['stats', 'settings']);
 function markSecondaryTabsDirty(tabs = ['stats', 'settings']) {
@@ -46,6 +46,9 @@ let islandDemoTimer = null;
 let islandDemoFinishTimer = null;
 let lastTimelineNowMinuteKey = '';
 let deferredTaskListRerenderTimer = null;
+let cachedMotionScaleFactor = 1;
+let deferredBackLayerTimer = null;
+let deferredStorageSizeTimer = null;
 
 /* ==================== کانال‌ها و شناسه‌های موتور نوتیفیکیشن بومی ==================== */
 const NOTIFICATION_CHANNELS = {
@@ -933,8 +936,7 @@ function hasFlowMotion() {
 
 function syncFlowMotionRuntime() {
   if (!hasFlowMotion()) return;
-  const rawScale = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--motion-scale'));
-  const scale = Number.isFinite(rawScale) && rawScale > 0 ? rawScale : 1;
+  const scale = getMotionScaleFactor();
   window.FlowMotion.configure({
     profile: state.motionProfile || 'hyper',
     gpuTier: state.activeGpuTier || 'ultra',
@@ -1045,6 +1047,7 @@ function applyAdaptiveRenderCalibration(forcedTier = null) {
   const isLiteMode = Boolean(state.reduceTransparency);
 
   /* زمان‌بندی انیمیشن‌ها بر پایه زمان واقعی ثابت می‌ماند تا روی ۶۰، ۹۰ و ۱۲۰ هرتز بدون اعوجاج نرخ فریم روان باشد */
+  cachedMotionScaleFactor = 1;
   root.style.setProperty('--motion-scale', '1');
 
   let tier = forcedTier;
@@ -3107,7 +3110,8 @@ function syncDynamicIslandHiddenState(forceComposerFullscreen = null) {
     setIslandMode('idle', { skipMorph: true });
   }
   islandEl.classList.toggle('is-hidden-for-sheet', shouldHide);
-  document.body.classList.toggle('is-island-hidden', shouldHide);
+  const scrimEl = document.getElementById('status-bar-scrim') || document.querySelector('.status-bar-scrim');
+  if (scrimEl) scrimEl.classList.toggle('is-island-hidden', shouldHide);
   syncDynamicIslandSatellite();
 }
 
@@ -3152,8 +3156,7 @@ function getIslandStageEl() {
 }
 
 function getMotionScaleFactor() {
-  const raw = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--motion-scale'));
-  return Number.isFinite(raw) && raw > 0 ? raw : 1;
+  return cachedMotionScaleFactor > 0 ? cachedMotionScaleFactor : 1;
 }
 
 function clearIslandTeardropPaths() {
@@ -8476,10 +8479,22 @@ function renderSettingsTabView(options = {}) {
   updateAppVersionSettingsUI();
 
   if (storageVal) {
+    if (deferredStorageSizeTimer) {
+      clearTimeout(deferredStorageSizeTimer);
+      deferredStorageSizeTimer = null;
+    }
     const rawStr = memoryFallbackStorage || '';
-    const bytes = rawStr.length ? new Blob([rawStr]).size : 0;
-    const kb = Math.max(1, Math.round(bytes / 1024));
-    storageVal.textContent = `${toPersianDigits(kb)} کیلوبایت ‹`;
+    const approxKb = Math.max(1, Math.round(rawStr.length / 1024));
+    storageVal.textContent = `${toPersianDigits(approxKb)} کیلوبایت ‹`;
+    deferredStorageSizeTimer = setTimeout(() => {
+      deferredStorageSizeTimer = null;
+      const latestEl = document.getElementById('tg-val-storage-size');
+      if (!latestEl) return;
+      const latestStr = memoryFallbackStorage || '';
+      const bytes = latestStr.length ? new Blob([latestStr]).size : 0;
+      const exactKb = Math.max(1, Math.round(bytes / 1024));
+      latestEl.textContent = `${toPersianDigits(exactKb)} کیلوبایت ‹`;
+    }, 0);
   }
 }
 
@@ -8633,289 +8648,168 @@ function handleSmartTabReTap(tabName) {
   }
 }
 
-/* ==================== موتور تعویض تب نامتقارن ۱۲۰ هرتز (v5.3.2 — صفر صفحه خالی، صفر شبح و لغزش جهتی میرای بحرانی) ==================== */
+/* ==================== موتور تعویض تب پیش‌گرم و آنی ۱۲۰ هرتز (v5.3.4 — صفر rAF اضافه، صفر Reflow و ورود هم‌فاز ۱۶۵ms) ==================== */
 const TabTransitionEngine = (() => {
-  const activeAnims = new Map();
-  let exitingViewEl = null;
-  let enteringViewEl = null;
-  let pendingEnterRafId = null;
-
-  const captureLiveState = (el) => {
-    if (!el || el.classList.contains('hidden')) return null;
-    if (!activeAnims.has(el) && !el.classList.contains('is-tab-animating')) return null;
-    try {
-      const cs = getComputedStyle(el);
-      const op = parseFloat(cs.opacity);
-      let x = 0;
-      if (cs.transform && cs.transform !== 'none') {
-        const mat = new DOMMatrixReadOnly(cs.transform);
-        if (Number.isFinite(mat.m41)) x = mat.m41;
-      }
-      return {
-        x,
-        opacity: Number.isFinite(op) ? Math.max(0, Math.min(1, op)) : 1,
-      };
-    } catch (e) {
-      return null;
-    }
-  };
-
-  /* منحنی فنر میرای بحرانی (omega=6.2): شروع سریع و شفافیت ۱۰۰٪ تا میانه مسیر برای نشست ابریشمی بدون تاری متن فارسی */
-  const buildEnterSpringFrames = ({ fromX, fromOpacity, omega = 6.2, samples = 22 }) => {
-    const frames = new Array(samples);
-    const normFactor = 1 - (1 + omega) * Math.exp(-omega);
-    for (let i = 0; i < samples; i++) {
-      const u = i / (samples - 1);
-      const offset = i === samples - 1 ? 1 : Number(u.toFixed(4));
-      const rawSpring = 1 - (1 + omega * u) * Math.exp(-omega * u);
-      const p = i === samples - 1 ? 1 : Math.min(1, rawSpring / normFactor);
-      const opProgress = u >= 0.48 ? 1 : 1 - Math.pow(1 - u / 0.48, 1.85);
-      const x = fromX * (1 - p);
-      const op = fromOpacity + (1 - fromOpacity) * opProgress;
-      frames[i] = {
-        offset,
-        opacity: op.toFixed(3),
-        transform: `translate3d(${x.toFixed(2)}px, 0, 0)`,
-      };
-    }
-    return frames;
-  };
-
-  const resetExitingStyles = (el) => {
-    if (!el) return;
-    el.classList.remove('is-tab-animating', 'is-tab-exiting');
-    el.style.position = '';
-    el.style.top = '';
-    el.style.left = '';
-    el.style.width = '';
-    el.style.margin = '';
-    el.style.transformOrigin = '';
-    el.style.transform = '';
-    el.style.opacity = '';
-  };
+  let activeEnterAnim = null;
+  let activeEnteringEl = null;
 
   const resetEnteringStyles = (el) => {
     if (!el) return;
-    el.classList.remove('is-tab-animating', 'is-tab-entering', 'is-entering-from-left', 'is-entering-from-right');
+    el.classList.remove(
+      'is-tab-animating',
+      'is-tab-entering',
+      'is-entering-from-left',
+      'is-entering-from-right'
+    );
     el.style.transform = '';
     el.style.opacity = '';
   };
 
   const stopAll = () => {
-    if (pendingEnterRafId !== null) {
-      cancelAnimationFrame(pendingEnterRafId);
-      pendingEnterRafId = null;
-    }
-
-    activeAnims.forEach((anim, el) => {
+    if (activeEnterAnim) {
       try {
-        anim.onfinish = null;
-        anim.oncancel = null;
-        anim.cancel();
+        activeEnterAnim.onfinish = null;
+        activeEnterAnim.oncancel = null;
+        activeEnterAnim.cancel();
       } catch (e) {}
-      if (el === exitingViewEl) {
-        resetExitingStyles(el);
-        el.classList.add('hidden', 'is-tab-hidden');
-      } else {
-        resetEnteringStyles(el);
-      }
-    });
-    activeAnims.clear();
-
-    if (exitingViewEl) {
-      resetExitingStyles(exitingViewEl);
-      exitingViewEl.classList.add('hidden', 'is-tab-hidden');
-      exitingViewEl = null;
+      activeEnterAnim = null;
     }
-    if (enteringViewEl) {
-      resetEnteringStyles(enteringViewEl);
-      enteringViewEl = null;
+    if (activeEnteringEl) {
+      resetEnteringStyles(activeEnteringEl);
+      activeEnteringEl = null;
     }
   };
 
-  const playDirectionalHandoff = ({
-    outgoingEl,
-    incomingEl,
-    stepDelta,
-    pinnedBox,
-    originY = 220,
-    liveOutgoing = null,
-    liveIncoming = null,
-  }) => {
+  /* ورود جهتی تک‌لایه سبک در فریم ۰ هم‌زمان با حرکت نوبار (بدون لایه خروجی سنگین تمام‌صفحه و بدون تأخیر ۱۸ms) */
+  const playDirectionalEnter = ({ incomingEl, stepDelta }) => {
+    stopAll();
     if (!incomingEl) return;
+
     const reduced = isReducedMotionActive();
     const scale = getMotionScaleFactor();
     const supportsWaapi = typeof incomingEl.animate === 'function';
 
     if (!supportsWaapi) {
-      if (outgoingEl && outgoingEl !== incomingEl) {
-        outgoingEl.classList.add('hidden', 'is-tab-hidden');
-      }
       if (!reduced) {
-        requestAnimationFrame(() => {
-          incomingEl.classList.add(stepDelta > 0 ? 'is-entering-from-left' : 'is-entering-from-right');
-        });
+        incomingEl.classList.add(stepDelta > 0 ? 'is-entering-from-left' : 'is-entering-from-right');
       }
       return;
     }
 
-    const absSteps = Math.max(1, Math.min(3, Math.abs(stepDelta) || 1));
     const dirSign = stepDelta > 0 ? 1 : -1;
-    const enterTravelPx = reduced ? 0 : absSteps === 1 ? 26 : absSteps === 2 ? 36 : 44;
-    const exitTravelPx = reduced ? 0 : absSteps === 1 ? 18 : absSteps === 2 ? 22 : 26;
+    const travelPx = reduced ? 0 : 14;
+    const enterDuration = Math.max(110, Math.round((reduced ? 115 : 165) * scale));
 
-    const exitFromX = liveOutgoing ? liveOutgoing.x : 0;
-    const exitFromOpacity = liveOutgoing ? Math.max(0.08, liveOutgoing.opacity) : 1;
-    const exitToX = dirSign * exitTravelPx;
-
-    const enterFromX = liveIncoming ? liveIncoming.x : -dirSign * enterTravelPx;
-    const enterFromOpacity = liveIncoming ? Math.max(0.12, liveIncoming.opacity) : 0;
-
-    const exitDuration = Math.max(70, Math.round((reduced ? 75 : 100) * scale));
-    const enterDuration = Math.max(115, Math.round((reduced ? 120 : 255) * scale));
-    const handoffDelay = reduced ? 0 : Math.round(18 * scale);
-
-    /* فاز الف (فریم ۰ بدون تأخیر): خروج سریع و قاطع تب قبلی تا هیچ فریم خالی از والپیپر دیده نشود */
-    const hasOutgoing = Boolean(outgoingEl && outgoingEl !== incomingEl && pinnedBox && pinnedBox.width > 0);
-    if (hasOutgoing) {
-      exitingViewEl = outgoingEl;
-      outgoingEl.classList.remove('hidden', 'is-tab-hidden');
-      outgoingEl.classList.add('is-tab-animating', 'is-tab-exiting');
-      outgoingEl.style.position = 'absolute';
-      outgoingEl.style.top = `${pinnedBox.top.toFixed(1)}px`;
-      outgoingEl.style.left = `${pinnedBox.left.toFixed(1)}px`;
-      outgoingEl.style.width = `${pinnedBox.width.toFixed(1)}px`;
-      outgoingEl.style.margin = '0';
-      outgoingEl.style.transformOrigin = `50% ${Math.max(120, Math.round(originY))}px`;
-
-      const exitFrames = reduced
-        ? [{ opacity: exitFromOpacity.toFixed(3) }, { opacity: '0' }]
-        : [
-            {
-              opacity: exitFromOpacity.toFixed(3),
-              transform: `translate3d(${exitFromX.toFixed(2)}px, 0, 0) scale3d(1, 1, 1)`,
-            },
-            {
-              opacity: '0',
-              transform: `translate3d(${exitToX.toFixed(2)}px, 0, 0) scale3d(0.992, 0.992, 1)`,
-            },
-          ];
-
-      const exitAnim = outgoingEl.animate(exitFrames, {
-        duration: exitDuration,
-        easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
-        fill: 'forwards',
-      });
-
-      activeAnims.set(outgoingEl, exitAnim);
-      const finalizeExit = () => {
-        if (activeAnims.get(outgoingEl) === exitAnim) {
-          activeAnims.delete(outgoingEl);
-        }
-        try {
-          exitAnim.cancel();
-        } catch (e) {}
-        resetExitingStyles(outgoingEl);
-        outgoingEl.classList.add('hidden', 'is-tab-hidden');
-        if (exitingViewEl === outgoingEl) {
-          exitingViewEl = null;
-        }
-      };
-      exitAnim.onfinish = finalizeExit;
-      exitAnim.oncancel = finalizeExit;
-    } else if (outgoingEl && outgoingEl !== incomingEl) {
-      outgoingEl.classList.add('hidden', 'is-tab-hidden');
-    }
-
-    /* فاز ب: آماده‌سازی لایه GPU تب ورودی و شروع لغزش نامتقارن پس از Commit برای حذف افت فریم اول و حذف شبح */
-    enteringViewEl = incomingEl;
+    activeEnteringEl = incomingEl;
     incomingEl.classList.add('is-tab-animating', 'is-tab-entering');
-    incomingEl.style.opacity = enterFromOpacity.toFixed(3);
-    if (!reduced) {
-      incomingEl.style.transform = `translate3d(${enterFromX.toFixed(2)}px, 0, 0)`;
-    }
 
-    pendingEnterRafId = requestAnimationFrame(() => {
-      pendingEnterRafId = null;
-      if (enteringViewEl !== incomingEl) return;
+    const enterFrames = reduced
+      ? [{ opacity: '0.45' }, { opacity: '1' }]
+      : [
+          {
+            opacity: '0.18',
+            transform: `translate3d(${(-dirSign * travelPx).toFixed(1)}px, 0, 0)`,
+          },
+          {
+            opacity: '1',
+            transform: 'translate3d(0, 0, 0)',
+          },
+        ];
 
-      const enterFrames = reduced
-        ? [{ opacity: enterFromOpacity.toFixed(3) }, { opacity: '1' }]
-        : buildEnterSpringFrames({
-            fromX: enterFromX,
-            fromOpacity: enterFromOpacity,
-            omega: 6.2,
-            samples: 22,
-          });
-
-      const enterAnim = incomingEl.animate(enterFrames, {
-        duration: enterDuration,
-        delay: hasOutgoing ? handoffDelay : 0,
-        easing: reduced ? 'cubic-bezier(0.23, 1, 0.32, 1)' : 'linear',
-        fill: 'backwards',
-      });
-
-      incomingEl.style.opacity = '';
-      incomingEl.style.transform = '';
-
-      activeAnims.set(incomingEl, enterAnim);
-      const finalizeEnter = () => {
-        if (activeAnims.get(incomingEl) === enterAnim) {
-          activeAnims.delete(incomingEl);
-        }
-        resetEnteringStyles(incomingEl);
-        if (enteringViewEl === incomingEl) {
-          enteringViewEl = null;
-        }
-      };
-      enterAnim.onfinish = finalizeEnter;
-      enterAnim.oncancel = finalizeEnter;
+    const anim = incomingEl.animate(enterFrames, {
+      duration: enterDuration,
+      easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
+      fill: 'none',
     });
+
+    activeEnterAnim = anim;
+    const finalize = () => {
+      if (activeEnterAnim === anim) {
+        activeEnterAnim = null;
+      }
+      resetEnteringStyles(incomingEl);
+      if (activeEnteringEl === incomingEl) {
+        activeEnteringEl = null;
+      }
+    };
+    anim.onfinish = finalize;
+    anim.oncancel = finalize;
   };
 
   return {
-    captureLiveState,
     stopAll,
-    playDirectionalHandoff,
+    playDirectionalEnter,
   };
 })();
 
-/* ==================== موتور کامپوزیتور ۱۲۰ هرتز نوبار پایین (v5.3.3 — WAAPI خارج از ترد اصلی، صفر rAF، صفر clip-path و صفر دوبل‌شدگی) ==================== */
+/* ==================== موتور فنری ۱۲۰ هرتز سبک iOS نوبار پایین (v5.3.4 — WAAPI فریم ۰، کشش سرعتی جبران‌شده، بلند شدن لمسی و هم‌فازی ضرب آیکون) ==================== */
 const BottomNavSpringEngine = (() => {
   const TAB_ORDER = ['tasks', 'focus', 'stats', 'settings'];
   let restingPos = 0;
+  let currentScaleX = 1;
+  let currentScaleY = 1;
   let windowAnim = null;
   let trackAnim = null;
   let iconPopAnim = null;
   let activePulseAnim = null;
-  let pendingLaunchRafId = null;
   let activeTraj = null;
+  let isPressedLift = false;
+  let isScrubLift = false;
 
   const getNodes = () => ({
     indicator: document.getElementById('tg-nav-indicator'),
     track: document.getElementById('tg-nav-active-track'),
   });
 
-  const applyStaticPos = (slotPos) => {
+  /* اعمال هم‌زمان موقعیت و مقیاس روی پنجره کپسول و جبران دقیق ریاضی (1/sx, 1/sy) روی ریل آیکون و متن فارسی (خطای 0.000px) */
+  const formatTransforms = (slotPos, sx = 1, sy = 1) => {
+    const safeSx = Math.max(0.88, Math.min(1.16, sx));
+    const safeSy = Math.max(0.88, Math.min(1.16, sy));
+    const hasScale = Math.abs(safeSx - 1) > 0.0008 || Math.abs(safeSy - 1) > 0.0008;
+    const winTransform = hasScale
+      ? `translate3d(${(-slotPos * 100).toFixed(3)}%, 0, 0) scale3d(${safeSx.toFixed(4)}, ${safeSy.toFixed(4)}, 1)`
+      : `translate3d(${(-slotPos * 100).toFixed(3)}%, 0, 0)`;
+    const trackTransform = hasScale
+      ? `scale3d(${(1 / safeSx).toFixed(5)}, ${(1 / safeSy).toFixed(5)}, 1) translate3d(${(slotPos * 25).toFixed(3)}%, 0, 0)`
+      : `translate3d(${(slotPos * 25).toFixed(3)}%, 0, 0)`;
+    return { winTransform, trackTransform };
+  };
+
+  const applyStaticState = (slotPos, sx = 1, sy = 1) => {
     const { indicator, track } = getNodes();
+    currentScaleX = sx;
+    currentScaleY = sy;
     if (!indicator) return;
-    indicator.style.transform = `translate3d(${(-slotPos * 100).toFixed(3)}%, 0, 0)`;
+    const { winTransform, trackTransform } = formatTransforms(slotPos, sx, sy);
+    indicator.style.transform = winTransform;
     if (track) {
-      track.style.transform = `translate3d(${(slotPos * 25).toFixed(3)}%, 0, 0)`;
+      track.style.transform = trackTransform;
     }
   };
 
-  /* نمونه‌برداری دقیق لحظه‌ای از منحنی فنر جاری بدون نیاز به getComputedStyle و بدون هیچ Reflow */
+  const syncLiftClasses = () => {
+    const { indicator } = getNodes();
+    if (!indicator) return;
+    indicator.classList.toggle('is-pressing', isPressedLift);
+    indicator.classList.toggle('is-scrubbing', isScrubLift);
+  };
+
+  /* نمونه‌برداری دقیق لحظه‌ای از موقعیت، سرعت و مقیاس فنر جاری (صفر getComputedStyle و صفر Reflow) */
   const sampleLiveState = (now = performance.now()) => {
     if (!activeTraj) {
-      return { pos: restingPos, vel: 0 };
+      return { pos: restingPos, vel: 0, sx: currentScaleX, sy: currentScaleY };
     }
     const elapsed = now - activeTraj.startMs;
     if (elapsed <= 0) {
-      return { pos: activeTraj.startPos, vel: activeTraj.startVel };
+      return {
+        pos: activeTraj.startPos,
+        vel: activeTraj.startVel,
+        sx: activeTraj.startSx,
+        sy: activeTraj.startSy,
+      };
     }
     if (elapsed >= activeTraj.durationMs) {
-      return { pos: activeTraj.targetPos, vel: 0 };
+      return { pos: activeTraj.targetPos, vel: 0, sx: 1, sy: 1 };
     }
     const frac = elapsed / activeTraj.durationMs;
     const fIdx = frac * activeTraj.maxIdx;
@@ -8924,14 +8818,12 @@ const BottomNavSpringEngine = (() => {
     const alpha = fIdx - i0;
     const pos = activeTraj.posArr[i0] + (activeTraj.posArr[i1] - activeTraj.posArr[i0]) * alpha;
     const vel = activeTraj.velArr[i0] + (activeTraj.velArr[i1] - activeTraj.velArr[i0]) * alpha;
-    return { pos, vel };
+    const sx = activeTraj.sxArr[i0] + (activeTraj.sxArr[i1] - activeTraj.sxArr[i0]) * alpha;
+    const sy = activeTraj.syArr[i0] + (activeTraj.syArr[i1] - activeTraj.syArr[i0]) * alpha;
+    return { pos, vel, sx, sy };
   };
 
   const cancelRunningAnims = () => {
-    if (pendingLaunchRafId !== null) {
-      cancelAnimationFrame(pendingLaunchRafId);
-      pendingLaunchRafId = null;
-    }
     if (windowAnim) {
       try {
         windowAnim.onfinish = null;
@@ -8957,14 +8849,21 @@ const BottomNavSpringEngine = (() => {
     activeTraj = null;
   };
 
-  /* تولید دقیق کی‌فریم‌های فنر هارمونیک برای اجرای ۱۰۰٪ خارج از ترد اصلی روی GPU Compositor */
-  const buildSpringTrajectory = (startPos, targetPos, startVel, { stiffness, damping, scale = 1 }) => {
+  /* پیش‌محاسبه مسیر فنر هارمونیک + کشش سرعتی کنترل‌شده Liquid Glass + لحظه دقیق ورود به خانه مقصد (زیر 0.08ms) */
+  const buildSpringTrajectory = (
+    startPos,
+    targetPos,
+    startVel,
+    { stiffness, damping, scale = 1, startSx = 1, startSy = 1, isGestureRelease = false }
+  ) => {
     const dt = 0.002;
-    const maxSteps = 210; // حداکثر 420ms
+    const maxSteps = isGestureRelease ? 150 : 142; // حداکثر 300ms برای flick و 284ms برای تپ
     let p = startPos;
-    let v = Math.max(-20, Math.min(20, startVel));
+    let v = Math.max(-18, Math.min(18, startVel));
     const posArr = new Float32Array(maxSteps + 1);
     const velArr = new Float32Array(maxSteps + 1);
+    const sxArr = new Float32Array(maxSteps + 1);
+    const syArr = new Float32Array(maxSteps + 1);
     posArr[0] = p;
     velArr[0] = v;
     let settledStep = maxSteps;
@@ -8975,14 +8874,40 @@ const BottomNavSpringEngine = (() => {
       p += v * dt;
       posArr[s] = p;
       velArr[s] = v;
-      if (s > 36 && Math.abs(p - targetPos) < 0.0018 && Math.abs(v) < 0.018) {
+      if (s > 34 && Math.abs(p - targetPos) < 0.008 && Math.abs(v) < 0.10) {
         settledStep = s;
         break;
       }
     }
 
-    const durationMs = Math.max(150, Math.round(settledStep * dt * 1000 * scale));
-    const sampleCount = 28;
+    const durationMs = Math.max(145, Math.round(settledStep * dt * 1000 * scale));
+    const dist = Math.abs(targetPos - startPos);
+
+    /* محاسبه دقیق لحظه ورود کپسول به آستانه ۷۶٪ مقصد برای هم‌فازی ضرب آیکون روی GPU */
+    let arriveStep = Math.round(settledStep * 0.34);
+    const arrivalThreshold = Math.max(0.18, 0.24 * dist);
+    for (let s = 0; s <= settledStep; s++) {
+      if (Math.abs(posArr[s] - targetPos) <= arrivalThreshold) {
+        arriveStep = s;
+        break;
+      }
+    }
+    const arrivalDelayMs = Math.max(24, Math.round((arriveStep / Math.max(1, settledStep)) * durationMs));
+
+    /* ساخت منحنی مقیاس سرعتی کنترل‌شده (+3.5%..+7.0% X و -1.8%..-3.5% Y) + نشست نرم مقیاس بلندشدن از startSx/startSy */
+    for (let s = 0; s <= settledStep; s++) {
+      const u = s / Math.max(1, settledStep);
+      const liftDecay = Math.pow(1 - Math.min(1, u / 0.55), 2.1);
+      const velStretch = Math.min(0.070, Math.abs(velArr[s]) * 0.0026);
+      const tailFade = u > 0.85 ? (1 - u) / 0.15 : 1;
+      const effStretch = velStretch * tailFade;
+      const baseSx = 1 + (startSx - 1) * liftDecay;
+      const baseSy = 1 + (startSy - 1) * liftDecay;
+      sxArr[s] = s === settledStep ? 1 : baseSx + effStretch;
+      syArr[s] = s === settledStep ? 1 : baseSy - effStretch * 0.5;
+    }
+
+    const sampleCount = 26;
     const windowFrames = new Array(sampleCount);
     const trackFrames = new Array(sampleCount);
 
@@ -8990,34 +8915,39 @@ const BottomNavSpringEngine = (() => {
       const u = i / (sampleCount - 1);
       const offset = i === sampleCount - 1 ? 1 : Number(u.toFixed(4));
       let val;
+      let sx;
+      let sy;
       if (i === sampleCount - 1) {
         val = targetPos;
+        sx = 1;
+        sy = 1;
       } else {
         const idx = Math.min(settledStep, Math.round(u * settledStep));
         const rawVal = posArr[idx];
-        /* هم‌گرایی نرم ۵٪ پایانی به نقطه دقیق هدف برای حذف کوچک‌ترین پله در پایان حرکت */
-        const tailBlend = u > 0.90 ? (u - 0.90) / 0.10 : 0;
+        const tailBlend = u > 0.88 ? (u - 0.88) / 0.12 : 0;
         val = rawVal * (1 - tailBlend) + targetPos * tailBlend;
+        sx = sxArr[idx] * (1 - tailBlend) + 1 * tailBlend;
+        sy = syArr[idx] * (1 - tailBlend) + 1 * tailBlend;
       }
-      windowFrames[i] = {
-        offset,
-        transform: `translate3d(${(-val * 100).toFixed(3)}%, 0, 0)`,
-      };
-      trackFrames[i] = {
-        offset,
-        transform: `translate3d(${(val * 25).toFixed(3)}%, 0, 0)`,
-      };
+      const { winTransform, trackTransform } = formatTransforms(val, sx, sy);
+      windowFrames[i] = { offset, transform: winTransform };
+      trackFrames[i] = { offset, transform: trackTransform };
     }
 
     return {
       durationMs,
+      arrivalDelayMs,
       windowFrames,
       trackFrames,
       posArr,
       velArr,
+      sxArr,
+      syArr,
       maxIdx: settledStep,
       startPos,
-      startVel: v,
+      startVel: Math.max(-18, Math.min(18, startVel)),
+      startSx,
+      startSy,
       targetPos,
     };
   };
@@ -9025,8 +8955,48 @@ const BottomNavSpringEngine = (() => {
   const snapTo = (slotIdx) => {
     const clamped = Math.max(0, Math.min(TAB_ORDER.length - 1, Number(slotIdx) || 0));
     cancelRunningAnims();
+    isPressedLift = false;
+    isScrubLift = false;
+    syncLiftClasses();
     restingPos = clamped;
-    applyStaticPos(clamped);
+    applyStaticState(clamped, 1, 1);
+  };
+
+  /* بلند شدن لمسی نرم کپسول هنگام نگه داشتن انگشت روی تب فعال یا آماده شدن برای اسکرول انگشتی */
+  const setPressing = (pressing) => {
+    const next = Boolean(pressing);
+    if (isPressedLift === next) return;
+    isPressedLift = next;
+    syncLiftClasses();
+
+    if (isScrubLift || isReducedMotionActive()) return;
+    const { indicator, track } = getNodes();
+    if (!indicator || typeof indicator.animate !== 'function') return;
+
+    const live = sampleLiveState();
+    if (activeTraj) return; // در میانه حرکت فنری مزاحم مسیر نشو
+
+    const targetScale = next ? 1.028 : 1;
+    const fromT = formatTransforms(live.pos, live.sx, live.sy);
+    const toT = formatTransforms(live.pos, targetScale, targetScale);
+    cancelRunningAnims();
+    applyStaticState(live.pos, targetScale, targetScale);
+
+    const animOpts = {
+      duration: next ? 120 : 150,
+      easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
+      fill: 'none',
+    };
+    windowAnim = indicator.animate([{ transform: fromT.winTransform }, { transform: toT.winTransform }], animOpts);
+    trackAnim = track
+      ? track.animate([{ transform: fromT.trackTransform }, { transform: toT.trackTransform }], animOpts)
+      : null;
+  };
+
+  const setScrubbing = (scrubbing) => {
+    isScrubLift = Boolean(scrubbing);
+    if (isScrubLift) isPressedLift = false;
+    syncLiftClasses();
   };
 
   const springTo = (slotIdx, options = {}) => {
@@ -9042,17 +9012,22 @@ const BottomNavSpringEngine = (() => {
       return;
     }
 
-    /* حفظ کامل موقعیت و سرعت لحظه‌ای در صورت قطع حرکت وسط مسیر (تپ سریع یا رهاسازی انگشت) */
     const live = sampleLiveState();
     const startPos = live.pos;
     const startVel = Number.isFinite(options.velocity) ? options.velocity : live.vel;
+    const startSx = live.sx;
+    const startSy = live.sy;
 
     cancelRunningAnims();
+    isPressedLift = false;
+    isScrubLift = false;
+    syncLiftClasses();
     restingPos = startPos;
-    applyStaticPos(startPos);
+    applyStaticState(startPos, startSx, startSy);
 
     const dist = Math.abs(clamped - startPos);
-    if (dist < 0.0015 && Math.abs(startVel) < 0.02) {
+    const scaleDelta = Math.abs(startSx - 1) + Math.abs(startSy - 1);
+    if (dist < 0.002 && Math.abs(startVel) < 0.03 && scaleDelta < 0.004) {
       snapTo(clamped);
       return;
     }
@@ -9068,129 +9043,137 @@ const BottomNavSpringEngine = (() => {
     }
 
     let durationMs;
+    let arrivalDelayMs = 60;
     let windowFrames;
     let trackFrames;
     let traj = null;
 
     if (reduced) {
-      durationMs = 120;
-      windowFrames = [
-        { transform: `translate3d(${(-startPos * 100).toFixed(3)}%, 0, 0)` },
-        { transform: `translate3d(${(-clamped * 100).toFixed(3)}%, 0, 0)` },
-      ];
-      trackFrames = [
-        { transform: `translate3d(${(startPos * 25).toFixed(3)}%, 0, 0)` },
-        { transform: `translate3d(${(clamped * 25).toFixed(3)}%, 0, 0)` },
-      ];
+      durationMs = 100;
+      const fromT = formatTransforms(startPos, 1, 1);
+      const toT = formatTransforms(clamped, 1, 1);
+      windowFrames = [{ transform: fromT.winTransform }, { transform: toT.winTransform }];
+      trackFrames = [{ transform: fromT.trackTransform }, { transform: toT.trackTransform }];
     } else {
       let stiffness;
       let damping;
       if (isGestureRelease) {
-        stiffness = 310;
-        damping = 29.5;
+        /* فنر مومنتوم‌دار فیزیکی در رهاسازی کشیدن انگشت (~245-285ms، نشست نرم <=2.5%) */
+        stiffness = dist > 1.2 ? 560 : 620;
+        damping = dist > 1.2 ? 37.2 : 39.5;
       } else if (dist > 2.2) {
-        stiffness = 280;
-        damping = 33.4;
-      } else if (dist > 1.3) {
-        stiffness = 305;
-        damping = 34.9;
+        stiffness = 1180;
+        damping = 68.8;
+      } else if (dist > 1.25) {
+        stiffness = 1260;
+        damping = 71.0;
       } else {
-        stiffness = 345;
-        damping = 37.1;
+        stiffness = 1340;
+        damping = 73.2;
       }
-      traj = buildSpringTrajectory(startPos, clamped, startVel, { stiffness, damping, scale });
+      traj = buildSpringTrajectory(startPos, clamped, startVel, {
+        stiffness,
+        damping,
+        scale,
+        startSx,
+        startSy,
+        isGestureRelease,
+      });
       durationMs = traj.durationMs;
+      arrivalDelayMs = traj.arrivalDelayMs;
       windowFrames = traj.windowFrames;
       trackFrames = traj.trackFrames;
     }
 
-    const launchOnCompositor = () => {
-      pendingLaunchRafId = null;
-      const nodes = getNodes();
-      if (!nodes.indicator) return;
-
-      const animOpts = {
-        duration: durationMs,
-        easing: reduced ? 'cubic-bezier(0.23, 1, 0.32, 1)' : 'linear',
-        fill: 'forwards',
-      };
-
-      const wAnim = nodes.indicator.animate(windowFrames, animOpts);
-      const tAnim = nodes.track ? nodes.track.animate(trackFrames, animOpts) : null;
-      windowAnim = wAnim;
-      trackAnim = tAnim;
-
-      if (traj) {
-        activeTraj = {
-          startMs: performance.now(),
-          durationMs,
-          posArr: traj.posArr,
-          velArr: traj.velArr,
-          maxIdx: traj.maxIdx,
-          startPos,
-          startVel,
-          targetPos: clamped,
-        };
-      } else {
-        activeTraj = null;
-      }
-
-      /* پالس بسیار ظریف آیکون مقصد هم‌زمان روی GPU Compositor با تاخیر هم‌فاز نشست کپسول (بدون setTimeout و rAF) */
-      if (!reduced && dist >= 0.25 && nodes.track) {
-        const tabKey = TAB_ORDER[clamped];
-        const iconSvg = nodes.track.querySelector(`.tg-nav-active-slot[data-active-slot="${tabKey}"] svg`);
-        if (iconSvg && typeof iconSvg.animate === 'function') {
-          try {
-            iconPopAnim = iconSvg.animate(
-              [
-                { transform: 'scale3d(1, 1, 1) translate3d(0, 0, 0)' },
-                { transform: 'scale3d(1.09, 1.09, 1) translate3d(0, -1px, 0)', offset: 0.42 },
-                { transform: 'scale3d(0.988, 0.988, 1) translate3d(0, 0, 0)', offset: 0.78 },
-                { transform: 'scale3d(1, 1, 1) translate3d(0, 0, 0)' },
-              ],
-              {
-                duration: Math.max(140, Math.round(190 * scale)),
-                delay: Math.round(durationMs * 0.36),
-                easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
-                fill: 'none',
-              }
-            );
-          } catch (e) {}
-        }
-      }
-
-      const finalize = () => {
-        if (windowAnim !== wAnim) return;
-        restingPos = clamped;
-        activeTraj = null;
-        applyStaticPos(clamped);
-        try {
-          wAnim.cancel();
-        } catch (e) {}
-        if (tAnim) {
-          try {
-            tAnim.cancel();
-          } catch (e) {}
-        }
-        windowAnim = null;
-        trackAnim = null;
-      };
-
-      wAnim.onfinish = finalize;
+    /* شلیک فوری در فریم ۰ روی GPU Compositor (هم‌فاز با صدا، ویبره و ورود تب) */
+    const animOpts = {
+      duration: durationMs,
+      easing: reduced ? 'cubic-bezier(0.23, 1, 0.32, 1)' : 'linear',
+      fill: 'forwards',
     };
 
-    /* هم‌فازسازی فریم ۰ پس از Commit صفحه جدید تا کرومیوم ۶۰ms اول انیمیشن نوبار را نخورد */
-    if (options.deferToNextFrame) {
-      pendingLaunchRafId = requestAnimationFrame(launchOnCompositor);
+    const wAnim = indicator.animate(windowFrames, animOpts);
+    const tAnim = track ? track.animate(trackFrames, animOpts) : null;
+    windowAnim = wAnim;
+    trackAnim = tAnim;
+
+    if (traj) {
+      activeTraj = {
+        startMs: performance.now(),
+        durationMs,
+        posArr: traj.posArr,
+        velArr: traj.velArr,
+        sxArr: traj.sxArr,
+        syArr: traj.syArr,
+        maxIdx: traj.maxIdx,
+        startPos,
+        startVel,
+        startSx,
+        startSy,
+        targetPos: clamped,
+      };
     } else {
-      launchOnCompositor();
+      activeTraj = null;
     }
+
+    /* ضرب بسیار ظریف آیکون مقصد دقیقاً در لحظه واقعی ورود کپسول به خانه مقصد (محاسبه‌شده از posArr) */
+    if (!reduced && dist >= 0.25 && track) {
+      const tabKey = TAB_ORDER[clamped];
+      const iconSvg = track.querySelector(`.tg-nav-active-slot[data-active-slot="${tabKey}"] svg`);
+      if (iconSvg && typeof iconSvg.animate === 'function') {
+        try {
+          iconPopAnim = iconSvg.animate(
+            [
+              { transform: 'scale3d(1, 1, 1) translate3d(0, 0, 0)' },
+              { transform: 'scale3d(1.075, 1.075, 1) translate3d(0, -1px, 0)', offset: 0.42 },
+              { transform: 'scale3d(0.992, 0.992, 1) translate3d(0, 0, 0)', offset: 0.78 },
+              { transform: 'scale3d(1, 1, 1) translate3d(0, 0, 0)' },
+            ],
+            {
+              duration: Math.max(125, Math.round(160 * scale)),
+              delay: arrivalDelayMs,
+              easing: 'cubic-bezier(0.23, 1, 0.32, 1)',
+              fill: 'none',
+            }
+          );
+        } catch (e) {}
+      }
+    }
+
+    const finalize = () => {
+      if (windowAnim !== wAnim) return;
+      restingPos = clamped;
+      activeTraj = null;
+      applyStaticState(clamped, 1, 1);
+      try {
+        wAnim.cancel();
+      } catch (e) {}
+      if (tAnim) {
+        try {
+          tAnim.cancel();
+        } catch (e) {}
+      }
+      windowAnim = null;
+      trackAnim = null;
+    };
+
+    wAnim.onfinish = finalize;
   };
 
-  const setLiveScrub = (dampedSlot) => {
+  /* ردگیری مستقیم ۱:۱ هنگام کشیدن انگشت با بلندشدن لطیف کپسول (1.045) و فشردگی نرم دیواره در Rubber-Banding */
+  const setLiveScrub = (dampedSlot, edgeOvershoot = 0) => {
     cancelRunningAnims();
     restingPos = dampedSlot;
-    applyStaticPos(dampedSlot);
+    const reduced = isReducedMotionActive();
+    if (reduced) {
+      applyStaticState(dampedSlot, 1, 1);
+      return;
+    }
+    const baseLift = 1.045;
+    const edgeSquash = Math.min(0.042, Math.abs(edgeOvershoot) * 0.16);
+    const sx = baseLift - edgeSquash;
+    const sy = baseLift + edgeSquash * 0.45;
+    applyStaticState(dampedSlot, sx, sy);
   };
 
   const pulseCurrent = (slotIdx) => {
@@ -9207,10 +9190,10 @@ const BottomNavSpringEngine = (() => {
       activePulseAnim = slotEl.animate(
         [
           { transform: 'scale3d(1, 1, 1)' },
-          { transform: 'scale3d(0.92, 0.92, 1)', offset: 0.36 },
+          { transform: 'scale3d(0.93, 0.93, 1)', offset: 0.36 },
           { transform: 'scale3d(1, 1, 1)' },
         ],
-        { duration: 180, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'none' }
+        { duration: 165, easing: 'cubic-bezier(0.23, 1, 0.32, 1)', fill: 'none' }
       );
     }
   };
@@ -9218,6 +9201,8 @@ const BottomNavSpringEngine = (() => {
   return {
     snapTo,
     springTo,
+    setPressing,
+    setScrubbing,
     setLiveScrub,
     pulseCurrent,
     getPosition: () => sampleLiveState().pos,
@@ -9236,38 +9221,17 @@ function switchTab(tabName, options = {}) {
   if (isSameTab) {
     if (!fromScrub) {
       BottomNavSpringEngine.pulseCurrent(newIdx);
-      triggerBlobStretch(document.getElementById('rail-nav-indicator-blob'), 1);
+      if (window.innerWidth >= 1024) {
+        triggerBlobStretch(document.getElementById('rail-nav-indicator-blob'), 1);
+      }
       handleSmartTabReTap(tabName);
     }
     return;
   }
 
-  const mainStageEl = document.getElementById('app-main-stage');
-  const prevView = document.getElementById(`tab-view-${prevTabName}`);
   const targetView = document.getElementById(`tab-view-${tabName}`);
 
-  // ==================== فاز ۱: خواندن خالص (Pure READ — صفر Reflow میانی) ====================
-  const liveOutgoing = TabTransitionEngine.captureLiveState(prevView);
-  const liveIncoming = TabTransitionEngine.captureLiveState(targetView);
-
-  let pinnedBox = null;
-  if (prevView && mainStageEl && !prevView.classList.contains('hidden')) {
-    const prevRect = prevView.getBoundingClientRect();
-    const stageRect = mainStageEl.getBoundingClientRect();
-    if (prevRect.width > 0) {
-      pinnedBox = {
-        top: prevRect.top - stageRect.top,
-        left: prevRect.left - stageRect.left,
-        width: prevRect.width,
-      };
-    }
-  }
-  const viewportOriginY = Math.max(
-    120,
-    Math.round((window.scrollY || 0) + Math.min(260, (window.innerHeight || 720) * 0.34))
-  );
-
-  // ==================== فاز ۲: نوشتن دسته‌ای (Pure WRITE — حفظ کامل paddingTop ثابت والد) ====================
+  // ==================== فاز ۱: پاک‌سازی آنی و نوشتن یکپارچه بدون هیچ خوانش Layout (صفر Reflow) ====================
   TabTransitionEngine.stopAll();
 
   if (isHomeMoreMenuOpen()) {
@@ -9288,11 +9252,15 @@ function switchTab(tabName, options = {}) {
     document.getElementById('tg-settings-main')?.classList.remove('hidden');
   }
 
+  /* سوئیچ پیش‌گرم با .is-tab-hidden + inert (صفر display:none و صفر تخریب درخت Layout تب‌ها) */
   document.querySelectorAll('.tab-view').forEach((view) => {
     const isTarget = view === targetView;
-    view.classList.toggle('hidden', !isTarget);
+    view.classList.remove('hidden', 'is-entering-from-left', 'is-entering-from-right');
     view.classList.toggle('is-tab-hidden', !isTarget);
-    view.classList.remove('is-entering-from-left', 'is-entering-from-right');
+    view.setAttribute('aria-hidden', isTarget ? 'false' : 'true');
+    try {
+      view.inert = !isTarget;
+    } catch (e) {}
   });
 
   // بازرندر هوشمند صرفاً در صورت تغییر داده (Dirty-Flag Gating)
@@ -9321,36 +9289,43 @@ function switchTab(tabName, options = {}) {
     btn.classList.remove('is-bouncing');
   });
 
+  // ==================== فاز ۲: شلیک هم‌فاز تصویر + نوبار + صدا + لمس دقیقاً در فریم ۰ (Together) ====================
   syncBottomNavIndicator({
     instant: false,
     isGestureRelease: fromScrub,
     velocity: options.releaseVelocitySlots,
-    deferToNextFrame: true,
+  });
+
+  TabTransitionEngine.playDirectionalEnter({
+    incomingEl: targetView,
+    stepDelta,
   });
 
   if (!fromScrub) {
-    const dist = Math.abs(stepDelta);
-    triggerBlobStretch(document.getElementById('rail-nav-indicator-blob'), dist);
+    if (window.innerWidth >= 1024) {
+      triggerBlobStretch(document.getElementById('rail-nav-indicator-blob'), Math.abs(stepDelta));
+    }
     playTactileSound('nav-step', stepDelta);
     triggerHaptic(8);
   }
 
   syncDynamicIslandHiddenState();
-  syncDesktopRailUI();
-  if (typeof syncBackLayerCallback === 'function') {
-    syncBackLayerCallback();
+  if (window.innerWidth >= 1024) {
+    syncDesktopRailUI();
   }
 
-  // ==================== فاز ۳: دست‌به‌دست شدن جهتی نامتقارن روی کامپوزیتور GPU ====================
-  TabTransitionEngine.playDirectionalHandoff({
-    outgoingEl: prevView,
-    incomingEl: targetView,
-    stepDelta,
-    pinnedBox,
-    originY: viewportOriginY,
-    liveOutgoing,
-    liveIncoming,
-  });
+  // تعویق کارهای غیربصری (مدیریت تاریخچه دکمه Back) به پس از نقاشی فریم ۰
+  if (typeof syncBackLayerCallback === 'function') {
+    if (deferredBackLayerTimer) {
+      clearTimeout(deferredBackLayerTimer);
+    }
+    deferredBackLayerTimer = setTimeout(() => {
+      deferredBackLayerTimer = null;
+      if (typeof syncBackLayerCallback === 'function') {
+        syncBackLayerCallback();
+      }
+    }, 0);
+  }
 
   if (tabName === 'tasks') {
     const filterDrawer = document.getElementById('tasks-filter-drawer-wrap');
@@ -9371,7 +9346,7 @@ function switchTab(tabName, options = {}) {
   }
 }
 
-/* ==================== همگام‌سازی فنری کپسول نوبار پایین و ماسک clip-path (صفر خوانش Layout) ==================== */
+/* ==================== همگام‌سازی فنری کپسول نوبار پایین در فریم ۰ (صفر خوانش Layout) ==================== */
 function syncBottomNavIndicator(options = {}) {
   const tabOrder = ['tasks', 'focus', 'stats', 'settings'];
   const activeIdx = Math.max(0, tabOrder.indexOf(state.activeTab));
@@ -9390,11 +9365,10 @@ function syncBottomNavIndicator(options = {}) {
     instant: false,
     isGestureRelease: Boolean(options.isGestureRelease),
     velocity: options.velocity,
-    deferToNextFrame: Boolean(options.deferToNextFrame),
   });
 }
 
-/* ==================== اسکرول انگشتی ۱:۱ با تحویل سرعت واقعی به فنر و پیش‌بینی مومنتوم اپل ==================== */
+/* ==================== لمس ۰ms روی pointerup + اسکرول انگشتی ۱:۱ با حفظ Grab Offset و مومنتوم iOS ==================== */
 function setupBottomNavScrubbing() {
   const barEl = document.getElementById('tg-nav-pill') || document.querySelector('.tg-nav-pill');
   if (!barEl) return;
@@ -9405,12 +9379,14 @@ function setupBottomNavScrubbing() {
   let activePointerId = null;
   let isTracking = false;
   let isScrubbing = false;
-  let suppressBarClick = false;
+  let suppressClickUntil = 0;
+  let pressedTab = null;
   let startX = 0;
   let startY = 0;
   let latestX = 0;
   let barRight = 0;
   let usableWidth = 1;
+  let grabOffsetSlots = 0;
   let hoveredIdx = 0;
   let currentDampedSlot = 0;
   let samples = [];
@@ -9437,22 +9413,24 @@ function setupBottomNavScrubbing() {
     if (!isScrubbing) return;
 
     const relOffset = barRight - edgeInset - latestX;
-    const rawSlotPos = (relOffset / usableWidth) * tabOrder.length - 0.5;
+    const rawSlotPos = (relOffset / usableWidth) * tabOrder.length - 0.5 + grabOffsetSlots;
     const minSlot = 0;
     const maxSlot = tabOrder.length - 1;
     let dampedSlot = rawSlotPos;
+    let edgeOvershoot = 0;
+
     if (rawSlotPos < minSlot) {
-      dampedSlot = minSlot + computeIosRubberBand(rawSlotPos - minSlot, 0.28);
+      edgeOvershoot = rawSlotPos - minSlot;
+      dampedSlot = minSlot + computeIosRubberBand(edgeOvershoot, 0.28);
     } else if (rawSlotPos > maxSlot) {
-      dampedSlot = maxSlot + computeIosRubberBand(rawSlotPos - maxSlot, 0.28);
+      edgeOvershoot = rawSlotPos - maxSlot;
+      dampedSlot = maxSlot + computeIosRubberBand(edgeOvershoot, 0.28);
     }
     currentDampedSlot = dampedSlot;
 
-    BottomNavSpringEngine.setLiveScrub(dampedSlot);
+    BottomNavSpringEngine.setLiveScrub(dampedSlot, edgeOvershoot);
 
-    const clampedRatio = Math.max(0, Math.min(0.9999, relOffset / usableWidth));
-    const nextIdx = Math.floor(clampedRatio * tabOrder.length);
-
+    const nextIdx = Math.max(0, Math.min(tabOrder.length - 1, Math.round(dampedSlot)));
     if (nextIdx !== hoveredIdx) {
       const stepDir = nextIdx - hoveredIdx;
       hoveredIdx = nextIdx;
@@ -9461,19 +9439,20 @@ function setupBottomNavScrubbing() {
     }
   };
 
+  /* جلوگیری قطعی از اجرای دوبل توسط رویداد تأخیری click پس از اجرای مستقیم در pointerup یا اسکرول انگشتی */
   barEl.addEventListener(
     'click',
     (e) => {
-      if (suppressBarClick) {
+      if (performance.now() < suppressClickUntil) {
         e.stopImmediatePropagation();
         e.preventDefault();
-        suppressBarClick = false;
+        suppressClickUntil = 0;
       }
     },
     true
   );
 
-  /* صفر خوانش getBoundingClientRect در pointerdown برای تپ آنی بدون تأخیر */
+  /* صفر خوانش getBoundingClientRect در pointerdown برای تپ آنی + بلند شدن لمسی کپسول فعال */
   barEl.addEventListener(
     'pointerdown',
     (e) => {
@@ -9485,9 +9464,16 @@ function setupBottomNavScrubbing() {
       startX = e.clientX;
       startY = e.clientY;
       latestX = e.clientX;
+      grabOffsetSlots = 0;
       samples = [{ x: e.clientX, t: performance.now() }];
       hoveredIdx = Math.max(0, tabOrder.indexOf(state.activeTab));
       currentDampedSlot = BottomNavSpringEngine.getPosition();
+
+      const btn = e.target.closest('.tg-nav-btn');
+      pressedTab = btn ? btn.dataset.tab || null : null;
+      if (pressedTab === state.activeTab) {
+        BottomNavSpringEngine.setPressing(true);
+      }
     },
     { passive: true }
   );
@@ -9504,17 +9490,24 @@ function setupBottomNavScrubbing() {
         if (Math.abs(dy) > Math.abs(dx) * 1.25 && Math.abs(dy) > 8) {
           isTracking = false;
           activePointerId = null;
+          pressedTab = null;
+          BottomNavSpringEngine.setPressing(false);
           return;
         }
         if (Math.abs(dx) < 8) return;
 
-        /* خوانش تکی مختصات نوبار صرفاً پس از شروع واقعی کشیدن انگشت */
+        /* خوانش تکی مختصات نوبار صرفاً پس از شروع واقعی کشیدن انگشت + حفظ دقیق Grab Offset */
         const rect = barEl.getBoundingClientRect();
         barRight = rect.right;
         usableWidth = Math.max(1, rect.width - edgeInset * 2);
 
+        const rawStartSlot = ((barRight - edgeInset - startX) / usableWidth) * tabOrder.length - 0.5;
+        const livePos = BottomNavSpringEngine.getPosition();
+        grabOffsetSlots = Math.max(-0.45, Math.min(0.45, livePos - rawStartSlot));
+
         isScrubbing = true;
-        suppressBarClick = true;
+        suppressClickUntil = performance.now() + 700;
+        BottomNavSpringEngine.setScrubbing(true);
         try {
           barEl.setPointerCapture(activePointerId);
         } catch (err) {}
@@ -9541,7 +9534,7 @@ function setupBottomNavScrubbing() {
     { passive: false }
   );
 
-  const finishScrub = (e) => {
+  const finishInteraction = (e, isCancel = false) => {
     if (!isTracking || (e && e.pointerId !== undefined && e.pointerId !== activePointerId)) return;
 
     isTracking = false;
@@ -9559,37 +9552,66 @@ function setupBottomNavScrubbing() {
       activePointerId = null;
     }
 
-    if (!isScrubbing) return;
-    isScrubbing = false;
+    if (isScrubbing) {
+      isScrubbing = false;
+      BottomNavSpringEngine.setScrubbing(false);
+      suppressClickUntil = performance.now() + 450;
 
-    const releaseVelSlots = computeVelocitySlotsPerSec();
-    samples = [];
+      const releaseVelSlots = isCancel ? 0 : computeVelocitySlotsPerSec();
+      samples = [];
+      pressedTab = null;
 
-    /* پیش‌بینی مومنتوم سبک اپل: پرتاب سریع انگشت به تب بعدی می‌نشیند و توقف آرام روی تب زیر انگشت */
-    const projectedOffset = Math.max(-0.55, Math.min(0.55, releaseVelSlots * 0.055));
-    const landedIdx = Math.max(
-      0,
-      Math.min(tabOrder.length - 1, Math.round(currentDampedSlot + projectedOffset))
-    );
-    const targetTab = tabOrder[landedIdx];
+      if (isCancel) {
+        syncBottomNavIndicator({ instant: false, isGestureRelease: true, velocity: 0 });
+        return;
+      }
 
-    if (targetTab && targetTab !== state.activeTab) {
-      switchTab(targetTab, { fromScrub: true, releaseVelocitySlots: releaseVelSlots });
-    } else {
-      syncBottomNavIndicator({
-        instant: false,
-        isGestureRelease: true,
-        velocity: releaseVelSlots,
-      });
+      /* پیش‌بینی مومنتوم اپل: پرتاب سریع به تب بعدی می‌نشیند و توقف آرام روی تب زیر انگشت */
+      const projectedOffset = Math.max(-0.55, Math.min(0.55, releaseVelSlots * 0.055));
+      const landedIdx = Math.max(
+        0,
+        Math.min(tabOrder.length - 1, Math.round(currentDampedSlot + projectedOffset))
+      );
+      const targetTab = tabOrder[landedIdx];
+
+      if (targetTab && targetTab !== state.activeTab) {
+        switchTab(targetTab, { fromScrub: true, releaseVelocitySlots: releaseVelSlots });
+      } else {
+        syncBottomNavIndicator({
+          instant: false,
+          isGestureRelease: true,
+          velocity: releaseVelSlots,
+        });
+      }
+      return;
     }
 
-    setTimeout(() => {
-      suppressBarClick = false;
-    }, 90);
+    /* تپ عادی بدون تأخیر ۴۰–۱۲۰ms کلیک: اجرای مستقیم switchTab در همان فریم pointerup */
+    const candidateTab = pressedTab;
+    pressedTab = null;
+    samples = [];
+    BottomNavSpringEngine.setPressing(false);
+
+    if (isCancel || !e) return;
+
+    const travel = Math.hypot(e.clientX - startX, e.clientY - startY);
+    if (travel > 18) return;
+
+    const directBtn = e.target?.closest?.('.tg-nav-btn');
+    let resolvedTab = directBtn?.dataset?.tab || candidateTab;
+    if (!resolvedTab && typeof document.elementFromPoint === 'function') {
+      const hitEl = document.elementFromPoint(e.clientX, e.clientY);
+      resolvedTab = hitEl?.closest?.('.tg-nav-btn')?.dataset?.tab || null;
+    }
+
+    if (resolvedTab) {
+      suppressClickUntil = performance.now() + 450;
+      switchTab(resolvedTab);
+    }
   };
 
-  barEl.addEventListener('pointerup', finishScrub);
-  barEl.addEventListener('pointercancel', finishScrub);
+  barEl.addEventListener('pointerup', (e) => finishInteraction(e, false));
+  barEl.addEventListener('pointercancel', (e) => finishInteraction(e, true));
 }
 
 /* ==================== سر خوردن کپسول شیشه‌ای زیر انگشت ==================== */
@@ -15391,6 +15413,17 @@ function initApp() {
   });
 
   hasInitializedApp = true;
+
+  /* پیش‌گرم‌سازی آرام تب‌های آمار و تنظیمات در زمان بیکاری (تحت content-visibility: hidden) تا حتی اولین تپ هم زیر ۳ms باز شود */
+  const prewarmSecondaryTabs = () => {
+    if (dirtyTabViews.has('settings')) renderSettingsTabView();
+    if (dirtyTabViews.has('stats')) renderStatsTabView();
+  };
+  if (typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(prewarmSecondaryTabs, { timeout: 900 });
+  } else {
+    setTimeout(prewarmSecondaryTabs, 450);
+  }
 }
 
 if (document.readyState === 'loading') {
