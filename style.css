@@ -1,4 +1,4 @@
-/* hallmark v2.0.0 | Daily Flow v5.3.3 — Off-Main-Thread GPU Counter-Translate Bottom Dock (Locked 120fps) | RTL Persian
+/* hallmark v2.0.0 | Daily Flow v5.3.4 — Zero-Latency Pre-Warmed Tabs & iOS Liquid-Physics Bottom Dock | RTL Persian
  * Critique: Paused offscreen infinite wavePulse & hidden update-icon animations, removed global html scroll-behavior: smooth
  * to eliminate WebView keyboard scrollIntoView latency; paired with rAF-gated viewport sync, lazy day-channel DOM rendering,
  * cached touchstart rects, and debounced slider/inspector persistence in app.js with 0px visual change.
@@ -1240,7 +1240,7 @@ body.gpu-tier-performance .alive-orb-accent {
   transition: opacity 160ms var(--ease-out);
 }
 
-body.is-island-hidden .status-bar-scrim {
+.status-bar-scrim.is-island-hidden {
   height: calc(16px + var(--safe-top));
   opacity: 0.72;
   background: linear-gradient(
@@ -2160,8 +2160,7 @@ body.theme-light #folder-filter-chips-container [data-folder-filter].border-\[\#
 .weekly-chart-mode-indicator.is-scrubbing,
 .glass-style-indicator.is-scrubbing,
 .wallpaper-depth-indicator.is-scrubbing,
-.day-nav-indicator.is-scrubbing,
-.tg-nav-indicator.is-scrubbing {
+.day-nav-indicator.is-scrubbing {
   will-change: transform;
   transition: none !important;
 }
@@ -4651,11 +4650,11 @@ body.theme-light #radar-matched-tasks [data-radar-quick] strong {
   }
 }
 
-/* ==================== موتور تعویض تب نامتقارن ۱۲۰ هرتز (v5.3.2 — صفر صفحه خالی، صفر شبح و لغزش جهتی میرای بحرانی) ==================== */
+/* ==================== موتور تعویض تب پیش‌گرم بدون تأخیر ۱۲۰ هرتز (v5.3.4 — content-visibility: hidden و ورود سبک ۱۶۵ms) ==================== */
 @keyframes tabSlideFromLeft {
   from {
     opacity: 0;
-    transform: translate3d(-24px, 0, 0);
+    transform: translate3d(-14px, 0, 0);
   }
   to {
     opacity: 1;
@@ -4666,7 +4665,7 @@ body.theme-light #radar-matched-tasks [data-radar-quick] strong {
 @keyframes tabSlideFromRight {
   from {
     opacity: 0;
-    transform: translate3d(24px, 0, 0);
+    transform: translate3d(14px, 0, 0);
   }
   to {
     opacity: 1;
@@ -4678,38 +4677,62 @@ body.theme-light #radar-matched-tasks [data-radar-quick] strong {
   contain: layout style;
 }
 
+/* حفظ ساختار و کش چیدمان تب‌های غیرفعال بدون اشغال ارتفاع اسکرول و بدون تخریب درخت DOM (حذف قفل ۴۰–۷۵ms) */
 .tab-view.is-tab-hidden {
-  display: none !important;
+  position: absolute;
+  top: 0;
+  left: 1rem;
+  right: 1rem;
+  height: 0 !important;
+  min-height: 0 !important;
+  max-height: 0;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none !important;
+  user-select: none;
+  -webkit-user-select: none;
+  content-visibility: hidden;
+  contain: layout style size paint;
+  z-index: -1;
+}
+
+@media (min-width: 1024px) {
+  .tab-view.is-tab-hidden {
+    right: 7rem;
+    left: 1.75rem;
+  }
+}
+
+.tab-view.is-tab-hidden * {
+  animation-play-state: paused !important;
+}
+
+/* پشتیبان سازگاری برای مرورگرهای قدیمی فاقد content-visibility: hidden */
+@supports not (content-visibility: hidden) {
+  .tab-view.is-tab-hidden {
+    display: none !important;
+  }
 }
 
 .tab-view.is-entering-from-left {
-  animation: tabSlideFromLeft calc(0.24s * var(--motion-scale)) var(--ease-out) both;
+  animation: tabSlideFromLeft calc(0.165s * var(--motion-scale)) var(--ease-out) both;
   will-change: transform, opacity;
 }
 
 .tab-view.is-entering-from-right {
-  animation: tabSlideFromRight calc(0.24s * var(--motion-scale)) var(--ease-out) both;
+  animation: tabSlideFromRight calc(0.165s * var(--motion-scale)) var(--ease-out) both;
   will-change: transform, opacity;
 }
 
-/* لایه‌های ایزوله GPU برای دست‌به‌دست شدن نامتقارن تب خروجی (۱۰۰ms) و تب ورودی (۲۵۵ms) */
+/* لایه ایزوله GPU برای ورود جهتی چابک و هم‌فاز با نوبار */
 .tab-view.is-tab-animating {
   will-change: transform, opacity;
   contain: layout style;
   isolation: isolate;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-}
-
-.tab-view.is-tab-exiting {
-  pointer-events: none !important;
-  user-select: none;
-  -webkit-user-select: none;
-  z-index: 1;
-}
-
-.tab-view.is-tab-exiting * {
-  animation-play-state: paused !important;
 }
 
 .tab-view.is-tab-entering {
@@ -6037,7 +6060,7 @@ body.gpu-tier-performance .island-layer.is-content-morphing,
   }
 }
 
-/* ==================== نوار ناوبری کپسولی ۱۲۰ هرتز خالص کامپوزیتور GPU (v5.3.3 — تک‌کپسول Counter-Translate با صفر clip-path و صفر rAF) ==================== */
+/* ==================== نوار ناوبری کپسولی ۱۲۰ هرتز سبک iOS (v5.3.4 — Counter-Translate + Counter-Scale، بلند شدن لمسی و برش تیغ‌تیز فارسی) ==================== */
 .tg-bottom-dock {
   position: fixed;
   bottom: calc(14px + var(--safe-bottom));
@@ -6104,7 +6127,7 @@ body.gpu-tier-performance .tg-nav-pill {
   }
 }
 
-/* لایه ۱ (دکمه‌های پایه غیرفعال): همواره با رنگ خوانای غیرفعال */
+/* لایه ۱ (دکمه‌های پایه غیرفعال): وزن ۵۰۰ برای عبور تیغ‌تیز لبه کپسول روی حروف فارسی بدون پهن‌شدگی ناگهانی */
 .tg-nav-btn {
   position: relative;
   z-index: 1;
@@ -6118,14 +6141,15 @@ body.gpu-tier-performance .tg-nav-pill {
   padding: 0 2px;
   color: rgba(255, 255, 255, 0.68);
   font-size: 10px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.1;
   border-radius: 999px;
   white-space: nowrap;
+  touch-action: manipulation;
   cursor: pointer;
   transition:
     color 140ms ease,
-    transform 120ms var(--ease-out);
+    transform 100ms var(--ease-out);
 }
 
 .tg-nav-label {
@@ -6157,11 +6181,11 @@ body.gpu-tier-performance .tg-nav-pill {
 }
 
 .tg-nav-btn:not(.is-active):active {
-  transform: scale3d(0.94, 0.94, 1);
-  transition: transform 90ms var(--ease-out);
+  transform: scale3d(0.955, 0.955, 1);
+  transition: transform 100ms var(--ease-out);
 }
 
-/* لایه ۲ (پنجره کپسول فعال واحد): حرکت ۱۰۰٪ خارج از ترد اصلی با WAAPI روی transform خالص (صفر clip-path، صفر بوردر و صفر دوبل‌شدگی) */
+/* لایه ۲ (پنجره کپسول فعال واحد): حرکت و کشش سرعتی ۱۰۰٪ روی GPU Compositor با بلند شدن لمسی هنگام نگه داشتن/کشیدن */
 .tg-nav-indicator {
   position: absolute;
   top: 4px;
@@ -6183,12 +6207,22 @@ body.gpu-tier-performance .tg-nav-pill {
   -webkit-user-select: none;
   contain: layout style paint;
   will-change: transform;
+  transform-origin: center center;
   transform: translate3d(0%, 0, 0);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+  transition: box-shadow 140ms var(--ease-out);
 }
 
-/* ریل هم‌تراز ۴۰۰٪ داخل پنجره کپسول: حرکت معکوس دقیق (+p*25%) روی GPU Compositor برای قفل ۰.۰۰۰ پیکسلی آیکون‌ها */
+/* برجستگی فیزیکی ظریف و خنثی کپسول در حالت لمس یا اسکرول انگشتی سبک iOS */
+.tg-nav-indicator.is-pressing,
+.tg-nav-indicator.is-scrubbing {
+  box-shadow:
+    inset 0 1px 0 #FFFFFF,
+    0 6px 16px -3px rgba(0, 0, 0, 0.34);
+}
+
+/* ریل هم‌تراز ۴۰۰٪ داخل پنجره کپسول: مبدا دقیق 87.5% 50% برای خنثی‌سازی ۰.۰۰۰ پیکسلی کشش و بلندشدن کپسول روی آیکون و فونت فارسی */
 .tg-nav-active-track {
   position: absolute;
   top: 0;
@@ -6199,6 +6233,7 @@ body.gpu-tier-performance .tg-nav-pill {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   pointer-events: none;
   will-change: transform;
+  transform-origin: 87.5% 50%;
   transform: translate3d(0%, 0, 0);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
@@ -6214,7 +6249,7 @@ body.gpu-tier-performance .tg-nav-pill {
   gap: 2px;
   padding: 0 2px;
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.1;
   white-space: nowrap;
 }
@@ -6223,7 +6258,7 @@ body.gpu-tier-performance .tg-nav-pill {
   width: 19px;
   height: 19px;
   flex-shrink: 0;
-  stroke-width: 2.15;
+  stroke-width: 2.05;
   transform-origin: center;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
@@ -10018,6 +10053,22 @@ body.theme-light .tg-nav-pill .tg-nav-indicator {
     0 4px 12px -3px rgba(24, 24, 27, 0.28);
 }
 
+body.theme-light .tg-nav-pill .tg-nav-indicator.is-pressing,
+body.theme-light .tg-nav-pill .tg-nav-indicator.is-scrubbing {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 8px 20px -4px rgba(24, 24, 27, 0.38);
+}
+
+body.gpu-tier-performance .tg-nav-indicator.is-pressing,
+body.gpu-tier-performance .tg-nav-indicator.is-scrubbing,
+body[data-lite-mode="true"] .tg-nav-indicator.is-pressing,
+body[data-lite-mode="true"] .tg-nav-indicator.is-scrubbing {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 3px 10px -2px rgba(0, 0, 0, 0.24);
+}
+
 .tg-fab-add {
   background: var(--cta-primary-bg);
   color: var(--cta-primary-text);
@@ -10306,7 +10357,7 @@ body[data-wallpaper-enabled="true"].theme-light .status-bar-scrim {
   );
 }
 
-body[data-wallpaper-enabled="true"].is-island-hidden .status-bar-scrim {
+body[data-wallpaper-enabled="true"] .status-bar-scrim.is-island-hidden {
   height: calc(16px + var(--safe-top));
   opacity: 0.65;
 }
@@ -10633,6 +10684,9 @@ body[data-wallpaper-enabled="true"] .world-preview-ember {
 #tab-view-focus.hidden .focus-breathing-aura,
 #tab-view-focus.hidden .focus-dial-tip-glow,
 #tab-view-focus.hidden #focus-live-dot,
+#tab-view-focus.is-tab-hidden .focus-breathing-aura,
+#tab-view-focus.is-tab-hidden .focus-dial-tip-glow,
+#tab-view-focus.is-tab-hidden #focus-live-dot,
 body[data-lite-mode="true"] .focus-dial-tip-glow,
 body.gpu-tier-performance .focus-dial-tip-glow {
   animation: none !important;
@@ -10779,14 +10833,14 @@ body.gpu-tier-performance .focus-dial-stage.is-dial-engaging {
     scroll-behavior: auto !important;
   }
 
-  .tab-view,
+  .tab-view:not(.is-tab-hidden),
   .day-channel-pane,
   .task-swipe-slot,
   .sheet-animate,
   .obsidian-shell,
   .island-satellite-shell {
     transition-property: opacity !important;
-    transition-duration: 160ms !important;
+    transition-duration: 140ms !important;
   }
 
   .tab-view.is-tab-animating {
@@ -10803,8 +10857,12 @@ body.gpu-tier-performance .focus-dial-stage.is-dial-engaging {
   .tg-nav-active-track,
   .tg-nav-btn,
   .tg-nav-label {
-    transition-duration: 120ms !important;
+    transition-duration: 100ms !important;
     transition-delay: 0ms !important;
+  }
+
+  .tg-nav-btn:not(.is-active):active {
+    transform: none !important;
   }
 
   .tg-nav-label {
