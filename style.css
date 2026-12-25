@@ -1,4 +1,4 @@
-/* hallmark v2.0.0 | Daily Flow v5.3.4 — Zero-Latency Pre-Warmed Tabs & iOS Liquid-Physics Bottom Dock | RTL Persian
+/* hallmark v2.0.0 | Daily Flow v5.3.5 — Velvety Apple-Spring Bottom Dock & Soft-Depth Pre-Warmed Tabs | RTL Persian
  * Critique: Paused offscreen infinite wavePulse & hidden update-icon animations, removed global html scroll-behavior: smooth
  * to eliminate WebView keyboard scrollIntoView latency; paired with rAF-gated viewport sync, lazy day-channel DOM rendering,
  * cached touchstart rects, and debounced slider/inspector persistence in app.js with 0px visual change.
@@ -4650,26 +4650,15 @@ body.theme-light #radar-matched-tasks [data-radar-quick] strong {
   }
 }
 
-/* ==================== موتور تعویض تب پیش‌گرم بدون تأخیر ۱۲۰ هرتز (v5.3.4 — content-visibility: hidden و ورود سبک ۱۶۵ms) ==================== */
-@keyframes tabSlideFromLeft {
+/* ==================== موتور تعویض تب پیش‌گرم با عمق نرم ۱۲۰ هرتز (v5.3.5 — Soft Depth Settle بدون تکان افقی عصبی) ==================== */
+@keyframes tabSoftDepthEnter {
   from {
-    opacity: 0;
-    transform: translate3d(-14px, 0, 0);
+    opacity: 0.42;
+    transform: scale3d(0.992, 0.992, 1);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-@keyframes tabSlideFromRight {
-  from {
-    opacity: 0;
-    transform: translate3d(14px, 0, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
+    transform: scale3d(1, 1, 1);
   }
 }
 
@@ -4677,7 +4666,7 @@ body.theme-light #radar-matched-tasks [data-radar-quick] strong {
   contain: layout style;
 }
 
-/* حفظ ساختار و کش چیدمان تب‌های غیرفعال بدون اشغال ارتفاع اسکرول و بدون تخریب درخت DOM (حذف قفل ۴۰–۷۵ms) */
+/* حفظ ساختار و کش چیدمان تب‌های غیرفعال بدون اشغال ارتفاع اسکرول و بدون تخریب درخت DOM */
 .tab-view.is-tab-hidden {
   position: absolute;
   top: 0;
@@ -4716,21 +4705,19 @@ body.theme-light #radar-matched-tasks [data-radar-quick] strong {
   }
 }
 
-.tab-view.is-entering-from-left {
-  animation: tabSlideFromLeft calc(0.165s * var(--motion-scale)) var(--ease-out) both;
+/* پشتیبان CSS برای ورود عمقی آرام در مرورگرهای بدون WAAPI (مبدأ بالای صفحه برای صفر جابه‌جایی عمودی) */
+.tab-view.is-entering-depth {
+  transform-origin: 50% 180px;
+  animation: tabSoftDepthEnter calc(0.19s * var(--motion-scale)) cubic-bezier(0.22, 1, 0.36, 1) both;
   will-change: transform, opacity;
 }
 
-.tab-view.is-entering-from-right {
-  animation: tabSlideFromRight calc(0.165s * var(--motion-scale)) var(--ease-out) both;
-  will-change: transform, opacity;
-}
-
-/* لایه ایزوله GPU برای ورود جهتی چابک و هم‌فاز با نوبار */
+/* لایه ایزوله GPU برای نشست عمقی آرام و هم‌فاز با فنر نوبار */
 .tab-view.is-tab-animating {
   will-change: transform, opacity;
   contain: layout style;
   isolation: isolate;
+  transform-origin: 50% 180px;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
@@ -6060,7 +6047,7 @@ body.gpu-tier-performance .island-layer.is-content-morphing,
   }
 }
 
-/* ==================== نوار ناوبری کپسولی ۱۲۰ هرتز سبک iOS (v5.3.4 — Counter-Translate + Counter-Scale، بلند شدن لمسی و برش تیغ‌تیز فارسی) ==================== */
+/* ==================== نوار ناوبری کپسولی ۱۲۰ هرتز مخملی سبک iOS (v5.3.5 — Apple-Spring، درخشش لبه‌ای خنثی و Counter-Scale) ==================== */
 .tg-bottom-dock {
   position: fixed;
   bottom: calc(14px + var(--safe-bottom));
@@ -6181,11 +6168,11 @@ body.gpu-tier-performance .tg-nav-pill {
 }
 
 .tg-nav-btn:not(.is-active):active {
-  transform: scale3d(0.955, 0.955, 1);
-  transition: transform 100ms var(--ease-out);
+  transform: scale3d(0.96, 0.96, 1);
+  transition: transform 110ms var(--ease-out);
 }
 
-/* لایه ۲ (پنجره کپسول فعال واحد): حرکت و کشش سرعتی ۱۰۰٪ روی GPU Compositor با بلند شدن لمسی هنگام نگه داشتن/کشیدن */
+/* لایه ۲ (پنجره کپسول فعال واحد): فنر مخملی iOS با کشش سرعتی جبران‌شده و لایه درخشش لبه‌ای خنثی روی GPU */
 .tg-nav-indicator {
   position: absolute;
   top: 4px;
@@ -6211,7 +6198,34 @@ body.gpu-tier-performance .tg-nav-pill {
   transform: translate3d(0%, 0, 0);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  transition: box-shadow 140ms var(--ease-out);
+  transition: box-shadow 150ms var(--ease-out);
+}
+
+/* لایه درخشش لبه‌ای خنثی (صرفاً روی opacity کامپوزیتور هنگام حرکت، لمس و کشیدن — ۰px تغییر در حالت ایستا) */
+.tg-nav-indicator::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.42) 0%,
+    rgba(17, 19, 23, 0.025) 54%,
+    rgba(17, 19, 23, 0.07) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 #FFFFFF,
+    inset 0 0 0 1px rgba(17, 19, 23, 0.08);
+  transition: opacity 170ms var(--ease-out);
+}
+
+.tg-nav-indicator.is-moving::after,
+.tg-nav-indicator.is-pressing::after,
+.tg-nav-indicator.is-scrubbing::after {
+  opacity: 1;
 }
 
 /* برجستگی فیزیکی ظریف و خنثی کپسول در حالت لمس یا اسکرول انگشتی سبک iOS */
@@ -6222,13 +6236,14 @@ body.gpu-tier-performance .tg-nav-pill {
     0 6px 16px -3px rgba(0, 0, 0, 0.34);
 }
 
-/* ریل هم‌تراز ۴۰۰٪ داخل پنجره کپسول: مبدا دقیق 87.5% 50% برای خنثی‌سازی ۰.۰۰۰ پیکسلی کشش و بلندشدن کپسول روی آیکون و فونت فارسی */
+/* ریل هم‌تراز ۴۰۰٪ داخل پنجره کپسول (بالاتر از لایه نور برای وضوح تیغ‌تیز آیکون و متن فارسی، با مبدأ دقیق 87.5% 50%) */
 .tg-nav-active-track {
   position: absolute;
   top: 0;
   right: 0;
   width: 400%;
   height: 100%;
+  z-index: 2;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   pointer-events: none;
@@ -10053,11 +10068,28 @@ body.theme-light .tg-nav-pill .tg-nav-indicator {
     0 4px 12px -3px rgba(24, 24, 27, 0.28);
 }
 
+body.theme-light .tg-nav-pill .tg-nav-indicator::after {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.045) 48%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 0 0 0.75px rgba(255, 255, 255, 0.16);
+}
+
 body.theme-light .tg-nav-pill .tg-nav-indicator.is-pressing,
 body.theme-light .tg-nav-pill .tg-nav-indicator.is-scrubbing {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.24),
     0 8px 20px -4px rgba(24, 24, 27, 0.38);
+}
+
+body.gpu-tier-performance .tg-nav-indicator::after,
+body[data-lite-mode="true"] .tg-nav-indicator::after {
+  display: none !important;
 }
 
 body.gpu-tier-performance .tg-nav-indicator.is-pressing,
@@ -10847,6 +10879,7 @@ body.gpu-tier-performance .focus-dial-stage.is-dial-engaging {
     will-change: opacity !important;
   }
 
+  .tab-view.is-entering-depth,
   .tab-view.is-entering-from-left,
   .tab-view.is-entering-from-right {
     animation-name: none !important;
@@ -10859,6 +10892,11 @@ body.gpu-tier-performance .focus-dial-stage.is-dial-engaging {
   .tg-nav-label {
     transition-duration: 100ms !important;
     transition-delay: 0ms !important;
+  }
+
+  .tg-nav-indicator::after {
+    opacity: 0 !important;
+    transition: none !important;
   }
 
   .tg-nav-btn:not(.is-active):active {
